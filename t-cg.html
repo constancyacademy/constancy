@@ -617,7 +617,7 @@ body.inmenu #zoneT,body.ufoon #help,body.ufoon #joy,body.ufoon #joyHint,body.ufo
 <style>@keyframes b0sh{0%{transform:translateX(-120%)}100%{transform:translateX(320%)}}</style>
 <script>/* V310.139 (expert) : écran de chargement immédiat et 1re ligne de data sur les plateformes, avant three.js et le gros script */(function(){try{var q=String(window.CONSTANCY_PORTAIL||new URLSearchParams(location.search).get("portail")||"").toLowerCase().replace(/[^a-z0-9]/g,""),al={crazygames:"cg",crazy:"cg",poki:"pk",playgama:"pg",newgrounds:"ng",gamejolt:"gj",itchio:"itch"};q=al[q]||q;if(!/^(itch|ng|gj|y8|cg|pk|pg)$/.test(q))return;var b=document.getElementById("boot0");if(b)b.style.display="flex";window.__boot0=performance.now();
 if(/[?&]nostat=1/.test(location.search)||localStorage.getItem("skipgc")==="t"||!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent|anthropic/.test(location.hostname)||localStorage.getItem("cst-pl-rank"))return;var id=localStorage.getItem("cst-pl-id");if(!id){id=Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,6);localStorage.setItem("cst-pl-id",id);}
-var U="https://script.google.com/macros/s/AKfycbxFiuYqwJzJ7XlKYMkvvJ_lH8ZVk4znGWgh9TeY3YSZ3c_lsDI_dlHhhy7SYcNg3mIaIQ/exec",go=function(){try{fetch(U+"?action=pl&id="+id+"&s="+q+"&d=1&m=0&nl=1"+(function(){try{var ua=navigator.userAgent||"",mt=navigator.maxTouchPoints||0,dv="pc";try{if(navigator.userAgentData&&navigator.userAgentData.mobile)dv="mob";}catch(e){}if(dv==="pc"){if(/iPad/.test(ua)||(/Macintosh/.test(ua)&&mt>1)||(/Android/.test(ua)&&!/Mobile/.test(ua)))dv="tab";else if(/iPhone|iPod|Android.*Mobile|Mobi/.test(ua))dv="mob";}var os=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&mt>1)?"ios":/Android/.test(ua)?"android":/Windows/.test(ua)?"windows":/Macintosh|Mac OS X/.test(ua)?"mac":/Linux|CrOS/.test(ua)?"linux":"autre";return"&dv="+dv+"&os="+os;}catch(e){return"";}})()+"&e="+encodeURIComponent("Accueil · 0 % · "+Math.round(performance.now()/1000)+" s"),{mode:"no-cors",keepalive:true,cache:"no-store"}).catch(function(){});}catch(e){}};go();addEventListener("pagehide",function(){if(window.__plPct==null)go();});}catch(e){}})();</script>
+var U="https://script.google.com/macros/s/AKfycbxFiuYqwJzJ7XlKYMkvvJ_lH8ZVk4znGWgh9TeY3YSZ3c_lsDI_dlHhhy7SYcNg3mIaIQ/exec",go=function(){try{fetch(U+"?action=pl&id="+id+"&s="+q+"&d=1&m=0&nl=1"+(function(){try{var ua=navigator.userAgent||"",mt=navigator.maxTouchPoints||0,dv="pc";try{if(navigator.userAgentData&&navigator.userAgentData.mobile)dv="mob";}catch(e){}if(dv==="pc"){if(/iPad/.test(ua)||(/Macintosh/.test(ua)&&mt>1)||(/Android/.test(ua)&&!/Mobile/.test(ua)))dv="tab";else if(/iPhone|iPod|Android.*Mobile|Mobi/.test(ua))dv="mob";}var os=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&mt>1)?"ios":/Android/.test(ua)?"android":/Windows/.test(ua)?"windows":/Macintosh|Mac OS X/.test(ua)?"mac":/Linux|CrOS/.test(ua)?"linux":"autre";var bt=!!navigator.webdriver;try{var cv=document.createElement("canvas");if(!(cv.getContext("webgl")||cv.getContext("experimental-webgl")))bt=true;}catch(e){bt=true;}return"&dv="+dv+"&os="+os+(bt?"&bot=1":"");}catch(e){return"";}})()+"&e="+encodeURIComponent("Accueil · 0 % · "+Math.round(performance.now()/1000)+" s"),{mode:"no-cors",keepalive:true,cache:"no-store"}).catch(function(){});}catch(e){}};go();addEventListener("pagehide",function(){if(window.__plPct==null)go();});}catch(e){}})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/BufferGeometryUtils.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -689,7 +689,8 @@ const PL = { rank: 0, step: "", t: 0, iv: 0, act: Date.now(), actMs: 0, idle: fa
 if (PORTAL) { const plAct = () => { const w = PL.idle; PL.act = Date.now(); if (w) { PL.idle = false; PL.t = Date.now(); plSend(); } }; ["pointerdown", "touchstart", "keydown", "wheel"].forEach(ev => addEventListener(ev, plAct, { passive: true, capture: true })); setInterval(() => { if (!document.hidden && Date.now() - PL.act < 60000) PL.actMs += 5000; }, 5000); }
 try { PL.nl = +(sessionStorage.getItem("cst-pl-nl") || 0) + 1; sessionStorage.setItem("cst-pl-nl", String(PL.nl)); } catch (e) { PL.nl = 1; } /* V310.139 (expert) : chargements de la page dans cet onglet */
 var DEV = (function () { try { var ua=navigator.userAgent||"",mt=navigator.maxTouchPoints||0,dv="pc";try{if(navigator.userAgentData&&navigator.userAgentData.mobile)dv="mob";}catch(e){}if(dv==="pc"){if(/iPad/.test(ua)||(/Macintosh/.test(ua)&&mt>1)||(/Android/.test(ua)&&!/Mobile/.test(ua)))dv="tab";else if(/iPhone|iPod|Android.*Mobile|Mobi/.test(ua))dv="mob";}var os=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&mt>1)?"ios":/Android/.test(ua)?"android":/Windows/.test(ua)?"windows":/Macintosh|Mac OS X/.test(ua)?"mac":/Linux|CrOS/.test(ua)?"linux":"autre"; return { dv: dv, os: os }; } catch (e) { return { dv: "pc", os: "autre" }; } })(); /* V310.141 · appareil (commande BUSINESS 28/11) */
-function devQ() { try { return "&dv=" + DEV.dv + "&os=" + DEV.os; } catch (e) { return ""; } }
+try { DEV.bot = !!navigator.webdriver || (() => { try { const c = document.createElement("canvas"); return !(c.getContext("webgl") || c.getContext("experimental-webgl")); } catch (e) { return true; } })(); } catch (e) {} /* V310.144 (BUSINESS 16h56) : tests automatiques des plateformes marqués &bot=1 */
+function devQ() { try { return "&dv=" + DEV.dv + "&os=" + DEV.os + (DEV.bot ? "&bot=1" : ""); } catch (e) { return ""; } }
 function plTest() { try { if (PORTAL === "cg" && PSDK.cg && PSDK.cg.environment && PSDK.cg.environment !== "crazygames") return 1; if (PORTAL === "pg" && PSDK.pg && PSDK.pg.platform && /^(mock|qa_tool|playgama_sandbox)$/.test(String(PSDK.pg.platform.id))) return 1; } catch (e) {} return 0; }
 function plId() { try { let id = localStorage.getItem("cst-pl-id"); if (!id) { id = Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6); localStorage.setItem("cst-pl-id", id); } return id; } catch (e) { return ""; } }
 function plSend(beacon) { try { if (!PORTAL || NOSTAT || !onWeb || typeof VERIFY_URL === "undefined" || !VERIFY_URL) return; const id = plId(); if (!id) return; if (P && !P.pid) P.pid = id;
@@ -1622,12 +1623,12 @@ function cullSmallList() { const L = [], cs = new Set(CHUNKS), big = new Set(cul
     const g = o.geometry; if (!g || !g.attributes || !g.attributes.position) return; if (!g.boundingSphere) { if (!g.attributes.position.array || !g.attributes.position.array.length) return; g.computeBoundingSphere(); } const bs = g.boundingSphere; if (!bs || !isFinite(bs.radius) || bs.radius > 400) return;
     o.userData.csmPx = !o.isSprite && !ms.some(m => m.isMeshBasicMaterial || m.isShaderMaterial || m.isPointsMaterial || m.emissive && m.emissive.getHex() !== 0 || m.emissiveMap); /* lumières, néons, écrans : jamais retirés pour leur petite taille (un point lumineux se voit même minuscule) */
     L.push(o); }); CSM.list = L; CSM.t = performance.now(); CSM.n = L.length; }
-function cullSmall(cp, lim) { if (!scene.fog && lim === Infinity) return; const now = performance.now(); if (!CSM.list || now - CSM.t > 9000) cullSmallList();
+function cullSmall(cp, lim) { if (!scene.fog && lim === Infinity) return; const now = performance.now(); CSM.px = 0.7 + (1 - Math.min(1, G.viewK || 1)) * 22; /* V310.146 (Thomas 18h59 : « la fluidité sur CrazyGames, c'est toujours pas ça », mesuré sur son iMac M3 : 1 276 appels de dessin, 46 i/s) : quand la fluidité baisse, les petits objets lointains disparaissent plus tôt (0,7 px → jusqu'à 10,6 px à l'écran) */ if (!CSM.list || now - CSM.t > 9000) cullSmallList();
   const kk = renderer && camera && camera.isPerspectiveCamera ? renderer.domElement.height / (2 * Math.tan(camera.fov * Math.PI / 360)) : 0; /* V310.29 : un objet qui fait moins de 0,7 pixel à l'écran n'est pas dessiné non plus (mesuré dans le rêve : 60 à 115 appels de moins, image identique au pixel près) */
   for (let i = 0; i < CSM.list.length; i++) { const o = CSM.list[i]; if (o.__mwStale) o.updateWorldMatrix(true, false); const bs = o.geometry.boundingSphere, e = o.matrixWorld.elements, c = bs.center;
     const x = e[0] * c.x + e[4] * c.y + e[8] * c.z + e[12], y = e[1] * c.x + e[5] * c.y + e[9] * c.z + e[13], z = e[2] * c.x + e[6] * c.y + e[10] * c.z + e[14];
     const sc = Math.sqrt(Math.max(e[0] * e[0] + e[1] * e[1] + e[2] * e[2], e[4] * e[4] + e[5] * e[5] + e[6] * e[6], e[8] * e[8] + e[9] * e[9] + e[10] * e[10]));
-    const dc = Math.hypot(x - cp.x, y - cp.y, z - cp.z), d = dc - bs.radius * sc, m = o.layers.mask; if (d > lim || (kk && o.userData.csmPx !== false && dc > 1 && 2 * bs.radius * sc / dc * kk < 0.7)) { if (m & 1) o.layers.mask = (m & ~1) | 128; } else if (m & 128) o.layers.mask = (m | 1) & ~128; }
+    const dc = Math.hypot(x - cp.x, y - cp.y, z - cp.z), d = dc - bs.radius * sc, m = o.layers.mask; if (d > lim || (kk && o.userData.csmPx !== false && dc > 1 && 2 * bs.radius * sc / dc * kk < CSM.px)) { if (m & 1) o.layers.mask = (m & ~1) | 128; } else if (m & 128) o.layers.mask = (m | 1) & ~128; }
   CSM.cam = { x: cp.x, y: cp.y, z: cp.z }; }
 /* V304 : mémoire · une fois envoyées à la carte graphique, les grandes géométries fixes (ville, terrains, routes, décors) ne gardent plus de copie en mémoire vive.
    Safari sur iPhone fermait la page (« un problème récurrent est survenu ») : plus de 450 Mo de géométries étaient gardés deux fois */
@@ -2898,12 +2899,12 @@ function loadHumans() {
  const m = o.material; if (m.map) m.map.encoding = THREE.LinearEncoding; } }));
     Object.values(HQ.hair).forEach(h => h.traverse(o => { if (o.isMesh && o.material.map) o.material.map.encoding = THREE.LinearEncoding; }));
     HQ.ready = true; return true;
-  }).then(ok => !ok || !HQ.clips ? ok : fetch("assets/anims_mixamo.json").then(r => r.ok ? r.json() : null).then(J => {
+  }).then(ok => { if (!ok || !HQ.clips) return ok; const mx = fetch("assets/anims_mixamo.json").then(r => r.ok ? r.json() : null).then(J => {
     // animations de salle, de plage et de rue (retargetées depuis Mixamo sur nos personnages)
     if (J) Object.entries(J).forEach(([name, cj]) => { const clip = THREE.AnimationClip.parse(cj); HQ.clips.m[name] = clip;
       const cf = clip.clone(); cf.tracks.forEach(t => { if (/pelvis\.position$/.test(t.name)) for (let i = 0; i < t.values.length; i++) t.values[i] *= 0.9318 / 0.9491; }); HQ.clips.f[name] = cf; });
     return true;
-  }).catch(() => true));
+  }).catch(() => true); return CGL.on ? ok : mx; }); /* V310.143 · CrazyGames : les animations de salle, plage et rue (0,9 Mo) arrivent pendant le jeu, sans retarder l'entrée */
   all.then(ok => { if (ok && HQ.ready && typeof hqLateSwap === "function") setTimeout(hqLateSwap, 0); });
   const timeout = new Promise(ok => setTimeout(() => ok(false), 30000));
   return Promise.race([all, timeout]).catch(() => false);
@@ -3352,7 +3353,7 @@ function loadModels() {
   return modelWorkers(L, keys, 4);
 }
 /* V310.133 · CrazyGames : modèles des zones loin du départ (Mont, parc, lieux de la campagne, faune sauvage, ferme), téléchargés une fois en jeu · ces zones se construisent ensuite */
-const CG_LATER = /^(w_\w+|croc|dino_sleep|ptero3|brachio3|bungalow3|lakehouse3|cabin3|temple3|greenhouse3|lighthouse3|diner3|lookout3|cowq|combine3|horseq|goat3|horse3|cow3|tree_pine3|tree_maple3|tree_trop3|c_tree_\w+)$/, CG_SND_LATER = /^(theme|siren|waves|gull|gymamb|door|weight|cheer|splash)$/, CGL = { on: PORTAL === "cg" && !CREATOR && !/[?&]cgall=1/.test(location.search), keys: [], hold: false, p: null, zones: ["mont", "parc", "lieux", "campagne"], w: [], tiles: [] };
+const CG_LATER = /^(w_\w+|croc|dino_sleep|ptero3|brachio3|stego3|trice3|trex3|gyro|barn3|tractor3|bungalow3|lakehouse3|cabin3|temple3|greenhouse3|lighthouse3|diner3|lookout3|cowq|combine3|horseq|goat3|horse3|cow3|tree_pine3|tree_maple3|tree_trop3|c_tree_\w+)$/, CG_SND_LATER = /^(theme|siren|waves|gull|gymamb|door|weight|cheer|splash)$/, CGL = { on: PORTAL === "cg" && !CREATOR && !/[?&]cgall=1/.test(location.search), keys: [], hold: false, p: null, zones: ["mont", "parc", "lieux", "campagne"], w: [], tiles: [] };
 function cgAfter(f) { if (CGL.on && !CGL.p) CGL.w.push(f); else f(); }
 function cgLater() { if (!CGL.on || CGL.p || G.mode !== "play") return; CGL.t0 = performance.now(); try { stat("cg-suite-debut"); } catch (e) {} CGL.p = 1; CGL.w.splice(0).forEach(f => { try { f(); } catch (e) {} });
   try { Object.entries(SND_FILES).filter(([k]) => CG_SND_LATER.test(k)).forEach(([k, u]) => fetch(u).then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b) { SNDRAW[k] = b; if (SND.ctx) decodeSnd(k); } }).catch(() => {})); } catch (e) {}
@@ -10601,7 +10602,7 @@ function goalProgress() {
   else cur = P.statut - (g.base || 0);
   const k = clamp(cur / t.v, 0, 1);
   let text;
-  if (g.type === "cash") text = `$${fmt(Math.max(0, cur))} / ${t.l}`;
+  if (g.type === "cash") text = `+$${fmt(Math.max(0, cur))} / ${t.l}`; /* V310.145 (BUSINESS 18h56 : « $0 / +$5,000 » alors que le compte affiche $1,900) : c'est l'argent GAGNÉ depuis l'objectif, le + le dit */
   else if (g.type === "muscle") text = `+${Math.max(0, cur).toFixed(1).replace(".", ",")} / ${t.l}`;
   else if (g.type === "boite") text = `${t.l} · ${Math.round(k * 100)} %`;
   else text = `${t.l} · ${Math.round(k * 100)} %`;
@@ -10697,7 +10698,7 @@ function updateHud(dt) {
   } else box.classList.add("hidden");
   // sous-titre
   let sub;
-  if (M && M.type === "livraison" && M.r3 && (P.day || 1) === 1) sub = ""; /* V310.33 · tâche 2 : le bandeau, la flèche et MONTER le disent déjà */
+  if (M && M.type === "livraison" && ((M.r3 && (P.day || 1) === 1) || R3A.on)) sub = ""; /* V310.145 (BUSINESS 18h56) : pendant le bandeau de la 1re livraison, une seule consigne en bas (le rappel) */ /* V310.33 · tâche 2 : le bandeau, la flèche et MONTER le disent déjà */
   else if (M && M.type === "livraison") sub = `Suis le <b style="color:${COL.business}">point violet</b> sur la carte.`;
   else if (M && M.type === "mamie") sub = `Rattrape le voleur en <b style="color:${COL.env}">vert</b> et reste collé à lui.`;
   else if (M && M.type === "voisin") sub = M.carry ? `Porte le carton jusqu'à la porte (point <b>blanc</b>).` : `Va chercher un carton au point <b>blanc</b>.`;

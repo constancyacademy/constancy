@@ -1,0 +1,1 @@
+# V310.145 (BUSINESS 18h56, aperçu CrazyGames V310.143) : 1. objectif cash affiché « +$0 / +$5,000 » (argent gagné depuis l'objectif, pas le compte) · 2. pendant le bandeau de la 1re livraison (R3A.on), plus de « Follow the purple dot on the map » en bas, une seule consigne · appliqué à la main dans index.html

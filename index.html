@@ -10601,7 +10601,7 @@ function goalProgress() {
   else cur = P.statut - (g.base || 0);
   const k = clamp(cur / t.v, 0, 1);
   let text;
-  if (g.type === "cash") text = `$${fmt(Math.max(0, cur))} / ${t.l}`;
+  if (g.type === "cash") text = `+$${fmt(Math.max(0, cur))} / ${t.l}`; /* V310.145 (BUSINESS 18h56 : « $0 / +$5,000 » alors que le compte affiche $1,900) : c'est l'argent GAGNÉ depuis l'objectif, le + le dit */
   else if (g.type === "muscle") text = `+${Math.max(0, cur).toFixed(1).replace(".", ",")} / ${t.l}`;
   else if (g.type === "boite") text = `${t.l} · ${Math.round(k * 100)} %`;
   else text = `${t.l} · ${Math.round(k * 100)} %`;
@@ -10697,7 +10697,7 @@ function updateHud(dt) {
   } else box.classList.add("hidden");
   // sous-titre
   let sub;
-  if (M && M.type === "livraison" && M.r3 && (P.day || 1) === 1) sub = ""; /* V310.33 · tâche 2 : le bandeau, la flèche et MONTER le disent déjà */
+  if (M && M.type === "livraison" && ((M.r3 && (P.day || 1) === 1) || R3A.on)) sub = ""; /* V310.145 (BUSINESS 18h56) : pendant le bandeau de la 1re livraison, une seule consigne en bas (le rappel) */ /* V310.33 · tâche 2 : le bandeau, la flèche et MONTER le disent déjà */
   else if (M && M.type === "livraison") sub = `Suis le <b style="color:${COL.business}">point violet</b> sur la carte.`;
   else if (M && M.type === "mamie") sub = `Rattrape le voleur en <b style="color:${COL.env}">vert</b> et reste collé à lui.`;
   else if (M && M.type === "voisin") sub = M.carry ? `Porte le carton jusqu'à la porte (point <b>blanc</b>).` : `Va chercher un carton au point <b>blanc</b>.`;

@@ -39,3 +39,10 @@ EN4 = {"Remise du Jour 1 :": "Day 1 discount:"}
 X4 = {"es": {"Day 1 discount:": "Descuento del Día 1:"}, "pt": {"Day 1 discount:": "Desconto do Dia 1:"}, "de": {"Day 1 discount:": "Rabatt an Tag 1:"}}
 print("en", upd("assets/i18n/en.json", EN4))
 for L, D in X4.items(): print(L, upd("assets/i18n/%s.json" % L, D))
+# V310.142 : rappel à pied pendant la 1re livraison
+EN5 = {"Touche « Monter » pour prendre ta voiture.": "Tap “Get in” to take your car.", "Appuie sur F pour monter dans ta voiture.": "Press F to get in your car."}
+X5 = {"es": {"Tap “Get in” to take your car.": "Toca «Subir» para tomar tu coche.", "Press F to get in your car.": "Pulsa F para subir a tu coche."},
+      "pt": {"Tap “Get in” to take your car.": "Toque em «Entrar» para pegar seu carro.", "Press F to get in your car.": "Aperte F para entrar no seu carro."},
+      "de": {"Tap “Get in” to take your car.": "Tippe auf „Einsteigen“, um dein Auto zu nehmen.", "Press F to get in your car.": "Drück F, um in dein Auto zu steigen."}}
+print("en", upd("assets/i18n/en.json", EN5))
+for L, D in X5.items(): print(L, upd("assets/i18n/%s.json" % L, D))

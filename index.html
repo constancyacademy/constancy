@@ -1332,7 +1332,7 @@ function beep(notes, type = "square", vol = 0.1) {
 }
 const sfx = {
   win: () => { beep([[523, .12], [659, .12], [784, .12], [1046, .25]], "square", 0.06); playBuf("cheer", 0.35); },
-  ping: () => playBuf("ping", 0.5) || beep([[880, .1], [1320, .15]], "triangle", .05),
+  ping: () => playBuf("ping", 0.32) /* V310.142 : nouveau son, une note douce (l'ancien montait comme un « boing », Thomas : « bruit de rebond ») */ || beep([[880, .1], [1320, .15]], "triangle", .05),
   rep: () => playBuf("weight", 0.6, 0.9 + Math.random() * 0.2),
   splash: () => playBuf("splash", 0.5),
   cash: () => beep([[1318, .08], [1760, .14]], "triangle", .05),
@@ -4175,7 +4175,7 @@ function updateR3Guide(dt) { const M = G.mission, on = !!(PORTAL && !CREATOR && 
   R3A.t -= dt; if (R3A.t <= 0) { R3A.t = 0.4; let tx = M.dx, tz = M.dz; try { const r = gpsRoute(); if (r && r.pts) { for (const q of r.pts) { if (Math.hypot(q[0] - o.x, q[1] - o.z) > 14) { tx = q[0]; tz = q[1]; break; } } } } catch (e) {} R3A.dir = Math.atan2(-(tx - o.x), -(tz - o.z)); }
   const y0 = (!G.onFoot && carMesh ? carMesh.position.y : (meMesh ? meMesh.position.y : 0)) || 0; g.visible = !G.onFoot && dd > 18; const ch = G.onFoot ? 0 : (G.car.h || 0); g.position.set(o.x + Math.sin(ch) * 2.5, y0 + 3.0 + Math.sin(performance.now() / 260) * 0.2, o.z + Math.cos(ch) * 2.5); g.scale.setScalar(1.05); /* au-dessus de la voiture, un peu devant */ if (R3A.dir != null) { let a = R3A.dir - g.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); g.rotation.y += a * Math.min(1, dt * 6); }
   const still = G.onFoot ? (G.me.speed || 0) < 0.5 : Math.abs(G.car.v || 0) < 0.8; const nw = performance.now(); if (!still || !R3A.i0) R3A.i0 = nw; R3A.idle = (nw - R3A.i0) / 1000; /* temps réel */
-  if (R3A.idle > 15 && R3A.n < 3) { R3A.n++; R3A.i0 = nw; try { stat("r3-rappel-15s-" + R3A.n); } catch (e) {} help(TOUCH_DEV() ? "Glisse le pouce vers le haut pour rouler. Suis la flèche violette." : "Reste appuyé sur ↑ ou W pour rouler. Suis la flèche violette.", 6); /* V310.139 : plus de son (Thomas : « ce bruit de rebond toutes les 10 secondes, insupportable ») */ } }
+  if (R3A.idle > 15 && R3A.n < 3) { R3A.n++; R3A.i0 = nw; try { stat("r3-rappel-15s-" + R3A.n); } catch (e) {} help(G.onFoot ? (TOUCH_DEV() ? "Touche « Monter » pour prendre ta voiture." : "Appuie sur F pour monter dans ta voiture.") : TOUCH_DEV() ? "Glisse le pouce vers le haut pour rouler. Suis la flèche violette." : "Reste appuyé sur ↑ ou W pour rouler. Suis la flèche violette.", 6); /* V310.142 : à pied, le rappel dit de monter (BUSINESS 16h50) */ /* V310.139 : plus de son (Thomas : « ce bruit de rebond toutes les 10 secondes, insupportable ») */ } }
 function r3Pulse(on) { try { $("exitBtn").classList.toggle("r3p", !!on); } catch (e) {} }
 function r3Car() { r3Pulse(false); G.cgHold = 0; stat("voiture-montee"); if (G.saveT && !G.volantS) { G.volantS = 1; const s = (performance.now() - G.saveT) / 1000; stat("volant-apres-sauvegarde-" + (s < 10 ? "10s" : s < 20 ? "20s" : s < 30 ? "30s" : "plus")); } setTimeout(() => { if (G.mode === "play" && !G.onFoot && P && P.proloM1 === -1) prologueRadio(); }, 2500); /* V310.34 : le prologue n'est plus à la radio pendant la 1re course, il passe en cinématique après la 1re mission */
   if (G.r3Goal) { help(`<b>${G.r3Goal[1]}.</b> Suis le trait du GPS. Pas de chrono.`, 7); return; }
@@ -14716,7 +14716,7 @@ function loop(now) {
 }
 
 /* ============ Commandes ============ */
-const joyEl = $("joy"), joyKnob = joyEl.querySelector("i"); let joyId = null, joyO = null; try { if (matchMedia("(pointer:fine)").matches) $("joyHint").querySelector("span").textContent = "Clique et glisse"; } catch (e) {}
+const joyEl = $("joy"), joyKnob = joyEl.querySelector("i"); let joyId = null, joyO = null; try { if (matchMedia("(pointer:fine)").matches && !(navigator.maxTouchPoints > 0)) { document.body.classList.add("nojoy"); const st = document.createElement("style"); st.textContent = "body.nojoy #joy,body.nojoy #joyHint{display:none!important}"; document.head.appendChild(st); addEventListener("touchstart", () => document.body.classList.remove("nojoy"), { once: true, passive: true }); } } catch (e) {} /* V310.142 : pas de rond « Click and drag » sur un ordinateur sans écran tactile */ try { if (matchMedia("(pointer:fine)").matches) $("joyHint").querySelector("span").textContent = "Clique et glisse"; } catch (e) {}
 cv.addEventListener("pointerdown", e => {
   audioInit(); if (G.mode === "play" && G.onFoot) { const t = performance.now(); if (t - (G.lastTap || 0) < 330) { jump(); G.lastTap = 0; } else G.lastTap = t; }
   if (G.mode !== "play" || joyId !== null) return;

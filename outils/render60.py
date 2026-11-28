@@ -41,6 +41,7 @@ def wrap(d,txt,font,maxw):
             if m<=maxw and (best is None or m+pen<best[0]): best=(m+pen,[a,b])
         if best: lines=best[1]
     return lines
+_CY=[None]  # 28/11 : « text_cy_at » [[début, cy], …] place un texte précis plus bas (sujet en haut du cadre)
 def text_png(txt,path,sub=None,emoji=None):
     col=(255,255,255,255)
     if txt.startswith('§'): txt=txt[1:]; col=(255,63,164,255)  # texte rose (« +1 500 $. »)
@@ -52,7 +53,7 @@ def text_png(txt,path,sub=None,emoji=None):
         if len(lines)<=2: break
     fs=ImageFont.truetype(FG6,spec.get('sub_fsz',52)) if sub else None
     total=lh*len(lines)+((spec.get('sub_fsz',52)+18) if sub else 0)
-    y0=int(H*spec.get('text_cy',0.205))-total//2
+    y0=int(H*(_CY[0] if _CY[0] is not None else spec.get('text_cy',0.205)))-total//2
     items=[]
     for i,l in enumerate(lines):
         tw=d.textlength(l,font=font); ew=0
@@ -105,11 +106,12 @@ def build(texts,out,ver='q'):
         inputs+=['-framerate','60','-i',spec['overlay_seq']+'/f%04d.png']
         fc.append(f'[{last}][{k}:v]overlay=0:0:shortest=0[cs]'); last='cs'; k+=1
     for j,t in enumerate(texts):
-        p=f'{work}/{os.path.basename(out)}_t{j}.png'; text_png(t[2],p,t[3] if len(t)>3 else None,t[4] if len(t)>4 else None); inputs+=['-i',p]
+        p=f'{work}/{os.path.basename(out)}_t{j}.png'; _CY[0]=next((c for (a,c) in spec.get('text_cy_at',[]) if abs(a-t[0])<1e-3),None); text_png(t[2],p,t[3] if len(t)>3 else None,t[4] if len(t)>4 else None); inputs+=['-i',p]
         fc.append(f"[{last}][{k}:v]overlay=0:0:enable='between(t,{t[0]},{t[1]})'[o{j}]"); last=f'o{j}'; k+=1
     if spec.get('bouton'):
         import ui_clic60 as ui_clic
         if spec.get('lien_bio_jeu'): ui_clic.CARD['jeu']=ui_clic.CARD['q']  # section 0 du plan du 27/11 : plus de « Commente JEU »
+        if spec.get('yt_card'): ui_clic.CARD['yt']=[tuple(x) for x in spec['yt_card']]  # 28/11 : _yt « Lien dans la description. » (pas de bio cliquable sur YouTube)
         ud=f'{work}/ui_{ver}'; import shutil; shutil.rmtree(ud,ignore_errors=True)
         ui_clic.make(ud,total,ver,cy=int(H*spec.get('btn_cy',0.735)),card_len=spec.get('card_len',2.0),card_cy=int(H*spec.get('card_cy',0.50)),card_tail=spec.get('card_tail',0.0),btn_t0=spec.get('btn_t0',0.0))
         inputs+=['-framerate','60','-i',ud+'/f%04d.png']

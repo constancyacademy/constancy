@@ -46,3 +46,8 @@ X5 = {"es": {"Tap “Get in” to take your car.": "Toca «Subir» para tomar tu
       "de": {"Tap “Get in” to take your car.": "Tippe auf „Einsteigen“, um dein Auto zu nehmen.", "Press F to get in your car.": "Drück F, um in dein Auto zu steigen."}}
 print("en", upd("assets/i18n/en.json", EN5))
 for L, D in X5.items(): print(L, upd("assets/i18n/%s.json" % L, D))
+# V310.143 : mot sur le corps après la 1re livraison
+EN6 = {"T'inquiète, ton corps va changer si tu restes constant.": "Don't worry, your body will change as you stay consistent."}
+X6 = {"es": {"Don't worry, your body will change as you stay consistent.": "Tranquilo, tu cuerpo cambiará si eres constante."}, "pt": {"Don't worry, your body will change as you stay consistent.": "Relaxa, seu corpo vai mudar se você for constante."}, "de": {"Don't worry, your body will change as you stay consistent.": "Keine Sorge, dein Körper verändert sich, wenn du dranbleibst."}}
+print("en", upd("assets/i18n/en.json", EN6))
+for L, D in X6.items(): print(L, upd("assets/i18n/%s.json" % L, D))

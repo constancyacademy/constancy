@@ -1,0 +1,1 @@
+# V310.146 (Thomas 18h59 : fluidité CrazyGames, mesurée sur son iMac M3 : 1 100-1 270 appels de dessin, 33 à 57 i/s selon la charge, rendu 13-17 ms par image côté processeur) : cullSmall coupe les petits objets lointains plus tôt quand la portée de vue baisse (seuil 0,7 px → jusqu'à 10,6 px à l'écran à viewK 0,55) · mesuré : 1 109 → 985 appels · appliqué à la main

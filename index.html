@@ -2819,7 +2819,7 @@ function animHuman(h, speed, dt) {
   }
 }
 // GLOW-UP : un seul chemin pour tout le monde. La régularité (niveau) transforme le corps et le style.
-function glowK() { if (P && P.glowOverride != null) return P.glowOverride; if (!P) return 0; const l = playerLevel().lvl, se = P.sessions || 0; return clamp((l - 1) / 11 + Math.min(se, 1) * 0.12 + se * 0.02, 0, 1); }
+function glowK() { if (P && P.glowOverride != null) return P.glowOverride; if (!P) return 0; /* V310.139 : temps de jeu (60 %) + jours (40 %), 12 silhouettes, ~5 jours de 25-30 min · avant : le niveau, qui montait en quelques livraisons */ const mins = (P.playS || 0) / 60, days = Math.max(0, (P.day || 1) - 1); const t = Math.min(mins / 140, 1) * 0.6 + Math.min(days / 5, 1) * 0.4; return Math.round(clamp(t, 0, 1) * 11) / 11; }
 function santeVal() { if (!P) return 30; return clamp(28 + (P.sessions || 0) * 6 + (P.runKm || 0) * 2 + glowK() * 20 - (P.lazyDays || 0) * 4 + (P.santeBonus || 0), 5, 100); }
 function glowStage(k = glowK()) { return k < 0.3 ? 0 : k < 0.7 ? 1 : 2; }
 const SHABBY = { homme: { shirt: 0x9a907c, pants: 0x55555d, shoes: 0x6d6a66, print: 0x9a907c }, femme: { shirt: 0x9a8f86, pants: 0x55555d, shoes: 0x6d6a66, print: 0x9a8f86 } };
@@ -2828,7 +2828,7 @@ function applyGlowOutfit(h, gk) {
   const lk = P.look || { gender: "homme", outfit: 0 }, of = lookOf(lk), st = glowStage(gk);
   const c = st === 0 && lk.top == null ? SHABBY[lk.gender] || SHABBY.homme : of;
   const fat = clamp(1 - gk / 0.65, 0, 1);
-  if (u.fatParts) { u.fatParts.forEach(m => { m.visible = fat > 0.02; m.scale.copy(m.userData.s0).multiplyScalar(0.55 + 0.45 * fat); }); u.fatMat.color.setHex(c.shirt).multiplyScalar(0.8); }
+  if (u.fatParts) { u.fatParts.forEach((m, i) => { m.visible = fat > 0.02; m.scale.copy(m.userData.s0).multiplyScalar(0.55 + (i ? 0.8 : 1.15) * fat); }); /* V310.139 : vrai ventre au départ */ u.fatMat.color.setHex(c.shirt).multiplyScalar(0.8); }
   u.model.traverse(m => { const U = m.isMesh && m.material && m.material.userData && m.material.userData.u; if (!U) return; if (m.userData.nm === undefined) m.userData.nm = m.material.normalMap; const nm = st === 0 ? null : m.userData.nm; if (m.material.normalMap !== nm) { m.material.normalMap = nm; m.material.needsUpdate = true; } U.cShirt.value = lin(c.shirt); U.cPants.value = lin(c.pants); U.cShoes.value = lin(c.shoes || 0xeeeeee); U.cPrint.value = lin(c.print || c.shirt); });
   if (u.glowSt != null && st > u.glowSt && G.started) { sfx.win(); help(st === 1 ? "<b>Glow-up !</b> Ta <b>Constancy</b> se voit : tu t'affines, ton style change. Continue." : "<b>Glow-up final !</b> Regarde d'où tu viens. Rien de tout ça sans la <b>constance</b>.", 7); }
   u.glowSt = st;
@@ -2838,10 +2838,10 @@ function applyMuscle(h) {
   const m = MUSCLES[P.muscle], k = clamp((P.cm - m.base) / (m.base * 0.25), 0, 1), u = h.userData;
   if (u.q) { // perso réaliste : au départ en surpoids, il s'affine et se muscle avec la régularité (quel que soit l'objectif)
     const gk = u.thomas ? 1 : glowK(), fat = 1 - gk, tone = gk * 0.55, kk = Math.max(k, gk * 0.75);
-    const arm = (P.muscle === "bras" ? 0.8 + kk * 0.45 : 0.86 + tone * 0.12) + fat * 0.16, chest = (P.muscle === "pecs" ? 0.9 + kk * 0.25 : 0.93 + tone * 0.1);
-    const leg = (P.muscle === "jambes" ? 0.92 + kk * 0.28 : 0.92 + tone * 0.08) + fat * 0.06, hip = (P.muscle === "fessiers" ? 0.95 + kk * 0.25 : 0.95) + fat * 0.32;
-    u.aL.scale.setScalar(arm); u.aR.scale.setScalar(arm); u.torso.scale.set(chest + fat * 0.34, 1, chest + fat * 0.4); u.lL.scale.setScalar(leg); u.lR.scale.setScalar(leg); u.hips.scale.setScalar(hip);
-    if (u.belly) u.belly.scale.set(1 + fat * 0.2, 1, 1 + fat * 0.3); /* V310.12 : ventre du départ plus doux (l'os du bas du dos gonflé seul faisait une « bouée » blanche autour de la taille), le reste de la silhouette en surpoids est porté par le torse et les hanches */
+    const arm = (P.muscle === "bras" ? 0.8 + kk * 0.45 : 0.86 + tone * 0.12) + fat * 0.04, chest = (P.muscle === "pecs" ? 0.9 + kk * 0.25 : 0.93 + tone * 0.1);
+    const leg = (P.muscle === "jambes" ? 0.92 + kk * 0.28 : 0.92 + tone * 0.08) + fat * 0.23, hip = (P.muscle === "fessiers" ? 0.95 + kk * 0.25 : 0.95) + fat * 0.5;
+    u.aL.scale.setScalar(arm); u.aR.scale.setScalar(arm); u.torso.scale.set(chest + fat * 0.37, 1, chest + fat * 0.67); u.lL.scale.setScalar(leg); u.lR.scale.setScalar(leg); u.hips.scale.setScalar(hip);
+    if (u.belly) u.belly.scale.set(1 + fat * 0.5, 1, 1 + fat * 0.8); /* V310.12 : ventre du départ plus doux (l'os du bas du dos gonflé seul faisait une « bouée » blanche autour de la taille), le reste de la silhouette en surpoids est porté par le torse et les hanches */
     applyGlowOutfit(h, gk);
     return;
   }
@@ -4165,7 +4165,7 @@ function updateR3Guide(dt) { const M = G.mission, on = !!(PORTAL && !CREATOR && 
   R3A.t -= dt; if (R3A.t <= 0) { R3A.t = 0.4; let tx = M.dx, tz = M.dz; try { const r = gpsRoute(); if (r && r.pts) { for (const q of r.pts) { if (Math.hypot(q[0] - o.x, q[1] - o.z) > 14) { tx = q[0]; tz = q[1]; break; } } } } catch (e) {} R3A.dir = Math.atan2(-(tx - o.x), -(tz - o.z)); }
   const y0 = (!G.onFoot && carMesh ? carMesh.position.y : (meMesh ? meMesh.position.y : 0)) || 0; g.visible = !G.onFoot && dd > 18; const ch = G.onFoot ? 0 : (G.car.h || 0); g.position.set(o.x + Math.sin(ch) * 2.5, y0 + 3.0 + Math.sin(performance.now() / 260) * 0.2, o.z + Math.cos(ch) * 2.5); g.scale.setScalar(1.05); /* au-dessus de la voiture, un peu devant */ if (R3A.dir != null) { let a = R3A.dir - g.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); g.rotation.y += a * Math.min(1, dt * 6); }
   const still = G.onFoot ? (G.me.speed || 0) < 0.5 : Math.abs(G.car.v || 0) < 0.8; const nw = performance.now(); if (!still || !R3A.i0) R3A.i0 = nw; R3A.idle = (nw - R3A.i0) / 1000; /* temps réel */
-  if (R3A.idle > 15 && R3A.n < 3) { R3A.n++; R3A.i0 = nw; try { stat("r3-rappel-15s-" + R3A.n); } catch (e) {} help(TOUCH_DEV() ? "Glisse le pouce vers le haut pour rouler. Suis la flèche violette." : "Reste appuyé sur ↑ ou W pour rouler. Suis la flèche violette.", 6); try { sfx.ping(); } catch (e) {} } }
+  if (R3A.idle > 15 && R3A.n < 3) { R3A.n++; R3A.i0 = nw; try { stat("r3-rappel-15s-" + R3A.n); } catch (e) {} help(TOUCH_DEV() ? "Glisse le pouce vers le haut pour rouler. Suis la flèche violette." : "Reste appuyé sur ↑ ou W pour rouler. Suis la flèche violette.", 6); /* V310.139 : plus de son (Thomas : « ce bruit de rebond toutes les 10 secondes, insupportable ») */ } }
 function r3Pulse(on) { try { $("exitBtn").classList.toggle("r3p", !!on); } catch (e) {} }
 function r3Car() { r3Pulse(false); G.cgHold = 0; stat("voiture-montee"); if (G.saveT && !G.volantS) { G.volantS = 1; const s = (performance.now() - G.saveT) / 1000; stat("volant-apres-sauvegarde-" + (s < 10 ? "10s" : s < 20 ? "20s" : s < 30 ? "30s" : "plus")); } setTimeout(() => { if (G.mode === "play" && !G.onFoot && P && P.proloM1 === -1) prologueRadio(); }, 2500); /* V310.34 : le prologue n'est plus à la radio pendant la 1re course, il passe en cinématique après la 1re mission */
   if (G.r3Goal) { help(`<b>${G.r3Goal[1]}.</b> Suis le trait du GPS. Pas de chrono.`, 7); return; }
@@ -10171,9 +10171,9 @@ function bumpPeds(me, speed, dt) {
 const BREATH = { t: 0, ph: 0 };
 function updateBreath(dt) {
   const c = SND.ctx, me = G.me; if (!c || !SND.on || !G.onFoot || G.mode !== "play" || G.inside || G.swimming || !me) { BREATH.t = 0; return; }
-  const sp = me.speed || 0; if (sp < 7) { BREATH.t = Math.min(BREATH.t, 0.3); return; }
-  const tired = 1 - clamp((G.energy == null ? 100 : G.energy) / 100, 0, 1), period = (G.sprint ? 0.42 : 0.62) - tired * 0.12; BREATH.t -= dt; if (BREATH.t > 0) return; BREATH.t = period; BREATH.ph ^= 1;
-  const t = c.currentTime, inh = BREATH.ph === 1, d = period * (inh ? 0.75 : 0.9), src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), vol = (G.sprint ? 0.05 : 0.032) * (1 + tired * 0.9);
+  const sp = me.speed || 0, en = G.energy == null ? 100 : G.energy; if (en < 12) BREATH.pant = 7; else if (BREATH.pant > 0 && en > 45) BREATH.pant = 0; if (BREATH.pant > 0) BREATH.pant -= dt; const pant = BREATH.pant > 0; /* V310.139 (Thomas 16h01) : plus d'énergie → il souffle fort, même arrêté */ if (sp < 7 && !pant) { BREATH.t = Math.min(BREATH.t, 0.3); return; }
+  const tired = pant ? 1 : 1 - clamp(en / 100, 0, 1), period = pant ? 0.36 : (G.sprint ? 0.42 : 0.62) - tired * 0.12; BREATH.t -= dt; if (BREATH.t > 0) return; BREATH.t = period; BREATH.ph ^= 1;
+  const t = c.currentTime, inh = BREATH.ph === 1, d = period * (inh ? 0.75 : 0.9), src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), vol = pant ? 0.075 : (G.sprint ? 0.05 : 0.032) * (1 + tired * 0.9);
   src.buffer = noiseBuf(d, x => inh ? Math.sin(Math.PI * Math.pow(x, 0.7)) : Math.sin(Math.PI * Math.pow(x, 1.4))); f.type = "bandpass"; f.frequency.setValueAtTime(inh ? 1500 : 1100, t); f.frequency.linearRampToValueAtTime(inh ? 2300 : 750, t + d); f.Q.value = 0.9; g.gain.value = vol; src.connect(f); f.connect(g); g.connect(c.destination); src.start(t);
 }
 function bubbleSprite() { const c = document.createElement("canvas"); c.width = 640; c.height = 240; const t = new THREE.CanvasTexture(c); const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false })); sp.scale.set(3.4, 1.275, 1); sp.userData.c = c; sp.userData.t = t; sp.visible = false; scene.add(sp); return sp; }
@@ -10479,8 +10479,9 @@ function updateWorldLife(dt) {
   }
   // personne ne se fait renverser : les passants arrêtent la voiture
   const blockBy = (x, z) => {
-    if (G.onFoot || !carMesh) return; const dx = G.car.x - x, dz = G.car.z - z, d = Math.hypot(dx, dz);
-    if (d < 2.6) { const n = d || 1, fx = Math.sin(G.car.h), fz = Math.cos(G.car.h), toward = (-(dx / n) * fx - (dz / n) * fz) * Math.sign(G.car.v || 1); G.car.x += dx / n * (2.6 - d) * 0.5; G.car.z += dz / n * (2.6 - d) * 0.5; if (toward > 0.35) { if (Math.abs(G.car.v) > 3 && !G.heyT) { G.heyT = 2; help("<b>Passant :</b> « Hé ! Doucement ! »", 2); } G.car.v = 0; } }
+    if (G.onFoot || !carMesh) return; const rx = x - G.car.x, rz = z - G.car.z; if (Math.abs(rx) > 4 || Math.abs(rz) > 4) return; /* V310.139 : la carrosserie seulement, plus de mur invisible */
+    const fx = Math.sin(G.car.h), fz = Math.cos(G.car.h), lonA = rx * fx + rz * fz, lat = rx * fz - rz * fx; if (Math.abs(lat) > 1.25 || Math.abs(lonA) > 2.6) return; const lon = lonA * Math.sign(G.car.v || 1);
+    const pl = (1.25 - Math.abs(lat)) * 0.5 * Math.sign(lat || 1); G.car.x -= fz * pl; G.car.z += fx * pl; if (lon > 0.6) { if (Math.abs(G.car.v) > 3 && !G.heyT) { G.heyT = 2; help("<b>Passant :</b> « Hé ! Doucement ! »", 2); } G.car.v = 0; }
   };
   if (G.heyT) G.heyT = Math.max(0, G.heyT - dt);
   peds.forEach(p => { if (p.mesh.visible) blockBy(p.mesh.position.x, p.mesh.position.z); });
@@ -10597,7 +10598,7 @@ function checkGoal() {
 // V306.7 · un cadeau (sauvegarde, confirmation, bonus des commentaires, parrainage) va dans le cash mais ne compte JAMAIS dans l'objectif : seul l'effort fait avancer la barre
 /* V310.21 · tâche 5 de l'expert jeu (Thomas, 22/11 16h18) : LA COUPÉ NÉON, PREMIÈRE VRAIE VOITURE · 12 000 $ (seul prix qui change), objectif permanent en haut tant qu'elle n'est pas à lui au Jour 1, « Prime du Jour 1 · ×3. » sur ce qu'il gagne en jouant, bouton « Prendre ma coupé néon » dès que l'argent est là */
 function coupeGoalOn() { return !!P && (P.day || 1) === 1 && !!P.r3 && !(P.cars || []).includes("coupe") && !CREATOR && G.mode === "play"; }
-function coupeBuy() { const c = CARS.find(x => x.id === "coupe"); if (!c || !P || P.cars.includes("coupe") || P.cash < c.price) return; P.cash -= c.price; G.shownCash = P.cash; P.cars.push("coupe"); P.statut += c.statut; P.car = "coupe";
+function coupeBuy() { const c = CARS.find(x => x.id === "coupe"); if (!c || !P || P.cars.includes("coupe")) return; const rem = coupeGoalOn() ? Math.min(1500, Math.max(0, c.price - P.cash)) : 0; if (P.cash + rem < c.price) return; /* V310.139 : remise du Jour 1 (1 500 $ au plus) */ if (rem > 0) { stat("coupe-remise"); setTimeout(() => help(`<b>Remise du Jour 1 :</b> −${fmtSp(rem)}\u202f$`, 4), 600); } P.cash -= c.price - rem; G.shownCash = P.cash; P.cars.push("coupe"); P.statut += c.statut; P.car = "coupe";
   if (G.onFoot && G.parked) { const o = G.me; G.parked.x = o.x + Math.cos(o.h) * 3.2; G.parked.z = o.z - Math.sin(o.h) * 3.2; G.parked.h = o.h; } setCar("coupe"); saveNow(); try { storyCheck(); } catch (e) {} try { sfx.win(); } catch (e) {} try { navigator.vibrate && navigator.vibrate([20, 60, 40]); } catch (e) {}
   const s0 = G.saveT ? (performance.now() - G.saveT) / 60000 : 99; stat("coupe-achetee"); stat("coupe-achetee-" + (s0 < 3 ? "3min" : s0 < 4 ? "4min" : s0 < 5 ? "5min" : s0 < 6 ? "6min" : "plus") + "-" + (P.objective || "cash")); $("coupeBtn").classList.add("hidden");
   try { coupeScene(); } catch (e) { notify("gold", "<b>Ta première vraie voiture.</b>", 6); } }
@@ -10655,8 +10656,8 @@ function updateHud(dt) {
   { const hold = !!(G.cgHold && performance.now() < G.cgHold); if (hold !== !!G.cgHid) { G.cgHid = hold; $("mainGoal").style.visibility = hold ? "hidden" : ""; if (!hold && cg) stat("coupe-bandeau-" + (G.onFoot ? "6s" : "monte")); } } /* V310.33 · tâche 2 : le bandeau de la coupé arrive quand le joueur est monté, ou à 6 s */
   if (cg !== !!G.cgOn) { G.cgOn = cg; const k = document.querySelector("#mainGoal .k"); if (k) k.textContent = cg ? "Coupé néon" : "Objectif principal"; $("mainGoal").classList.toggle("cpg", cg); if (cg && !P.cpSeen) { P.cpSeen = 1; stat("coupe-objectif-vu"); } }
   if (cg) { const c = Math.min(P.cash, cpr); $("mainT").textContent = `${fmtSp(Math.floor(c))}\u202f$ sur 12\u202f000\u202f$.`; $("mainBar").style.width = clamp(c / cpr * 100, 2, 100) + "%";
-    const miss = cpr - P.cash; if (miss > 0 && miss < 1000 && !G.cp900) { G.cp900 = 1; help(`<b>Coupé néon : Il te manque ${fmtSp(Math.ceil(miss / 100) * 100)}\u202f$.</b>`, 4); stat("coupe-manque-900"); }
-    const can = P.cash >= cpr; $("coupeBtn").classList.toggle("hidden", !can); if (can && !G.cpCan) { G.cpCan = 1; try { sfx.ping(); } catch (e) {} } }
+    const miss = cpr - 1500 - P.cash; if (miss > 0 && miss < 1000 && !G.cp900) { G.cp900 = 1; help(`<b>Coupé néon : Il te manque ${fmtSp(Math.ceil(miss / 100) * 100)}\u202f$.</b>`, 4); stat("coupe-manque-900"); }
+    const can = P.cash >= cpr - 1500; /* V310.139 : remise du Jour 1 */ $("coupeBtn").classList.toggle("hidden", !can); if (can && !G.cpCan) { G.cpCan = 1; try { sfx.ping(); } catch (e) {} } }
   else { if (G.cpBtn !== false) { G.cpBtn = false; $("coupeBtn").classList.add("hidden"); } $("mainT").textContent = gp.text; $("mainBar").style.width = clamp(gp.k * 100, 2, 100) + "%"; }
   if (cg) G.cpBtn = true;
   if (G.helpTimer > 0) { G.helpTimer -= dt; if (G.helpTimer <= 0) $("help").classList.remove("on"); }
@@ -13699,6 +13700,7 @@ function welcomeBack() {
 setTimeout(kitFlush, 4000); window.addEventListener("online", kitFlush);
 function startPlayHome() { G.homeStart = true; try { dreamPaid(); } catch (e) {} startPlay(); setTimeout(refreshReferrals, 8000); }
 function startPlay() {
+  /* V310.139 · départ de nuit à chaque ouverture, partout */ try { if (!G.nightGo && P && !P.dream && !(typeof DREAM !== "undefined" && DREAM.on)) { G.nightGo = 1; const h = hourNow(); if (h > 6 && h < 20.5) { creatorSetHour(21); G.dawn = 0; stat("depart-nuit"); } } } catch (e) { console.warn("nuit", e); }
   try { if (DEFER.on && !DEFER.done && !(P && P.dream) && !DEFER.after) { clearTimeout(DEFER.idleT); runDeferred("all", 120); } } catch (e) {}
   if (!DEFER.on || DEFER.done) setTimeout(() => { try { buildAptExteriors(); } catch (e) {} }, 3000);
   // V306.7 : sauvegardes touchées par le bug des cadeaux (objectif cash validé ou avancé par les bonus avant toute vraie partie) · corrigé une seule fois

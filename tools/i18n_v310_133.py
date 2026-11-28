@@ -34,3 +34,8 @@ print("en", upd("assets/i18n/en.json", {"Un ami a fait sa #re livraison grâce �
 for L, v in {"es": "Un amigo hizo su primera entrega gracias a ti.", "pt": "Um amigo fez a primeira entrega graças a você.", "de": "Ein Freund hat dank dir seine erste Lieferung gemacht."}.items(): upd("assets/i18n/%s.json" % L, {"A friend made their first delivery thanks to you.": v})
 print("en", upd("assets/i18n/en.json", {"Cadeau de ta #re livraison :": "Gift for your first delivery:", "· badge Crew.": "· Crew badge."}))
 for L, (a, b) in {"es": ("Regalo de tu primera entrega:", "· insignia Crew."), "pt": ("Presente da sua primeira entrega:", "· selo Crew."), "de": ("Geschenk für deine erste Lieferung:", "· Crew-Abzeichen.")}.items(): upd("assets/i18n/%s.json" % L, {"Gift for your first delivery:": a, "· Crew badge.": b})
+# V310.139 : remise du Jour 1 (coupé néon)
+EN4 = {"Remise du Jour 1 :": "Day 1 discount:"}
+X4 = {"es": {"Day 1 discount:": "Descuento del Día 1:"}, "pt": {"Day 1 discount:": "Desconto do Dia 1:"}, "de": {"Day 1 discount:": "Rabatt an Tag 1:"}}
+print("en", upd("assets/i18n/en.json", EN4))
+for L, D in X4.items(): print(L, upd("assets/i18n/%s.json" % L, D))

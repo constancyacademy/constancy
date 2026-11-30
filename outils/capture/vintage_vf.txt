@@ -1,0 +1,1 @@
+curves=r='0/0.09 0.5/0.58 1/0.96':g='0/0.07 0.5/0.54 1/0.93':b='0/0.12 0.5/0.49 1/0.84',eq=saturation=0.76:contrast=0.95,colorbalance=rs=0.04:bs=-0.05:rh=0.03:bh=-0.02,rgbashift=rh=3:bh=-3,noise=alls=15:allf=t+u,vignette=angle=PI/5.5,gblur=sigma=0.55

@@ -32,6 +32,10 @@ S["S4m"]=(sm("5.0")+L(("px-7.5+0.8*T","py+2.0","%f-3.0+0.5*T"%ZS),("(sx+px)/2+1"
 S["S5h"]=(L(("%f-0.5-0.3*T"%MX,"1.6","%f-4.6+0.2*T"%MZ),("%f-0.5"%MX,"1.2","%f+0.15"%MZ),52),FIXM+MAMSET(mh=-math.pi/2,px=MX-1.35,pz=MZ+0.15,ph=math.pi/2).replace("Idle_Talking_Loop","Idle_Loop")+LAB+IKM+MKP(),0.2,108)
 S["S5k"]=(L(("%f+7.6-0.35*T"%MX,"2.3","%f-4.4+0.25*T"%MZ),("%f-0.6"%MX,"1.25","%f+0.15"%MZ),44),FIXM+MAMSET(mh=-math.pi/2,px=MX-1.35,pz=MZ+0.15,ph=math.pi/2).replace("Idle_Talking_Loop","Idle_Loop")+LAB+IKM+MKP(F=0.28,D=0.40,S=0.6,L=0.15,HU=0.02),0.2,108)
 S["S6q"]=(S["S6p"][0],UNSC,0.0,200)
+BAGG="window.__SC.userData.bag.visible=false;const _bb=window.__BAG;_bb.visible=true;_bb.scale.setScalar(1);_bb.position.set(px+0.4,W7.GH(px+0.4,%f-1.55)+0.2,%f-1.55);_bb.rotation.set(0,0.35,0);"%(ZS,ZS)
+S["S2p"]=(sim("1.85",TB,GAP1,"0.6")+"window.__SC.userData.bag.visible=true;window.__BAG.visible=false;"+L(("px+1+0.5*T","py+4.0","%f-1.2"%ZS),("sx","sy+0.6","%f"%ZS),48),UNSC,0.0,96)
+S["S6r"]=(sm("7.0")+BAGG+L(("(sx+px)/2-10*Math.cos(-0.35+0.22*T)","7-0.6*T","%f+10*Math.sin(-0.35+0.22*T)"%ZS),("(sx+px)/2+1","0.4","%f"%ZS),52),UNSC,0.0,108)
+S["S7r"]=(sm("7.0")+BAGG+L(("px-6.5+0.2*T","py+1.2","%f-2.6"%ZS),("sx","sy+0.1","%f-0.3"%ZS),40),UNSC,0.0,108)
 S["S5b"]=(HB+L(("%f+0.65+0.25*T"%MX,"1.55","%f+4.0"%MZ),("%f+0.65"%MX,"1.15","%f+0.2"%MZ),52),FIXM+MAMSET(mh=math.pi/2,px=MX+1.35,pz=MZ+0.15,ph=-math.pi/2)+LAB,0.2,108)
 sh=[MKM("X",S["S1n"][0],n=1,o=0.2,fps=60)]
 for k in which:

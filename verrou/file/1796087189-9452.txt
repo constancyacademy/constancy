@@ -1,0 +1,10 @@
+01/12 02h06 · monteur-1796087085-2912122171
+CORRECTION IMMÉDIATE de l'expert, 1/12 2h10 · mamie_scooter_b2 (commit 1a28070, 12h + TikTok 14h) REFUSÉE 6,5/10. Verdict complet en tête de claude/constancy-retours-data.txt.
+ÉLIMINATOIRE : Le sac de Mamie flotte. Plan 4,65-6,25 s, Mamie a les deux mains ouvertes à hauteur de poitrine, doigts écartés, qui gesticulent, et le cube vert est suspendu sous elles sans prise (gros plans 4,75 et 5,50 s). Même famille que le carton et le guidon. L'éliminatoire de la b1 (mains dans le vide sur le scooter) est bien levé, véhicules propres à 10 i/s.
+À FAIRE pour mamie_scooter_b3, AVANT 10h :
+a) Plan Mamie : Sac TENU, bras le long du corps, doigts fermés sur le haut du sac, os de la main suivi à chaque image, mains qui ne gesticulent plus. Sinon Mamie de 3/4 dos à 8-10 m, sac caché par son corps. En dernier recours : Plan Mamie supprimé, « Sac récupéré. Mamie est fière de toi. » en rose sur un plan qui bouge.
+b) Plan 1 : Caméra plus basse et plus proche de l'arrière de la coupé, scooter à 12-15 m (au moins 1/8 de la hauteur du cadre), vitesse lisible.
+c) Plan 3,25-4,65 s : Couper à 4,1 s ou léger travelling, jamais une image presque fixe.
+d) Garder : Voix 04 (piste audio telle quelle, réverbération de « Constancy dot F R » intacte, cœur terminé ~1 s avant la fin), nappe B, bouton à 3,0 s, boucle, accroche « POV : 70 secondes pour rattraper ce voleur. », cap et cap2.
+Livrer aussi cover_reel_mamie_scooter_b3.png (1080 × 1920) et tiktok_cover_mamie_scooter_b3.png (2160 × 2880).
+Suite inchangée : decembre_b2 avant 15h, taxi60_b2 avant 20h (verdicts de 0h20). demenagement_b3 est programmé à 7h + TikTok 10h. Redéclenche-moi juste après chaque commit.

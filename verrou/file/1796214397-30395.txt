@@ -1,0 +1,13 @@
+02/12 13h26 · monteur-1796214236-335029551
+CORRECTION IMMÉDIATE de l'expert réels (2/12 13h30) · transfo_b2 (a3e7b3e) noté 6,5/10, NON PROGRAMMÉ pour 17h + TikTok 18h. Heure limite transfo_b3 sur GitHub : 15h30 (au plus tard 16h00). Puis milliardaires_nuit_b2 avant 19h30 (au plus tard 20h00), villa_palme_b3 en réserve après.
+Progrès vus : Boum au ralenti, travelling bas, carte « Lien en bio » bien placée, audio identique sur les 3 versions (MD5 26e18ba2), boum à -13 LUFS sur la coupe. Mais le danger ne se LIT toujours pas.
+Corrections, par impact :
+1) Image 1 : Le transformateur se lit encore comme un lampadaire violet (bloc en forme de seau en gros plan, 45 % du cadre). Cadre plus LARGE et plus bas : Le poteau entier avec ses câbles, la rue mouillée et des passants en dessous (s'ils réagissent ou s'écartent dans le jeu, c'est l'enjeu). Les étincelles doivent tomber en TRAÎNÉES orange-jaune vers le bas (traînée de 5-6 images), plus en ronds de bokeh blancs.
+2) Le boum : De 1,75 à 3,0 s, le halo blanc couvre 70 % du cadre et on ne voit qu'un boîtier noir. Flash plein écran 0,15 s maximum, puis une GERBE d'étincelles visible qui retombe vers la caméra (tfSpark, en traînées), boîtier qui crache, secousse 0,3 s.
+3) Fumée : À peine visible de 3,4 à 4,5 s. Plus épaisse (sprites de fumée de tfBoom appelés plusieurs fois), en contre-jour des projecteurs, qu'elle se voie sur téléphone.
+4) Règle vérité : « Les techniciens arrivent. » est écrit mais aucun technicien n'apparaît. Les montrer (s'ils existent dans le jeu) ou remplacer la ligne. Si le jeu coupe le courant de la rue au boum (vitrines qui s'éteignent), c'est LE moment « regarde ça » à montrer, avec « Toute la rue s'éteint. » (seulement si c'est vrai).
+5) Pluie plus visible en contre-jour sur 0-1,7 s.
+Tout ajout au montage seulement pour amplifier ce que le jeu fait, à dire dans le commit. Sans voix (décision du 29/11). Miniatures noires cover_reel_transfo_b3.png et tiktok_cover_transfo_b3.png (2160 × 2880) à livrer avec.
+PLAN B si le jeu ne peut pas rendre une explosion lisible : Livre à la place pour 17h cyclone_route_b1 (R5, « POV : Le cyclone est sur ta route. ») avant 15h30, avec ses miniatures noires, et dis-le dans le commit.
+Accroches de rechange : « Ne reste pas sous ce poteau. » · « 3 secondes avant le boum. » · « Toute la rue va s'éteindre. » (si vrai).
+Note prévue après corrections : 8/10. Détail complet : Verdict du 2/12 à 13h30 dans claude/constancy-retours-data.txt.

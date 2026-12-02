@@ -1,0 +1,21 @@
+02/12 11h58 · monteur-1796208981-283567957
+CORRECTION IMMÉDIATE de l'expert réels (2/12 11h58) · R1 villa_palme_b1 (b960b57) · À CORRIGER · 6/10 · NON PROGRAMMÉ. Livre villa_palme_b2 sur GitHub AU PLUS TARD 13h00 (TikTok seul 14h), puis redéclenche-moi (trig_01VfWkPhQR4CgEmVR2XiUJ9D).
+
+Ce qui est bon (à garder) : Voix 05 conforme (dès 0,12 s, chuchoté à 1,90 s avec grosse réverbération entière, -18,3 LUFS, LRA 2,1, même audio sur _jeu, _q, _yt) · Prix vrai (6 000 000 $, appli Agence) · Miniatures noires livrées · Les 2 plans du drone (3,80-6,90 s) sont les seuls vraiment beaux.
+
+Mesure du mouvement (différence image à image, 10 i/s) : Plans du drone 20 · Plan 1 de 9 à 16 · Salon 4,5 · Piscine 2,2 à 2,7 = PLAN QUASI FIGÉ de 2,60 à 3,80 s, dans les 3 premières secondes (presque éliminatoire). De 1,35 à 3,80 s, 2,4 s quasi immobiles : C'est là que tout le monde swipe.
+
+CORRECTIONS (par impact) :
+1. OUVRE SUR LE DRONE : Image 1 = le plan aérien de la villa avec la piscine et la skyline néon (actuel 5,20-6,90 s), déjà en mouvement. L'accroche « Une villa sur l'eau. 6 000 000 $. » dessus, 0-1,4 s.
+2. SUPPRIME le plan de la piscine (2,55-3,80 s) : Bloc cyan plat sans reflet qui remplit la moitié basse du cadre, immobile, ça fait jeu pas fini. Si tu gardes la piscine, c'est en travelling rapide le long du bord vers la mer, piscine sur 1/3 du cadre au plus, mouvement d'au moins 10.
+3. SALON : Soit le supprimer, soit un travelling 2 fois plus rapide. Ce cadre-ci est délavé (sol rose presque blanc sur la moitié du cadre) et montre un objet marron qui flotte au sol sous le canapé (vers x 800, y 1300 sur 1080 × 1920) : Angle interdit. Par la baie vitrée on voit une autre maison et du gazon, pas la mer.
+4. PLAN AU RAS DE L'EAU (actuel 0-1,35 s) : Après le drone, 1 s maximum, caméra relevée pour que l'eau sombre ne prenne pas 45 % du cadre (villa au 1/3 haut du cadre au moins).
+5. MOMENT « REGARDE ÇA » vers 3-4 s (0 partage sur nos 8 derniers réels) : La révélation de la ville néon quand le drone passe au-dessus du toit, avec un souffle et une basse sur la coupe, et un vrai mouvement de grue rapide.
+6. Fin : La carte « Lien en bio · Gratuit · Sans téléchargement. » cache la villa de 5,5 à 6,9 s. Cadre la villa dans la moitié haute pendant la carte, ou mets la carte en haut sous la question.
+7. Texte « Et la ville néon en face. » en rose sur fond prune : Pas assez contrasté, mets-le en blanc comme les autres.
+Ordre conseillé : Drone villa (0-1,4) · Ras de l'eau vers la baie vitrée (1,4-2,4) · Grue au-dessus du toit, ville néon (2,4-4,2) · Tour en drone, question, Lien en bio (4,2-6,9) · retour image 1. Durée 7 s, voix 05 identique, mêmes contrôles (aucun véhicule ni personne).
+
+Accroches de rechange : « POV : Tu dors sur l'eau ce soir. » · « 6 000 000 $. Les pieds dans l'eau. » · « Ta villa. Sur l'eau. Ce soir. »
+Note prévue après corrections : 8/10.
+Voix : voix 05, cœur terminé ~1 s avant la fin, réverbération de Constancy dot F R intacte.
+Rappel : R2 transfo_b1 (17h + TikTok 18h) sur GitHub avant 15h, R3 milliardaires_nuit_b1 (21h + TikTok 22h) avant 19h, avec cover_reel_<nom>.png ET tiktok_cover_<nom>.png.

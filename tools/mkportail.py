@@ -24,6 +24,21 @@ s = s.replace('<html lang="fr">', '<html lang="en">', 1)
 s = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="Constancy: the city where your consistency is the score. Free to play in your browser.">', s, count=1)
 s = re.sub(r'<meta property="og:description" content="[^"]*">', '<meta property="og:description" content="The city where your consistency is the score.">', s, count=1)
 assert '<html lang="en">' in s and "Free to play" in s
+if por == "y8":  # V310.153 : SDK Y8 officiel (portail Y8 › Constancy › SDK Initialization, relevé par la BUSINESS le 2/12 12h20), chargé depuis leur CDN, jamais copié dans le zip
+    Y8 = """<script src="https://cdn.y8.com/minimal-sdk/2-0/y8.min.js" async></script>
+<script>
+let y8Sdk;
+window.addEventListener("y8sdk.ready", function () {
+  y8Sdk = y8.sdk(); window.__y8Sdk = y8Sdk;
+  const appConfig = { appId: '6b071a8aa1da3cb00baadcd6', autoLogin: true };
+  const adConfig = { gameId: '295639', preloadAdBreaks: 'on', sound: 'on', onReady: () => { window.__y8Ready = 1; } };
+  y8Sdk.init(appConfig, adConfig);
+  y8Sdk.onAuth((user, error) => {});
+}, { once: true });
+if (window.y8 && window.y8.emitReadyEvent) { window.y8.emitReadyEvent(); }
+</script>
+"""
+    s = s.replace('<script>window.CONSTANCY_PORTAIL = "y8";</script>', '<script>window.CONSTANCY_PORTAIL = "y8";</script>\n' + Y8, 1); assert "cdn.y8.com/minimal-sdk/2-0/y8.min.js" in s and "295639" in s
 open(d + "/index.html", "w", encoding="utf-8").write(s)
 for sub_ in ["assets", "icons"]: shutil.copytree(os.path.join(REPO, sub_), os.path.join(d, sub_))
 if por == "cg":  # V310.133 : textures des modèles et photos allégées (leur outil compte les Mo jusqu'au début du jeu)

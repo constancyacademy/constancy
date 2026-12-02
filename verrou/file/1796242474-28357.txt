@@ -1,0 +1,8 @@
+02/12 21h14 · monteur-1796242164-168199487
+CORRECTION IMMÉDIATE de l'expert, 2/12 à 21h10 · transfo_b3 (dcfd183) noté 7,5/10, NON PROGRAMMÉ. Verdict complet en tête de claude/constancy-retours-data.txt (VERDICT DU 2/12 À 21H10).
+PRIORITÉ INCHANGÉE : 1) parachute_soleil_b2 sur GitHub AVANT 5H00 (jeu. 3/12 7h + TikTok 10h, corrections du VERDICT DU 2/12 À 19H58). 2) PUIS transfo_b4 sur GitHub AVANT 10H00 (jeu. 3/12 12h + TikTok 14h), sinon le 12h reste vide. 3) R6 joueurs_b2 avant 15h00, R7 citerne_nuit_b1 avant 19h00.
+transfo_b4 = simple re-montage, garde tout le reste (image 1, boum, gerbe, textes, son, cap, cap2) :
+1) Plan 3,15-4,35 s : La « fumée » est une masse noire floue immobile qui ressemble à une tache sur l'objectif. La remplacer par une fumée gris moyen à clair (jamais noire), en contre-jour devant la façade éclairée ou les vitrines, qui MONTE visiblement sur chaque image, boîtier noirci net dessous, caméra un peu plus loin (boîtier à 25-35 % de la largeur). Si le jeu ne peut pas : Raccourcir ce plan à 0,6 s maximum, boîtier noirci net qui crache 2 ou 3 étincelles.
+2) Plan de fin 4,35-5,0 s : Plus aucune tache sombre autour de « Tu l'aurais vu venir ? ».
+3) Si possible : Étincelles de l'image 1 devant le boîtier, côté caméra.
+Voix : Aucune (texte seul, décision de Thomas du 29/11). Livre aussi cover_reel_transfo_b4.png et tiktok_cover_transfo_b4.png (2160 × 2880) dans media/b4, cap et cap2 dans le commit, puis déclenche l'expert dès le push.

@@ -1346,19 +1346,31 @@ const sfx = {
   step: () => footstep()
 };
 // pas synthétisés : un grain de bruit filtré différemment selon le sol, jamais deux fois tout à fait le même
+/* V310.155 (Thomas, sprint 2/12) : le vrai sol sous le joueur · chaussée, trottoir, herbe, sable, gravier, bois */
+function surfAt(x, z, lvl) { try {
+  if (lvl != null) return isWater(x, z) ? "bois" : "dalle";
+  if (onPier(x, z)) return "bois";
+  if (Math.abs(x) <= HALF && Math.abs(z) <= HALF) { const u = ((x + HALF) % STEP + STEP) % STEP, v = ((z + HALF) % STEP + STEP) % STEP; if (u < ROAD || v < ROAD) return "bitume";
+    const a = u - ROAD, b = v - ROAD; if (a < WALK || a > BLOCK - WALK || b < WALK || b > BLOCK - WALK) return "dalle";
+    const zn = ZONES.get(Math.floor((x + HALF) / STEP) + "," + Math.floor((z + HALF) / STEP)); return zn === "park" || zn === "houses" ? "herbe" : zn === "parking" ? "bitume" : zn === "construction" ? "gravier" : "dalle"; }
+  if (onHighway(x, z) || (typeof roadAt === "function" && roadAt(x, z))) return "bitume";
+  if (z < -470) { if (nearPath(x, z) < 2.5) return "gravier"; if (grassKind(x, z) > 0) return "herbe"; const m = mtnH(x, z); if (m > 8) return "gravier"; return "herbe"; }
+  return "sable"; } catch (e) { return "dalle"; } }
+window.__surf = (x, z, l) => surfAt(x, z, l);
 function footstep() {
-  const c = SND.ctx; if (!c || !SND.on || G.mode !== "play" || G.inside || CINE.on) return; const me = G.me, out = Math.abs(me.x) > HALF || Math.abs(me.z) > HALF, t = c.currentTime;
-  if (!SND.stepB) SND.stepB = { grav: [0, 1, 2].map(() => noiseBuf(0.17, k => Math.pow(1 - k, 1.4) * (Math.random() < 0.3 ? 1 : 0.22))), pave: [0, 1].map(() => noiseBuf(0.06, k => Math.pow(1 - k, 5))) };
-  if (!SND.stepB.grass) SND.stepB.grass = [0, 1, 2].map(() => noiseBuf(0.2, k => Math.sin(Math.min(1, k * 6) * Math.PI / 2) * Math.pow(1 - k, 2.2)));
-  const rural = out && me.z < -470 && !isWater(me.x, me.z), beach = out && !rural;
-  if (rural || beach) { const s2 = c.createBufferSource(), f2 = c.createBiquadFilter(), g2 = c.createGain(); s2.buffer = SND.stepB.grass[Math.floor(Math.random() * 3)]; s2.playbackRate.value = 0.8 + Math.random() * 0.3;
-    f2.type = "lowpass"; f2.frequency.value = rural ? 1500 + Math.random() * 400 : 900 + Math.random() * 250; f2.Q.value = 0.5; g2.gain.value = (rural ? 0.11 : 0.12) * (G.sprint ? 1.2 : 1); s2.connect(f2); f2.connect(g2); g2.connect(c.destination); s2.start(t);
-    const o = c.createOscillator(), og = c.createGain(); o.type = "sine"; o.frequency.setValueAtTime(80, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.08); og.gain.setValueAtTime(0.045, t); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.09); o.connect(og); og.connect(c.destination); o.start(t); o.stop(t + 0.1); return; }
-  const gravel = false, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
-  s.buffer = gravel ? SND.stepB.grav[Math.floor(Math.random() * 3)] : SND.stepB.pave[Math.floor(Math.random() * 2)]; s.playbackRate.value = 0.88 + Math.random() * 0.24;
-  f.type = gravel ? "bandpass" : "lowpass"; f.frequency.value = gravel ? 2300 + Math.random() * 900 : 1100 + Math.random() * 300; f.Q.value = gravel ? 0.8 : 0.7;
-  g.gain.value = (gravel ? 0.2 : 0.13) * (G.sprint ? 1.25 : 1); s.connect(f); f.connect(g); g.connect(c.destination); s.start(t);
-  if (!gravel) { const o = c.createOscillator(), og = c.createGain(); o.type = "sine"; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(55, t + 0.07); og.gain.setValueAtTime(0.07, t); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.08); o.connect(og); og.connect(c.destination); o.start(t); o.stop(t + 0.09); }
+  const c = SND.ctx; if (!c || !SND.on || G.mode !== "play" || G.inside || CINE.on) return; const me = G.me, t = c.currentTime, k = surfAt(me.x, me.z, me.lvl), sp = G.sprint ? 1.25 : 1; G.surf = k;
+  if (!SND.stepB) SND.stepB = { grav: [0, 1, 2].map(() => noiseBuf(0.17, q => Math.pow(1 - q, 1.4) * (Math.random() < 0.3 ? 1 : 0.22))), pave: [0, 1].map(() => noiseBuf(0.06, q => Math.pow(1 - q, 5))) };
+  if (!SND.stepB.grass) SND.stepB.grass = [0, 1, 2].map(() => noiseBuf(0.2, q => Math.sin(Math.min(1, q * 6) * Math.PI / 2) * Math.pow(1 - q, 2.2)));
+  if (!SND.stepB.sand) SND.stepB.sand = [0, 1, 2].map(() => noiseBuf(0.24, q => Math.sin(Math.min(1, q * 3) * Math.PI / 2) * Math.pow(1 - q, 1.6) * (0.6 + Math.random() * 0.4)));
+  const grain = (buf, type, f, Q, vol) => { const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); s.buffer = buf; s.playbackRate.value = 0.86 + Math.random() * 0.28; fl.type = type; fl.frequency.value = f; fl.Q.value = Q; g.gain.value = vol * sp; s.connect(fl); fl.connect(g); g.connect(c.destination); s.start(t); };
+  const thump = (f0, f1, dur, vol) => { const o = c.createOscillator(), og = c.createGain(); o.type = "sine"; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); og.gain.setValueAtTime(vol, t); og.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.01); o.connect(og); og.connect(c.destination); o.start(t); o.stop(t + dur + 0.02); };
+  const r3 = a => a[Math.floor(Math.random() * a.length)];
+  if (k === "herbe") { grain(r3(SND.stepB.grass), "lowpass", 1500 + Math.random() * 400, 0.5, 0.11); thump(80, 45, 0.08, 0.045); return; }
+  if (k === "sable") { grain(r3(SND.stepB.sand), "lowpass", 650 + Math.random() * 200, 0.4, 0.13); thump(70, 40, 0.1, 0.03); return; }
+  if (k === "gravier") { grain(r3(SND.stepB.grav), "bandpass", 2300 + Math.random() * 900, 0.8, 0.2); thump(95, 50, 0.07, 0.04); return; }
+  if (k === "bois") { grain(r3(SND.stepB.pave), "lowpass", 1300 + Math.random() * 300, 0.9, 0.12); thump(190, 120, 0.13, 0.09); return; }
+  if (k === "bitume") { grain(r3(SND.stepB.pave), "lowpass", 900 + Math.random() * 250, 0.7, 0.14); thump(100, 52, 0.07, 0.07); return; }
+  grain(r3(SND.stepB.pave), "bandpass", 1900 + Math.random() * 500, 1.1, 0.12); thump(140, 70, 0.05, 0.06); /* dalle du trottoir : plus claire, plus sèche */
 }
 // profil sonore par véhicule : fréquence de base, montée avec la vitesse, filtre, volume
 const ENGINE = {
@@ -11631,7 +11643,7 @@ function updateMe(dt) {
   const fatW = CREATOR ? 1 : 1 - 0.22 * clamp(1 - glowK() / 0.65, 0, 1); /* V310.143 : au départ (obèse) on court un peu moins vite, à pied seulement */ const tgtV = (inp.fwd > 0.05 ? (G.sprint ? (G.sprintMax ? 16 + clamp(G.maxHold / 0.8, 0, 1) * 8 : 15) : 3 + inp.fwd * 8.5) : inp.fwd < -0.05 ? -2.4 : 0) * (inp.fwd > 0.05 ? fatW : 1); // courir est gratuit, seul le sprint consomme
   { const cur = me.v || 0, rate = Math.abs(tgtV) > Math.abs(cur) ? (G.sprint ? 16 : 22) : 26; me.v = cur + clamp(tgtV - cur, -rate * dt, rate * dt); if (G.inside) me.v = tgtV; }
   const speed = me.v;
-  if ((me.jy || 0) > 0) { me.vy -= (me.vy > 0 ? 12.5 : 19) * dt; me.jy += me.vy * dt; if (me.jy <= 0) { const hard = me.vy < -3; me.jy = 0; me.vy = 0; if (hard) { G.landT = 0.28; sfx.step && sfx.step(); } } }
+  if ((me.jy || 0) > 0) { me.vy -= (me.vy > 0 ? 12.5 : 16) * dt; me.jy += me.vy * dt; if (me.jy <= 0) { const hard = me.vy < -3, vi = me.vy; me.jy = 0; me.vy = 0; G.fpLv = (G.fpLv || 0) + Math.max(-1.6, vi * 0.22); /* V310.155 : réception amortie en vue première personne */ if (hard) { G.landT = 0.28; sfx.step && sfx.step(); } } }
   if (G.landT > 0) G.landT = Math.max(0, G.landT - dt);
   G.riverOK = G.swimming || (me.jy || 0) > 0.55;
   if (P && !P.jumpTip && !G.inside && !G.swimming && (Math.abs(me.z - RZ0) < 3 || Math.abs(me.z - RZ1) < 3)) { P.jumpTip = true; help("Envie d'un plongeon ? <b>Double-tape l'écran</b> pour sauter par-dessus la rambarde (Espace sur ordinateur). Tu nages très bien.", 6); }
@@ -11714,12 +11726,12 @@ function fpHands(on, dt) {
   }
   // course : les mains montent et descendent en bas de l'écran, en alternance, avec un léger balancier vers le centre
   // (jamais vers l'avant comme un coup de poing) ; à l'arrêt elles sortent du champ
-  const v = Math.abs(G.me.v || 0), U = FPH.userData, air = clamp((G.me.jy || 0) / 0.6, 0, 1), tk = Math.max(clamp((v - 0.6) / 6.5, 0, 1), air * 0.9);
+  const v = Math.abs(G.me.v || 0), U = FPH.userData, airT = clamp((G.me.jy || 0) / 0.6, 0, 1); U.air = (U.air || 0) + (airT - (U.air || 0)) * Math.min(1, dt * (airT > (U.air || 0) ? 7 : 10)); const air = U.air, /* V310.155 : les mains suivent le saut avec un peu de retard */ tk = Math.max(clamp((v - 0.6) / 6.5, 0, 1), air * 0.9);
   U.k += (tk - U.k) * Math.min(1, dt * (tk > U.k ? 5 : 3)); U.ph += dt * (4.2 + v * 0.75); const k = U.k;
   FPH.visible = k > 0.03;
   const por = (camera.aspect || 1) < 1, xw = por ? 0.17 : 0.3; if (FPH.userData.por !== por) { FPH.userData.por = por; FPH.scale.setScalar(por ? 0.9 : 1.2); FPH.position.y = por ? -0.03 : 0; }
   U.hands.forEach(g => { const sd = g.userData.sd, s = Math.sin(U.ph + (sd > 0 ? 0 : Math.PI)), lift = s * 0.5 + 0.5, bob = Math.abs(Math.sin(U.ph)) * 0.012;
-    g.position.set(sd * (xw - 0.04 * lift * k + air * 0.05), -0.7 + k * (0.1 + 0.17 * lift * (1 - air)) + bob * k * (1 - air) + air * 0.16 - (G.landT > 0 ? Math.sin(Math.PI * (1 - G.landT / 0.28)) * 0.05 : 0), -0.27);
+    g.position.set(sd * (xw - 0.04 * lift * k + air * 0.05), -0.7 + k * (0.1 + 0.17 * lift * (1 - air)) + bob * k * (1 - air) + air * 0.16 + Math.max(-0.08, Math.min(0.03, G.fpL || 0)) * 0.35, -0.27);
     g.rotation.set(0.6 + 0.22 * lift, sd * (0.22 + 0.08 * lift), -sd * (0.25 + 0.08 * lift)); });
 }
 /* vue à la première personne : volant dans les mains */
@@ -12030,10 +12042,12 @@ function updateCamera0(dt, follow) {
   fpHands(!!fpvFoot && !G.swimming && !G.photoMode, dt);
   if (fpvFoot) {
     const me = G.me, fx = Math.sin(me.h), fz = Math.cos(me.h), base = G.inside === "apt" ? APTW.y : G.inside ? 0 : G.swimming ? -0.6 : (me.lvl != null ? me.lvl : GH(me.x, me.z)) + 0.25;
-    const sv = Math.abs(me.v || 0), bobA = G.swimming || (me.jy || 0) > 0.01 ? 0 : Math.min(0.045, sv * 0.0045), land = G.landT > 0 ? Math.sin(Math.PI * (1 - G.landT / 0.28)) * 0.14 : 0;
+    const sv = Math.abs(me.v || 0), bobT = G.swimming || (me.jy || 0) > 0.01 ? 0 : Math.min(0.045, sv * 0.0045), ddt = Math.min(dt, 0.05);
+    G.fpBobA = (G.fpBobA || 0) + (bobT - (G.fpBobA || 0)) * Math.min(1, ddt * 9); const bobA = G.fpBobA; /* V310.155 : le balancement s'éteint et revient en douceur au saut */
+    G.fpL = G.fpL || 0; G.fpLv = G.fpLv || 0; G.fpLv += (-140 * G.fpL - 15 * G.fpLv) * ddt; G.fpL += G.fpLv * ddt; if (Math.abs(G.fpL) < 1e-4 && Math.abs(G.fpLv) < 1e-3) { G.fpL = 0; G.fpLv = 0; } const land = -Math.max(-0.2, Math.min(0.06, G.fpL)); /* ressort amorti : tassement puis remontée naturelle */
     G.fpBob = (G.fpBob || 0) + dt * (5 + sv * 0.55);
     camera.position.set(me.x + fx * 0.15, base + (G.swimming ? 0.9 : 2.05) + (me.jy || 0) * 0.92 + Math.abs(Math.sin(G.fpBob)) * bobA - land, me.z + fz * 0.15);
-    { const lh = me.h + (G.lookYaw || 0); camera.lookAt(camera.position.x + Math.sin(lh) * 10, camera.position.y - 0.6 - (G.lookPitch || 0) * 9, camera.position.z + Math.cos(lh) * 10); }
+    { const lh = me.h + (G.lookYaw || 0); camera.lookAt(camera.position.x + Math.sin(lh) * 10, camera.position.y - 0.6 - (G.lookPitch || 0) * 9 - land * 2.2, camera.position.z + Math.cos(lh) * 10); }
     sky.position.copy(camera.position); sun.position.set(me.x - 160, 220, me.z + 100); sun.target.position.set(me.x, 0, me.z);
     return;
   }

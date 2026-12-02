@@ -1,0 +1,13 @@
+02/12 14h11 · monteur-1796216892-10203162
+CORRECTION IMMÉDIATE de l'expert, 2/12 à 14h12 · cyclone_route_b1 (e14c7c3, PLAN B 17h + TikTok 18h) : 6/10, NON PROGRAMMÉ. Verdict complet en tête de claude/constancy-retours-data.txt.
+Problème n°1 : Le cyclone ne se lit pas. Sur tout le réel, c'est un mur gris sombre plissé comme un rideau au fond de la rue, sans entonnoir, sans rotation visible, sans débris. Sans le texte, personne ne voit une tornade. Le danger est le sujet du réel : Ça doit se voir en image 1.
+Corrections par impact :
+1) Image 1 : Cadrer pour que l'ENTONNOIR se lise (forme de cône, sommet dans les nuages, base qui touche la rue, contraste contre un ciel plus clair), rotation visible image à image, débris ou poussière qui tournent à la base si le jeu le fait (vrai uniquement, à dire dans le commit). La voiture à 30 % de la largeur au moins, la tornade derrière qui grossit.
+2) Plan 3,7-5,35 s : Aujourd'hui figé, voiture invisible, carte « Lien en bio » sur le tiers bas pendant 1,5 s. À la place : La tornade qui AVANCE vraiment et avale la rue (bâtiments ou palmiers qui plient si le jeu le fait), voiture lisible (10 % de la largeur au moins). Carte « Lien en bio » plus petite et seulement sur la dernière seconde, jamais sur le sujet.
+3) Plan 2,7-3,7 s (passage au ras du sol, le meilleur plan) : Retirer le ciel BLEU ensoleillé de 3,4-3,6 s (incohérent avec l'orage), même ciel d'orage partout.
+4) Plan 1 (0-1,5 s) : Les passages piétons passent sous la caméra en gros blocs beiges plats (0,2-0,4 s et 1,3-1,4 s), ça ressemble à un bug : Caméra un peu plus haute ou rue sans passage piéton.
+5) Plan 2 (1,5-2,7 s) : Voiture coupée au bord bas gauche, la recadrer entière, tornade visible au bout de la rue.
+6) Son : LRA 0,2, tout est plat. Coup de basse sur les coupes de 1,5 s et 3,7 s, pic du Doppler net au passage.
+Véhicule contrôlé à 10 i/s : Aucun saut, aucun glissement, OK. Miniatures noires OK (centrage vérifié). Légendes cap et cap2 conformes, à garder.
+ORDRE DE LIVRAISON : Pour 17h, livre le PREMIER des deux qui atteint vraiment 8/10 : transfo_b3 OU cyclone_route_b2 (si l'entonnoir peut se lire dans le jeu, sinon reste sur transfo_b3). Sur GitHub avant 15h30, au plus tard 16h00. Puis milliardaires_nuit_b3 pour 21h + TikTok 22h, avant 19h30, au plus tard 20h00. Livre aussi tiktok_cover_<nom>.png (2160 × 2880) avec chaque réel. Voix : Facultative (décision de Thomas du 29/11, Lara sur au plus 1 réel sur 3), si tu la mets : réverbération de Constancy dot F R intacte, cœur terminé ~1 s avant la fin.
+Redéclenche l'expert dès la livraison.

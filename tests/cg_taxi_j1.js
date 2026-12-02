@@ -1,0 +1,36 @@
+// V310.154 · tâche 6 du sprint : Jour 1 sur les plateformes, livraison 1 → taxi → livraisons 2 et 3 → incendie → livraison 4, jamais deux missions à la fois
+// [PIED=1] node tests/cg_taxi_j1.js http://127.0.0.1:PORT/index.html sortie_ [tel]   (zip cg construit avec window.__J1X)
+const { chromium, devices } = require('playwright');
+(async () => { const url = process.argv[2], out = process.argv[3] || '/tmp/tj1_', tel = process.argv[4] === 'tel';
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio'] });
+  const ctx = await b.newContext(tel ? devices['iPhone 13 landscape'] : { viewport: { width: 1280, height: 720 } }); await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
+  await ctx.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }); });
+  const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
+  const t0 = Date.now(), T = () => ((Date.now() - t0) / 1000).toFixed(0) + 's'; await p.goto(url + '?nostat=1');
+  await p.waitForFunction(() => (window.__stats || []).includes('partie-lancee'), null, { timeout: 900000 }); console.log('EN JEU', T());
+  if (!tel) await p.mouse.click(640, 360); else await p.touchscreen.tap(420, 200);
+  const S = () => p.evaluate(() => { const X = window.__J1X(), G = X.G; return { mis: G.mission ? G.mission.type + (G.mission.chain ? '#' + G.mission.chain : '') : null, tx: X.TX.on, feu: !!(X.FIRE.on && X.FIRE.st !== 'done'), j1N: G.j1N || 0, coupe: X.coupeGoalOn(), mode: G.mode, pied: !!G.onFoot, cine: !!window.__W().CINE.on, arm: !!G.j1Arm, aide: ((document.getElementById('help') || {}).textContent || '').slice(0, 110) }; });
+  const deliver = async (k) => { await p.waitForFunction(() => { const X = window.__J1X(), G = X.G; return G.mission && G.mission.type === 'livraison' && G.mode === 'play' && !window.__W().CINE.on; }, null, { timeout: 60000 });
+    const r = await p.evaluate(async () => { const X = window.__J1X(), G = X.G, M = G.mission; const c = G.onFoot ? G.me : G.car; c.x = M.dx + 2; c.z = M.dz + 2; c.v = 0; await new Promise(z => setTimeout(z, 1500)); return { fini: !G.mission || G.mission !== M }; });
+    console.log('LIVRAISON', k, JSON.stringify(r), T()); };
+  const watch = async (ms, lbl) => { const seen = new Set(); let two = 0; const tEnd = Date.now() + ms; let first = null; while (Date.now() < tEnd) { const s = await S(); const k = (s.mis ? 1 : 0) + (s.tx ? 1 : 0) + (s.feu ? 1 : 0); if (k > 1) two++; const key = s.mis + '|' + s.tx + '|' + s.feu; if (!seen.has(key)) { seen.add(key); console.log('  ', lbl, ((Date.now() - t0) / 1000).toFixed(1) + 's', JSON.stringify(s)); } if (lbl === 'taxi?' && s.tx && !first) { first = Date.now(); break; } if (lbl === 'feu?' && s.feu && !first) { first = Date.now(); break; } await p.waitForTimeout(250); } return { two, first }; };
+  await p.waitForFunction(() => { const G = window.__J1X().G; return G.mission && G.mission.type === 'livraison'; }, null, { timeout: 60000 }); await p.waitForTimeout(62000);
+  await p.evaluate(() => { const P = window.__J1X().P; P.proloM1 = 1; }); const miss0 = new Set(await p.evaluate(() => window.__i18nMiss ? window.__i18nMiss() : []));
+  await deliver(1); const tl = Date.now();
+  const lk = await p.waitForFunction(() => !!document.getElementById('lookCard'), null, { timeout: 20000 }).then(() => true).catch(() => false); const tlk = Date.now(); const wl = await watch(5000, 'carte look'); await p.screenshot({ path: out + 'carte_look.png' });
+  console.log('CARTE LOOK', lk ? 'vue ' + ((tlk - tl) / 1000).toFixed(1) + ' s après la livraison' : 'JAMAIS', '· taxi ou mission pendant la carte :', wl.first || wl.two ? 'OUI (défaut)' : 'non (bien)');
+  await p.evaluate(() => { const x = document.querySelector('#lookCard [data-lk="x"]'); if (x) x.click(); }); await p.waitForTimeout(300); console.log('CARTE FERMÉE', JSON.stringify(await S()));
+  await p.evaluate(() => { const G = window.__J1X().G; if (G.onFoot) { try { window.__W().toggleCar(); } catch (e) {} } }); const tv = Date.now(); await p.waitForTimeout(300);
+  const w1 = await watch(15000, 'taxi?'); console.log('TAXI APRÈS', w1.first ? ((w1.first - tl) / 1000).toFixed(1) + ' s' : 'JAMAIS', 'deux missions à la fois :', w1.two);
+  await p.waitForTimeout(1200); await p.screenshot({ path: out + 'taxi.png' });
+  const tx = await p.evaluate(async () => { const X = window.__J1X(), G = X.G, c = G.car, t0 = performance.now(); while (X.TX.on && performance.now() - t0 < 240000) { const a = X.TX.a; if (a) { c.x = a.x - Math.sin(a.h) * 7; c.z = a.z - Math.cos(a.h) * 7; c.h = a.h; c.v = a.speed || 0; } await new Promise(z => setTimeout(z, 150)); } return { fini: !X.TX.on, s: (window.__stats || []).filter(x => /taxi/.test(x)) }; });
+  console.log('TAXI', JSON.stringify(tx), T());
+  const w2 = await watch(9000, 'après taxi'); await deliver(2); await deliver(3);
+  const tl3 = Date.now(); const w3 = await watch(15000, 'feu?'); console.log('FEU APRÈS', w3.first ? ((w3.first - tl3) / 1000).toFixed(1) + ' s' : 'JAMAIS', 'deux à la fois :', w2.two + w3.two);
+  await p.waitForTimeout(2500); await p.screenshot({ path: out + 'feu.png' });
+  const w4 = await watch(8000, 'pendant feu'); console.log('PENDANT LE FEU deux à la fois :', w4.two);
+  await p.evaluate(() => { const X = window.__J1X(); X.fireEnd(true); }); const w5 = await watch(9000, 'après feu');
+  console.log('APRÈS LE FEU', JSON.stringify(await S()), 'deux à la fois :', w5.two);
+  console.log('STATS', JSON.stringify(await p.evaluate(() => (window.__stats || []).filter(x => /j1-|taxi|feu|mission-enchainee|livraison/.test(x)))));
+  console.log('FRANÇAIS NON TRADUIT (nouveau)', JSON.stringify((await p.evaluate(() => window.__i18nMiss ? window.__i18nMiss() : [])).filter(k => !miss0.has(k))));
+  console.log('ERR', errs.length ? errs.slice(0, 5).join(' | ') : 'none'); await b.close(); })();

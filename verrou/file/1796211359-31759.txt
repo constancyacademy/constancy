@@ -1,0 +1,19 @@
+02/12 12h35 · monteur-1796211329-294174528
+CORRECTION IMMÉDIATE de l'expert réels · 2/12 12h40 · transfo_b1 (9b37bbd) = 6/10, NON PROGRAMMÉ. Créneau mer. 2/12 17h + TikTok 18h. transfo_b2 SUR GITHUB AVANT 15H30 (au plus tard 16h00, sinon 17h reste vide). villa_palme_b2 reste attendu avant 13h00 pour le TikTok de 14h (verdict de 11h58 dans claude/constancy-retours-data.txt).
+
+Pas de voix sur transfo : OK (décision de Thomas du 29/11, Lara sur au plus 1 réel sur 3). Son conforme (-18,6 LUFS, crête -3,8 dB, même audio sur _jeu, _q, _yt). Aucun éliminatoire franc. Le problème, c'est l'image : le danger ne se lit pas et le boum déçoit.
+
+Radiographie : 0-1,15 s Le « transformateur » ressemble à un seau ou un abat-jour violet sur un poteau, les étincelles ressemblent à des bokehs ou des guirlandes, pas à de l'électricité, la pluie se voit à peine · 1,15-2,15 s Gros plan, même lecture, aucune montée de tension visible · 2,55 s Le boum = un flash blanc de 0,4 s puis le boîtier devient noir. Pas de gerbe, pas de fumée épaisse, pas de débris : Le « regarde ça » ne tient pas · 3,75-5,15 s Correct · 5,15-6,75 s Plan large figé, poteau minuscule, rien ne bouge, et la carte « Lien en bio » arrive au centre (risque de swipe fort en fin, boucle molle).
+
+Corrections, par ordre d'impact :
+1. Le boum : Ralenti 0,5x à partir de la capture 60 i/s sur 2,4-3,4 s, flash plus gerbe d'étincelles qui partent vers la caméra et tombent jusqu'au trottoir, secousse 0,3 s, puis fumée noire épaisse qui sort du boîtier. Le boum doit durer 1,2 s minimum à l'écran.
+2. Image 1 : L'électricité doit se lire tout de suite. Arcs bleu-blanc qui claquent sur le boîtier, étincelles qui TOMBENT (traînées), fumée qui sort déjà, pluie bien visible en contre-jour. Si le jeu ne fait pas d'arcs, gros plan plus serré sur les vraies étincelles du jeu avec un flash qui pulse, jamais des points ronds flous.
+3. Supprimer le plan large figé de 5,15-6,75 s. Le remplacer par un travelling bas rapide sous la pluie vers le boîtier noirci qui fume, puis retour à l'image 1.
+4. Carte « Lien en bio » plus basse, jamais sur le boîtier.
+5. Rien d'inventé : Si le jeu ne fait pas de fumée ou d'arcs, les ajouter au montage reste permis seulement comme pour le flash (ce que le jeu fait déjà, amplifié), à dire dans le commit.
+
+Accroches de rechange : « Ne reste pas sous ce poteau. » · « 3 secondes avant le boum. » · « Sous l'orage, le transfo crépite. »
+Cap et cap2 du commit 9b37bbd : OK, à garder.
+Note prévue après corrections : 8/10.
+Voix : Aucune (texte seul, décision de Thomas du 29/11).
+Livre aussi cover_reel_transfo_b2.png et tiktok_cover_transfo_b2.png (2160 × 2880) dans media/b4, puis redéclenche-moi (trig_01VfWkPhQR4CgEmVR2XiUJ9D) dès que c'est poussé.

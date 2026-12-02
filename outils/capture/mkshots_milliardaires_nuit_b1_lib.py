@@ -3,7 +3,7 @@ exec(open('/root/cap/lib212.py').read())
 DT=int(os.environ.get("DT","960"))
 CX,CZ=-1500.0,330.0
 CARID=os.environ.get("CARID","or")
-CAR="{const W9=window.__W();if(!window.__LX){const g=W9.makeCar(W9.CARS.find(c=>c.id=='%s'));if(g.userData.nacre)g.userData.nacre.em=[];W9.scene.add(g);window.__LX=g;}window.__LX.visible=true;window.__lt=null;}"%CARID
+CAR="{const W9=window.__W();if(!window.__LX){const g=W9.makeCar(W9.CARS.find(c=>c.id=='%s'));if(g.userData.nacre)g.userData.nacre.em=[];W9.scene.add(g);window.__LX=g;}try{delete window.__LX.visible;}catch(e){}window.__LX.__hid=1;window.__LX.visible=true;window.__lt=null;}"%CARID
 HYP="{const W9=window.__W();try{const H=W9.HYPE;if(H){H.on=false;H.done=true;if(H.im&&!H.im.__h){H.im.__h=1;Object.defineProperty(H.im,'visible',{configurable:true,get:()=>false,set:()=>{}});}}}catch(e){}}"
 HC=("{const W9=window.__W();W9.scene.traverse(o=>{if(o.userData&&o.userData.isCar&&o!==window.__LX&&!o.__hid){o.__hid=1;Object.defineProperty(o,'visible',{configurable:true,get:()=>false,set:()=>{}});}});}")
 RINGA=("const W7=window.__W();const g=window.__LX;const a=%f+(%f)*T;const x=%f+Math.cos(a)*%f,z=%f+Math.sin(a)*%f;const y=W7.GH(x,z);g.position.set(x,y,z);g.rotation.order='YXZ';"

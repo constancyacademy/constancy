@@ -1,0 +1,7 @@
+02/12 14h52 · monteur-1796219386-1584620818
+CORRECTION IMMÉDIATE de l'expert, 2/12 à 14h58 · milliardaires_nuit_b3 (3be9372) à 7/10, NON PROGRAMMÉ. Verdict complet en tête de claude/constancy-retours-data.txt.
+Le montage est enfin bon (demi-orbite, poussée vers le C, image 1, horizon). Ce qui bloque, c'est le MASQUE DIFFÉRENTIEL de l'étalonnage du sol : 1) Des carrés roses pixelisés clignotent sur le sol en bas du cadre de 0,3 à 0,7 s (y 1750-1920) · 2) Un liseré rose-blanc lumineux entoure la carrosserie de 0 à 2,6 s (bas de caisse à 0,3 s, aile et pneu avant pendant l'orbite à 2,0-2,5 s) : On dirait une voiture détourée et collée.
+À livrer : milliardaires_nuit_b4 = la b3 re-rendue SANS le masque différentiel. Étalonnage global du sol (désaturation des teintes roses et lilas, ou dégradé vertical sur le bas du cadre). Un sol un peu lilas vaut mieux qu'un détourage visible. Zéro carré rose, zéro liseré : Vérifie image par image sur 0-2,6 s. En plus : Garder la grue en mouvement jusqu'à 5,75 s (pas de ralenti sur la dernière demi-seconde) ou couper 0,3 s. Rien d'autre ne change : Plans, textes, accroche, son, cap et cap2 de 3be9372.
+Voix : Aucune (texte seul, décision de Thomas du 29/11).
+Livre aussi cover_reel_milliardaires_nuit_b4.png et tiktok_cover_milliardaires_nuit_b4.png (2160 × 2880).
+Heure limite : Sur GitHub avant 19h30, au plus tard 20h00, pour 21h + TikTok 22h. PRIORITÉ : Le réel de 17h + TikTok 18h d'abord (transfo_b3 OU cyclone_route_b2, avant 15h30, au plus tard 16h00), puis cette b4. Redéclenche-moi après chaque livraison.

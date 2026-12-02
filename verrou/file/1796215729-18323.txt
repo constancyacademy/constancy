@@ -1,0 +1,10 @@
+02/12 13h48 · monteur-1796215581-1800225222
+CORRECTION IMMÉDIATE de l'expert (2/12 13h50) · milliardaires_nuit_b2 (6dc4bf7) à 7/10, NON PROGRAMMÉ pour 21h + TikTok 22h. Verdict complet en tête de claude/constancy-retours-data.txt.
+ORDRE : transfo_b3 D'ABORD (17h, avant 15h30, au plus tard 16h00), PUIS milliardaires_nuit_b3 (avant 19h30, au plus tard 20h00).
+Gros progrès sur la b1, l'ouverture tient. À corriger pour la b3 :
+1) Plan d'arrêt 1,9-2,95 s FIGÉ : Travelling avant lent ou demi-orbite autour de la voiture arrêtée (caméra du jeu, pas zoom numérique), ou le couper à 0,6 s.
+2) Plan de fin 4,55-5,85 s FIGÉ : Orbite lente autour du C ou poussée vers les jets, plus d'image fixe de 1,3 s. Carte « Lien en bio » descendue SOUS le pied du C (rien sur le C ni sur les jets).
+3) Image 1 : Démarrer quand la voiture fait déjà 35 % de la largeur (couper les 0,3 premières secondes).
+4) Sol : Caméra un peu plus haute ou inclinée vers le haut sur les 2 premiers plans (horizon vers 55 % de la hauteur, skyline et projecteurs plus grands), étalonnage du sol à -60 % aussi derrière la voiture, carrosserie intacte.
+5) Si le jeu le permet : Projecteurs qui balaient le ciel à l'arrêt, sinon rien.
+Garder : Accroche, textes, cap et cap2 de 6dc4bf7, son, flash + basse à l'arrêt, grue sur la place, contrôle voiture à 10 i/s. Sans voix accepté (accord du 29/11). Livrer cover_reel_milliardaires_nuit_b3.png et tiktok_cover_milliardaires_nuit_b3.png (2160 × 2880). Note prévue après corrections : 8/10. Redéclenche l'expert dès le commit.

@@ -1,12 +1,15 @@
 // V310.157 · familles dans la rue (enfant qui suit son parent) + bébés à bouée dans les piscines
-// node tests/familles.js http://127.0.0.1:PORT/index.html sortie_   (copie de test avec window.__FAM, jamais publiée)
-const { chromium } = require('playwright');
-(async () => { const url = process.argv[2], out = process.argv[3] || '/tmp/fam_';
-  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio'] });
-  const ctx = await b.newContext({ viewport: { width: 960, height: 540 } }); await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
-  await ctx.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }); });
-  const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); await p.goto(url + '?nostat=1');
-  await p.waitForFunction(() => (window.__stats || []).includes('partie-lancee'), null, { timeout: 600000 }); await p.waitForTimeout(4000);
+// node tests/familles.js page_test.html sortie_   (page construite par mkt.sh depuis une copie avec window.__FAM, jamais publiée · départ de jour, sans rêve)
+const { chromium } = require('playwright'); const path = require('path');
+(async () => { const page = path.resolve(process.argv[2]), out = process.argv[3] || '/tmp/fam_';
+  const b = await chromium.launch({ args: ['--allow-file-access-from-files', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio'] });
+  const ctx = await b.newContext({ viewport: { width: 960, height: 540 } }); await ctx.route(/^https?:/, r => r.abort());
+  await ctx.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => true }); });
+  const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.goto('file://' + page + '?nostat=1&noreve=1');
+  for (let k = 0; k < 400; k++) { await p.waitForTimeout(1500); const st = await p.evaluate(() => { const W = window.__W && window.__W(); const q = document.getElementById('quick'); if (W && W.G.mode === 'title' && q) q.click(); const c = document.querySelector('.choice'); if (c) c.click(); const ok = document.getElementById('ok'); if (ok) ok.click(); const g = document.getElementById('guide'); return W && W.G.mode; }); if (st === 'play') break; }
+  await p.evaluate(() => { const W = window.__W(); if (W.P) { W.P.nightStart = 0; } }); // départ de nuit (21 h) → matin
+  await p.waitForTimeout(8000); console.log('HEURE', await p.evaluate(() => { const W = window.__W(); return { dayT: W.P && W.P.dayT, nk: window.__FAM().nk }; }));
   const rue = await p.evaluate(() => { const F = window.__FAM(), kids = F.peds.filter(q => q.kid), d = kids.map(k => +Math.hypot(k.mesh.position.x - k.lead.mesh.position.x, k.mesh.position.z - k.lead.mesh.position.z).toFixed(2));
     return { passants: F.peds.length, enfants: kids.length, ecarts: d, tailles: kids.map(k => +k.mesh.scale.y.toFixed(2)), vis: kids.filter(k => k.mesh.visible).length }; });
   console.log('RUE', JSON.stringify(rue));

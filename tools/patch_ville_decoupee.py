@@ -4,7 +4,7 @@
 # puis deux images de l'écran titre que le joueur des plateformes ne voit jamais, derrière l'écran de chargement).
 # Ici : 1) la construction rend la main au navigateur toutes les ~120 ms (même ordre, même tirage aléatoire, rien n'est dessiné avant la fin)
 #       2) la préparation des shaders (renderer.compile) se fait par paquets d'objets entre deux images (mêmes appels, même ordre, mêmes programmes)
-#       3) textures du décor à moins de 400 m du départ envoyées par paquets pendant le chargement (plus dans la première image)
+#       3) téléphone : textures du décor à moins de 400 m du départ envoyées par paquets pendant le chargement (plus dans la première image)
 #       4) nouveau joueur d'une plateforme SUR TÉLÉPHONE : « Jouer » est pris dès que la ville est prête, sans dessiner deux images de l'écran titre caché
 #          (gameplayStart / « partie-lancee » partent plus tôt, la première image dessinée est celle du départ)
 # Usage : python3 tools/patch_ville_decoupee.py index.html
@@ -67,8 +67,8 @@ async function compileSliced() { const L = [], lights = [], trav = scene.travers
     finally { if (oT) scene.traverse = trav; else delete scene.traverse; if (oV) scene.traverseVisible = travV; else delete scene.traverseVisible; }
     if (performance.now() - BWS.t > 100) await bwYield(); }
   window.__compileSliced = { objets: L.length, pauses: BWS.n }; }
-/* V310.157 (sprint 2/12, ville découpée) : les textures du décor autour du point de départ (400 m) partent vers la carte graphique par petits paquets pendant l'écran de chargement, au lieu de toutes dans la première image du jeu (plusieurs centaines de ms à plusieurs secondes d'un bloc) · même envoi que renderer.initTexture du gardien des textures (JAN), rien ne change à l'écran */
-async function upNear() { if (!renderer || !renderer.initTexture) return; let sx = LM.home.x, sz = LM.home.z; try { const sv = store.load(), q = sv && (sv.carPos || sv.mePos); if (q && isFinite(q.x) && isFinite(q.z)) { sx = q.x; sz = q.z; } } catch (e) {}
+/* V310.157 (sprint 2/12, ville découpée) : sur téléphone, les textures du décor autour du point de départ (400 m) partent vers la carte graphique par petits paquets pendant l'écran de chargement, au lieu de toutes dans la première image du jeu (plusieurs centaines de ms à plusieurs secondes d'un bloc) · même envoi que renderer.initTexture du gardien des textures (JAN), rien ne change à l'écran */
+async function upNear() { if (!renderer || !renderer.initTexture || !TOUCH_DEV()) return; /* téléphone seulement : sur ordinateur la vue titre passe d'abord, mesuré sans gain */ let sx = LM.home.x, sz = LM.home.z; try { const sv = store.load(), q = sv && (sv.carPos || sv.mePos); if (q && isFinite(q.x) && isFinite(q.z)) { sx = q.x; sz = q.z; } } catch (e) {}
   try { scene.updateMatrixWorld(); } catch (e) {} /* positions à jour, comme au premier rendu */
   const T = [], seen = new Set(), v = new THREE.Vector3(), add = t => { if (!t || !t.isTexture || seen.has(t)) return; seen.add(t); if (t.isCubeTexture || t.isVideoTexture || t.isDataTexture3D || t.isDataTexture2DArray || t.isCompressedTexture || !t.image || t.version < 1 || t.image.complete === false) return; T.push(t); };
   scene.traverse(o => { if (!o.material || !o.geometry) return; const g = o.geometry; if (!g.boundingSphere) { try { g.computeBoundingSphere(); } catch (e) { return; } } const bs = g.boundingSphere; if (!bs) return; v.copy(bs.center).applyMatrix4(o.matrixWorld); const rad = bs.radius * o.matrixWorld.getMaxScaleOnAxis();

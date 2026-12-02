@@ -1,0 +1,31 @@
+# V310.164 · tâche 1 de l'expert jeu (file du 2/12 22h40, priorité 1 de Thomas) : constancy.fr, « Jouer maintenant » dès la 1re image
+# Mesuré par l'expert : écran VIDE pendant les 2,8 Mo de la page, puis le bouton seulement quand la ville est construite · 32 des 51 visiteurs partent là
+# a. 1re image tout de suite : l'écran HTML immédiat (boot0, avant three.js et le gros script, déjà utilisé par les plateformes) s'affiche aussi sur constancy.fr :
+#    logo Constancy, image du jeu en fond, gros bouton rose « Jouer maintenant » (« Continuer » si une partie existe), « J'ai déjà un compte »
+# b. le toucher compte DÈS cette image : il déverrouille le son dans le geste (contexte audio repris ensuite par le jeu), la barre « La ville se construit »
+#    s'affiche, puis le jeu part tout seul dès que la ville est prête (nouveau joueur : directement le rêve, comme depuis un réseau) · « J'ai déjà un compte » ouvre la connexion
+# c. (mesure) les dinosaures sont déjà téléchargés seulement en jeu pour un vrai visiteur (lazyD) : l'expert mesurait avec un navigateur de test (webdriver) qui les charge tous
+# Plateformes : rien ne change (leur écran boot0 reste celui de V310.139). Stats : accueil-image0, accueil-touche-tot(-source), accueil-touche-tot-compte
+import sys
+p = sys.argv[1]; s = open(p, encoding="utf-8").read()
+def rep(a, b, n=1):
+    global s
+    assert s.count(a) == n, (a[:90], s.count(a)); s = s.replace(a, b)
+
+SITE = r'''if(!q){var b0=document.getElementById("boot0");if(!b0||/[?&](nosplash|autostart)=?/.test(location.search))return;var sv=false;try{sv=!!localStorage.getItem("constancy-beta-v1");}catch(e){}
+b0.style.cssText="display:flex;position:fixed;inset:0;z-index:2147482000;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 24px calc(64px + env(safe-area-inset-bottom));box-sizing:border-box;color:#fff;text-align:center;background:linear-gradient(180deg,rgba(11,4,24,.15) 0%,rgba(11,4,24,.35) 45%,rgba(11,4,24,.92) 100%),url(assets/load/l1.webp) center/cover no-repeat,#0b0418;font-family:Inter,system-ui,sans-serif";
+b0.innerHTML='<div style="font:400 54px/1 \'EB Garamond\',Georgia,serif;letter-spacing:.04em;text-shadow:0 4px 24px rgba(0,0,0,.6)">Constancy</div><div style="margin:8px 0 26px;font:italic 400 19px \'EB Garamond\',Georgia,serif;opacity:.85">Le jeu</div><button id="b0go" type="button" style="all:unset;box-sizing:border-box;width:min(320px,86vw);padding:18px 0;border-radius:999px;background:#ff2d95;color:#fff;font:800 19px Inter,system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 10px 34px rgba(255,45,149,.45);cursor:pointer;-webkit-tap-highlight-color:transparent">'+(sv?"Continuer":"Jouer maintenant")+'</button>'+(sv?'':'<button id="b0log" type="button" style="all:unset;margin-top:16px;font:600 14px Inter,system-ui,sans-serif;opacity:.8;text-decoration:underline;cursor:pointer">J\'ai déjà un compte</button>')+'<div id="b0bar" style="display:none;margin-top:22px;width:220px;height:4px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden;position:relative"><i style="position:absolute;top:0;left:0;width:34%;height:100%;background:linear-gradient(90deg,transparent,#ff2d95,transparent);animation:b0sh 1.2s linear infinite"></i></div>';
+window.__boot0=performance.now();window.__boot0Site=1;var tap=function(k){return function(e){try{e.preventDefault();e.stopPropagation();}catch(er){}if(window.__tap0)return;window.__tap0=k;window.__tap0T=performance.now();try{var A=window.AudioContext||window.webkitAudioContext;if(A){var c=new A();window.__ac0=c;var sb=c.createBuffer(1,1,22050),sn=c.createBufferSource();sn.buffer=sb;sn.connect(c.destination);sn.start(0);if(c.state!=="running")c.resume();}}catch(er){}try{navigator.vibrate&&navigator.vibrate(12);}catch(er){}var g=document.getElementById("b0go"),l=document.getElementById("b0log"),br=document.getElementById("b0bar");if(g){g.textContent="La ville se construit…";g.style.background="rgba(255,45,149,.35)";g.style.boxShadow="none";}if(l)l.style.visibility="hidden";if(br)br.style.display="block";};};
+var g0=document.getElementById("b0go"),l0=document.getElementById("b0log");if(g0){g0.addEventListener("click",tap(1));g0.addEventListener("touchend",tap(1));}if(l0){l0.addEventListener("click",tap("login"));l0.addEventListener("touchend",tap("login"));}return;}
+'''
+rep('if(!/^(itch|ng|gj|y8|cg|pk|pg)$/.test(q))return;', SITE + 'if(!/^(itch|ng|gj|y8|cg|pk|pg)$/.test(q))return;')
+# le jeu reprend le contexte audio déverrouillé par le 1er toucher
+rep('    const c = SND.ctx = new A();', '    const c = SND.ctx = window.__ac0 || new A(); /* V310.164 : contexte déjà déverrouillé par le toucher sur la 1re image (constancy.fr) */')
+# un nouveau joueur qui a touché « Jouer maintenant » sur la 1re image part directement dans le rêve, comme depuis un réseau
+rep('return ["ig", "tt", "yt", "fb", "th", "x", "snap", "app"].includes(SRC); };', 'return ["ig", "tt", "yt", "fb", "th", "x", "snap", "app"].includes(SRC) || window.__tap0 === 1; /* V310.164 : « Jouer maintenant » déjà touché sur la 1re image */ };')
+# le toucher de la 1re image vaut le toucher de l'écran d'entrée
+rep('window.__bootGo = go; });', 'window.__bootGo = go; if (window.__tap0 && !PORTAL) { try { stat("accueil-touche-tot"); stat("accueil-touche-tot-" + SRC); if (window.__tap0 === "login") stat("accueil-touche-tot-compte"); } catch (e) {} setTimeout(() => go({ type: "tap0" }), 0); } /* V310.164 */ });')
+rep('try { const b0 = document.getElementById("boot0"); if (b0) b0.remove(); } catch (e) {}', 'try { if (window.__boot0Site) { stat("accueil-image0"); window.__boot0Ms = Math.round(window.__boot0); } } catch (e) {} try { const b0 = document.getElementById("boot0"); if (b0) b0.remove(); } catch (e) {}')
+# « J'ai déjà un compte » touché sur la 1re image : la connexion s'ouvre dès l'écran titre
+rep('.then(() => { const go = () => { titleScreen(); requestAnimationFrame(loop);', '.then(() => { const go = () => { titleScreen(); requestAnimationFrame(loop); if (window.__tap0 === "login" && !PORTAL) setTimeout(() => { const t = document.getElementById("tlogin"); if (t && G.mode === "title") t.click(); }, 60); /* V310.164 */')
+open(p, 'w', encoding="utf-8").write(s); print('OK accueil site', p)

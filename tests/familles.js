@@ -9,7 +9,7 @@ const { chromium } = require('playwright'); const path = require('path');
   await p.goto('file://' + page + '?nostat=1&noreve=1');
   for (let k = 0; k < 400; k++) { await p.waitForTimeout(1500); const st = await p.evaluate(() => { const W = window.__W && window.__W(); const q = document.getElementById('quick'); if (W && W.G.mode === 'title' && q) q.click(); const c = document.querySelector('.choice'); if (c) c.click(); const ok = document.getElementById('ok'); if (ok) ok.click(); const g = document.getElementById('guide'); return W && W.G.mode; }); if (st === 'play') break; }
   await p.evaluate(() => { const W = window.__W(); if (W.P) { W.P.nightStart = 0; } }); // départ de nuit (21 h) → matin
-  await p.waitForTimeout(8000); console.log('HEURE', await p.evaluate(() => { const W = window.__W(); return { dayT: W.P && W.P.dayT, nk: window.__FAM().nk }; }));
+  for (let k = 0; k < 45; k++) { await p.waitForTimeout(2000); if (await p.evaluate(() => (window.__FAM().nk || 0) < 0.15)) break; } /* attendre le jour : les piscines ne se remplissent que de jour */ console.log('HEURE', await p.evaluate(() => { const W = window.__W(); return { dayT: W.P && W.P.dayT, nk: window.__FAM().nk }; }));
   const rue = await p.evaluate(() => { const F = window.__FAM(), kids = F.peds.filter(q => q.kid), d = kids.map(k => +Math.hypot(k.mesh.position.x - k.lead.mesh.position.x, k.mesh.position.z - k.lead.mesh.position.z).toFixed(2));
     return { passants: F.peds.length, enfants: kids.length, ecarts: d, tailles: kids.map(k => +k.mesh.scale.y.toFixed(2)), vis: kids.filter(k => k.mesh.visible).length }; });
   console.log('RUE', JSON.stringify(rue));

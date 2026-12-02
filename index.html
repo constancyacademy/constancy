@@ -11623,7 +11623,7 @@ const riverZ = z => z > RZ0 - WALK - 1 && z < RZ1 + WALK + 1;
 function jump() {
   const me = G.me; if (G.mode !== "play" || !G.onFoot || G.inside || G.swimming) return;
   if ((me.jy || 0) > 0.01) { if (me.dj) return; me.dj = true; me.vy = 5.2; sfx.step && sfx.step(); return; }
-  me.dj = false; me.vy = 5.5; me.jy = 0.02; G.landT = 0; sfx.step && sfx.step(); stat("saut");
+  me.dj = false; me.vy = 5.5; me.jy = 0.02; G.landT = 0; G.fpLv = (G.fpLv || 0) - 2.5; /* V310.155 : la caméra décolle en douceur (poussée des jambes) */ sfx.step && sfx.step(); stat("saut");
 }
 // à pied : haut = avancer, côtés = tourner, rond poussé tout en haut = sprint (jauge d'énergie)
 function updateMe(dt) {
@@ -11643,7 +11643,7 @@ function updateMe(dt) {
   const fatW = CREATOR ? 1 : 1 - 0.22 * clamp(1 - glowK() / 0.65, 0, 1); /* V310.143 : au départ (obèse) on court un peu moins vite, à pied seulement */ const tgtV = (inp.fwd > 0.05 ? (G.sprint ? (G.sprintMax ? 16 + clamp(G.maxHold / 0.8, 0, 1) * 8 : 15) : 3 + inp.fwd * 8.5) : inp.fwd < -0.05 ? -2.4 : 0) * (inp.fwd > 0.05 ? fatW : 1); // courir est gratuit, seul le sprint consomme
   { const cur = me.v || 0, rate = Math.abs(tgtV) > Math.abs(cur) ? (G.sprint ? 16 : 22) : 26; me.v = cur + clamp(tgtV - cur, -rate * dt, rate * dt); if (G.inside) me.v = tgtV; }
   const speed = me.v;
-  if ((me.jy || 0) > 0) { me.vy -= (me.vy > 0 ? 12.5 : 16) * dt; me.jy += me.vy * dt; if (me.jy <= 0) { const hard = me.vy < -3, vi = me.vy; me.jy = 0; me.vy = 0; G.fpLv = (G.fpLv || 0) + Math.max(-1.6, vi * 0.22); /* V310.155 : réception amortie en vue première personne */ if (hard) { G.landT = 0.28; sfx.step && sfx.step(); } } }
+  if ((me.jy || 0) > 0) { me.vy -= (me.vy > 0 ? 12.5 : 16) * dt; me.jy += me.vy * dt; if (me.jy <= 0) { const hard = me.vy < -3, vi = me.vy; me.jy = 0; me.vy = 0; G.fpLv = (G.fpLv || 0) + Math.max(-2.4, vi * 0.32); /* V310.155 : réception amortie en vue première personne */ if (hard) { G.landT = 0.28; sfx.step && sfx.step(); } } }
   if (G.landT > 0) G.landT = Math.max(0, G.landT - dt);
   G.riverOK = G.swimming || (me.jy || 0) > 0.55;
   if (P && !P.jumpTip && !G.inside && !G.swimming && (Math.abs(me.z - RZ0) < 3 || Math.abs(me.z - RZ1) < 3)) { P.jumpTip = true; help("Envie d'un plongeon ? <b>Double-tape l'écran</b> pour sauter par-dessus la rambarde (Espace sur ordinateur). Tu nages très bien.", 6); }
@@ -12044,7 +12044,7 @@ function updateCamera0(dt, follow) {
     const me = G.me, fx = Math.sin(me.h), fz = Math.cos(me.h), base = G.inside === "apt" ? APTW.y : G.inside ? 0 : G.swimming ? -0.6 : (me.lvl != null ? me.lvl : GH(me.x, me.z)) + 0.25;
     const sv = Math.abs(me.v || 0), bobT = G.swimming || (me.jy || 0) > 0.01 ? 0 : Math.min(0.045, sv * 0.0045), ddt = Math.min(dt, 0.05);
     G.fpBobA = (G.fpBobA || 0) + (bobT - (G.fpBobA || 0)) * Math.min(1, ddt * 9); const bobA = G.fpBobA; /* V310.155 : le balancement s'éteint et revient en douceur au saut */
-    G.fpL = G.fpL || 0; G.fpLv = G.fpLv || 0; G.fpLv += (-140 * G.fpL - 15 * G.fpLv) * ddt; G.fpL += G.fpLv * ddt; if (Math.abs(G.fpL) < 1e-4 && Math.abs(G.fpLv) < 1e-3) { G.fpL = 0; G.fpLv = 0; } const land = -Math.max(-0.2, Math.min(0.06, G.fpL)); /* ressort amorti : tassement puis remontée naturelle */
+    G.fpL = G.fpL || 0; G.fpLv = G.fpLv || 0; G.fpLv += (-160 * G.fpL - 15 * G.fpLv) * ddt; G.fpL += G.fpLv * ddt; if (Math.abs(G.fpL) < 1e-4 && Math.abs(G.fpLv) < 1e-3) { G.fpL = 0; G.fpLv = 0; } const land = -Math.max(-0.2, Math.min(0.06, G.fpL)); /* ressort amorti : tassement puis remontée naturelle */
     G.fpBob = (G.fpBob || 0) + dt * (5 + sv * 0.55);
     camera.position.set(me.x + fx * 0.15, base + (G.swimming ? 0.9 : 2.05) + (me.jy || 0) * 0.92 + Math.abs(Math.sin(G.fpBob)) * bobA - land, me.z + fz * 0.15);
     { const lh = me.h + (G.lookYaw || 0); camera.lookAt(camera.position.x + Math.sin(lh) * 10, camera.position.y - 0.6 - (G.lookPitch || 0) * 9 - land * 2.2, camera.position.z + Math.cos(lh) * 10); }

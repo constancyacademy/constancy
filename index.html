@@ -8326,9 +8326,11 @@ function zoneName(x, z) { if (G.inside) return ""; if (CLUB.x != null && nightK 
   if (Math.hypot((x - JG.cx) / JG.rx, (z - JG.cz) / JG.rz) < 1) return "Jungle · Constancy Park"; if (onMountain(x, z) && mtnH(x, z) > 25) return "Mont Constancy"; if (z < -470) return csMask(x, z) < 1 ? "La Campagne" : "Route du Nord";
   if (Math.abs(x) < HALF && Math.abs(z) < HALF) return Math.hypot(x - TOWER.x, z - TOWER.z) < 160 ? "Constancy City · Centre" : "Constancy City"; if (!isWater(x, z) && Math.abs(x) < HALF + 140 && Math.abs(z) < HALF + 140) return "La Plage"; return ""; }
 function updateZoneTitle(dt) { if (G.map3d && ZT.el && ZT.el.style.opacity !== "0") { ZT.el.style.opacity = 0; document.body.classList.remove("zton"); } if (G.mode !== "play" || DREAM.on || G.map3d) return; /* V310.106 (capture de Thomas 17h00 : « Tu es à La Plage » par-dessus la carte 3D) */ if (P && (P.day || 1) === 1 && G.playT0 && performance.now() - G.playT0 < 10000) return; /* V310.42 · tâche 1.d de l'expert : pas de « Tu es à Constancy City » dans les 10 premières secondes du Jour 1 (une phrase à la fois) */ /* V308 : pas de « Tu es à… » pendant le rêve */ const o = target(); if (!o) return; ZT.t -= dt;
+  const ztBusy = !!document.getElementById("lookCard") || (typeof TX !== "undefined" && TX.on) || (typeof FIRE !== "undefined" && FIRE.on && FIRE.st !== "done") || !!(document.getElementById("help") && document.getElementById("help").classList.contains("on")); /* V310.156 : une phrase à la fois */
+  if (ztBusy && ZT.el && ZT.t > 0) { ZT.t = 0; } 
   if (!ZT.el) { ZT.el = document.createElement("div"); ZT.el.id = "zoneT"; ZT.el.style.cssText = "position:fixed;left:0;right:0;top:15%;text-align:center;pointer-events:none;z-index:40;opacity:0;transition:opacity .9s ease;font-family:'EB Garamond',Georgia,serif;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.7),0 0 2px rgba(0,0,0,.9)"; document.body.appendChild(ZT.el); }
   const n = zoneName(o.x, o.z); if (n !== ZT.cand) { ZT.cand = n; ZT.ct = 0; } else ZT.ct += dt;
-  if (n && n !== ZT.cur && ZT.ct > 1.2 && !document.getElementById("r3Ban") && !document.getElementById("rexGauge") && !document.getElementById("cyGauge") && !document.getElementById("ctBar") && !document.getElementById("txBar")) { ZT.cur = n; /* V310.104 : pas de titre de zone sous la jauge du Rex */ ZT.t = 3.6; const [a, b] = n.split(" · "); ZT.el.innerHTML = `<div style="font-size:12px;letter-spacing:.42em;text-transform:uppercase;font-family:Inter,Arial,sans-serif;opacity:.85;margin-bottom:6px">Tu es à</div><div style="font-size:clamp(30px,8vw,54px);font-style:italic;line-height:1">${a}</div>${b ? `<div style="font-size:clamp(15px,3.6vw,22px);margin-top:6px;letter-spacing:.06em">${b}</div>` : ""}`; ZT.el.style.opacity = 1; document.body.classList.add("zton"); }
+  if (n && n !== ZT.cur && ZT.ct > 1.2 && !ztBusy && !document.getElementById("r3Ban") && !document.getElementById("rexGauge") && !document.getElementById("cyGauge") && !document.getElementById("ctBar") && !document.getElementById("txBar")) { ZT.cur = n; /* V310.104 : pas de titre de zone sous la jauge du Rex */ ZT.t = (P && (P.day || 1) === 1) ? 2.5 : 3.6; /* V310.156 */ const [a, b] = n.split(" · "); ZT.el.innerHTML = `<div style="font-size:12px;letter-spacing:.42em;text-transform:uppercase;font-family:Inter,Arial,sans-serif;opacity:.85;margin-bottom:6px">Tu es à</div><div style="font-size:clamp(30px,8vw,54px);font-style:italic;line-height:1">${a}</div>${b ? `<div style="font-size:clamp(15px,3.6vw,22px);margin-top:6px;letter-spacing:.06em">${b}</div>` : ""}`; ZT.el.style.opacity = 1; document.body.classList.add("zton"); }
   if (ZT.t <= 0 && ZT.el.style.opacity !== "0") ZT.el.style.opacity = 0; document.body.classList.remove("zton"); }
 // aurores boréales au-dessus du Mont Constancy la nuit : grands rideaux verts et roses qui ondulent (plus fortes quand tu es près de la montagne)
 const AUR = { m: null, u: null };
@@ -13466,6 +13468,15 @@ function confirmNew() {
 }
 /* vignettes 3D (avatar, voitures) rendues à la volée */
 let snapR = null, snapScene = null, snapCam = null; const snapCache = {};
+/* V310.156 (expert jeu) : vignette rendue par le moteur du jeu quand les images des textures ont été libérées (téléphone) · voir tools/patch_titre_zone.py */
+const SNAPRT = { rt: null, w: 0, h: 0 };
+function snapMain(w, h) { const W = w * 2, H = h * 2; let prev = null, cc = null, ca = 0, ok = false; try { if (!SNAPRT.rt || SNAPRT.w !== W || SNAPRT.h !== H) { if (SNAPRT.rt) SNAPRT.rt.dispose(); SNAPRT.rt = new THREE.WebGLRenderTarget(W, H); SNAPRT.w = W; SNAPRT.h = H; }
+  prev = renderer.getRenderTarget(); cc = renderer.getClearColor(new THREE.Color()); ca = renderer.getClearAlpha(); ok = true; snapCam.aspect = w / h; snapCam.updateProjectionMatrix();
+  renderer.setRenderTarget(SNAPRT.rt); renderer.setClearColor(0x000000, 0); renderer.clear(true, true, true); renderer.render(snapScene, snapCam); const px = new Uint8Array(W * H * 4); renderer.readRenderTargetPixels(SNAPRT.rt, 0, 0, W, H, px);
+  renderer.setRenderTarget(prev); renderer.setClearColor(cc, ca); ok = false;
+  const c2 = document.createElement("canvas"); c2.width = W; c2.height = H; const x2 = c2.getContext("2d"), id = x2.createImageData(W, H); for (let y = 0; y < H; y++) id.data.set(px.subarray((H - 1 - y) * W * 4, (H - y) * W * 4), y * W * 4); x2.putImageData(id, 0, 0);
+  const c1 = document.createElement("canvas"); c1.width = w; c1.height = h; const x1 = c1.getContext("2d"); x1.imageSmoothingEnabled = true; x1.imageSmoothingQuality = "high"; x1.drawImage(c2, 0, 0, w, h); return c1.toDataURL("image/png"); }
+  catch (e) { if (ok) { try { renderer.setRenderTarget(prev); renderer.setClearColor(cc, ca); } catch (er) {} } return ""; } }
 function snapshot(key, build, w = 220, h = 160, dist = 1) {
   if (snapCache[key]) return snapCache[key];
   try {
@@ -13487,7 +13498,7 @@ function snapshot(key, build, w = 220, h = 160, dist = 1) {
     o.updateMatrixWorld(true); let box = new THREE.Box3(); o.traverse(q => { if (!(q.isMesh || q.isInstancedMesh) || q.isSprite || !q.geometry || !q.visible) return; const ms = Array.isArray(q.material) ? q.material : [q.material]; if (ms.every(m => m && (m.blending === THREE.AdditiveBlending || (m.transparent && m.opacity < 0.6)))) return; if (!q.geometry.boundingBox) q.geometry.computeBoundingBox(); if (q.geometry.boundingBox) box.union(q.geometry.boundingBox.clone().applyMatrix4(q.matrixWorld)); }); if (box.isEmpty()) box = new THREE.Box3().setFromObject(o);
     const c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3()), r = Math.max(s.x, s.y, s.z) * dist;
     snapCam.position.set(c.x + r * 1.1, c.y + r * 0.45, c.z + r * 1.6); snapCam.lookAt(c); }
-    snapR.render(snapScene, snapCam); const url = snapR.domElement.toDataURL("image/png"); snapScene.remove(o);
+    let url = ""; if (typeof JAN !== "undefined" && (JAN.freedTex > 0 || JAN.freedCv > 0) && renderer) url = snapMain(w, h); /* V310.156 */ if (!url) { snapR.render(snapScene, snapCam); url = snapR.domElement.toDataURL("image/png"); } snapScene.remove(o);
     return (snapCache[key] = url);
   } catch (e) { return ""; }
 }

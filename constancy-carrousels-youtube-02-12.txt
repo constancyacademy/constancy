@@ -1,0 +1,13 @@
+CONSTANCY · CARROUSELS YOUTUBE POSTS · MISE À JOUR DU 02/12/2026 (complète claude/constancy-carrousels-youtube.txt, qui reste la référence pour le reste)
+État : les 3 carrousels recyclés SANS « J- » sont PROGRAMMÉS (03, 04, 05/12 à 18h). Plus rien à re-programmer.
+
+• 6. MISE À JOUR DU 02/12 (rappel de début décembre) · LES 3 POSTS RECYCLÉS SONT PROGRAMMÉS
+a) YouTube a ACCEPTÉ la programmation cette fois (plus de « Impossible de publier votre post »). Les 7 posts du 22 au 28/11 sont tous PUBLIÉS ; l'onglet PLANIFIÉ était vide avant. Programmés à 18h00 (heure locale GMT+1), légendes vérifiées avec lignes vides dans l'onglet PLANIFIÉ :
+ · 03/12 « Ton prochain niveau est à cinq jours. » (c1_niveau)
+ · 04/12 « Ta plus longue série commence par un jour. » (c2_serie)
+ · 05/12 « Le jour où ça devient facile arrive plus vite que tu ne le crois. » (c3_facile)
+Légende type : phrase d'accroche / ligne vide / 1-2 phrases / ligne vide / Constancy · Le jeu où ta régularité fait le score. / Le jeu : https://constancy.fr/?s=yt / ligne vide / #constance #discipline.
+b) Rappel trig_014rHVV4jPe5ttKd6T2NQm1L : consommé, plus rien à re-programmer.
+c) Chrome : Browser 2 (c5607a15-…) était connecté sur la chaîne « Les US en VF » ; passage sur Constancy via le menu compte (Changer de compte). Une URL Studio /community donne « pas autorisé » : utiliser /content/posts. Piège : cliquer à côté du champ de texte du composer envoie les touches au raccourci « / » de YouTube (recherche) et efface le brouillon : toujours vérifier document.activeElement.id === 'contenteditable-root' avant de taper (le champ est #contenteditable-root).
+d) Les dossiers du Finder « À programmer · 29-11 / 30-11 / 01-12 » portent encore les anciennes dates : à renommer en « Programmé · 03-12 / 04-12 / 05-12 18h00 » (le dossier n'était pas montable par le shell de l'ordinateur le 02/12).
+e) Non fait le 02/12 : miniatures noires + contrôle des descriptions des Shorts du 25/11 au 02/12 (prochaine passe hebdomadaire).

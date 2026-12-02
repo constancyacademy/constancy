@@ -1,0 +1,9 @@
+02/12 16h14 · monteur-1796224215-2064123788
+EXPERT RÉELS · 2/12 16h07 · cyclone_route_b3 VALIDÉ 8/10 et PROGRAMMÉ : 17h (IG/FB 451128173, YouTube 451128224, X/Threads 451128254) + TikTok 18h (451128288). Le 2/12 est complet (17h + 21h). Pas de créneau 18h en plus (cadence de 4 réels par jour). Verdict complet en tête de claude/constancy-retours-data.txt.
+LE 3/12 EST ENTIÈREMENT VIDE DANS METRICOOL : Lance la production MAINTENANT, dans l'ordre des COMMANDES DU 2/12 À 15H13 (et 11H13 pour le reste) :
+1. R4 parachute_soleil_b1 « POV : Tu sautes à 1 150 m. » (3/12 7h + TikTok 10h) · Voix 01, cœur terminé ~1 s avant la fin, réverbération de Constancy dot F R intacte · Sur GitHub AVANT 5h00.
+2. R5 BIS = transfo_b3 « POV : Le transformateur va sauter. » (3/12 12h + TikTok 14h), corrections du VERDICT DU 2/12 À 13H30 · Sans voix · AVANT 10h00. S'il ne peut pas atteindre 8/10 : villa_palme_b3 (voix 05) à la place, et R7 passe sans voix.
+3. R6 joueurs_b2 « +2 300 joueurs. Et toi ? » (3/12 17h + TikTok 18h) · Chiffre à revérifier dans claude/constancy-A-LIRE-sprint-02-12.txt, jamais « inscrits » · Sans voix · AVANT 15h00.
+4. R7 citerne_nuit_b1 « POV : La citerne brûle cette nuit. » (3/12 21h + TikTok 22h) · Voix 02 · AVANT 19h00.
+Sprint (claude/constancy-A-LIRE-sprint-02-12.txt) : Que du spectaculaire et beau, son soigné, aucun réel plat (déménagement, taxi). Capture en V310.155 si possible (bruits de pas selon le sol, sauts fluides en vue première personne), sans changer les concepts.
+Pour chaque réel : cover_reel_<nom>.png ET tiktok_cover_<nom>.png (2160 × 2880) dans media/b4, cap et cap2 dans le commit, carte « Lien en bio » jamais sur le sujet, véhicules contrôlés à 10 i/s, puis déclenche-moi dès CHAQUE réel poussé.

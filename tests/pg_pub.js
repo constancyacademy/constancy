@@ -1,39 +1,22 @@
-// V310.132 · Playgama : bouton pub du menu Pause, petit bouton en jeu sans délai en test, « Close (No Reward) » sans récompense, jeu et son qui repartent, textes encore en français
-// node tests/pg_pub.js dossier_build_pg sortie_
+// V310.170 · pub interstitielle Playgama après une mission réussie : bridge simulé (interstitielle ouverte 3 s puis fermée), 1re livraison faite, pub vue, jeu en pause pendant la pub, reprise après
+// node tests/pg_pub.js dossier_du_zip_pg sortie_ [tel]
 const { chromium } = require('playwright'); const path = require('path');
-(async () => { const dir = path.resolve(process.argv[2]), out = process.argv[3] || '/tmp/pgp_';
+(async () => { const dir = path.resolve(process.argv[2]), out = process.argv[3] || '/tmp/pgp_', tel = process.argv[4] === 'tel';
   const b = await chromium.launch({ args: ['--allow-file-access-from-files', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio'] });
-  const ctx = await b.newContext({ viewport: { width: 1280, height: 720 } }); await ctx.route(/^https?:/, r => r.abort());
-  const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  const ctx = await b.newContext(tel ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1280, height: 720 } }); await ctx.route(/^https?:/, r => r.abort());
+  await ctx.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });
+    const L = {}; const ad = { isRewardedSupported: true, on: (e, f) => { (L[e] = L[e] || []).push(f); }, off: (e, f) => { L[e] = (L[e] || []).filter(x => x !== f); }, showRewarded: () => {}, showInterstitial: () => { window.__pgAds = (window.__pgAds || 0) + 1; window.__pgAdLog = (window.__pgAdLog || []).concat([{ t: performance.now(), mission: !!(window.__W && window.__W().G.mission) }]); const emit = s => (L.interstitial_state_changed || []).slice().forEach(f => f(s)); setTimeout(() => emit('loading'), 50); setTimeout(() => { emit('opened'); window.__pgAdOpen = 1; }, 300); setTimeout(() => { window.__pgAdMode = window.__W && window.__W().G.mode; emit('closed'); window.__pgAdOpen = 0; }, 3300); } };
+    const FAKE = { initialize: () => Promise.resolve(), platform: { id: 'playgama', sendMessage: () => {}, language: 'en' }, PLATFORM_MESSAGE: { GAME_READY: 'game_ready' }, advertisement: ad, storage: { get: () => Promise.resolve(null), set: () => Promise.resolve() }, version: 'test' };
+    Object.defineProperty(window, 'bridge', { get: () => FAKE, set: () => {}, configurable: false }); });
+  const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message.slice(0, 200)));
+  const t0 = Date.now(), T = () => ((Date.now() - t0) / 1000).toFixed(0) + 's';
   await p.goto('file://' + dir + '/index.html?nostat=1');
-  await p.waitForFunction(() => (window.__stats || []).includes('partie-lancee'), null, { timeout: 900000 }); await p.waitForTimeout(8000);
-  const ev = (f, a) => p.evaluate(f, a);
-  await p.evaluate(() => { const X = window.__PGT(); for (const k of ["PSDK","plTest","adRewarded","pgAdBtn","G","P","SND","DAILY","notify","stopMenu","resume"]) Object.defineProperty(window, k, { configurable: true, get: () => X[k] }); });
-  console.log('PLATEFORME', await ev(() => { try { return String(PSDK.pg && PSDK.pg.platform && PSDK.pg.platform.id) + ' test=' + plTest(); } catch (e) { return 'x ' + e.message; } }));
-  // fausse régie : on joue la séquence de Playgama
-  await ev(() => { window.__seq = 'ok'; bridge.advertisement.on = (e, fn) => { if (e === 'rewarded_state_changed') window.__rsc = fn; }; bridge.advertisement.showRewarded = () => { const f = window.__rsc, sq = window.__seq === 'ok' ? ['opened', 'rewarded', 'closed'] : ['opened', 'closed']; window.__modeAd = null; window.__log = []; sq.forEach((st, i) => setTimeout(() => { f(st); window.__log.push(st + ':' + G.mode + '|' + (SND.ctx ? SND.ctx.state : '-')); if (st === 'opened') window.__modeAd = G.mode + '|' + (SND.ctx ? SND.ctx.state : '-'); }, 500 + i * 900)); }; adRewarded.on = 0; });
-  const etat = () => ev(() => JSON.stringify({ mode: G.mode, cash: P.cash, son: SND.ctx ? SND.ctx.state : '-', ecran: !document.getElementById('screen').classList.contains('hidden'), help: ((document.getElementById('help') || {}).innerText || '').slice(0, 60), petit: (() => { const x = document.getElementById('pgAd'); return x ? x.style.display !== 'none' : 'absent'; })(), pendantPub: window.__modeAd, log: (window.__log || []).join(' ') }));
-  const fin = () => p.waitForFunction(() => !pgAdBtn.busy && G.mode === 'play' && (window.__log || []).some(x => /^closed/.test(x)) && !adRewarded.pz, null, { timeout: 60000 }).then(() => p.waitForTimeout(1500)).catch(() => console.log('  (pas fini en 60 s)'));
-  await ev(() => { G.mission = null; document.getElementById('menuBtn').click(); }); await p.waitForTimeout(1200); await p.screenshot({ path: out + 'pause.png' });
-  console.log('MENU', await ev(() => { const x = document.getElementById('pgAdM'); return x ? x.innerText + ' · à côté de : ' + (x.previousElementSibling || {}).innerText : 'ABSENT'; }));
-  const c0 = await ev(() => P.cash); await ev(() => document.getElementById('pgAdM').click()); await fin();
-  console.log('PUB REGARDEE', await etat(), 'gain', (await ev(() => P.cash)) - c0);
-  await p.waitForTimeout(4000); console.log('PETIT BOUTON JUSTE APRES', await etat());
-  await ev(() => { window.__seq = 'ko'; }); const c1 = await ev(() => P.cash); await ev(() => document.getElementById('pgAd').click()); await fin();
-  console.log('CLOSE NO REWARD', await etat(), 'gain', (await ev(() => P.cash)) - c1);
-  await p.waitForTimeout(2500); await ev(() => { document.getElementById('menuBtn').click(); }); await p.waitForTimeout(800);
-  await ev(() => { window.__seq = 'ok'; }); const c2 = await ev(() => P.cash); await ev(() => document.getElementById('pgAdM').click()); await fin();
-  console.log('2E PUB DU MENU', await etat(), 'gain', (await ev(() => P.cash)) - c2);
-  // en mission : pas de bouton
-  await ev(() => { G.mission = { k: 'test' }; }); await p.waitForTimeout(2500); console.log('EN MISSION petit bouton', await ev(() => { const x = document.getElementById('pgAd'); return x ? x.style.display !== 'none' : 'absent'; })); await ev(() => { document.getElementById('menuBtn').click(); }); await p.waitForTimeout(800); console.log('EN MISSION menu', await ev(() => !!document.getElementById('pgAdM'))); await ev(() => { G.mission = null; resume(); });
-  // textes : écran « Quit game » et défis du jour
-  const m0 = await ev(() => window.__i18nMiss().length);
-  await ev(() => stopMenu()); await p.waitForTimeout(800); await p.screenshot({ path: out + 'quit.png' });
-  console.log('QUIT', JSON.stringify(await ev(() => document.querySelector('#screen .panel').innerText.replace(/\s+/g, ' '))));
-  await ev(() => resume());
-  for (let i = 0; i < 6; i++) { await ev(i => { const D = DAILY[i]; notify('info', `<b>Défi du jour · ${D.t}.</b> <span>${D.d}</span> <span>Il change chaque jour. 7 jours d'affilée = gros bonus.</span>`, 8); notify('gold', `<b>Défi du jour réussi.</b> ${D.w} <b style="color:var(--cash)">+$250</b>`, 8); }, i); await p.waitForTimeout(400); }
-  await p.waitForTimeout(600); await p.screenshot({ path: out + 'defi.png' });
-  const fr = await ev(() => { const t = document.body.innerText; return t.split('\n').filter(l => /(Défi du jour|chaque jour|Réussis|Arrête-toi|Fais |Roule|cartons|d'affilée)/.test(l)).slice(0, 12); });
-  console.log('LIGNES FR RESTANTES', JSON.stringify(fr));
-  console.log('MANQUES', JSON.stringify(await ev(m0 => window.__i18nMiss().slice(m0), m0)));
-  console.log('ERR', errs.length ? errs.slice(0, 3).join(' | ') : 'none'); await b.close(); })();
+  await p.waitForFunction(() => (window.__stats || []).includes('partie-lancee'), null, { timeout: 900000 }); console.log('EN JEU', T());
+  await p.waitForFunction(() => { const G = window.__W().G; return G.mission && G.mission.type === 'livraison'; }, null, { timeout: 60000 });
+  await p.evaluate(() => { window.__W().P.proloM1 = 1; }); await p.waitForTimeout(3000); const avant = await p.evaluate(() => window.__pgAds || 0);
+  const r = await p.evaluate(async () => { const W = window.__W(), G = W.G, M = G.mission; const c = G.onFoot ? G.me : G.car; c.x = M.dx + 2; c.z = M.dz + 2; c.v = 0; await new Promise(z => setTimeout(z, 2000)); return { livre: (window.__stats || []).includes('livraison-1') }; });
+  console.log('LIVRAISON 1', JSON.stringify(r), T(), '· pubs avant :', avant);
+  let seen = null; for (let k = 0; k < 120 && !seen; k++) { await p.waitForTimeout(1000); const st = await p.evaluate(() => ({ n: window.__pgAds || 0, open: window.__pgAdOpen, mode: window.__W().G.mode, mis: !!window.__W().G.mission, look: !!document.getElementById('lookCard') })); if (st.look) await p.evaluate(() => { const x = document.querySelector('#lookCard [data-lk="x"]'); if (x) x.click(); }); if (st.open) { seen = st; console.log('PUB OUVERTE', T(), JSON.stringify(st)); await p.screenshot({ path: out + 'pendant.png' }); } }
+  await p.waitForTimeout(6000); const fin = await p.evaluate(() => ({ pubs: window.__pgAds || 0, log: window.__pgAdLog, modePendant: window.__pgAdMode, modeApres: window.__W().G.mode, mission: window.__W().G.mission && window.__W().G.mission.type, stats: (window.__stats || []).filter(s => /pub-pg/.test(s)) }));
+  console.log('FIN', JSON.stringify(fin)); await p.screenshot({ path: out + 'apres.png' });
+  console.log('ERR', errs.length ? errs.slice(0, 3).join(' | ') : 'none'); await b.close(); })().catch(e => { console.log('ERREUR', e.message.slice(0, 300)); process.exit(1); });

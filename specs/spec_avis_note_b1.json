@@ -1,0 +1,116 @@
+{
+"id": "avis_note",
+"ver": "b1",
+"question": "Tu le notes combien ?",
+"music": null,
+"audio_file": "/root/w/an/a/a.wav",
+"audio_start": 0,
+"shake": 0,
+"fade": 0.05,
+"text_plate": 165,
+"abo": true,
+"beat_every": 1,
+"sub_fsz": 58,
+"bouton": true,
+"btn_t0": 5.4,
+"btn_cy": 0.9,
+"card_len": 2.6,
+"card_tail": 0.2,
+"card_cy": 0.7,
+"jeu_text": "Tu le notes combien ?",
+"lien_bio_jeu": true,
+"nl_fsz": 84,
+"text_cy": 0.135,
+"overlay_seq": "/root/w/an/top",
+"yt_card": [
+[
+"Lien dans",
+"p",
+132
+],
+[
+"la description.",
+"p",
+104
+],
+[
+"Gratuit · Sans téléchargement.",
+"w",
+62
+]
+],
+"segs": [
+[
+"t_avis-note-b1_la-supercar-nacre-sur-son-socle_nuit",
+0.2,
+2.0,
+[
+0,
+0,
+1080,
+1920
+],
+0,
+1.0
+],
+[
+"t_avis-note-b1_constancy-et-faisceaux-au-bout-de-l-avenue_nuit",
+0.05,
+1.85,
+[
+0,
+0,
+1080,
+1920
+],
+0,
+1.0
+],
+[
+"t_avis-note-b1_rue-neon-et-grande-roue-grue_nuit",
+0.05,
+1.85,
+[
+0,
+0,
+1080,
+1920
+],
+0,
+1.0
+],
+[
+"t_avis-note-b1_la-nacre-de-profil-cordons-et-neons_nuit",
+0.05,
+2.65,
+[
+0,
+0,
+1080,
+1920
+],
+0,
+1.0
+],
+[
+"t_avis-note-b1_la-supercar-nacre-sur-son-socle_nuit",
+0.0,
+0.2,
+[
+0,
+0,
+1080,
+1920
+],
+0,
+1.0
+]
+],
+"texts": [
+[
+5.3917,
+7.9917,
+"@Q"
+]
+]
+}

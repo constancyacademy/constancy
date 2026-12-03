@@ -40,7 +40,8 @@ SD=lambda n: SH("D",CAR(X3,V3)+BEA.replace('W5b','W5c')+CAM(("cx-8.6","cy+3.2","
 PA2={"cr":[{"x":X0+8,"z":-56.2,"a":0,"len":40,"v":30,"w":4.6,"t0":-1.45},{"x":X0+30,"z":-60.5,"a":35,"len":10,"v":16,"w":2.0,"t0":0.4}],"duU":1,"duV":2.4,"duS":1.35,"duO":0.6,
     "fd":{"x0":X0+18,"x1":X0+70,"zA":-45,"zB":-67,"y0":10,"y1":40,"t0":-2.5,"span":4.5,"op":0.45,"n":34,"s0":4},
     "gl":{"x0":X0+12,"x1":X0+50,"zA":-45,"zB":-67,"y0":6,"y1":26,"t0":-1.2,"span":3.6,"sz":1.2,"n":150,"near":9}}
-SA2=lambda n: SH("A2",CAR(X0,V)+CAM(("cx-6.8","cy+4.6","cz-0.9"),("cx+16","cy-0.6","cz-1.9"),64,0.09),PA2,n)
+HIDEALL="{const W5e=window.__W();const H=o=>{if(o&&o.isObject3D&&o!==window.__SUVG&&!o.__hz){o.__hz=1;Object.defineProperty(o,'visible',{configurable:true,get:()=>false,set:()=>{}});}};let bea=new Set();try{W5e.destBeacon.traverse(c=>bea.add(c));}catch(e){}W5e.scene.traverse(o=>{if(o.isSkinnedMesh)H(o);if(o.userData&&o.userData.isCar)H(o);if(o.isMesh&&o.geometry&&/Ring|Circle/.test(o.geometry.type)&&!bea.has(o)&&o.position&&o.getWorldPosition){const p=new THREE.Vector3();o.getWorldPosition(p);if(p.y<1.5)H(o);}});(W5e.rentals||[]).forEach(r=>{for(const k in r){if(r[k]&&r[k].isObject3D)H(r[k]);}});}"
+SA2=lambda n: SH("A2",CAR(X0,V)+CAM(("cx-6.8","cy+4.6","cz-0.9"),("cx+16","cy-0.6","cz-1.9"),64,0.09),PA2,n,extra=HIDEALL)
 BX=X3+21.0
 BEA2="{const W5b=window.__W();const b=W5b.destBeacon;if(b){b.position.set(%f,0,%f);delete b.visible;b.visible=true;b.updateMatrixWorld(true);const pv=new THREE.Vector3();b.traverse(c=>{if(c.isMesh&&!c.__hd){c.getWorldPosition(pv);if(pv.y>1.0){c.__hd=1;Object.defineProperty(c,'visible',{configurable:true,get:()=>false,set:()=>{}});}}});}}"%(BX,-52.4)
 PD2={"cr":[{"x":X3+14,"z":-58.6,"a":0,"len":26,"v":24,"w":3.0,"t0":0.15},{"x":X3+30,"z":-61,"a":120,"len":7,"v":14,"w":2.0,"t0":0.6}],"duU":1,"duV":2.2,"duS":1.25,"duO":0.55,

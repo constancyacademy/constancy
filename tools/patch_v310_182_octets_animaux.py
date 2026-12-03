@@ -14,4 +14,7 @@ rep('if (MODELS.shark) for (let k = 0; k < 5; k++) { const sh = new THREE.Group(
 rep('life.sharks.push({ mesh: sh, a: rand(0, 6.28), r: SHORE + rand(140, 260), s: rand(0.012, 0.02) * (k % 2 ? 1 : -1) }); }', 'life.sharks.push({ mesh: sh, a: rand(0, 6.28), r: SHORE + rand(140, 260), s: rand(0.012, 0.02) * (k % 2 ? 1 : -1) }); } });')
 rep('if (MODELS.dolphin) for (let pod = 0; pod < 3; pod++) {', 'whenModel("dolphin", () => { for (let pod = 0; pod < 3; pod++) {')
 rep('dur: rand(1.05, 1.3), hgt: rand(2.2, 3.6) }); } }', 'dur: rand(1.05, 1.3), hgt: rand(2.2, 3.6) }); } } });')
+# + scooter du Jour 2 : posé où vehDeliver le pose (2,4 m côté portière), plus devant le pare-chocs (le cap h d'une voiture regarde vers (sin h, cos h))
+rep("""  if (r && r.mine === "scootj2") { const sx = Math.sin(h), sz = Math.cos(h); let x = o.x + sx * 3.6, z = o.z + sz * 3.6; if (isWater(x, z)) { x = o.x - sx * 3.6; z = o.z - sz * 3.6; } r.x = x; r.z = z; r.mesh.position.set(x, Math.max(0, GH(x, z)) + 0.25, z); } /* à côté de la voiture, pas sous le pare-chocs */
+""", "")
 open(src, "w", encoding="utf-8").write(s); print("OK V310.182 chiens, requins, dauphins après l'entrée en jeu (1,2 Mo)")

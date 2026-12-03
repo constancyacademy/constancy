@@ -71,7 +71,7 @@ const { chromium, devices } = require('playwright');
   const o = await p.evaluate(() => { const X = window.__J2(), G = X.G, P = X.P, r = X.rentals.find(r => r.mine === 'scootj2'), c = G.onFoot ? G.me : G.car; return { cash: P.cash, veh: P.veh, r: r ? { d: Math.round(Math.hypot(r.x - c.x, r.z - c.z) * 10) / 10 } : null, aide: (document.getElementById('help') || {}).textContent || '', ligne: (document.getElementById('j2L') || {}).textContent }; });
   console.log('APRÈS OUVERTURE', JSON.stringify(o));
   ok(o.cash - cash0 >= 15000 && o.cash - cash0 < 15500, '+15 000 $ crédités (' + cash0 + ' → ' + o.cash + ')'); ok((o.veh || []).includes('scootj2'), 'Scooter doré au garage');
-  ok(o.r && o.r.d > 2.5 && o.r.d < 5, 'scooter livré à côté (' + (o.r && o.r.d) + ' m)'); ok(/scooter/i.test(o.aide), 'message : ' + JSON.stringify(o.aide)); ok(!o.ligne, 'la ligne s\'efface une fois le coffre ouvert');
+  ok(o.r && o.r.d > 1.8 && o.r.d < 5, 'scooter livré à côté (' + (o.r && o.r.d) + ' m)'); ok(/scooter/i.test(o.aide), 'message : ' + JSON.stringify(o.aide)); ok(!o.ligne, 'la ligne s\'efface une fois le coffre ouvert');
   const sts = await st(); ok(sts.includes('j2-coffre-ouvert') && sts.includes('coffre-j2-ouvert') && sts.includes('j2-vehicule-livre'), 'stats j2-coffre-ouvert, coffre-j2-ouvert, j2-vehicule-livre');
   await p.evaluate(() => { const X = window.__J2(), G = X.G, r = X.rentals.find(r => r.mine === 'scootj2'); if (!r) return; const c = G.car; G.camYaw = 0; }); await p.waitForTimeout(800); await p.screenshot({ path: out + 'scooter.png' });
   // monter dessus : stat j2-vehicule

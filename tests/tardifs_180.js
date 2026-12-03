@@ -8,7 +8,7 @@ const { chromium } = require('playwright'); const path = require('path');
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message.slice(0, 200)));
   await p.goto('file://' + page + '?nostat=1&noreve=1');
   const S = () => p.evaluate(() => { const W = window.__W(), T = window.__T(), M = W.MODELS, R = T.rentals; const k = n => R.filter(r => r.kind === n);
-    const real = n => k(n).filter(r => { let c = 0; r.mesh.traverse(o => { if (o.isMesh) c++; }); return c > 3; }).length;
+    const real = n => k(n).filter(r => { let box = false, c = 0; r.mesh.traverse(o => { if (o.isMesh) { c++; const g = o.geometry; if (g && g.type === 'BoxGeometry' && g.parameters && ((g.parameters.width === 3.6 && g.parameters.depth === 8) || (g.parameters.width === 2 && g.parameters.depth === 15))) box = true; } }); return c > 0 && !box; }).length;
     return { mode: W.G.mode, modeles: ['tank', 'jet', 'heli', 'plane_liner', 'lifeguard', 'taco3'].filter(x => M[x]).join(','), heli: !!W.life.heli, airbus: k('airbus').length, tank: k('tank').length + '/' + real('tank'), chasse: k('chasse').length + '/' + real('chasse') }; });
   let s0 = null; for (let k = 0; k < 400; k++) { await p.waitForTimeout(1500); const st = await p.evaluate(() => { const W = window.__W && window.__W(); const q = document.getElementById('quick'); if (W && W.G.mode === 'title' && q) q.click(); const c = document.querySelector('.choice'); if (c) c.click(); const ok = document.getElementById('ok'); if (ok) ok.click(); return W && W.G.mode; }); if (st === 'play') { s0 = await S(); break; } }
   console.log('ENTRÉE EN JEU', JSON.stringify(s0));

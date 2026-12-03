@@ -29,8 +29,8 @@ def L1(v,c): return [('+'+fmt(v)+NB+'joueurs',140,c,FG),(SUB,84,WHITE,FG)]
 def state(t):
   if t<1.2:
     k=t/1.2; k=1-(1-k)**3; v=int(round(N*k)); return ('c%d'%v,L1(v,PINK if v==N else WHITE))
-  if t<3.9: return ('h',L1(N,PINK))
-  if t<5.6: return ('p',[('Ils jouent déjà sur',76,WHITE,FG),('CrazyGames · Y8 · itch.io.',62,PINK,FG)])
+  if t<3.1: return ('h',L1(N,PINK))
+  if t<4.6: return ('p',[('Ils jouent déjà sur',76,WHITE,FG),('CrazyGames · Y8 · itch.io.',62,PINK,FG)])
   if t<total-0.15: return ('none',None)
   return ('h',L1(N,PINK))
 n=round(total*60); cache={}

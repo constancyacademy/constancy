@@ -8,8 +8,8 @@ const { chromium } = require('playwright'); const path = require('path');
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + page + '?nostat=1&noreve=1');
   for (let k = 0; k < 400; k++) { await p.waitForTimeout(1500); const st = await p.evaluate(() => { const W = window.__W && window.__W(); const q = document.getElementById('quick'); if (W && W.G.mode === 'title' && q) q.click(); const c = document.querySelector('.choice'); if (c) c.click(); const ok = document.getElementById('ok'); if (ok) ok.click(); const g = document.getElementById('guide'); return W && W.G.mode; }); if (st === 'play') break; }
-  await p.evaluate(() => { const W = window.__W(); if (W.P) { W.P.nightStart = 0; } }); // départ de nuit (21 h) → matin
-  for (let k = 0; k < 45; k++) { await p.waitForTimeout(2000); if (await p.evaluate(() => (window.__FAM().nk || 0) < 0.15)) break; } /* attendre le jour : les piscines ne se remplissent que de jour */ console.log('HEURE', await p.evaluate(() => { const W = window.__W(); return { dayT: W.P && W.P.dayT, nk: window.__FAM().nk }; }));
+  await p.evaluate(() => { const W = window.__W(); if (W.P) { W.P.nightStart = 0; W.P.day = Math.max(2, W.P.day || 1); window.__FAM().setH(11); } }); // 11 h du matin (heure de créateur) : les familles et les piscines de jour
+  for (let k = 0; k < 45; k++) { await p.waitForTimeout(2000); if (await p.evaluate(() => { const F = window.__FAM(); if ((F.nk || 0) >= 0.15) { try { F.setH(11); } catch (e) {} } return (F.nk || 0) < 0.15; })) break; } /* attendre le jour : les piscines ne se remplissent que de jour */ console.log('HEURE', await p.evaluate(() => { const W = window.__W(); return { dayT: W.P && W.P.dayT, nk: window.__FAM().nk }; }));
   const rue = await p.evaluate(() => { const F = window.__FAM(), kids = F.peds.filter(q => q.kid), d = kids.map(k => +Math.hypot(k.mesh.position.x - k.lead.mesh.position.x, k.mesh.position.z - k.lead.mesh.position.z).toFixed(2));
     return { passants: F.peds.length, enfants: kids.length, ecarts: d, tailles: kids.map(k => +k.mesh.scale.y.toFixed(2)), vis: kids.filter(k => k.mesh.visible).length }; });
   console.log('RUE', JSON.stringify(rue));
@@ -20,7 +20,7 @@ const { chromium } = require('playwright'); const path = require('path');
   console.log('FAMILLE', JSON.stringify(rue2));
   // piscine la plus proche : le joueur au bord
   const pis = await p.evaluate(async () => { const F = window.__FAM(), G = F.G; if (!F.POOLS.length) return { pools: 0 }; const q = F.POOLS.slice().sort((a, b) => Math.hypot(a[0] - G.me.x, a[1] - G.me.z) - Math.hypot(b[0] - G.me.x, b[1] - G.me.z))[0];
-    const px = q[0] + 7, pz = q[1] + 7, h = Math.atan2(q[0] - px, q[1] - pz); G.me.x = px; G.me.z = pz; G.me.h = h; G.car.x = px; G.car.z = pz; G.car.h = h; G.car.v = 0; G.snapCam = true; await new Promise(z => setTimeout(z, 4500));
+    const px = q[0] + 7, pz = q[1] + 7, h = Math.atan2(q[0] - px, q[1] - pz); G.me.x = px; G.me.z = pz; G.me.h = h; G.car.x = px; G.car.z = pz; G.car.h = h; G.car.v = 0; G.snapCam = true; await new Promise(z => setTimeout(z, 3000)); F.POOLF.t = 5; await new Promise(z => setTimeout(z, 6000)); /* rendu cloud à 1 i/s : on force le tirage des nageurs (toutes les 1,5 s de jeu) */
     const B = F.POOLF.folks.filter(f => f.baby); const nk = window.__W && window.__W().G ? 0 : 0; return { nightK: (window.__FAM().nk || 0), mode: G.mode, pools: F.POOLS.length, built: F.POOLF.built, bebes: B.length, bebesVus: B.filter(f => f.h.visible).length, nageurs: F.POOLF.folks.filter(f => !f.baby && f.h.visible).length,
       ecartBebe: B.filter(f => f.pool).map(f => +Math.hypot(f.h.position.x - f.pool[0], f.h.position.z - f.pool[1]).toFixed(2)), hauteur: B.filter(f => f.pool).map(f => +(f.h.position.y - f.pool[2]).toFixed(3)), taille: B.map(f => +f.h.scale.y.toFixed(2)) }; });
   console.log('PISCINE', JSON.stringify(pis));

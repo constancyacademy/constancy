@@ -1,0 +1,129 @@
+{
+ "id": "avis_note",
+ "ver": "b2",
+ "question": "Tu le notes combien ?",
+ "music": null,
+ "audio_file": "/root/w/an/a/a.wav",
+ "audio_start": 0,
+ "shake": 0,
+ "fade": 0.05,
+ "text_plate": 165,
+ "abo": true,
+ "beat_every": 1,
+ "sub_fsz": 58,
+ "bouton": true,
+ "btn_t0": 5.4,
+ "btn_cy": 0.9,
+ "card_len": 2.6,
+ "card_tail": 0.2,
+ "card_cy": 0.7,
+ "jeu_text": "Tu le notes combien ?",
+ "lien_bio_jeu": true,
+ "nl_fsz": 84,
+ "text_cy": 0.135,
+ "overlay_seq": "/root/w/an/top",
+ "yt_card": [
+  [
+   "Lien dans",
+   "p",
+   132
+  ],
+  [
+   "la description.",
+   "p",
+   104
+  ],
+  [
+   "Gratuit · Sans téléchargement.",
+   "w",
+   62
+  ]
+ ],
+ "segs": [
+  [
+   "t_avis-note-b2_supercar-trois-quarts-avant-orbite_nuit",
+   0.2,
+   2.0,
+   [
+    0,
+    0,
+    1080,
+    1920
+   ],
+   0,
+   1.0
+  ],
+  [
+   "t_avis-note-b2_avenue-faisceaux-et-circulation_nuit",
+   0.05,
+   1.85,
+   [
+    0,
+    0,
+    1080,
+    1920
+   ],
+   0,
+   1.0
+  ],
+  [
+   "t_avis-note-b2_parc-visiteurs-devant-le-musee_nuit",
+   0.05,
+   1.85,
+   [
+    40,
+    200,
+    810,
+    1440
+   ],
+   0,
+   1.0
+  ],
+  [
+   "t_avis-note-b2_supercar-de-profil_nuit",
+   0.08,
+   1.38,
+   [
+    0,
+    0,
+    1080,
+    1920
+   ],
+   0,
+   1.0
+  ],
+  [
+   "t_avis-note-b2_jante-neon-gros-plan_nuit",
+   0.1,
+   1.4,
+   [
+    0,
+    0,
+    1080,
+    1920
+   ],
+   0,
+   1.0
+  ],
+  [
+   "t_avis-note-b2_supercar-trois-quarts-avant-orbite_nuit",
+   0.0,
+   0.2,
+   [
+    0,
+    0,
+    1080,
+    1920
+   ],
+   0,
+   1.0
+  ]
+ ],
+ "texts": [
+  [
+   5.3917,
+   7.9917,
+   "@Q"
+  ]
+ ]
+}

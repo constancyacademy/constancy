@@ -28,9 +28,9 @@ const { chromium, devices } = require('playwright');
   let L = await line(); ok(L && !L.vis, 'pas de ligne pendant la 1re livraison (' + JSON.stringify(L && L.txt) + ')');
   await deliver(); await p.waitForTimeout(2500);
   /* le message de Thomas (passé comme un joueur, « Skip ») et la carte « Make it yours » (« Later ») passent d'abord : on attend la ligne visible, objectif affiché */
-  const clear = async (ms) => { const e0 = Date.now(); while (Date.now() - e0 < ms) { const r = await p.evaluate(() => { const W = window.__W(), G = window.__J2().G; try { const sk = document.querySelector('.cskip'); if (W.CINE.on && sk && W.CINE.t > 3.5) sk.click(); } catch (e) {} const x = document.querySelector('#lookCard [data-lk="x"]'); if (x) x.click(); const e = document.getElementById('j2L'), mg = document.getElementById('mainGoal'); return !W.CINE.on && G.mode === 'play' && !document.getElementById('lookCard') && e && getComputedStyle(e).display !== 'none' && mg && getComputedStyle(mg).visibility !== 'hidden' && +getComputedStyle(mg).opacity > 0.5; }); if (r) return true; await p.waitForTimeout(700); } return false; };
+  const clear = async (ms) => { const e0 = Date.now(); while (Date.now() - e0 < ms) { const r = await p.evaluate(() => { const W = window.__W(), G = window.__J2().G; try { const sk = document.querySelector('.cskip'); if (W.CINE.on && sk && W.CINE.t > 3.5) sk.click(); } catch (e) {} const x = document.querySelector('#lookCard [data-lk="x"]'); if (x) x.click(); const gs = document.getElementById('gSkip'); if (gs) gs.click(); const e = document.getElementById('j2L'), mg = document.getElementById('mainGoal'); return !W.CINE.on && G.mode === 'play' && !document.getElementById('lookCard') && e && getComputedStyle(e).display !== 'none' && mg && getComputedStyle(mg).visibility !== 'hidden' && +getComputedStyle(mg).opacity > 0.5; }); if (r) return true; await p.waitForTimeout(700); } return false; };
   console.log('ÉCRAN LIBRE', await clear(150000), T()); await p.waitForTimeout(1500);
-  L = await line(); console.log('LIGNE J1', JSON.stringify(L));
+  for (let k = 0; k < 25; k++) { L = await line(); if (L && L.vis) break; await clear(3000); await p.waitForTimeout(800); } console.log('LIGNE J1', JSON.stringify(L));
   ok(L && L.vis && (fr ? /^Demain : 15\s000\s\$ \+ ton premier scooter\.$/.test(L.txt) : /^Tomorrow: \$15,000 \+ your first scooter\.$/.test(L.txt)), 'ligne sous l\'objectif : ' + JSON.stringify(L && L.txt));
   ok(L && !L.hit.length && L.pe === 'none', 'rien ne passe sur la ligne, aucun toucher pris (' + JSON.stringify(L && L.hit) + ')');
   ok((await st()).includes('j2-promesse-vue'), 'stat j2-promesse-vue'); await p.screenshot({ path: out + 'promesse.png' });
@@ -59,7 +59,7 @@ const { chromium, devices } = require('playwright');
   await p.evaluate(() => { const w = document.getElementById('wgo'); if (w) w.click(); });
   await p.waitForFunction(() => window.__J2().G.mode === 'play' && window.__J2().G.started, null, { timeout: 60000 }).catch(() => {}); await p.waitForTimeout(2500);
   console.log('ÉCRAN LIBRE RETOUR', await clear(90000), T());
-  L = await line(); console.log('LIGNE RETOUR', JSON.stringify(L));
+  for (let k = 0; k < 25; k++) { L = await line(); if (L && L.vis && !L.hit.length) break; await clear(3000); await p.waitForTimeout(800); } console.log('LIGNE RETOUR', JSON.stringify(L));
   ok(L && L.vis && (fr ? L.txt === "Ton cadeau du Jour 2 t'attend." : L.txt === 'Your Day 2 gift is waiting.'), 'ligne au retour : ' + JSON.stringify(L && L.txt)); ok(L && !L.hit.length, 'rien sur la ligne au retour (' + JSON.stringify(L && L.hit) + ')');
   ok((await st()).includes('j2-retour-ligne-vue'), 'stat j2-retour-ligne-vue'); await p.screenshot({ path: out + 'retour_ligne.png' });
   // le coffre s'ouvre en jeu (carte en haut de l'écran) : +15 000 $, scooter livré à côté

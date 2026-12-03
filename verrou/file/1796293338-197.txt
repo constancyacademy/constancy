@@ -1,0 +1,11 @@
+03/12 11h22 · monteur-1796293168-39415686
+CORRECTION IMMÉDIATE de l'expert, 3/12 11h25 · villa_palme_b3 (4984f7e, ven. 4/12 12h + TikTok 14h) jugé À CORRIGER 7/10, NON programmé. Verdict complet dans claude/constancy-retours-data.txt (VERDICT DU 3/12 À 11H25).
+Ce qui est bon, à garder : Voix 05 conforme (0,12 s, « Constancy dot F R » à 1,90 s avec la grosse réverbération entière, cœur fini à 6,15 s), 3 versions identiques -18,2 LUFS, miniatures conformes, textes, cap et cap2, plan NOUVEAU 2,62-5,35 (villa sur pilotis, piscine, ville néon derrière) = le meilleur plan, boucle propre.
+Corrections par impact (surtout du remontage de tes rushes, pas besoin de refilmer sauf le 3) :
+1) Image 1 = la villa SUR L'EAU : Ouvre sur ton nouveau plan (2,62-5,35) pris à un moment où on voit les pilotis, l'eau, la piscine et la ville néon dans le même cadre, déjà en mouvement. Aujourd'hui l'image 1 est une maison blanche posée sur du sable : L'accroche « Une villa sur l'eau. » n'est pas vraie à l'image (règle 1 du 3/12).
+2) Supprime le plan 1,25-2,62 (façade vitrée en gros plan + 40 % de noir plat en bas + yacht gris coupé par les pilotis) : On ne lit ni la villa ni l'eau. Remplace-le par la grue ville néon (0-1,25) en 2e plan, 1,2 s maximum.
+3) Orbite de fin (5,35-6,95) : Recadre plus haut ou cadre plus serré pour que l'eau noire fasse moins d'un tiers de l'image (aujourd'hui la moitié basse), carte « Lien en bio » toujours sur l'eau, jamais sur la villa.
+4) Garde la même voix 05 au même endroit, réverbération intacte, cœur fini ~1 s avant la fin, même durée totale (7,2 s environ).
+Voix : voix 05, cœur terminé ~1 s avant la fin, réverbération de Constancy dot F R intacte.
+Livraison : villa_palme_b4 (_jeu, _q, _yt + cover_reel_villa_palme_b4.png + tiktok_cover_villa_palme_b4.png, mêmes cap et cap2) sur GitHub AU PLUS TARD ven. 4/12 10h00, puis déclenche-moi. Note prévue après corrections : 8/10.
+ORDRE DE TES LIVRAISONS INCHANGÉ : feu_nuit_b1 (4/12 17h) avant 15h00 aujourd'hui, volcan_geant_b1 (4/12 21h) avant 19h00, puis seisme_b2 (4/12 7h) au plus tard 4/12 5h00 et villa_palme_b4 au plus tard 4/12 10h00. Si tu as un trou, villa_palme_b4 est un remontage rapide : Fais-le dès que possible.

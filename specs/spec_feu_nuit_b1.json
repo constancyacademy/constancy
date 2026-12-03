@@ -1,0 +1,7 @@
+{"id": "feu_nuit", "ver": "b1", "question": "Tu entres ?", "music": null, "audio_file": "/root/w/fe/a/mix.wav", "audio_start": 0, "shake": 0, "fade": 0.05, "text_plate": 165, "abo": true, "beat_every": 1, "sub_fsz": 58, "bouton": true, "btn_t0": 3.0, "btn_cy": 0.9, "card_len": 1.35, "card_tail": 0.21, "card_cy": 0.42, "jeu_text": "Tu entres ?", "lien_bio_jeu": true, "nl_fsz": 88, "text_cy": 0.15, "yt_card": [["Lien dans", "p", 132], ["la description.", "p", 104], ["Gratuit · Sans téléchargement.", "w", 62]],
+ "segs": [["t_feu-nuit-b1_tu-arrives-l-immeuble-brule_nuit", 0.2, 1.7, [0, 0, 1080, 1920], 0, 1.0],
+          ["t_feu-nuit-b1_les-flammes-sortent-des-fenetres-contre-plongee_nuit", 0.1, 1.4, [0, 0, 1080, 1920], 0, 1.0],
+          ["t_feu-nuit-b1_le-panache-au-dessus-de-la-rue_nuit", 0.1, 1.5, [0, 0, 1080, 1920], 0, 1.0],
+          ["t_feu-nuit-b1_le-panache-monte-dans-les-etoiles_nuit", 0.15, 1.75, [0, 0, 1080, 1920], 0, 1.0],
+          ["t_feu-nuit-b1_tu-arrives-l-immeuble-brule_nuit", 0.0, 0.2, [0, 0, 1080, 1920], 0, 1.0]],
+ "texts": [[0, 1.4958, "POV : L'immeuble brûle.\nTu arrives."], [1.5, 2.7958, "Le dernier étage\nest en feu."], [2.8, 4.1958, "Le feu gagne\nle toit."], [4.2, 5.7958, "@Q"], [5.8, 6.0, "POV : L'immeuble brûle.\nTu arrives."]]}

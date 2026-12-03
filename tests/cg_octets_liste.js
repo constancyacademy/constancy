@@ -14,4 +14,5 @@ const { chromium } = require('playwright');
   console.log('EN JEU', tj.toFixed(1) + 's', '· avant :', (tot / 1e6).toFixed(1), 'Mo,', before.length, 'fichiers');
   const grp = {}; before.forEach(f => { const k = f[0].replace(/[0-9]+/g, '#').replace(/\?.*$/, ''); grp[k] = (grp[k] || 0) + f[1]; });
   console.log('TOP', JSON.stringify(before.slice().sort((x, y) => y[1] - x[1]).slice(0, 30).map(f => f[0].slice(0, 36) + ' ' + (f[1] / 1e6).toFixed(2))));
+  if (process.argv[3]) require('fs').writeFileSync(process.argv[3], JSON.stringify({ tj, tot, before, after: files.filter(f => f[2] > tj) }));
   console.log('ERR', errs.length ? errs.slice(0, 3).join(' | ') : 'none'); await b.close(); })().catch(e => { console.log('ERREUR', e.message.slice(0, 300)); process.exit(1); });

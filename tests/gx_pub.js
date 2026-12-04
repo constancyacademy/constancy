@@ -6,12 +6,12 @@ const { chromium } = require('playwright');
 (async () => { const base = process.argv[2], out = process.argv[3] || '/tmp/gx_', pc = process.argv.includes('pc'), lang = ((process.argv.find(a => /^lang=/.test(a)) || 'lang=en').split('=')[1]);
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required'] });
   const ctx = await b.newContext(pc ? { viewport: { width: 1280, height: 720 } } : { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  const ext = []; const FAKE = `(() => { const H = { pause: [], resume: [] }, L = window.__gxLog = []; const fire = e => (H[e] || []).slice().forEach(f => { try { f(); } catch (er) {} });
+  const ext = [], stv = []; const FAKE = `(() => { const H = { pause: [], resume: [] }, L = window.__gxLog = []; const fire = e => (H[e] || []).slice().forEach(f => { try { f(); } catch (er) {} });
     window.GamePix = { lifecycle: { loading: p => { L.push(['loading', p]); }, loaded: () => { L.push(['loaded']); return Promise.resolve(); }, gameStart: () => { L.push(['gameStart']); return L.filter(x => x[0] === 'gameStart').length === 1; } },
       events: { on: (e, f) => { (H[e] = H[e] || []).push(f); L.push(['on', e]); }, off: (e, f) => { H[e] = (H[e] || []).filter(x => x !== f); } },
       ads: { interstitial: () => { L.push(['interstitial', performance.now()]); window.__gxAdOpen = 1; fire('pause'); return new Promise(ok => setTimeout(() => { window.__gxAdState = window.__gxPz; window.__gxAdOpen = 0; fire('resume'); ok({ success: true }); }, 4000)); }, reward: () => Promise.resolve({ success: false }) },
       lang: () => '${lang}', happyMoment: t => L.push(['happy', t]), sadMoment: () => {}, updateScore: () => {}, updateLevel: () => {} }; })();`;
-  await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => { const u = r.request().url(); if (/integration\.gamepix\.com\/sdk\/v3\/gamepix\.sdk\.js/.test(u)) return r.fulfill({ status: 200, contentType: 'application/javascript', body: FAKE }); ext.push(u.slice(0, 90)); return r.abort(); });
+  await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => { const u = r.request().url(); if (/integration\.gamepix\.com\/sdk\/v3\/gamepix\.sdk\.js/.test(u)) return r.fulfill({ status: 200, contentType: 'application/javascript', body: FAKE }); if (/script\.google\.com|gc\.zgo\.at|goatcounter/.test(u)) { stv.push(u.slice(0, 160)); return r.fulfill({ status: 200, contentType: 'text/plain', body: 'ok' }); } ext.push(u.slice(0, 90)); return r.abort(); });
   await ctx.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }); });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message.slice(0, 200)));
   const t0 = Date.now(), T = () => ((Date.now() - t0) / 1000).toFixed(0) + 's';
@@ -30,7 +30,7 @@ const { chromium } = require('playwright');
   let pendant = null; for (let k = 0; k < 120; k++) { await p.waitForTimeout(1000); const st = await p.evaluate(() => ({ open: window.__gxAdOpen, mode: window.__W().G.mode, pz: window.__gxPz })); if (st.open) { pendant = st; await p.screenshot({ path: out + 'pendant.png' }); break; } }
   console.log('PUB OUVERTE', T(), JSON.stringify(pendant)); await p.waitForTimeout(6000);
   const fin = await p.evaluate(() => ({ pubs: (window.__gxLog || []).filter(x => x[0] === 'interstitial').length, etatFinPub: window.__gxAdState, modeApres: window.__W().G.mode, happy: (window.__gxLog || []).filter(x => x[0] === 'happy').length, stats: (window.__stats || []).filter(s => /gx/.test(s)), cfr: /constancy\.fr/i.test(document.body.innerText) }));
-  console.log('FIN', JSON.stringify(fin)); console.log('REQUETES EXTERNES', JSON.stringify([...new Set(ext)])); console.log('CONSTANCY.FR À L\'ÉCRAN', txt || fin.cfr);
+  console.log('FIN', JSON.stringify(fin)); console.log('REQUETES EXTERNES', JSON.stringify([...new Set(ext)])); console.log('STATS VERS LE TABLEAU', stv.length, JSON.stringify(stv.slice(0, 3))); console.log('CONSTANCY.FR À L\'ÉCRAN', txt || fin.cfr);
   await p.screenshot({ path: out + 'apres.png' });
   const ok = lc.mono && lc.ordre === 'loaded>gameStart' && /pause/.test(lc.events) && /resume/.test(lc.events) && cine && !pubCine && !pubCarte && pendant && pendant.mode === 'menu' && fin.pubs === 1 && fin.modeApres === 'play' && !ext.length && !(txt || fin.cfr) && !errs.length;
   console.log(ok ? 'OK   porte GamePix conforme' : 'ÉCHEC porte GamePix'); console.log('ERR', errs.length ? errs.slice(0, 3).join(' | ') : 'none'); await b.close(); process.exit(ok ? 0 : 1); })().catch(e => { console.log('ERREUR', e.message.slice(0, 300)); process.exit(1); });

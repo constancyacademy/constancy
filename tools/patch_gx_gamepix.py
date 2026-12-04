@@ -16,8 +16,7 @@ rep('pg: { door: "nomail", s: "pg", n: "Playgama" } };', 'pg: { door: "nomail", 
 rep('const al = { crazygames: "cg", crazy: "cg", poki: "pk", playgama: "pg",', 'const al = { crazygames: "cg", crazy: "cg", poki: "pk", playgama: "pg", gamepix: "gx",')
 # 2 · écran de démarrage des plateformes aussi sur gx, mais AUCUN envoi vers le tableau (statistiques externes interdites par GamePix)
 rep('if(!/^(itch|ng|gj|y8|cg|pk|pg)$/.test(q))return;', 'if(!/^(itch|ng|gj|y8|cg|pk|pg|gx)$/.test(q))return;')
-rep('if(/[?&]nostat=1/.test(location.search)||localStorage.getItem("skipgc")==="t"||', 'if(q==="gx"||/[?&]nostat=1/.test(location.search)||localStorage.getItem("skipgc")==="t"||')
-rep('const NOSTAT = (() => { try {', 'const NOSTAT = (() => { try { if (window.CONSTANCY_PORTAIL === "gx") return true; /* GamePix : aucune statistique externe */')
+# statistiques du tableau gardées sur gx (décision de Thomas du 4/12 16h25 : « sur moi », GamePix doit apparaître dans les statistiques par plateforme)
 # 3 · langue du joueur donnée par GamePix (fr pris en charge par le jeu, sinon anglais et es/pt/de comme les autres portes)
 rep('const LANG = ((PORTAL && !/[?&]lang=fr\\b/.test(location.search))', 'const GX_FR = (() => { try { return PORTAL === "gx" && !/[?&]lang=en\\b/.test(location.search) && ((window.GamePix && GamePix.lang && GamePix.lang()) || String(navigator.language || "")).slice(0, 2).toLowerCase() === "fr"; } catch (e) { return false; } })(); /* GamePix : langue du joueur */\nconst LANG = ((PORTAL && !GX_FR && !/[?&]lang=fr\\b/.test(location.search))')
 # 4 · pause et reprise demandées par GamePix (jeu arrêté, son coupé), pubs entre deux missions par leur SDK, cycle de chargement

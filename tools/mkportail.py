@@ -3,7 +3,7 @@
 # Sortie : /home/claude/work/portails/Constancy · <plateforme> · <version>.zip (index.html à la racine, three.js embarqué, assets/ et icons/ du dépôt)
 import sys, os, re, shutil, zipfile
 src, por, ver = sys.argv[1], sys.argv[2], sys.argv[3]
-NAMES = {"itch": "itch.io", "ng": "Newgrounds", "gj": "Game Jolt", "y8": "Y8", "cg": "CrazyGames", "pk": "Poki", "pg": "Playgama"}
+NAMES = {"itch": "itch.io", "ng": "Newgrounds", "gj": "Game Jolt", "y8": "Y8", "cg": "CrazyGames", "pk": "Poki", "pg": "Playgama", "gx": "GamePix"}
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); T3 = "/tmp/three128/package"; OUT = os.environ.get("OUT", "/home/claude/work/portails"); os.makedirs(OUT, exist_ok=True)
 d = os.path.join(OUT, "build_" + por)
 shutil.rmtree(d, ignore_errors=True); os.makedirs(d + "/lib")
@@ -39,9 +39,15 @@ if (window.y8 && window.y8.emitReadyEvent) { window.y8.emitReadyEvent(); }
 </script>
 """
     s = s.replace('<script>window.CONSTANCY_PORTAIL = "y8";</script>', '<script>window.CONSTANCY_PORTAIL = "y8";</script>\n' + Y8, 1); assert "cdn.y8.com/minimal-sdk/2-0/y8.min.js" in s and "295639" in s
+if por == "gx":  # GamePix (4/12) : leur SDK v3 avant le jeu, cycle manuel · polices servies depuis le zip (aucune requête externe hors leur SDK)
+    s = re.sub(r'<link rel="preconnect" href="https://fonts\.(googleapis|gstatic)\.com"[^>]*>\s*', '', s)
+    s, k = re.subn(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com/css2[^"]*">', '<link rel="stylesheet" href="assets/fonts/fonts.css">', s); assert k == 1, k
+    GX = '<script>window.GamePixConfig = { lifecycle: "manual" };</script>\n<script src="https://integration.gamepix.com/sdk/v3/gamepix.sdk.js"></script>\n'
+    s = s.replace('<script>window.CONSTANCY_PORTAIL = "gx";</script>', '<script>window.CONSTANCY_PORTAIL = "gx";</script>\n' + GX, 1); assert "integration.gamepix.com/sdk/v3/gamepix.sdk.js" in s and "fonts.googleapis" not in s
 open(d + "/index.html", "w", encoding="utf-8").write(s)
 for sub_ in ["assets", "icons"]: shutil.copytree(os.path.join(REPO, sub_), os.path.join(d, sub_))
-if por in ("cg", "pg", "y8", "pk", "ng"):  # V310.133 (V310.157 : toutes les plateformes sans e-mail) : textures des modèles et photos allégées (leur outil compte les Mo jusqu'au début du jeu)
+if por == "gx": shutil.copytree(os.path.join(REPO, "tools", "gx_fonts"), os.path.join(d, "assets", "fonts"))
+if por in ("cg", "pg", "y8", "pk", "ng", "gx"):  # V310.133 (V310.157 : toutes les plateformes sans e-mail) : textures des modèles et photos allégées (leur outil compte les Mo jusqu'au début du jeu)
     import subprocess; print(subprocess.run([sys.executable, os.path.join(REPO, "tools", "cg_assets.py"), os.path.join(d, "assets")], capture_output=True, text=True, check=True).stdout.strip())
 if por == "pg":  # V310.94 : Playgama Bridge v2.4.4 et son fichier de réglages, à côté d'index.html
     for f_ in ["playgama-bridge.js", "playgama-bridge-config.json"]: shutil.copy(os.path.join(REPO, f_), os.path.join(d, f_))

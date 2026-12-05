@@ -12,5 +12,5 @@ const { chromium } = require('playwright');
   if (!auto) { await p.touchscreen.tap(195, 700); await p.waitForTimeout(2500); console.log('APRÈS 1 TOUCHER SUR L\'ÉCRAN DE CHARGEMENT', JSON.stringify(await st())); }
   await p.waitForFunction(() => (window.__stats || []).includes('partie-lancee') && !document.getElementById('plLoad'), null, { timeout: 900000, polling: 1000 }); await p.waitForTimeout(4000);
   const c = await st(); console.log('EN JEU', JSON.stringify(c));
-  const ok = c.joue && c.ctx === 'running' && c.gain > .15 && c.gain < .3 && (auto ? a.joue : true);
-  console.log(ok ? 'OK   musique dès le chargement, son du jeu actif, musique plus basse en jeu' : 'ÉCHEC'); console.log('ERR', errs.length ? errs.slice(0, 3).join(' | ') : 'none'); await b.close(); process.exit(ok && !errs.length ? 0 : 1); })().catch(e => { console.log('ERREUR', e.message.slice(0, 300)); process.exit(1); });
+  const src = await p.evaluate(() => window.__MUS && window.__MUS.el.src.split('/').pop()); console.log('MORCEAU', src); const ok = !c.joue && c.ctx === 'running' && c.stats.includes('son-musique-fin') && /radio_drive/.test(src) && a.joue; /* V310.192 : Drive FM au chargement, fondu puis arrêt en jeu */
+  console.log(ok ? 'OK   Drive FM dès le chargement, fondu puis arrêt quand la partie commence, son du jeu actif' : 'ÉCHEC'); console.log('ERR', errs.length ? errs.slice(0, 3).join(' | ') : 'none'); await b.close(); process.exit(ok && !errs.length ? 0 : 1); })().catch(e => { console.log('ERREUR', e.message.slice(0, 300)); process.exit(1); });

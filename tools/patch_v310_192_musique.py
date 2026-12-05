@@ -20,3 +20,18 @@ rep('const GAME_V = "310.191";', 'const GAME_V = "310.192";')
 open(P, 'w', encoding='utf-8').write(s)
 w = open('sw.js', encoding='utf-8').read(); w = re.sub(r"constancy-\d{12}", 'constancy-202612051530', w, count=1); open('sw.js', 'w', encoding='utf-8').write(w)
 print('V310.192 appliqué')
+
+# 2) Thomas, 15h21 : « SUR TÉLÉPHONE IL N'Y A TOUJOURS PAS DE SON AU DÉBUT SUR CRAZYGAMES » · les navigateurs des téléphones (iPhone surtout) interdisent tout son avant un toucher
+# dans la page du jeu (le toucher sur « Play » de CrazyGames est dans leur page, pas la nôtre) · si le son est bloqué 1 s après l'ouverture, un gros bouton « 🔊 Touche pour le son »
+# pulse au-dessus de la barre : un toucher et la musique part (n'importe quel toucher marche aussi) · il disparaît dès que le son joue · stat son-bouton-vu / son-demarre-geste
+s = open(P, encoding='utf-8').read()
+rep('un(); ["pointerdown", "touchstart", "touchend", "mousedown", "keydown", "click"]',
+    '''un(); setTimeout(() => { try { if (M.st || !document.getElementById("plLoad")) return; const sb = document.createElement("button"); sb.type = "button"; sb.id = "plSnd"; sb.textContent = "🔊 Touche pour le son"; sb.style.cssText = "position:relative;z-index:3;margin:0 auto 14px;display:block;font:800 16px Inter,system-ui,sans-serif;color:#fff;background:rgba(255,45,149,.92);border:0;border-radius:999px;padding:12px 22px;box-shadow:0 0 0 0 rgba(255,45,149,.7);animation:plSndP 1.3s ease-in-out infinite;cursor:pointer"; const ks = document.createElement("style"); ks.textContent = "@keyframes plSndP{0%,100%{box-shadow:0 0 0 0 rgba(255,45,149,.6);transform:scale(1)}50%{box-shadow:0 0 0 12px rgba(255,45,149,0);transform:scale(1.05)}}"; document.head.appendChild(ks); const ov = document.getElementById("plLoad"); const bar = ov.querySelector(".plL"); (bar && bar.parentElement && bar.parentElement.parentElement === ov ? ov.insertBefore(sb, bar.parentElement.previousElementSibling || bar.parentElement) : ov.appendChild(sb)); stat("son-bouton-vu"); sb.addEventListener("click", () => { M.ges = 1; un(); }); const hz = setInterval(() => { if (M.st || !document.getElementById("plLoad")) { clearInterval(hz); try { sb.remove(); } catch (e) {} } }, 300); } catch (e) {} }, 1000); /* V310.192 : son bloqué par le téléphone → bouton « Touche pour le son » */ ["pointerdown", "touchstart", "touchend", "mousedown", "keydown", "click"]''')
+open(P, 'w', encoding='utf-8').write(s)
+import json
+for l, t in [('en', 'Tap for sound'), ('es', 'Toca para el sonido'), ('pt', 'Toque para o som'), ('de', 'Tippe für Ton')]:
+    p = 'assets/i18n/%s.json' % l; d = json.load(open(p, encoding='utf-8'))
+    if l == 'en': d['🔊 Touche pour le son'] = '🔊 Tap for sound'
+    else: d['🔊 Tap for sound'] = '🔊 ' + t
+    json.dump(d, open(p, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+print('V310.192 · bouton du son')

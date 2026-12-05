@@ -66,3 +66,39 @@ rep('if (PORTAL && G.mode !== "play" && document.getElementById("plLoad")) { con
     'if (PORTAL && G.mode !== "play" && document.getElementById("plLoad")) return; /* V310.189 : aucune image sous l\'écran de chargement (V310.144 : une toutes les 1,5 s) */')
 open(P, 'w', encoding='utf-8').write(s)
 print('V310.189 · aucune image sous l\'écran de chargement')
+
+# 7) (Thomas, 5/12 9h48 : « règle ça une bonne fois pour toutes ») LA 1re IMAGE DÉCOUPÉE : sous l'écran de chargement, la vue du départ est dessinée par morceaux de 40 objets
+# dans une petite image invisible (64 × 64) · chaque morceau envoie ses formes et ses textures à la carte graphique et compile ses programmes, la barre avance à chaque morceau (97 → 99,9 %) ·
+# la vraie 1re image n'a plus rien à préparer · programmes compilés un objet à la fois
+s = open(P, encoding='utf-8').read()
+rep('const lot = L.slice(i, i + 2);', 'const lot = L.slice(i, i + 1);')
+rep('window.__plWarmF = i / L.length; if (i < L.length && performance.now() - t > 40) {', 'window.__plWarmF = i / L.length; if (performance.now() - t > 40) {')
+open(P, 'w', encoding='utf-8').write(s)
+print('V310.189 · 1re image découpée')
+
+# 8) la barre restait à 97,4 % pendant la préparation de la 1re image : les modèles chargés après l'entrée en jeu rallongeaient la liste des téléchargements, le « téléchargé » retombait sous 100 %
+# → une fois la construction commencée, le téléchargement compte pour 100 % · morceaux de 150 objets (40 : trop de passages sur toute la ville) ·
+# la vidéo de chargement tourne jusqu'au bout (Thomas, 5/12 9h50 : « on est censé voir une vidéo que t'as créée »), elle n'est plus arrêtée au début de la construction
+s = open(P, encoding='utf-8').read()
+rep('const tgt = Math.min(99.9, Math.max(60 * Math.min(1, real) + 37 * bwF', 'const tgt = Math.min(99.9, Math.max(60 * (bwF > 0 ? 1 : Math.min(1, real)) + 37 * bwF')
+rep('if (bwF > 0 && !window.__plVidStop) { window.__plVidStop = 1; try { const vv = ov.querySelector("#plSlides video"); if (vv) vv.pause(); } catch (e) {} } /* V310.189 : la vidéo s\'arrête sur son image quand la ville se construit */ ', '')
+open(P, 'w', encoding='utf-8').write(s)
+print('V310.189 · barre jusqu\'à 99,9 %, vidéo jusqu\'au bout')
+
+
+
+# 11) (Thomas, 5/12 9h48 : « règle ça une bonne fois pour toutes ») LA FIN DE LA BARRE TENUE PAR LE NAVIGATEUR, PLUS PAR LE JEU :
+# dès que la ville est à moitié construite (« Starting your engine… »), la barre suit la vraie progression mais glisse vers chaque nouvelle valeur en 2,5 s (animation du navigateur,
+# qui tourne même quand le jeu calcule), le pourcentage s'efface, la vidéo continue · l'écran part quand le jeu tourne déjà régulièrement dessous (3 images de suite à moins de 120 ms, 3 s au plus après la préparation),
+# la barre file à 100 % puis fondu · le pourcentage envoyé au tableau ne change pas
+s = open(P, encoding='utf-8').read()
+rep('try { const bi = ov.querySelector("i"); bi.style.transition = "transform .6s linear"; const lb = ov.querySelector(".plL"); if (lb) lb.textContent = "Starting your engine…"; } catch (e) {} }',
+    'try { const bi = ov.querySelector("i"); bi.style.transition = "transform 2.5s linear"; window.__plFin = 1; const lb = ov.querySelector(".plL"); if (lb) lb.textContent = "Starting your engine…"; const bb = ov.querySelector("b"); if (bb) { bb.style.display = "none"; if (bb.previousSibling && bb.previousSibling.nodeType === 3) bb.previousSibling.nodeValue = ""; } } catch (e) {} } /* V310.189 : la fin de la barre est une animation du navigateur, elle ne s\'arrête jamais */')
+rep('ov.querySelector("b").textContent = (pd < 100 ? pd.toFixed(1) : 100) + "%"; ov.querySelector("i").style.transform = "scaleX(" + Math.max(3, pd) / 100 + ")";',
+    'if (!window.__plFin) { ov.querySelector("b").textContent = (pd < 100 ? pd.toFixed(1) : 100) + "%"; ov.querySelector("i").style.transform = "scaleX(" + Math.max(3, pd) / 100 + ")"; } else ov.querySelector("i").style.transform = "scaleX(" + Math.min(99.7, pd + Math.min(2, (99.8 - pd) / 2)) / 100 + ")"; /* V310.189 : la barre suit la vraie progression avec 2,5 s d\'avance glissée par le navigateur */')
+rep('if (G.mode === "play" && (window.__plWarmD || Date.now() - window.__plPlayT > 12000)) { clearInterval(iv); ov.style.transition = "opacity .6s"; /* V310.189 : l\'écran part quand la 1re image est prête */ ov.style.opacity = "0"; setTimeout(() => ov.remove(), 700);',
+    'if (G.mode === "play" && (window.__plSmooth || Date.now() - window.__plPlayT > 15000)) { clearInterval(iv); try { const bi = ov.querySelector("i"); bi.style.transition = "transform .3s ease-out"; bi.style.transform = "scaleX(1)"; } catch (e) {} ov.style.transition = "opacity .6s .3s"; /* V310.189 : l\'écran part quand le jeu tourne déjà régulièrement dessous */ ov.style.opacity = "0"; setTimeout(() => ov.remove(), 1000);')
+rep('/* V310.189 : 1re image après la compilation en petits paquets */',
+    '/* V310.189 : 1re image après la compilation en petits paquets */ if (PORTAL && window.__plWarmD && !window.__plSmooth) { const n = performance.now(), d = n - (renderFrame0.sl || 0); renderFrame0.sl = n; renderFrame0.sk = d < 120 ? (renderFrame0.sk || 0) + 1 : 0; if (renderFrame0.sk >= 3 || n - window.__plWarmT - window.__plWarmD > 3000) window.__plSmooth = Math.round(n); }')
+open(P, 'w', encoding='utf-8').write(s)
+print('V310.189 · fin de barre animée par le navigateur, écran parti quand le jeu est fluide')

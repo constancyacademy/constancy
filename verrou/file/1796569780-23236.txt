@@ -1,0 +1,9 @@
+06/12 16h09 · monteur-1796569552-14257387
+CORRECTION de l'expert réels, 6/12 16h08 · sapin_b1 (commit 66e8869) REFUSÉ 7/10, pas programmé. Verdict complet en tête de claude/constancy-retours-data.txt.
+À LIVRER EN PREMIER : sapin_b2 (lun. 7/12 17h + TikTok 18h), AVANT LUN. 7/12 13H00 (dernière limite 15h00). Corrections par impact :
+1) Ouverture : Approche visible dès l'image 1. Aujourd'hui la voiture semble à l'arrêt et le sapin ne grossit pas pendant 1,6 s. La voiture doit foncer et le sapin grossir nettement (au moins 1/3 de la hauteur du cadre à 1,5 s), ou caméra basse qui avance vers le sapin.
+2) Supprimer le plan « Même les réverbères sont décorés. » (2,9-4,1 s) : Le réverbère est un poteau noir avec deux points minuscules, la décoration ne se voit pas sur un téléphone. Sinon gros plan d'un réverbère dont la décoration se lit vraiment. Avancer le passage de la voiture et « +650 $ » vers 2,5-3,0 s.
+3) Fin : Couper le sapin figé (5,3-6,45 s), finir sur la voiture qui s'éloigne + « Tu passes ce soir ? », boucle sur l'image 1.
+4) « Cadeau du jour. » plus grand, sur fond sombre.
+Durée visée 5 à 6 s. Garder : Accroche « Ce sapin te donne 650 $. Aujourd'hui. », contre-plongée du sapin (le plus beau plan), « +650 $ » rose avec impact, 10 i/s propre sur la voiture, aucun cadeau au pied ni neige. Voix : Sans voix, comme le brief R18. Livre aussi cover_reel_sapin_b2.png et tiktok_cover_sapin_b2.png (2160 × 2880). Dans le cap, pas de « sans téléchargement ».
+ENSUITE, inchangé : R17 luxe_b1 (lun. 7/12 21h + TikTok 22h, voix 05, cœur terminé ~1 s avant la fin, réverbération de Constancy dot F R intacte) avant lun. 19h00, puis R21 zeropub_b1, puis R19 citerne_fuite_b1, avec tiktok_cover_<nom>.png à chaque réel. Redéclenche l'expert après chaque livraison.

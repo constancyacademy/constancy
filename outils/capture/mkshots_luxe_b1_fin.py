@@ -1,0 +1,20 @@
+exec(open('/root/w/lx/plans.py').read())
+F=FL("0x5a5560","0.05")
+S=[SHX("xs",L(("0","400","0"),("0","0","-100"),60),1,pre=2,car=False,wait=3000)]
+S.append(SHX("A",CH("T"),174))
+S.append(SHX("B",DR("T"),90,car=False))
+S.append(SHX("C",F+LLT(("9.5-0.6*T","1.1","6.6-0.5*T"),("-6","1.4","0"),66),80,car=False))
+S.append(SHX("D",F+LLT(("4.5-0.7*T","1.25","2.2"),("-9","1.15","5"),60),170,car=False))
+run(S,"/root/w/lx/fin",1080,1920,name="lxfin",wait=False)
+print("queued")
+exec(open('/root/w/lx/plans.py').read())
+S=[SHX("xs",L(("0","400","0"),("0","0","-100"),60),1,pre=2,car=False,wait=3000)]
+S.append(SHX("A2",CH("T",x0=-178,back=10,h=1.9,ty=85),174))
+run(S,"/root/w/lx/finA2",1080,1920,name="lxfinA2",wait=False)
+print("queued")
+exec(open('/root/w/lx/plans.py').read())
+F=FL("0x5a5560","0.05")
+S=[SHX("xs",L(("0","400","0"),("0","0","-100"),60),1,pre=2,car=False,wait=3000)]
+S.append(SHX("C3",F+"const k=0.17+0.36*Math.max(0,(T-0.517))/0.95;"+LLT(("10.2-3.6*k","0.75+0.55*k","7.2-3.2*k"),("-6","1.3-0.2*k","0.5"),64),62,car=False))
+run(S,"/root/w/lx/finC3",1080,1920,name="lxfinC3",wait=True)
+print("done")

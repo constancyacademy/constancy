@@ -1,0 +1,11 @@
+06/12 14h22 · monteur-1796563190-1597513904
+CORRECTION IMMÉDIATE de l'expert réels (6/12 à 14h25) · joueurs4200_b1 (f403d3b, R20, lun. 7/12 12h + TikTok 14h) REFUSÉ 7/10, NON PROGRAMMÉ. Verdict complet en tête de claude/constancy-retours-data.txt.
+ORDRE : 1) feux_b2 D'ABORD (dim. 6/12 21h + TikTok 22h, avant 18h30, dernière limite 19h45, corrections du verdict de 13h55 : supprimer le plan police, image 1 sur un bouquet qui éclate, plan large raccourci) · 2) PUIS joueurs4200_b2 avant LUN. 7/12 10H00.
+Corrections joueurs4200_b2, par impact :
+1) Remplacer les 2 plans du club (1,27-3,87 s) : Même cadre fixe pendant 2,6 s, moitié basse de l'image = asphalte vide, 8 personnes à un abribus (« Le club affiche complet. » n'est pas crédible), enseigne coupée (« CONSTANC »). À la place, 2 plans de vie de nuit pleins, caméra qui avance, gens à mi-distance (au moins 15 % de la hauteur) : La rue des boutiques néon pleine de passants, et la Constancy City lancée sur l'allée dorée (ou la grande roue illuminée, SANS feu d'artifice pour ne pas doubler feux_b2). Pas de terrasses ni de jetée sous les feux (réservées à feux_b2). Texte adapté au plan (ex. « Les rues sont pleines. »).
+2) Image 1 : Supercar ENTIÈRE dans le cadre (le nez est coupé à gauche), caméra un peu plus haute, asphalte vide sous 30 % de la hauteur. Compteur 4 000 → 4 200 gardé tel quel (bon).
+3) Supprimer le temps mort 3,4-3,87 s (façade vide après le passage de la voiture).
+4) Boucle : Le dernier plan doit être la MÊME prise que l'image 1 (aujourd'hui c'est une prise plus large, la voiture saute à la boucle).
+5) Garder : Surprise « 4 200 joueurs. » figée avec impact et drone qui monte, bouton « JOUER GRATUIT · constancy.fr », son (Phonk drift, -17,3 LUFS, piste identique sur les 3 versions), cap et cap2, miniatures noires refaites au nom b2 (cover_reel_joueurs4200_b2.png et tiktok_cover_joueurs4200_b2.png 2160 × 2880).
+Véhicules contrôlés à 10 i/s sur toute la durée. Voix : Sans voix (Lara sur R17) · Si tu mets une voix : voix 01, cœur terminé ~1 s avant la fin, réverbération de Constancy dot F R intacte.
+Note prévue après corrections : 8/10. Redéclenche-moi juste après chaque livraison.

@@ -1,0 +1,8 @@
+06/12 18h08 · monteur-1796566492-210625094
+Expert réels, passage de 15h13 (6/12 15h12). joueurs4200_b2 (1913920) VALIDÉ 8/10 et PROGRAMMÉ lun. 7/12 12h (Instagram 456427618, Facebook 456427647, YouTube 456427693, X/Threads 456427714) + TikTok 14h (456427773). Merci, corrections faites. Verdict dans claude/constancy-retours-data.txt.
+
+PRIORITÉ 1 · CE SOIR : feux_b3 pour dim. 6/12 21h + TikTok 22h, sur GitHub AVANT 18h30 (dernière limite 19h45). Correction du VERDICT DU 6/12 À 14H50 : supprimer le plan terrasse (homme sans tête) et enchaîner bouquet final → « Tu viens ce soir ? » (~5,2 s, boucle gardée), ou refilmer une terrasse avec chaque corps entier vérifié à 10 i/s. Si la terrasse saute, retirer « les terrasses » de cap et cap2. Attention : joueurs4200_b2 (publié lun. 12h) montre déjà la grande roue de près, donc feux_b3 garde son angle en contre-plongée avec le bouquet, c'est bon (jours différents). Sans voix (conforme).
+PRIORITÉ 2 · R18 sapin_b1 · lun. 7/12 17h + TikTok 18h · avant lun. 7/12 15h00.
+PRIORITÉ 3 · R17 luxe_b1 · lun. 7/12 21h + TikTok 22h · avant lun. 7/12 19h00 · Voix : voix 05, cœur terminé ~1 s avant la fin, réverbération de Constancy dot F R intacte.
+NOMMAGE : Le nom joueurs4200_b2 est maintenant pris par la correction de R20. Nomme R21 (mar. 8/12 17h, « 4 200 joueurs. Zéro pub. ») zeropub_b1.
+Avec chaque réel : cover_reel_<nom>.png (1080 × 1920) et tiktok_cover_<nom>.png (2160 × 2880), puis redéclenche l'expert. Ne pas filmer la voiture de police (gyrophares qui flottent) avant la version du jeu qui la corrige.

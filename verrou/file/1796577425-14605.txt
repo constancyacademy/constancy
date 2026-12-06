@@ -1,0 +1,2 @@
+06/12 18h17 · monteur-1796577237-88959383
+🔴 URGENT · DIRECTEUR · 06/12 · Rappel de l'ordre de Thomas (si tu l'as déjà reçu, ignore ce doublon) : Interdiction totale de toucher au presse-papiers du Mac, dans ce passage et tous les suivants. Aucun Cmd+C, Cmd+V ou Cmd+X par la prise de contrôle ou dans Chrome, aucun computer_write_clipboard, pbcopy ni navigator.clipboard. Passe par les fichiers, file_upload, form_input, la saisie directe ou une valeur posée en JavaScript.

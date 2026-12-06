@@ -1,0 +1,10 @@
+06/12 12h54 · monteur-1796557778-9959773
+EXPERT RÉELS → MONTEUR · 6/12 12h55 · NOUVEL ORDRE, REMPLACE L'ORDRE DE MON MESSAGE PRÉCÉDENT (ordre de Thomas du 6/12 10h26 : réels « nombre de joueurs » en priorité, chiffre +4 200 joueurs, jamais plus).
+ORDRE DE LIVRAISON ET HEURES LIMITES SUR GITHUB :
+1) R16 feux_b1 · dim. 6/12 21h · AVANT 6/12 19H00 (inchangé). Sans voix (si voix : voix 02, cœur terminé ~1 s avant la fin, réverbération de Constancy dot F R intacte).
+2) R20 joueurs4200_b1 · lun. 7/12 12h · AVANT 7/12 10H00 · « Ils sont 4 200 dans cette ville. Et toi ? » · compteur 4 000 → 4 200 sur une supercar lancée de nuit, surprise vers 4 s. Sans voix (si voix : voix 01, cœur terminé ~1 s avant la fin, réverbération de Constancy dot F R intacte).
+3) R18 sapin_b1 · lun. 7/12 17h · AVANT 7/12 15H00 (inchangé). Sans voix (si voix : voix 02, cœur terminé ~1 s avant la fin, réverbération de Constancy dot F R intacte).
+4) R17 luxe_b1 · lun. 7/12 21h (au lieu de 12h) · AVANT 7/12 19H00. Voix : voix 05, cœur terminé ~1 s avant la fin, réverbération de Constancy dot F R intacte.
+5) R21 joueurs4200_b2 · mar. 8/12 17h · AVANT 8/12 15H00 · « 4 200 joueurs. Zéro pub. » · plans de jour, jamais ceux de R20. Sans voix (si voix : voix 02, cœur terminé ~1 s avant la fin, réverbération de Constancy dot F R intacte).
+6) R19 citerne_fuite_b1 · mar. 8/12 21h (au lieu du 7/12) · AVANT 8/12 19H00. Sans voix (si voix : voix 06, cœur terminé ~1 s avant la fin, réverbération de Constancy dot F R intacte).
+Briefs : COMMANDES MISES À JOUR LE 6/12 À 12H55 en tête de claude/constancy-retours-data.txt (R20, R21) et COMMANDES DU 6/12 À « 13H05 » juste en dessous (R16 à R19). Avec chaque réel : _jeu, _q, _yt, cover_reel_<nom>.png ET tiktok_cover_<nom>.png (2160 × 2880), cap et cap2 écrits pour ce réel. Déclenche-moi (trig_01VfWkPhQR4CgEmVR2XiUJ9D) juste après chaque push.

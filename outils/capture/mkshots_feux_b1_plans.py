@@ -13,8 +13,18 @@ P["A2"]=lambda n: SHF("A2",BW([(-580,112,-66,0.1,"__b4",VI,GD,190,44,SZ),(-575,9
 HNEAR="{const W6=window.__W(),F=W6.FAIR;[...(F.people||[]),...(F.walkers||[])].forEach(p=>{const o=p.h||p.mesh||p.m||p;if(o&&o.position&&o.position.x>-446&&!o.__hn){o.__hn=1;Object.defineProperty(o,'visible',{configurable:true,get:()=>false,set:()=>{}});}});}"
 P["B2"]=lambda n: SHF("B2",BW([(-560,95,-62,-0.3,"__b1",PK,GD,180,44,SZ),(-586,108,-44,0.45,"__b2",CY,PK,180,44,SZ),(-545,88,-78,1.1,"__b3",GD,VI,180,44,SZ),(-575,118,-58,1.7,"__b4",PK,CY,180,44,SZ)])
     +L(("-417-2.5*U","4.4","-55.5"),("-500-2.5*U","24","-57"),62),n,me=(-450,-56),extra=NOPOL+HNEAR)
+NOME="{const W6=window.__W();const m=W6.meMesh;if(m&&!m.__nm){m.__nm=1;Object.defineProperty(m,'visible',{configurable:true,get:()=>false,set:()=>{}});}try{const r=W6.AURA&&W6.AURA.ring;if(r&&!r.__nm){r.__nm=1;Object.defineProperty(r,'visible',{configurable:true,get:()=>false,set:()=>{}});}}catch(e){}}"
+HNEAR2="{const W6=window.__W(),F=W6.FAIR;[...(F.people||[]),...(F.walkers||[])].forEach(p=>{const o=p.h||p.mesh||p.m||p;if(o&&o.position&&o.position.x>-475&&Math.abs(o.position.z+50)<5&&!o.__hn2){o.__hn2=1;Object.defineProperty(o,'visible',{configurable:true,get:()=>false,set:()=>{}});}});}"
+P["A3"]=lambda n: SHF("A3",BW([(-555,118,-74,0.2,"__b1",CY,VI,200,46,3.2),(-596,98,-40,0.6,"__b2",GD,RD,200,46,3.2),(-578,104,-60,0.99,"__b3",PK,GD,240,50,3.5),(-560,112,-42,1.5,"__b4",VI,GD,200,46,3.2),(-592,120,-72,1.9,"__b5",CY,PK,200,46,3.2)])
+    +L(("-498-5*U","66-1.5*U","-38-2*U"),("-575","70","-56"),55),n,extra=NOPOL+NOME)
+P["B3"]=lambda n: SHF("B3",BW([(-575,105,-56,-0.3,"__b1",PK,GD,200,46,3.3),(-555,118,-75,0.35,"__b2",CY,VI,200,46,3.2),(-596,98,-40,0.95,"__b3",GD,PK,200,46,3.2)])
+    +L(("-464-2*U","3.6","-50-0.3*U"),("-575","40","-58"),58),n,me=(-470,-56),extra=NOPOL+NOME+HNEAR2)
+P["D2"]=lambda n: SHF("D2",BW([(-385,58,-62,-0.45,"__b1",PK,GD,220,48,3.4),(-365,72,-92,-0.3,"__b2",CY,VI,200,46,3.2),(-400,66,-30,0.5,"__b3",GD,RD,200,46,3.2),(-375,62,-75,1.1,"__b4",PK,CY,200,46,3.2)])
+    +L(("-304-1.5*U","1.3+0.15*U","-52"),("-318","7.5","-44"),68),n,me=(-318,-50),extra=NOPOL+NOME)
+P["A4"]=lambda n: SHF("A4","window.__UI=1.0;"+BW([(-560,96,-80,0.2,"__b1",CY,VI,190,46,3.0,0,8),(-590,92,-36,0.6,"__b2",GD,RD,190,46,3.0,0,8),(-566,90,-58,0.99,"__b3",PK,GD,210,50,3.3,0,9),(-552,98,-38,1.5,"__b4",VI,GD,190,46,3.0,0,8),(-588,100,-76,1.9,"__b5",CY,PK,190,46,3.0,0,8)])
+    +L(("-508-4*U","75-1*U","-48-1.5*U"),("-575","66","-56"),56),n,extra=NOPOL+NOME)
 if __name__=="__main__":
   names=sys.argv[1].split(','); out=sys.argv[2]; ns=[int(v) for v in sys.argv[3].split(',')]; w=int(sys.argv[4]) if len(sys.argv)>4 else 1080
   S=[P[nm](n) for nm,n in zip(names,ns)]
-  run(S,out,w,w*16//9,wait=False)
+  run(S,out,w,w*16//9,wait=False,name='j_'+names[0]+'_'+str(len(names)))
   print("job envoyé")

@@ -1,9 +1,9 @@
 // Daemon de capture HORIZONTALE (vidéo de chargement ordinateur, V310.195+) : la page reste ouverte, chaque job est un fichier .json déposé dans le dossier
 // { "out": dossier, "setup": js, "cam": js renvoyant (T) => ({p:[x,y,z], t:[x,y,z], fov}), "pre": images avant, "n": images, "fps": 60, "wait": ms réels avant, "shot": bool (une seule image de contrôle) }
-// node tools/capd_h.js page.html jobsdir [W H]
+// node tools/capd_h.js page.html jobsdir [W H] [&cyclone=1…]
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 (async () => { const page = path.resolve(process.argv[2]), JD = process.argv[3], W = +(process.argv[4] || 960), H = +(process.argv[5] || 540); fs.mkdirSync(JD, { recursive: true });
-  const b = await chromium.launch({ args: ['--allow-file-access-from-files', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio'] });
+  const b = await chromium.launch({ args: ['--allow-file-access-from-files', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio', '--disable-dev-shm-usage'] });
   const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 }); await ctx.route(/^https?:/, r => r.abort());
   await ctx.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });
     const rP = performance.now.bind(performance), rD = Date.now, rRAF = window.requestAnimationFrame.bind(window); let fz = false, vt = 0, q = []; const d0 = rD(), p0 = rP();
@@ -12,7 +12,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
     window.__freeze = () => { vt = rP(); fz = true; }; window.__unfreeze = () => { fz = false; const c = q; q = []; for (const f of c) rRAF(f); };
     window.__step = ms => { vt += ms; const c = q; q = []; for (const f of c) { try { f(vt); } catch (e) { console.log('STEPERR ' + e.message); } } return c.length; }; });
   const p = await ctx.newPage(); p.on('pageerror', e => console.log('PAGEERR', e.message)); p.on('console', m => { const t = m.text(); if (t.startsWith('LOG')) console.log(t); });
-  await p.goto('file://' + page + '?portail=cg&nostat=1&noprologue=1', { timeout: 300000 });
+  await p.goto('file://' + page + '?portail=cg&nostat=1&noprologue=1' + (process.argv[6] || ''), { timeout: 300000 }); /* V310.201 : 6e argument = paramètres en plus (&cyclone=1, &volcan=1…) */
   for (let k = 0; k < 600; k++) { await p.waitForTimeout(1000); const st = await p.evaluate(() => { try { const G = window.__W().G; return G.mode + '|' + !document.getElementById('plLoad') + '|' + !!window.__zonesPretes + '|' + !!window.__terres; } catch (e) { return 'x'; } }); if (k % 10 === 0) console.log('attente', k, st); if (st === 'play|true|true|true') break; }
   await p.waitForTimeout(5000);
   await p.addStyleTag({ content: 'body *:not(#game){visibility:hidden!important} #game{visibility:visible!important}' });

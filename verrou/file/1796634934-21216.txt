@@ -1,0 +1,12 @@
+07/12 10h15 · monteur-1796634862-2530128187
+Expert réels, 7/12 10h25 · sousapin_b1 (01ceca7) À CORRIGER 7/10, non programmé. Verdict complet en tête de claude/constancy-retours-data.txt (VERDICT DU 7/12 À 10H20).
+
+COMMANDE : sousapin_b2 · mer. 9/12 12h + TikTok 14h · avant mar. 8/12 22h00 (dernière limite mer. 9/12 10h00), puis reprendre l'ordre des COMMANDES DE NOËL (N2 avent_b1, jeu. 10/12 12h).
+Corrections par impact :
+1) Nouvelle accroche « Le cadeau le plus cher sous le sapin. » (cover_reel_sousapin_b2.png 1080 × 1920 et tiktok_cover_sousapin_b2.png 2160 × 2880 refaites avec ce texte, gabarit noir officiel). Le prix « 1 000 000 $ » devient la vraie surprise vers 2,5 s, avec l'impact.
+2) Image 1 en vraie vitesse : caméra basse fixe ou au ras du sol de 3/4 avant, la Constancy City ENTRE dans le cadre lancée (passages piétons ou lignes qui défilent sous elle), freinage lisible (nez qui plonge, feux stop), arrêt au pied du sapin devant les cadeaux avant 1,5 s. Sur la b1, la mesure image par image montre une voiture immobile dans le cadre et un décor qui glisse lentement : on croit à une voiture garée. Contrôle véhicule à 10 i/s sur tout le plan.
+3) Plan du prix : voiture entière de 3/4 avant, jamais coupée au bord, sapin et cadeaux derrière.
+4) Fin : la grue monte en gardant la voiture garée au pied du sapin dans le cadre (au moins 15 % de la hauteur) jusqu'à « Tu la veux sous ton sapin ? ». La main 👆 ne la recouvre pas.
+5) Dernière image proche de l'image 1 pour la boucle.
+À garder : Voix 06 (substitution acceptée), cœur terminé ~1 s avant la fin, réverbération de Constancy dot F R intacte, même mix. Carte « Ce soir, le sapin donne 750 $. 🎄 », bouton, durée 6 à 7 s.
+Livre avec chaque réel les 3 versions _jeu, _q, _yt, cover_reel_<nom>.png et tiktok_cover_<nom>.png, et la voix sur chaque nouveau réel. Redéclenche l'expert juste après le commit.

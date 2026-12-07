@@ -12518,6 +12518,7 @@ function updateCamera0(dt, follow) {
   const k = G.snapCam ? 1 : 1 - Math.exp(-dt * (foot ? 4 : 4.5 + Math.min(16, sv * 0.28)) * (G.camF < 0.9 ? 2.5 : 1)); G.snapCam = false; // téléportation (porte, appart) : caméra posée directement
   camera.position.x += (tx - camera.position.x) * k; camera.position.y += (cy - camera.position.y) * k; camera.position.z += (tz - camera.position.z) * k;
   cy = Math.max(cy, gy + 0.55); if (camera.position.y < gy + 0.5) camera.position.y = gy + 0.5;
+  if (!G.inside && !onBoat) { let gc = gy; try { gc = lvlGH(camera.position.x, camera.position.z, lvl); } catch (e) {} if (isFinite(gc) && camera.position.y < gc + 0.6) camera.position.y = gc + 0.6; } /* V310.209b (bug 2 de Thomas : la caméra entrait dans le relief au sommet des Hauts de Pins) : le sol juste sous la caméra compte aussi */
   camera.lookAt(o.x + Math.sin(h) * (foot ? VF[3] : VC[3]), (foot ? VF[2] : VC[2]) + gy + Math.tan(Math.min(1.15, lpU * 0.85)) * (back + (foot ? VF[3] : VC[3])), o.z + Math.cos(h) * (foot ? VF[3] : VC[3]));
   G.camYaw = Math.atan2(o.x - camera.position.x, o.z - camera.position.z);
   sky.position.copy(camera.position);

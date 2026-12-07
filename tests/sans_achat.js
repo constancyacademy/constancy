@@ -1,12 +1,12 @@
 // V310.203 (tâche 3 de la file du 6/12 23h25 · GamePix a refusé 2 fois) : un zip de plateforme sans lien ne contient AUCUN code de paiement, et la boutique marche toujours.
-// 1) Lecture de chaque fichier texte du dossier du zip : échec si « paypal », « SHOP_PAY », « buyPack », « Secure payment », « client-id », « NEON_EUR », une balise ACHAT ou un prix en euros (cg, pg, y8, pk, ng, gx).
+// 1) Lecture de chaque fichier texte du dossier du zip : échec si « paypal », « SHOP_PAY », « buyPack », « Secure payment », « client-id », « NEON_EUR », une balise ACHAT ou un prix en euros (cg, pg, y8, pk, ng, gx, dc).
 //    itch et gj : le code d'achat doit être là (sinon on a cassé leur boutique).
 // 2) Le jeu tourne tel quel (file://), en jeu : boutique onglet Néons (« Neons are earned by playing »), fiche d'un gadget, bouton « Acheter » sans assez de Néons, retour au jeu · 0 erreur de page.
 // node tests/sans_achat.js dossier_build sortie_ [statique]   → code 0 si tout est vert, 1 sinon
 const fs = require('fs'), path = require('path');
 const dir = path.resolve(process.argv[2]), out = process.argv[3] || '/tmp/sa_', onlyStatic = process.argv.includes('statique');
 const html = fs.readFileSync(dir + '/index.html', 'utf8'), por = (html.match(/window\.CONSTANCY_PORTAIL\s*=\s*"(\w+)"/) || [])[1] || 'site';
-const SANS = ['cg', 'pg', 'y8', 'pk', 'ng', 'gx'].includes(por);
+const SANS = ['cg', 'pg', 'y8', 'pk', 'ng', 'gx', 'dc'].includes(por);
 const RE = /paypal|SHOP_PAY|buyPack|Secure payment|client-id|NEON_EUR|@ACHAT|SANS-ACHAT|\d[.,]\d\d ?€|€ ?\d|\d+ ?€/gi;
 let hits = {}, nFiles = 0;
 (function walk(d) { for (const f of fs.readdirSync(d)) { const p = path.join(d, f), st = fs.statSync(p); if (st.isDirectory()) walk(p); else if (/\.(html|js|json|css|txt|md|xml|svg|webmanifest)$/i.test(f)) { nFiles++; const m = fs.readFileSync(p, 'utf8').match(RE); if (m) hits[path.relative(dir, p)] = m.length; } } })(dir);

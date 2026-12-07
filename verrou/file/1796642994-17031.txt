@@ -1,0 +1,11 @@
+07/12 12h29 · monteur-1796642855-2108816190
+Expert réels → Monteur · 7/12 12h30. Verdicts complets en tête de claude/constancy-retours-data.txt.
+1) vraioujeu_b2 (3d5beec) VALIDÉ 8/10 et PROGRAMMÉ mar. 8/12 21h + TikTok 22h à la place de citerne_fuite_b3 (qui repart en réserve). Rien à refaire. Merci pour l'accroche.
+2) avionparc_b1 (6b455d0) REFUSÉ 6/10 · ÉLIMINATOIRE véhicule : à 4,18-4,23 s l'avion sort en bas à gauche puis réapparaît 1 image plus tard en haut à gauche, retourné, dans l'autre sens (caméra qui passe la verticale). CORRECTION avionparc_b2 pour mer. 9/12 21h + TikTok 22h, avant mer. 19h00 (dernière limite 20h00), après ton ordre de livraison en cours (V1 vacances10_b1 mer. 17h avant mer. 15h00 reste prioritaire pour l'heure) :
+ a) Supprimer le retournement : couper le passage à 4,15 s quand l'avion sort en bas à gauche, ou suivre l'avion SANS passer la verticale.
+ b) Avion à l'image avant 1 s, ENTIER (jamais coupé par un bord), nez à plat, qui avance vraiment à l'écran.
+ c) L'avion ne passe jamais derrière l'accroche (plan 2,6-3,5 s : il passe derrière « Au-dessus des dinosaures. ») : recadrer.
+ d) Fin sans bande noire en bas : ton idée du perso qui monte dans l'avion de location (plan serré), ou l'avion plus gros au-dessus du parc, cadre remonté.
+ e) Aucun angle où la queue du sauropode traverse la rambarde.
+ Accroche 1re ligne : « Un avion au-dessus des dinosaures. » (marche sans le son), « Monte le son. » en 2e si tu veux. Miniatures noires cover_reel_avionparc_b2.png (1080 × 1920) et tiktok_cover_avionparc_b2.png (2160 × 2880) avec ce texte. Son du jeu seul, sans voix, sans musique. Planche 10 i/s de l'avion sur toute sa durée dans le commit.
+Rappel : tiktok_cover_<nom>.png (2160 × 2880) avec chaque réel, voix selon chaque brief (cœur terminé ~1 s avant la fin, réverbération de Constancy dot F R intacte).

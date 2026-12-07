@@ -17,7 +17,7 @@ rep('<p class="bootsub">${LANG === "en" ? "The game" : "Le jeu"}</p>',
     '<p class="bootsub">${LANG === "en" ? "The game" : "Le jeu"}</p>${PORTAL ? "" : \'<p class="bootph">Le jeu où ta régularité fait le score.</p>\'}')
 rep('<div class="bgLine"></div></div>`);',
     '<div class="bgLine"></div></div>`, PORTAL ? "" : "siteboot"); /* V310.207b : sur constancy.fr, la tour de nuit reste derrière pendant la construction */')
-CSS = '#screen.siteboot{background:linear-gradient(180deg,rgba(11,4,24,.15) 0%,rgba(11,4,24,.4) 45%,rgba(11,4,24,.9) 100%),url(assets/load/l1.webp) center/cover no-repeat,#0b0418!important}#screen.siteboot .bootlogo{text-shadow:0 4px 24px rgba(0,0,0,.6)}.bootph{margin:6px auto 0;max-width:min(320px,84vw);font:italic 400 18px/1.3 "EB Garamond",Georgia,serif;color:#f4f1ea;opacity:.9;text-shadow:0 2px 12px rgba(0,0,0,.7)}'
+CSS = '#screen.siteboot{background:linear-gradient(180deg,rgba(11,4,24,.15) 0%,rgba(11,4,24,.4) 45%,rgba(11,4,24,.9) 100%),url(assets/load/l1.webp) center/cover no-repeat,#0b0418!important}#screen.siteboot .bootlogo{text-shadow:0 4px 24px rgba(0,0,0,.6)}#screen.siteboot .bootlogo span,#screen.siteboot .bootsub{animation:none!important;opacity:1!important;transform:none!important}.bootph{margin:6px auto 0;max-width:min(320px,84vw);font:italic 400 18px/1.3 "EB Garamond",Georgia,serif;color:#f4f1ea;opacity:.9;text-shadow:0 2px 12px rgba(0,0,0,.7)}'
 rep('.boot{background:none!important;', CSS + '.boot{background:none!important;')
 p.write_text(s, encoding="utf-8")
 print("OK V310.207b")

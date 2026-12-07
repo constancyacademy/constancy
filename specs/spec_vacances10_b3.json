@@ -1,0 +1,7 @@
+{"id": "vacances10", "ver": "b3", "question": "Tu fais quoi pendant les vacances ?", "abo_sub": "", "music": null, "audio_file": "/root/w/v3/a/mix.wav", "audio_start": 0, "shake": 0, "fade": 0.05, "text_plate": 165, "abo": true, "beat_every": 1, "sub_fsz": 58, "bouton": true, "btn_t0": 3.0, "btn_cy": 0.9, "card_len": 0, "card_tail": 0.0, "card_cy": 0.775, "jeu_text": "Tu fais quoi pendant les vacances ?", "lien_bio_jeu": true, "nl_fsz": 88, "text_cy": 0.135, "text_cy_at": [[3.3083, 0.64]], "yt_card": [["Lien dans", "p", 132], ["la description.", "p", 104], ["Gratuit · Sans téléchargement.", "w", 62]],
+"segs": [["t_vacances10-b2_jet-ski-lance-de-face-gerbe_jour", 0.0333, 1.2833, [0, 0, 1080, 1920], 0, 1.0],
+ ["t_vacances10-b3_la-grande-roue-qui-tourne-nacelles-colorees_jour", 0.05, 0.6666, [0, 0, 1080, 1920], 0, 1.0],
+ ["t_parachute-soleil-b2_le-saut-voile-entiere-le-vide-sous-les-pieds", 0.0, 1.45, [0, 0, 1080, 1920], 0, 1.0],
+ ["t_povparachute-b3_voile-grande-tour-profil_jour", 1.0, 1.8166, [0, 0, 1080, 1920], 0, 1.0],
+ ["t_vacances10-b1_supercar-vers-la-grande-roue_jour", 1.0, 2.6666, [0, 0, 1080, 1920], 0, 1.0]],
+"texts": [[0, 1.2417, "Dans 10 jours,\nc'est les vacances."], [1.2417, 1.8583, "La grande roue."], [1.8583, 3.3083, "Le saut en parachute."], [3.3083, 4.125, "Ce soir, le sapin\ndonne 750 $.", null, "🎄"], [4.125, 5.8, "@Q"]], "yt_q": true}

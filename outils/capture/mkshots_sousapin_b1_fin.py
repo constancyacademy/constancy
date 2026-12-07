@@ -1,0 +1,10 @@
+exec(open('/root/w/sp/shots.py').read())
+S=[SP("xs",L(("0","200","0"),("0","0","-100"),60),1,pre=2)]
+S.append(SP("A",AB(a0=62,a1=112,dur=3.9,t="(U+1.0)"),172))
+S.append(SP("C",CC2(),92))
+S.append(SP("D",DD(d=2.85),172))
+run(S,"/root/w/sp/fin1",1080,1920,name="fin1")
+exec(open('/root/w/sp/shots.py').read())
+S=[SP("xs",L(("0","200","0"),("0","0","-100"),60),1,pre=2)]
+S.append(SP("B",BB(),122,extra=NOBEAM))
+run(S,"/root/w/sp/fin4",1080,1920,name="fin4")

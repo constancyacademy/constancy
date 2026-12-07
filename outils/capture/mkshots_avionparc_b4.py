@@ -83,6 +83,16 @@ P=dict(
 
 NOSNOW="{const W6=window.__W();const s=W6.XM&&W6.XM.snow;if(s&&!s.__h){s.__h=1;Object.defineProperty(s,'visible',{configurable:true,get:()=>false,set:()=>{}});}}"
 P.update(dict(
+ X1=lambda: UNDH()+E4(k=0,off=-35,alt=70,v=-30,tc=2.0,tt=1.3,back=40,up=8,ahead=70,down=30,side=-2,fov=60,sg=-1),
+ X2=lambda: UNDH()+E4(k=0,off=-35,alt=70,v=-30,tc=2.0,tt=1.3,back=40,up=8,ahead=70,down=30,side=-2,fov=60,sg=1),
+ X3=lambda: UNDH()+E4(k=0,off=-35,alt=70,v=-30,tc=2.0,tt=1.3,wmax=0.25,back=40,up=8,ahead=70,down=24,side=-2,fov=60,sg=-1),
+ W5=lambda: UNDH()+E4(k=0,off=-35,alt=70,v=-30,tc=3.5,tt=2.5,back=40,up=8,ahead=70,down=30,side=-2,fov=60,sg=-1),
+ W6=lambda: UNDH()+E4(k=0,off=-35,alt=70,v=-30,tc=3.1,tt=2.5,back=40,up=8,ahead=70,down=30,side=-2,fov=60,sg=-1),
+ W7=lambda: UNDH()+E4(k=0,off=-45,alt=70,v=-30,tc=3.1,tt=2.5,back=40,up=8,ahead=70,down=30,side=-2,fov=60,sg=-1),
+ W1=lambda: UNDH()+E4(k=0,off=-35,alt=70,v=-30,tc=2.0,tt=2.0,back=40,up=8,ahead=70,down=30,side=-2,fov=60,sg=-1),
+ W2=lambda: UNDH()+E4(k=0,off=35,alt=70,v=-30,tc=2.0,tt=2.0,back=40,up=8,ahead=70,down=30,side=2,fov=60,sg=1),
+ W3=lambda: UNDH()+E4(k=1,off=-30,alt=70,v=-30,tc=2.0,tt=2.0,back=40,up=8,ahead=70,down=30,side=-2,fov=60,sg=-1),
+ W4=lambda: UNDH()+E4(k=0,off=-25,alt=70,v=-30,tc=1.6,tt=2.0,back=40,up=8,ahead=70,down=30,side=-2,fov=60,sg=-1),
  V1=lambda: UNDH()+E4(k=0,off=-35,alt=50,v=-30,tc=2.0,tt=2.0,back=25,up=5,ahead=70,down=22,side=-2,fov=62,sg=-1),
  V2=lambda: UNDH()+E4(k=0,off=35,alt=50,v=-30,tc=2.0,tt=2.0,back=25,up=5,ahead=70,down=22,side=2,fov=62,sg=1),
  V3=lambda: UNDH()+E4(k=0,off=-35,alt=55,v=-30,tc=1.6,tt=2.0,back=25,up=5,ahead=70,down=24,side=-2,fov=62,sg=1),

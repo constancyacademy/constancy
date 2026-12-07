@@ -37,11 +37,22 @@ for i, (pre, n, fx, b, o0) in enumerate(PL):
 # « constancy.fr » en EB Garamond SemiBold blanc (charte des réels du 17/11) · VERT=1 : version verticale 1080x1920 pour les Shorts
 VERT = os.environ.get("VERT") == "1"; WW, HH = (1080, 1920) if VERT else (1920, 1080)
 endc = os.path.join(OUT, "fin.mkv")
-FR = "/home/claude/constancy/assets/fonts/EBGaramond-400.ttf"; FS = "/home/claude/constancy/assets/fonts/EBGaramond-600.ttf"
-fd = END / FPS; big = 200 if VERT else 210; small = 64 if VERT else 60
-vf = ("drawtext=fontfile=%s:text='Constancy':fontsize=%d:fontcolor=0xF2F0EC:x=(w-tw)/2:y=(h/2)-th+20:alpha='min(1,t/0.3)',"
-      "drawtext=fontfile=%s:text='constancy.fr':fontsize=%d:fontcolor=white:x=(w-tw)/2:y=(h/2)+30:alpha='min(1,max(0,(t-0.25)/0.3))'") % (FR, big, FS, small)
-subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=black:s=%dx%d:r=%d:d=%f" % (WW, HH, FPS, fd), "-vf", vf + ",format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "12", "-pix_fmt", "yuv420p", endc], check=True)
+# mise en page au pixel (Thomas 7/12 18h32 : « aligné parfaitement à l'horizontale et à la verticale ») : on mesure l'encre réelle des deux lignes,
+# chaque ligne centrée sur sa propre encre, et le bloc entier (haut du C → bas du y de constancy.fr) centré dans l'image
+from PIL import Image, ImageDraw, ImageFont
+FR = "/home/claude/constancy/tools/fonts/EBGaramond-400.ttf"; FS = "/home/claude/constancy/tools/fonts/EBGaramond-600.ttf"
+fd = END / FPS; big = 200 if VERT else 210; small = 64 if VERT else 60; GAP = 46 if VERT else 44  # bas de « Constancy » (hors queue du y) → haut de « constancy.fr »
+f1 = ImageFont.truetype(FR, big); f2 = ImageFont.truetype(FS, small)
+def ink(t, f):
+    im = Image.new("L", (WW * 2, HH)); d = ImageDraw.Draw(im); d.text((0, 0), t, font=f, fill=255); return im.getbbox()
+b1 = ink("Constancy", f1); b1n = ink("Constanc", f1); b2 = ink("constancy.fr", f2)  # b1n : sans la queue du y pour la base
+y1 = round((HH - ((b1n[3] - b1[1]) + GAP + (b2[3] - b2[1]))) / 2); y2 = y1 + (b1n[3] - b1[1]) + GAP
+x1 = round((WW - (b1[2] - b1[0])) / 2) - b1[0]; x2 = round((WW - (b2[2] - b2[0])) / 2) - b2[0]
+L1 = Image.new("RGBA", (WW, HH), (0, 0, 0, 0)); ImageDraw.Draw(L1).text((x1, y1 - b1[1]), "Constancy", font=f1, fill=(0xF2, 0xF0, 0xEC, 255))
+L2 = Image.new("RGBA", (WW, HH), (0, 0, 0, 0)); ImageDraw.Draw(L2).text((x2, y2 - b2[1]), "constancy.fr", font=f2, fill=(255, 255, 255, 255))
+p1, p2 = os.path.join(OUT, "fin1.png"), os.path.join(OUT, "fin2.png"); L1.save(p1); L2.save(p2)
+fc_ = "[1:v]format=rgba,fade=t=in:st=0:d=0.3:alpha=1[a];[2:v]format=rgba,fade=t=in:st=0.25:d=0.3:alpha=1[b];[0:v][a]overlay=0:0[c];[c][b]overlay=0:0,format=yuv420p[v]"
+subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=black:s=%dx%d:r=%d:d=%f" % (WW, HH, FPS, fd), "-loop", "1", "-r", str(FPS), "-t", str(fd), "-i", p1, "-loop", "1", "-r", str(FPS), "-t", str(fd), "-i", p2, "-filter_complex", fc_, "-map", "[v]", "-t", str(fd), "-c:v", "libx264", "-preset", "veryfast", "-crf", "12", "-pix_fmt", "yuv420p", endc], check=True)
 # assemblage : xfade hblur centré sur chaque coupe (la coupe tombe sur le temps)
 inp = []; fc = []; cur = "[0:v]"; acc = clips[0][1] / FPS
 for c, n in clips: inp += ["-i", c]

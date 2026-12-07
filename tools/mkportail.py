@@ -24,6 +24,12 @@ s = s.replace('<html lang="fr">', '<html lang="en">', 1)
 s = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="Constancy: the city where your consistency is the score. Free to play in your browser.">', s, count=1)
 s = re.sub(r'<meta property="og:description" content="[^"]*">', '<meta property="og:description" content="The city where your consistency is the score.">', s, count=1)
 assert '<html lang="en">' in s and "Free to play" in s
+if por in ("cg", "pg", "y8", "pk", "ng", "gx"):  # V310.203 : plateformes sans lien = zéro code de paiement dans le zip (GamePix a refusé 2 fois) · chaque bloc /*@ACHAT*/…/*@SANS-ACHAT:<remplaçant>:@*/ posé par tools/patch_sans_achat.py devient son remplaçant · itch, gj et constancy.fr gardent tout
+    n_ = s.count("/*@ACHAT*/"); assert n_ >= 5, "balises ACHAT absentes : lancer tools/patch_sans_achat.py index.html"
+    s = re.sub(r"/\*@ACHAT\*/[\s\S]*?/\*@SANS-ACHAT:([\s\S]*?):@\*/", lambda m: m.group(1), s)
+    assert "/*@ACHAT*/" not in s and not re.search(r"paypal|SHOP_PAY|buyPack|Secure payment|client-id|NEON_EUR", s, re.I), "code de paiement restant"
+else:
+    s = re.sub(r"/\*@SANS-ACHAT:[\s\S]*?:@\*/", "", s).replace("/*@ACHAT*/", "")
 if por == "y8":  # V310.153 : SDK Y8 officiel (portail Y8 › Constancy › SDK Initialization, relevé par la BUSINESS le 2/12 12h20), chargé depuis leur CDN, jamais copié dans le zip
     Y8 = """<script src="https://cdn.y8.com/minimal-sdk/2-0/y8.min.js" async></script>
 <script>

@@ -14,11 +14,10 @@ const dir = path.resolve(process.argv[2]), out = process.argv[3] || '/tmp/ra_', 
   const st0 = await p.evaluate(s => { const W = window.__W(), P = W.P, d = new Date(Date.now() - 864e5), y = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     document.querySelectorAll('.chestc,#lookCard').forEach(e => e.remove()); P.playDates = [y]; P.chestDay = y; P.retDay = null; P.day = 2; P.deliveries = Math.max(1, P.deliveries || 0); P.chestOpen = s ? 1 : 0; P.advent = {}; window.__cash0 = P.cash; return { y, cash: P.cash }; }, serie);
   let card = null; for (let k = 0; k < 40 && !card; k++) { await p.waitForTimeout(500); card = await p.evaluate(() => { const c = document.querySelector('.retc'); return c ? c.innerText.replace(/\s+/g, ' ') : null; }); }
+  await p.evaluate(() => { const g = document.getElementById('retGo'); if (g) g.click(); }); /* clic d'abord : sur ordinateur (rendu logiciel) la capture prend plus de 12 s et la carte se range toute seule avant le clic */
   await p.screenshot({ path: out + 'carte.png' }).catch(() => {});
-  await p.evaluate(() => { const g = document.getElementById('retGo'); if (g) g.click(); });
   let adv = null; for (let k = 0; k < 20 && !adv; k++) { await p.waitForTimeout(500); adv = await p.evaluate(() => { const c = document.querySelector('.advc'); return c ? c.innerText.replace(/\s+/g, ' ') : null; }); }
-  await p.screenshot({ path: out + 'avent.png' }).catch(() => {});
-  await p.evaluate(() => { const g = document.getElementById('advGo'); if (g) g.click(); }); await p.waitForTimeout(1200);
+  await p.evaluate(() => { const g = document.getElementById('advGo'); if (g) g.click(); }); await p.screenshot({ path: out + 'avent.png' }).catch(() => {}); await p.waitForTimeout(1200);
   const st1 = await p.evaluate(() => { const W = window.__W(), P = W.P; return { cash: P.cash, gain: P.cash - window.__cash0, chest: P.chestOpen, advent: P.advent, j2: (document.getElementById('j2L') || {}).textContent || '', stats: (window.__stats || []).filter(s => /jour2|coffre|avent/.test(s)) }; });
   await p.screenshot({ path: out + 'apres.png' }).catch(() => {});
   const fr = /Jour|Ton coffre|Ta série|Ouvrir|Calendrier|décembre|véhicule|Demain/;

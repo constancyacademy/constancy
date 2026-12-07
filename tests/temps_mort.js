@@ -14,6 +14,10 @@ const { chromium } = require('playwright'); const path = require('path');
   await p.goto('file://' + page + '?portail=' + POR + '&nostat=1' + (process.argv.includes('prologue') ? '' : '&noprologue=1'));
   await p.waitForFunction(() => (window.__stats || []).includes('partie-lancee'), null, { timeout: 900000, polling: 500 });
   console.log('EN JEU');
+  const ROULE = process.argv.includes('roule'); /* V310.207 : pendant le message au talkie, le joueur garde le volant (vitesse relevée à mi-message, flèche du haut tenue) */
+  if (ROULE) { (async () => { await p.waitForFunction(() => { const X = window.__J1(); return X.MR && X.MR.on && X.MR.t0 > 0; }, null, { timeout: 900000, polling: 200 }).catch(() => null); const r0 = await p.evaluate(() => ({ t: Math.round(performance.now()) }));
+      await p.keyboard.down('ArrowUp'); let vmax = 0, pied = false, mode = '', liv = null; for (let i = 0; i < 40; i++) { const r = await p.evaluate(() => { const X = window.__J1(), G = X.G; return { v: Math.abs(G.car.v || 0) * 3.6, pied: !!G.onFoot, mode: G.mode, on: X.MR.on, mis: G.mission ? G.mission.type + '#' + (G.mission.chain || '') : null, sub: ((document.querySelector('#talkie span') || {}).textContent || '') }; }); vmax = Math.max(vmax, r.v); pied = pied || r.pied; mode = r.mode; liv = liv || r.mis; if (i === 20) { await p.screenshot({ path: out + 'mi_message.png' }); console.log('MI-MESSAGE', JSON.stringify(r)); } if (!r.on && i > 5) break; await p.waitForTimeout(250); }
+      await p.keyboard.up('ArrowUp'); console.log('MESSAGE EN ROULANT · vitesse max', Math.round(vmax), 'km/h · à pied pendant le message :', pied, '· 2e livraison pendant le message :', liv); })(); }
   // boucle de jeu dans la page : l'état est lu toutes les 100 ms, les missions finies 3 s après leur début
   await p.evaluate(() => { const J = window.__J1, L = window.__TM = { seg: [], cur: null, t0: performance.now(), log: [], fin: 0, n: 0 };
     const state = () => { const X = J(), G = X.G; if (X.CINE.on) return 'cinematique'; if (document.querySelector('#lookCard')) return 'carte-look'; if (document.querySelector('.chestc')) return 'carte-coffre';

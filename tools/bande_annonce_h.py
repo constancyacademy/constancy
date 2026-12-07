@@ -21,9 +21,9 @@ clips = []
 for i, (pre, n, fx, b, o0) in enumerate(PL):
     need = LEN[i] + (XF if i < len(PL) - 1 else 0)
     lst = os.path.join(OUT, "c%02d.txt" % i)
-    with open(lst, "w") as f:
+    with open(lst, "w") as f:  # décalage o0 sans assez d'images derrière : on étire un peu (pas d'image figée)
         for k in range(need):
-            j = min(k + o0, n - 1); f.write("file '%s_%03d.jpg'\nduration %f\n" % (pre, j, 1 / FPS))
+            j = min(k + o0, n - 1) if o0 + need <= n else o0 + round(k * (n - 1 - o0) / max(1, need - 1)); f.write("file '%s_%03d.jpg'\nduration %f\n" % (pre, j, 1 / FPS))
         f.write("file '%s_%03d.jpg'\n" % (pre, min(need - 1 + o0, n - 1)))
     c = os.path.join(OUT, "c%02d.mkv" % i)
     ex = ""
@@ -40,7 +40,7 @@ endc = os.path.join(OUT, "fin.mkv")
 FR = "/home/claude/constancy/assets/fonts/EBGaramond-400.ttf"; FS = "/home/claude/constancy/assets/fonts/EBGaramond-600.ttf"
 fd = END / FPS; big = 200 if VERT else 210; small = 64 if VERT else 60
 vf = ("drawtext=fontfile=%s:text='Constancy':fontsize=%d:fontcolor=0xF2F0EC:x=(w-tw)/2:y=(h/2)-th+20:alpha='min(1,t/0.3)',"
-      "drawtext=fontfile=%s:text='constancy.fr':fontsize=%d:fontcolor=white:x=(w-tw)/2:y=(h/2)+90:alpha='min(1,max(0,(t-0.25)/0.3))'") % (FR, big, FS, small)
+      "drawtext=fontfile=%s:text='constancy.fr':fontsize=%d:fontcolor=white:x=(w-tw)/2:y=(h/2)+30:alpha='min(1,max(0,(t-0.25)/0.3))'") % (FR, big, FS, small)
 subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=black:s=%dx%d:r=%d:d=%f" % (WW, HH, FPS, fd), "-vf", vf + ",format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "12", "-pix_fmt", "yuv420p", endc], check=True)
 # assemblage : xfade hblur centré sur chaque coupe (la coupe tombe sur le temps)
 inp = []; fc = []; cur = "[0:v]"; acc = clips[0][1] / FPS

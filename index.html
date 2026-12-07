@@ -2095,6 +2095,28 @@ function makeBeacon(color) {
   const spk = new THREE.Points(sg, new THREE.PointsMaterial({ color: color.clone().lerp(new THREE.Color(1, 1, 1), 0.5), size: 0.45, map: BEACON_GLOW, transparent: true, depthWrite: false, blending: add })); spk.frustumCulled = false; grp.add(spk);
   grp.userData = { col, ring, ring2, marker, spk, seeds, t: Math.random() * 10 }; return grp;
 }
+/* V310.208b · t05 : LE CLIENT QUI FAIT SIGNE · un vrai client 3D (Tripo) attend à côté de la balise de livraison et salue le joueur */
+const CLW = { p: null, src: [], obj: null, mix: null, key: "", t: 0, n: 0, seen: false };
+function clwLoad() { if (CLW.p || !THREE.GLTFLoader || !THREE.SkeletonUtils) return; const L = new THREE.GLTFLoader(), ks = ["client1", "client2", "client3", "client4"]; let i = 0;
+  CLW.p = new Promise(done => { const next = () => { if (i >= ks.length) { done(); return; } const k = ks[i++];
+      try { L.load(`assets/3d/${k}.glb`, g => { try { const sc = g.scene; sc.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(sc), h = bb.max.y - bb.min.y; const clip = (g.animations || []).find(a => /greet/i.test(a.name)) || (g.animations || [])[0];
+            if (h > 0.01 && clip) { sc.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = false; } }); CLW.src.push({ sc, clip, s: 1.75 / h, y0: bb.min.y }); } } catch (e) {} setTimeout(next, 1500); }, undefined, () => setTimeout(next, 1500)); } catch (e) { setTimeout(next, 1500); } };
+    next(); }); }
+function clwDrop() { if (CLW.obj) { try { scene.remove(CLW.obj); } catch (e) {} } CLW.obj = null; CLW.mix = null; CLW.key = ""; }
+function clwTick(dt) { try {
+  if (G.mode === "play" && !CLW.t) CLW.t = performance.now(); /* 12 s de vraie horloge après l'entrée en jeu */
+  if (!CLW.p && CLW.t && performance.now() - CLW.t > 12000 && !CINE.on && G.mode === "play" && !G.msgOn && !document.getElementById("lookCard") && !document.querySelector(".chestc")) clwLoad();
+  const M = G.mission, on = !!(M && M.type === "livraison" && destBeacon && destBeacon.visible && CLW.src.length && G.mode === "play");
+  if (!on) { if (CLW.obj) clwDrop(); return; }
+  const key = M.dx + "," + M.dz; if (key !== CLW.key) { clwDrop(); CLW.key = key; const S = CLW.src[(CLW.n++) % CLW.src.length];
+    let px = M.dx + 3.2, pz = M.dz; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, x = M.dx + Math.cos(a) * 3.2, z = M.dz + Math.sin(a) * 3.2; let bl = false; try { bl = !!collide({ x, z }, 0.45); } catch (e) {} if (!bl) { px = x; pz = z; break; } }
+    const o = THREE.SkeletonUtils.clone(S.sc), w = new THREE.Group(); o.scale.setScalar(S.s); o.position.y = -S.y0 * S.s; w.add(o); w.position.set(px, Math.max(0, GH(px, pz)), pz); w.userData.clw = 1; scene.add(w);
+    const mx = new THREE.AnimationMixer(o); const ac = mx.clipAction(S.clip); ac.setLoop(THREE.LoopRepeat); ac.play(); mx.update(Math.random() * 1.5); CLW.obj = w; CLW.mix = mx; }
+  const w = CLW.obj; if (!w) return; const c = G.onFoot ? G.me : G.car, d = Math.hypot(c.x - w.position.x, c.z - w.position.z);
+  w.visible = d < 250; if (!w.visible) return;
+  const want = Math.atan2(c.x - w.position.x, c.z - w.position.z); let dh = want - w.rotation.y; while (dh > Math.PI) dh -= 2 * Math.PI; while (dh < -Math.PI) dh += 2 * Math.PI; w.rotation.y += dh * Math.min(1, dt * 3);
+  if (d < 80 && CLW.mix) { CLW.mix.update(dt); if (!CLW.seen && d < 60) { CLW.seen = true; stat("client-signe-vu"); } }
+} catch (e) { if (!CLW.err) { CLW.err = 1; console.warn("client", e); } clwDrop(); CLW.src = []; } }
 function beaconFx(b, dt) {
   if (!b || !b.visible) return; const u = b.userData; u.t += dt;
   if (u.marker) { u.marker.rotation.y += dt * 1.6; u.marker.position.y = 5.2 + Math.sin(u.t * 2) * 0.35; }
@@ -15281,7 +15303,7 @@ function loop(now) {
   if (G.started && P) { applySky(hourNow()); updateHud(dt); drawMinimap(); updateCamera(dt, true); }
   else { applySky(22.6); updateCamera(dt, false); }
   Object.values(beacons).forEach(b => { b.userData.col.material.opacity = .22 + (Math.sin(now / 400) + 1) * .08; b.userData.ring.rotation.z += dt * .8; beaconFx(b, dt); });
-  beaconFx(destBeacon, dt); if (BEACON_TX) BEACON_TX.offset.y -= dt * 0.35;
+  beaconFx(destBeacon, dt); clwTick(dt); /* V310.208b */ if (BEACON_TX) BEACON_TX.offset.y -= dt * 0.35;
   if (SHOWROOM.length && SHOWROOM[0].position.distanceToSquared(camera.position) < 62500) SHOWROOM.forEach((c, k) => { c.rotation.y += dt * (0.3 + k * 0.03); });
   if (SHOWROOM_C.star && G.onFoot) { const S = SHOWROOM_C.star, o = G.me, d = Math.hypot(o.x - S.x, o.z - S.z); if (d < S.R && d > 0.01) { o.x = S.x + (o.x - S.x) / d * S.R; o.z = S.z + (o.z - S.z) / d * S.R; if (!S.t || performance.now() - S.t > 20000) { S.t = performance.now(); help("<b>Constancy City · Édition unique.</b> On regarde, on ne touche pas. Elle se mérite : une mission après l'autre.", 5); } } }
   if (SHOWROOM_C.guards && G.onFoot && P) { const o = G.me, near = Math.hypot(o.x - SHOWROOM_C.cx, o.z - SHOWROOM_C.fz) < 14;

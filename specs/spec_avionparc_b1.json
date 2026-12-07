@@ -1,0 +1,6 @@
+{"id": "avionparc", "ver": "b1", "question": "Et tu peux le piloter.", "music": null, "audio_file": "/root/w/vj/aa/mix.wav", "audio_start": 0, "shake": 0, "fade": 0.03, "text_plate": 0, "abo": true, "sub_fsz": 50, "bouton": true, "btn_t0": 5.1, "btn_cy": 0.62, "card_len": 0, "card_tail": 0.0, "card_cy": 0.775, "jeu_text": "Et tu peux le piloter.", "lien_bio_jeu": true, "nl_fsz": 72, "text_cy": 0.15,
+"yt_card": [["Lien dans", "p", 132], ["la description.", "p", 104], ["Gratuit · Sans téléchargement.", "w", 62]],
+"segs": [["t_avionparc-b1_brachiosaure-avion-qui-passe_coucher", 0.0, 2.6, [0, 0, 1080, 1920], 0, 1.0],
+ ["t_avionparc-b1_sauropode-avion-au-ras-de-la-camera_coucher", 0.5, 2.5, [0, 0, 1080, 1920], 0, 1.0],
+ ["t_avionparc-b1_brachiosaure-avion-qui-passe_coucher", 3.3, 5.8, [0, 0, 1080, 1920], 0, 1.0]],
+"texts": [[0, 2.5958, "Monte le son.\n"], [2.6, 4.5958, "Au-dessus des dinosaures.\n"], [5.1, 7.1, "@Q"]]}

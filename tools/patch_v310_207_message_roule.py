@@ -64,7 +64,8 @@ rep('''setTimeout(() => { if (d.isConnected && !d.dataset.t) { stat("portail-ava
 rep('if (n === 0 && (G.lookWait || document.getElementById("lookCard"))) { G.j1Arm = performance.now() - 2500; return true; }',
     'if (n === 0 && !G.msgR && (G.lookWait || document.getElementById("lookCard"))) { G.j1Arm = performance.now() - 2500; return true; } /* V310.207 : en roulant, la carte ne retient plus la 2e livraison */')
 rep('if (n === 0 && !G.j1TxDone && !(P.tx && P.tx.day === P.day)) {',
-    'if (n === (G.msgR ? 1 : 0) && !G.j1TxDone && !(P.tx && P.tx.day === P.day)) { /* V310.207 : le taxi après la 2e livraison */')
+    'if (n === (G.msgR ? (MR.on ? -1 : 1) : 0) && !G.j1TxDone && !(P.tx && P.tx.day === P.day)) { /* V310.207 : le taxi après la 2e livraison, jamais pendant le message */')
+rep('G.j1TxTry = (G.j1TxTry || 0) + 1; if (G.j1TxTry < 20)', 'G.j1TxTry = (G.j1TxTry || 0) + 1; if (G.j1TxTry < (G.msgR ? 6 : 20))')
 
 # 5) style du talkie en roulant
 CSS = '#talkie .tkp{display:none}#talkie.roule{pointer-events:none;max-width:min(86vw,400px)}#talkie.roule .tkp{display:flex;align-items:center;justify-content:center;flex:none;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3a2140,#120814);border:2px solid #ff2d95;box-shadow:0 0 12px rgba(255,45,149,.55);font:800 18px "EB Garamond",Georgia,serif;font-style:normal;color:#f4f1ea}#talkie.roule .ti{display:none}#talkie.roule span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#talkie .tkskip{display:none}#talkie.roule.sk .tkskip{display:block;pointer-events:auto;flex:none;align-self:center;margin-left:4px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:10px;color:#f4f1ea;font:700 12px Inter,system-ui,sans-serif;padding:7px 10px;cursor:pointer}'

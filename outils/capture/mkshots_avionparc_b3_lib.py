@@ -34,7 +34,25 @@ def C4(k=1,dist=34,h=1.6,R0=27,dR=2.0,el=0.88,a0=0.55,w=0.30,c0=0.36,tilt=0.72,f
   b+=HL(("cx","cy","cz"),("cx+dcx*40","cy+40*Math.tan(%f)"%tilt,"cz+dcz*40"),fov)
   return b
 PTOFF="{const W6=window.__W();[...(W6.JUNGLE.ptero||[]),...((W6.JW&&W6.JW.ptero)||[])].forEach(p=>{const g=p.g;if(g&&!g.__pt){g.__pt=1;Object.defineProperty(g,'visible',{configurable:true,get:()=>false,set:()=>{}});}});}"
+# E4 : derrière l'avion, il passe à côté d'un brachiosaure (U = tc) puis vire (inclinaison visible) à partir de tt
+def E4(k=1,off=-16,alt=30,v=30,tc=1.8,tt=2.3,wmax=0.32,ramp=0.45,back=24,up=-2,ahead=70,down=-6,fov=58,side=0.0,bk=0.95,sg=1):
+  b=DREF("brachio_real",k)
+  b+=("const A0x=P0.x+ux*(%f)-vx*%f*%f,A0z=P0.z+uz*(%f)-vz*%f*%f;"%(off,v,tc,off,v,tc))
+  b+=("let ps=0,qx=A0x,qz=A0z;const NS=Math.max(1,Math.ceil(U/0.01)),du=U/NS;for(let i=0;i<NS;i++){const uu=(i+0.5)*du;const r=Math.min(1,Math.max(0,(uu-%f)/%f));const w=%f*%d*r*r*(3-2*r);ps+=w*du;qx+=(vx*Math.cos(ps)+ux*Math.sin(ps))*%f*du;qz+=(vz*Math.cos(ps)+uz*Math.sin(ps))*%f*du;}"%(tt,ramp,wmax,sg,v,v))
+  b+=("const r1=Math.min(1,Math.max(0,(U-%f)/%f));const wn=%f*%d*r1*r1*(3-2*r1);const hx=vx*Math.cos(ps)+ux*Math.sin(ps),hz=vz*Math.cos(ps)+uz*Math.sin(ps);const px=qx,pz=qz,py=gy+%f;"%(tt,ramp,wmax,sg,alt))
+  b+=PSPOS("px","py","pz","hx","hz","(-%f*wn)"%bk)
+  b+=("const sx=-hz,sz=hx;const cx=px-hx*(%s)+sx*(%s),cz=pz-hz*(%s)+sz*(%s),cy=py+(%s);"%(back,side,back,side,up))
+  b+=SHK+L(("cx","cy","cz"),("px+hx*%f"%ahead,"py-(%f)"%down,"pz+hz*%f"%ahead),fov)
+  return b
 P=dict(
+ K4=lambda: UNDH()+ins(E4(k=0,off=-14,alt=34,v=30,tc=2.2,tt=1.7,down=9,sg=1,side=-3),DHIDE(32).replace('(d!==DD)&&','')),
+ K3=lambda: UNDH()+ins(E4(k=0,off=-14,alt=34,v=30,tc=2.2,tt=1.7,down=9,sg=-1,side=3),DHIDE(30)),
+ K1=lambda: UNDH()+E4(k=0,off=-14,alt=34,v=30,tc=2.4,tt=2.4,down=9,sg=-1,side=3),
+ K2=lambda: UNDH()+E4(k=0,off=-14,alt=34,v=-30,tc=2.4,tt=2.4,down=9,sg=1,side=-3),
+ H1=lambda: UNDH()+E4(off=-8,alt=34,v=-30,tc=2.6,tt=2.4,down=8,sg=1),
+ H2=lambda: UNDH()+E4(off=-8,alt=34,v=30,tc=2.6,tt=2.4,down=8,sg=-1),
+ G1=lambda: UNDH()+E4(),
+ G2=lambda: UNDH()+E4(off=-20,sg=-1),
  F3=lambda: UNDH()+E3(k=1,off=-14,alt=30,v=30,tc=1.0,back="25-0.6*U",side="-5+1.1*U",up=-2,ahead=70,down=-6,fov=58),
  F2=lambda: UNDH()+E3(k=1,off=-14,alt=30,v=30,tc=1.0,back="18-0.5*U",side="-7+1.5*U",up=-3,ahead=70,down=-10,fov=58),
  B6=lambda: UNDH()+E3(k=1,off=-14,alt=30,v=30,tc=1.0,back=1.0,side=-15,up=-1.5,ahead=6,down=-1,fov=58),

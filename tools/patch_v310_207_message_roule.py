@@ -61,6 +61,12 @@ rep('''bar.style.cssText = "height:3px;margin:8px auto 0;width:100%;background:#
 rep('''setTimeout(() => { if (d.isConnected && !d.dataset.t) { stat("portail-avatar-ignore"); d.style.transition = "opacity .4s"; d.style.opacity = "0"; setTimeout(() => d.remove(), 420); } }, 12000);''',
     '''setTimeout(() => { if (d.isConnected && !d.dataset.t) { stat("portail-avatar-ignore"); d.style.transition = "opacity .4s"; d.style.opacity = "0"; setTimeout(() => d.remove(), 420); } }, CMP ? 8000 : 12000); if (CMP) { const fill = i => { if (!d.isConnected || i >= looks.length) return; const L = looks[i], b = d.querySelector(`[data-lk="${i}"]`); let src = ""; try { src = snapshot("lk-" + i + "-" + JSON.stringify(L), () => { const h = makeHuman(lookHuman(L)); const g = new THREE.Group(); g.add(h); return g; }, 110, 140, 0.9); } catch (e) {} if (b && src) b.innerHTML = `<img src="${src}" style="height:84px;max-width:100%;display:block;margin:0 auto;border-radius:9px">`; setTimeout(() => fill(i + 1), 160); }; setTimeout(() => fill(0), 120); } /* V310.207 : vignettes une par une, jamais un bloc en roulant */''')
 
+# 3b) la carte compacte ne retient plus rien : ni la suite du Jour 1, ni les livraisons
+rep('P.lookCard = 1; saveNow(); G.lookWait = 1;', 'P.lookCard = 1; saveNow(); G.lookWait = G.msgR ? 0 : 1; /* V310.207 : en roulant, rien n\'attend la carte */')
+rep('document.querySelector(".chestc, #lookCard")', 'document.querySelector(".chestc, #lookCard:not(.cmp)")')
+rep('if (document.querySelector("#guide,#lookCard,.chestc,#pkTitle,#plLoad,#r3Ban,#txBar', 'if (document.querySelector("#guide,#lookCard:not(.cmp),.chestc,#pkTitle,#plLoad,#r3Ban,#txBar')
+rep('d.id = "lookCard"; d.style.cssText', 'd.id = "lookCard"; if (CMP) d.className = "cmp"; d.style.cssText')
+
 # 4) la 2e livraison démarre tout de suite, le taxi passe après
 rep('if (n === 0 && (G.lookWait || document.getElementById("lookCard"))) { G.j1Arm = performance.now() - 2500; return true; }',
     'if (n === 0 && !G.msgR && (G.lookWait || document.getElementById("lookCard"))) { G.j1Arm = performance.now() - 2500; return true; } /* V310.207 : en roulant, la carte ne retient plus la 2e livraison */')

@@ -50,13 +50,19 @@ if por == "dc":  # V310.204 : Activité Discord (application 1579199184031187005
     s, k = re.subn(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com/css2[^"]*">', '<link rel="stylesheet" href="assets/fonts/fonts.css">', s); assert k == 1, k
     DC = '<script src="lib/discord-sdk.js"></script>\n<script>(function(){try{var s=new DiscordSDK("1579199184031187005");window.__dsdk=s;try{discordPatchUrlMappings([{prefix:"/gs",target:"script.google.com"},{prefix:"/gu",target:"script.googleusercontent.com"},{prefix:"/gc",target:"gc.zgo.at"}]);}catch(e){}s.ready().then(function(){window.__dready=1;}).catch(function(){window.__dready=-1;});}catch(e){window.__dready=-2;}})();</script>\n'
     s = s.replace('<script>window.CONSTANCY_PORTAIL = "dc";</script>', '<script>window.CONSTANCY_PORTAIL = "dc";</script>\n' + DC, 1); assert "lib/discord-sdk.js" in s and "fonts.googleapis" not in s
+if por == "gx":  # GamePix (4/12) : leur SDK v3 avant le jeu, cycle manuel · polices servies depuis le zip (aucune requête externe hors leur SDK)
+    s = re.sub(r'<link rel="preconnect" href="https://fonts\.(googleapis|gstatic)\.com"[^>]*>\s*', '', s)
+    s, k = re.subn(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com/css2[^"]*">', '<link rel="stylesheet" href="assets/fonts/fonts.css">', s); assert k == 1, k
+    GX = '<script>window.GamePixConfig = { lifecycle: "manual" };</script>\n<script src="https://integration.gamepix.com/sdk/v3/gamepix.sdk.js"></script>\n'
+    s = s.replace('<script>window.CONSTANCY_PORTAIL = "gx";</script>', '<script>window.CONSTANCY_PORTAIL = "gx";</script>\n' + GX, 1); assert "integration.gamepix.com/sdk/v3/gamepix.sdk.js" in s and "fonts.googleapis" not in s
 open(d + "/index.html", "w", encoding="utf-8").write(s)
 if os.environ.get("MINI", "1") != "0":  # V310.200 : index.html minifié (−0,2 Mo compressé avant le début du jeu) · MINI=0 pour la version lisible
     import subprocess; env = dict(os.environ); env["NODE_PATH"] = env.get("NODE_PATH", "") + ":/tmp/tz/node_modules:/home/claude/work/node_modules"
     r = subprocess.run(["node", os.path.join(REPO, "tools", "minifie.js"), d + "/index.html", d + "/index.html"], capture_output=True, text=True, env=env); print(r.stdout.strip() or r.stderr.strip()[:200]); assert r.returncode == 0, "minification"
 for sub_ in ["assets", "icons"]: shutil.copytree(os.path.join(REPO, sub_), os.path.join(d, sub_))
-if por in ("cg", "pg", "y8", "pk", "ng", "dc"):  # V310.133 (V310.157 : toutes les plateformes sans e-mail) : textures des modèles et photos allégées (leur outil compte les Mo jusqu'au début du jeu)
+if por in ("cg", "pg", "y8", "pk", "ng", "dc", "gx"):  # V310.133 (V310.157 : toutes les plateformes sans e-mail) : textures des modèles et photos allégées (leur outil compte les Mo jusqu'au début du jeu)
     import subprocess; print(subprocess.run([sys.executable, os.path.join(REPO, "tools", "cg_assets.py"), os.path.join(d, "assets")], capture_output=True, text=True, check=True).stdout.strip())
+if por == "gx": shutil.copytree(os.path.join(REPO, "tools", "gx_fonts"), os.path.join(d, "assets", "fonts"))
 if por == "dc": shutil.copytree(os.path.join(REPO, "tools", "gx_fonts"), os.path.join(d, "assets", "fonts")); shutil.copy(os.path.join(REPO, "tools", "discord-sdk.js"), os.path.join(d, "lib", "discord-sdk.js"))
 if por == "pg":  # V310.94 : Playgama Bridge v2.4.4 et son fichier de réglages, à côté d'index.html
     for f_ in ["playgama-bridge.js", "playgama-bridge-config.json"]: shutil.copy(os.path.join(REPO, f_), os.path.join(d, f_))

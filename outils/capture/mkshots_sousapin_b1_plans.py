@@ -33,3 +33,16 @@ def CC6(t="U",d=1.6):
 
 def BB(t="U",a0=118,a1=142,dur=1.95,R=8.5,h=2.0,fov=64):
   return PARK+NOBEAM+("const _k=Math.min(1,Math.max(0,%s)/%f);const a=(%f+(%f)*_k)*Math.PI/180;const px=cx+%f*Math.cos(a),pz=164.25+%f*Math.sin(a);")%(t,dur,a0,a1-a0,R,R)+L(("px","%f"%h,"pz"),("-30.1","5.2","157"),fov)
+# ---- b2
+def AP(t="U",cam=("-40","0.55","176"),fin=("-30.5","5.4","156"),fov=66,TB=1.0,DB=1.0,V=16.0):
+  s=CARS_(t,TB=TB,DB=DB,V=V)+NOBEAM
+  s+=("const ws=Math.min(1,Math.max(0,(_t-%f)/%f)),w=ws*ws*(3-2*ws);")%(TB-0.25,DB+0.45)
+  s+="const ax=(cx-2.5)*(1-w)+(%s)*w,ay=1.0*(1-w)+(%s)*w,az=164.25*(1-w)+(%s)*w;"%fin
+  s+=L(cam,("ax","ay","az"),fov)
+  return s
+def BB2(t="U",a0=124,a1=140,dur=1.7,R=12.0,h=2.2,fov=62,tg=("-30.4","5.0","156")):
+  return PARK+NOBEAM+("const _k=Math.min(1,Math.max(0,%s)/%f);const a=(%f+(%f)*_k)*Math.PI/180;const px=cx+%f*Math.cos(a),pz=164.25+%f*Math.sin(a);")%(t,dur,a0,a1-a0,R,R)+L(("px","%f"%h,"pz"),tg,fov)
+def DD2(t="U",d=3.2):
+  return PARK+NOBEAM+("const k=Math.min(1,Math.max(0,%s)/%f),e=k*k*(3-2*k);")%(t,d)+L(("-33+1.5*e","3.0+8*e","180-1.5*e"),("-31+1.5*e","2.0+4.5*e","163-11*e"),62)
+def DD3(t="U",d=3.2):
+  return PARK+NOBEAM+("const k=Math.min(1,Math.max(0,%s)/%f),e=k*k*(3-2*k);")%(t,d)+L(("-33.5+1.2*e","2.4+5.6*e","175.5-0.5*e"),("-31.2+0.8*e","1.6+4.2*e","163-9*e"),64)

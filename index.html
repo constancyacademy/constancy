@@ -9503,7 +9503,7 @@ function buildRoofNeons() { // bandeaux néon au niveau des vitrines (rose, cyan
 const PALM_SPOTS = [], POSTS = { M: null };
 // végétation générique : modèle 3D (Tripo) près de la caméra + photo détourée en croix au loin
 const VEG = { flam: { spots: [], glb: "assets/veg_flamboyant.json", img: "assets/tree_flamboyant.webp", aspect: 1, N: 28, R: 80, far: null, near: null, nearIdx: [], t: 0 },
-  royal: { spots: [], glb: "assets/veg_royal.json", img: "assets/veg_royal.webp", aspect: 0.666, N: 26, R: 85, far: null, near: null, nearIdx: [], t: 0 } };
+  royal: { spots: [], glb: "assets/veg_royal.json", img: "assets/veg_royal.webp", aspect: 0.666, N: 26, R: 85, far: null, near: null, nearIdx: [], t: 0 } }; try { if (!(typeof PHONE !== "undefined" && PHONE)) { VEG.flam.N = 110; VEG.flam.R = 170; VEG.royal.N = 90; VEG.royal.R = 170; } } catch (e) {} /* V310.211a (bug 1) : ordinateur, arbres 3D jusqu'à 170 m */
 function buildVeg(V) {
   if (!V.spots.length) return; const n = V.spots.length, d = new THREE.Object3D(), tex = new THREE.TextureLoader().load(V.img); tex.anisotropy = 4;
   const mat = new THREE.MeshLambertMaterial({ map: tex, alphaTest: 0.42, side: THREE.DoubleSide }), a = new THREE.PlaneGeometry(V.aspect, 1); a.translate(0, 0.5, 0); const b = a.clone(); b.rotateY(Math.PI / 2); const c = a.clone(); c.rotateY(Math.PI / 4);
@@ -9514,8 +9514,10 @@ function buildVeg(V) {
 function vegFar(V, k, d, hide) { const [x, z, y0, h, ry] = V.spots[k]; d.position.set(x, y0, z); d.rotation.set(0, ry, 0); d.scale.setScalar(hide ? 0.0001 : h * 1.04); d.updateMatrix(); V.far.setMatrixAt(k, d.matrix); }
 function updateVeg(V, dt) {
   if (!V.near || !V.far) return; V.t += dt; if (V.t < 0.4) return; V.t = 0; const cx = camera.position.x, cz = camera.position.z, best = [], d = new THREE.Object3D(), R2 = V.R * V.R;
-  for (let k = 0; k < V.spots.length; k++) { const p = V.spots[k], dd = (p[0] - cx) ** 2 + (p[1] - cz) ** 2; if (dd < R2) best.push([dd, k]); }
+  const was = V.nearSet || (V.nearSet = new Set()), R2b = (V.R + 15) * (V.R + 15); /* V310.211a : marge de 15 m */
+  for (let k = 0; k < V.spots.length; k++) { const p = V.spots[k], dd = (p[0] - cx) ** 2 + (p[1] - cz) ** 2; if (dd < (was.has(k) ? R2b : R2)) best.push([dd, k]); }
   best.sort((u, v) => u[0] - v[0]); const pick = best.slice(0, V.N).map(u => u[1]), set = new Set(pick);
+  if (set.size === was.size && V.nearIdx.length === pick.length && pick.every(k => was.has(k))) return; V.nearSet = set; /* V310.211a : rien n'a changé */
   V.nearIdx.forEach(k => { if (!set.has(k)) vegFar(V, k, d, false); });
   pick.forEach((k, i) => { const [x, z, y0, h, ry] = V.spots[k]; d.position.set(x, y0, z); d.rotation.set(0, ry, 0); d.scale.setScalar(h); d.updateMatrix(); V.near.setMatrixAt(i, d.matrix); vegFar(V, k, d, true); });
   V.near.count = pick.length; V.near.instanceMatrix.needsUpdate = true; V.far.instanceMatrix.needsUpdate = true; V.nearIdx = pick; }
@@ -12850,7 +12852,7 @@ const APT_SPEC = {
   loft: { y: 17, W: 16, D: 11, H: 5.4, style: "loft", kick: "Loft · Marina", line: "Briques, poutres d'acier, 5 m sous plafond, les bateaux sous les baies." },
   mer: { y: 26, W: 18, D: 12, H: 3.8, style: "mer", kick: "Vue mer · Esplanade", line: "Chêne clair, lin blanc, la grande plage et le coucher de soleil plein cadre." },
   villa: { y: 0.35, W: 22, D: 14, H: 4.4, style: "villa", kick: "Villa · La Palme", line: "Sur pilotis face à La Palme, piscine à débordement, la mer sous tes pieds." },
-  penthouse: { y: 296, W: 24, D: 16, H: 5.8, style: "pent", kick: "Penthouse · 88e étage", line: "Verre du sol au plafond, piano, jacuzzi, toute Constancy City à tes pieds." } };
+  penthouse: { y: 296, W: 32, D: 20, H: 5.8, style: "pent", kick: "Penthouse · 88e étage", line: "Verre du sol au plafond, piano, jacuzzi, toute Constancy City à tes pieds." } };
 function aptCanvas(w, h, draw, rep) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.anisotropy = 4; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); } VISIT.tex.push(t); return t; }
 // sol, murs, tapis : dessinés par le jeu (aucun fichier, quelques Ko)
 function aptFloorTex(st) {
@@ -12925,7 +12927,7 @@ function buildApt(a) {
     const pool = new THREE.Mesh(new THREE.PlaneGeometry(W - 4, 4), M({ color: 0x2fd0e8, transparent: true, opacity: 0.88, emissive: 0x0a4a5a, shininess: 120 }, { phong: true })); pool.rotation.x = -Math.PI / 2; pool.position.set(0, 0.03, D / 2 + 4); g.add(pool); VISIT.water = pool;
     for (let k = -2; k <= 2; k += 2) { box(0.7, 0.18, 1.9, M({ color: 0xffffff, emissive: 0x333333 }), k * 2.2, 0.3, D / 2 + 1.1); } }
   /* V310.13 · mobilier Tripo : lustre en cristal au-dessus du salon, fauteuil lounge face à la vue, oliviers en pot (villa, vue mer) */
-  if (st !== "loft") { const ch = mi("chandelier3", -W / 4 + 0.6, D / 2 - 3.3, 0); if (ch) ch.position.y = H - 1.32; mi("lounge3", W / 2 - 1.7, D / 2 - 3.7, -0.55); }
+  if (st !== "loft") { const ch = mi("chandelier3", -W / 4 + 0.6, D / 2 - 3.3, 0); if (ch) ch.position.y = H - 1.32; mi("lounge3", W / 2 - 1.7, (st === "pent" || st === "villa") ? D / 2 - 7.4 : D / 2 - 3.7, -0.55); } /* V310.211b : le jacuzzi occupe le coin (W/2-3.2, D/2-3.2, rayon 1,6), le fauteuil passe 2 m devant */
   if (st === "villa" || st === "mer") [[W / 2 - 1.1, D / 2 - 1.1], [-W / 2 + 1.1, -D / 2 + 1.6]].forEach(([x, z]) => mi("olive3", x, z, Math.random() * 6));
   if (st === "loft" && mi("moto_real", W / 2 - 2.2, D / 2 - 2.4, Math.PI / 2)) {} else if (st === "loft") { const moto = M({ color: 0xff3fa4, emissive: 0x30081a }); box(1.8, 0.5, 0.35, moto, W / 2 - 2.2, 0.75, D / 2 - 2.4); [[-0.75], [0.75]].forEach(([x]) => { const w = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.09, 8, 20), M({ color: 0x111111 })); w.position.set(W / 2 - 2.2 + x, 0.4, D / 2 - 2.4); g.add(w); }); }
   g.userData.ms = ms; return g;

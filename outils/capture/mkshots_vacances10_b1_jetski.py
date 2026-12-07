@@ -20,7 +20,13 @@ def JS(name,cam,n,pre=90,side=0.0,dt=None):
   js=NO+NOPLANE+HB+UNFPV+notraf+HYP+NOSTAR+JSET()+("window.__JSIDE=%f;"%side)
   s=shot(name,cam,dayT=dt or DTJ,n=n,toff=0,wait=2500,js=js); s["far"]=20000; s["fps"]=60; s["pre"]=pre
   return s
+TCAP=os.environ.get("TCAP","5.0")
+def CFIX(d0,side,h,fov):
+  return ("const W=window.__W(),mm=window.__JM[0];const jx=mm.position.x,jz=mm.position.z;if(window.__JT!=null&&T<window.__JT){window.__J0=null;}window.__JT=T;if(window.__J0==null&&T>=(%s)){window.__J0={x:jx,z:jz};}const J0=window.__J0||{x:jx,z:jz};"
+          "if(Math.round(T*60)%%15==0)console.log('LOG jf '+[T.toFixed(2),jx.toFixed(1),jz.toFixed(1)].join(' '));"
+          "return {p:[J0.x-(%s),%s,J0.z+(%s)],t:[jx-3,0.9,jz],fov:%s};")%(TCAP,d0,h,side,fov)
 CAMS={
+ "FX":CFIX("46","3.2","1.25","52"),
  "M1":CM("-6","5.5","2.3","3","0","0.9","56"),
  "Z1":CJ("-5","8","2.4","1.5","0","0.9","54"),
  "Z2":CJ("7","6.5","1.9","0","0","1.0","50"),

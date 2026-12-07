@@ -9,23 +9,28 @@ FPS = 60; SR = 48000; BPM = 131.98; BEAT = 60 / BPM; BAR = 4 * BEAT; M0 = 0.435 
 XF = 4  # images de transition
 PL = []
 for a in sys.argv[3:]:
-    p = a.split(":"); PL.append((p[0], int(p[1]), p[2].split(",") if len(p) > 2 and p[2] else [], float(p[3]) if len(p) > 3 else 1.0))
+    p = a.split(":"); PL.append((p[0], int(p[1]), p[2].split(",") if len(p) > 2 and p[2] else [], float(p[3]) if len(p) > 3 else 1.0, int(p[4]) if len(p) > 4 else 0))
 # durée de chaque plan = nombre de mesures (dernier champ), coupes exactement sur les temps
-LEN = [max(1, round(b * BAR * FPS)) for _, _, _, b in PL]
+LEN = [max(1, round(b * BAR * FPS)) for _, _, _, b, _o in PL]
 CUT = np.cumsum([0] + LEN)  # image de début de chaque plan dans le montage
 TOT = CUT[-1]; END = round(2 * BAR * FPS / 2)  # carton de fin : 2 temps... (1,82 s)
 END = round(BAR * FPS)
 # ---------- image : chaque plan rendu en clip ffv1, puis xfade hblur ----------
 clips = []
-for i, (pre, n, fx, b) in enumerate(PL):
+for i, (pre, n, fx, b, o0) in enumerate(PL):
     need = LEN[i] + (XF if i < len(PL) - 1 else 0)
     lst = os.path.join(OUT, "c%02d.txt" % i)
     with open(lst, "w") as f:
         for k in range(need):
-            j = min(k, n - 1); f.write("file '%s_%03d.jpg'\nduration %f\n" % (pre, j, 1 / FPS))
-        f.write("file '%s_%03d.jpg'\n" % (pre, min(need - 1, n - 1)))
+            j = min(k + o0, n - 1); f.write("file '%s_%03d.jpg'\nduration %f\n" % (pre, j, 1 / FPS))
+        f.write("file '%s_%03d.jpg'\n" % (pre, min(need - 1 + o0, n - 1)))
     c = os.path.join(OUT, "c%02d.mkv" % i)
-    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-vf", "fps=%d,scale=1920:1080:flags=lanczos,format=yuv420p" % FPS, "-frames:v", str(need), "-c:v", "ffv1", c], check=True)
+    ex = ""
+    if any(f.startswith(("volcan", "roar")) for f in fx):  # secousse à l'explosion / au rugissement (0,8 s), puis image stable
+        ex += ",crop=1840:1035:x='40+if(lt(t\\,0.8)\\,22*sin(t*95)*(0.8-t)/0.8\\,0)':y='22+if(lt(t\\,0.8)\\,16*cos(t*83)*(0.8-t)/0.8\\,0)',scale=1920:1080"
+    if any(f.startswith("volcan") for f in fx):  # éclair orange de l'explosion
+        ex += ",eq=brightness='0.32*exp(-pow((t-0.12)/0.10\\,2))':saturation='1+0.5*exp(-pow((t-0.12)/0.2\\,2))':eval=frame"
+    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-vf", "fps=%d,scale=1920:1080:flags=lanczos%s,format=yuv420p" % (FPS, ex), "-frames:v", str(need), "-c:v", "libx264", "-preset", "veryfast", "-crf", "12", "-pix_fmt", "yuv420p", c], check=True)
     clips.append((c, need))
 # carton de fin
 endc = os.path.join(OUT, "fin.mkv")
@@ -35,7 +40,7 @@ for cand in ["/home/claude/constancy/assets/fonts/Anton-Regular.ttf", "/usr/shar
 fd = END / FPS
 vf = ("drawtext=fontfile=%s:text='CONSTANCY':fontsize=190:fontcolor=white:x=(w-tw)/2:y=(h-th)/2-50:alpha='min(1,t/0.25)',"
       "drawtext=fontfile=%s:text='constancy.fr':fontsize=58:fontcolor=0xff4fd8:x=(w-tw)/2:y=(h/2)+110:alpha='min(1,max(0,(t-0.2)/0.25))'") % (font, font)
-subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=black:s=1920x1080:r=%d:d=%f" % (FPS, fd), "-vf", vf + ",format=yuv420p", "-c:v", "ffv1", endc], check=True)
+subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=black:s=1920x1080:r=%d:d=%f" % (FPS, fd), "-vf", vf + ",format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "12", "-pix_fmt", "yuv420p", endc], check=True)
 # assemblage : xfade hblur centré sur chaque coupe (la coupe tombe sur le temps)
 inp = []; fc = []; cur = "[0:v]"; acc = clips[0][1] / FPS
 for c, n in clips: inp += ["-i", c]
@@ -46,7 +51,7 @@ inp += ["-i", endc]
 fc.append("%s[%d:v]concat=n=2:v=1:a=0[v]" % (cur, len(clips)))
 # flash orange sur l'éruption (plan marqué « volcan »)
 vid = os.path.join(OUT, "img.mkv")
-subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y"] + inp + ["-filter_complex", ";".join(fc), "-map", "[v]", "-c:v", "ffv1", vid], check=True)
+subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y"] + inp + ["-filter_complex", ";".join(fc), "-map", "[v]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "12", "-pix_fmt", "yuv420p", vid], check=True)
 TV = (TOT - XF / 2 + END) / FPS
 # ---------- son ----------
 rng = np.random.default_rng(3)
@@ -92,7 +97,7 @@ MUS = rd("mus_rock")
 t_end = TOT / FPS - XF / 2 / FPS  # début du carton noir
 m = MUS[int(M0 * SR):int((M0 + t_end) * SR)]; m = m.copy(); k = int(.03 * SR); m[-k:] *= np.linspace(1, 0, k)
 mus[:len(m)] = m
-for i, (pre, n, fx, b) in enumerate(PL):
+for i, (pre, n, fx, b, o0) in enumerate(PL):
     a = CUT[i] / FPS
     for nm in fx:
         o = 0.0

@@ -1,0 +1,10 @@
+07/12 20h39 · monteur-1796672364-3165212709
+7/12 20h45 · Expert réels → Monteur · CORRECTION avantapres_b1 (acde775) : REFUSÉ 7/10, plafond de la règle voix (claude/constancy-voix-reels-23-11.txt, section 0 point 3b). Verdict complet en tête de claude/constancy-retours-data.txt.
+L'image est très bonne (la coupe de 1,1 s marche sans le son), rien à refaire à l'image.
+Défaut bloquant : La fin de « Un jour de plus. Puis un autre. » est coupée net. Bande 2-8 kHz : -38 dB à 3,20 s → -50 dB à 3,24 s en 40 ms, puis plus aucune queue jusqu'au chuchoté (3,86 s). Toute la piste voix s'arrête d'un bloc à 3,25 s (visible au spectrogramme).
+À faire pour avantapres_b2 (avant jeu. 10/12 15h00, dernière limite 16h00) :
+1) Refaire la fin de phrase avec le point 3b de mix.py : Réverbération légère (salle courte, ~1 s, pré-délai 18 ms, mélange 28 %), 0,85 s de queue qui s'éteint en sinus sur 0,6 s et passe sous l'attaque du chuchoté. Ne pas couper la piste voix à la fin sèche de la phrase. Contrôle avant commit : RMS bande 2-8 kHz par 20 ms sur 3,1-3,9 s, descente douce de -30 à -60 dB en ~0,6 s, aucune marche de plus de 4 dB. Chuchoté toujours 0,3 à 0,55 s après la fin sèche, grosse réverbération du « Constancy » entière (ne pas la réduire).
+2) Facultatif si c'est facile : Plage du 12/11 à 0,8 s au lieu de 0,6 s, cadrée sur le bord de l'eau pour qu'on voie l'absence de sable.
+3) Tout le reste tel quel : Images, textes, dates, bouton à 74 %, miniatures (cover_reel et tiktok_cover en _b2), _q sans sous-ligne, -18 LUFS.
+Voix : voix 06, cœur terminé ~1 s avant la fin, réverbération de Constancy dot F R intacte.
+Ensuite : A2 avionplage_b1 (jeu. 10/12 21h + TikTok 22h), avec tiktok_cover_<nom>.png (2160 × 2880) et la voix si le brief la prévoit. Pousse sur la branche medias et redéclenche l'expert après chaque commit.

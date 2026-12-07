@@ -671,7 +671,7 @@ function psdkTick() { if (PSDK.pk) { const on = G.mode === "play" && !document.h
 const LANG = ((PORTAL && !/[?&]lang=fr\b/.test(location.search)) || /[?&]lang=en\b/.test(location.search)) ? "en" : "fr"; /* V310.77 (Thomas 20h42 : « c'est vous les experts ») : anglais sur TOUTES les plateformes, constancy.fr reste en français */ window.CST_LANG = LANG;
 const I18N = { d: null, x: null, cache: new Map(), NUM: /\d[\d   .,]*\d|\d/g, miss: new Set(), miss2: new Set() };
 /* V310.117 · espagnol, portugais (Brésil) et allemand sur les plateformes (commande BUSINESS du 27/11 13h55, point 4) : 2e dictionnaire anglais → langue du joueur, choisi par ?lang= ou la langue du navigateur · constancy.fr reste en français */
-const LANG2 = (() => { try { if (LANG !== "en") return ""; const q = /[?&]lang=(es|pt|de)\b/.exec(location.search); if (q) return q[1]; if (!PORTAL) return ""; const L = String((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase(); const m = /^(es|pt|de)/.exec(L); return m ? m[1] : ""; } catch (e) { return ""; } })(); window.CST_LANG2 = LANG2;
+const LANG2 = (() => { try { if (LANG !== "en") return ""; const q = /[?&]lang=(es|pt|de|ru)\b/.exec(location.search); if (q) return q[1]; if (!PORTAL) return ""; const L = String((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase(); const m = /^(es|pt|de|ru)/.exec(L); return m ? m[1] : ""; } catch (e) { return ""; } })(); window.CST_LANG2 = LANG2;
 function trText(t) { if (!I18N.d || !t) return t; const c = I18N.cache.get(t); if (c !== undefined) return c; let r = t;
   const k = t.trim(); if (k && /[a-zA-Zà-ÿ]{2}/.test(k)) { const nums = k.match(I18N.NUM) || [], key = k.replace(I18N.NUM, "#"), e = I18N.d[key];
     if (e != null) { let i = 0; const out = e.replace(/#/g, () => (nums[i++] != null ? nums[i - 1] : "#")); r = t.replace(k, out); } else { const sp = k.split(/((?<=[.!?:…])\s+|\s+·\s+)/), ps = sp.filter((q, i) => !(i & 1)); let hit = 0; if (ps.length > 1 || /^[:·] /.test(k)) { const o2 = sp.map((q, iq) => { if (iq & 1) return q; const nq = q.match(I18N.NUM) || [], kq = q.replace(I18N.NUM, "#"); let eq = I18N.d[kq]; if (eq == null && /^[:·] /.test(kq) && I18N.d[kq.slice(2)] != null) eq = kq.slice(0, 2) + I18N.d[kq.slice(2)]; if (eq == null && /\.$/.test(kq) && I18N.d[kq.slice(0, -1)] != null) eq = I18N.d[kq.slice(0, -1)] + "."; if (eq == null) return q; hit++; let j = 0; return eq.replace(/#/g, () => (nq[j++] != null ? nq[j - 1] : "#")); }); if (hit) r = t.replace(k, o2.join("")); } /* V310.204i : morceaux séparés par « · » aussi */ if (hit < ps.length && I18N.miss.size < 3000) I18N.miss.add(key); } } /* V310.133 : une phrase faite de plusieurs phrases connues est traduite morceau par morceau */
@@ -683,7 +683,7 @@ function TRX(t) { try { if (LANG !== "en" || !I18N.d || typeof t !== "string" ||
 function TRX0(t) { try { if (!/[a-zA-Zà-ÿ]{2}/.test(t)) return t; const o = trText(t); if (o !== t) return o; if (t === t.toUpperCase()) { const U = I18N.U || (I18N.U = (() => { const m = new Map(); for (const k in I18N.d) { const v = I18N.d[k]; if (typeof v === "string") m.set(k.toUpperCase(), v.toUpperCase()); } return m; })()); const nums = t.match(I18N.NUM) || [], u = U.get(t.trim().replace(I18N.NUM, "#")); if (u) { let i = 0; return u.replace(/#/g, () => (nums[i++] != null ? nums[i - 1] : "#")); } } return t; } catch (e) { return t; } }
 if (LANG === "en") { try { const C = CanvasRenderingContext2D.prototype; for (const f of ["fillText", "strokeText", "measureText"]) { const o = C[f]; C[f] = function (t, ...a) { return o.call(this, TRX(t), ...a); }; } } catch (e) {} }
 /* V310.130 : montants au format de la langue : « +600 $ » → « +$600 », « 1 150 $ » → « $1,150 » en anglais ; espagnol, portugais, allemand : « 1.150 $ » */
-function i18nMoney(r) { const L = { es: "es-ES", pt: "pt-BR", de: "de-DE" }[LANG2] || "en-US", num = x => { const v = Number(String(x).replace(/[\u00a0\u202f ,]/g, "")); return isFinite(v) ? v.toLocaleString(L) : x; };
+function i18nMoney(r) { const L = { es: "es-ES", pt: "pt-BR", de: "de-DE", ru: "ru-RU" }[LANG2] || "en-US", num = x => { const v = Number(String(x).replace(/[\u00a0\u202f ,]/g, "")); return isFinite(v) ? v.toLocaleString(L) : x; };
   if (L === "en-US") return r.replace(/([+\-−]?)(\d{1,3}(?:[\u00a0\u202f ,]\d{3})+|\d+)[\u00a0\u202f ]?\$/g, (m, sg, v) => sg + "$" + num(v)).replace(/\$(\d{1,3}(?:[\u00a0\u202f ]\d{3})+|\d{4,})(?!\d)/g, (m, v) => "$" + num(v));
   return r.replace(/(\d{1,3}(?:[\u00a0\u202f ,]\d{3})+|\d{4,})(?=[\u00a0\u202f ]?\$)/g, v => num(v)).replace(/\$(\d{1,3}(?:[\u00a0\u202f ]\d{3})+|\d{4,})(?!\d)/g, (m, v) => "$" + num(v)); }
 function trNode(n) { if (n.nodeType === 3) { const pn = n.parentNode && n.parentNode.nodeName; if (pn === "SCRIPT" || pn === "STYLE" || pn === "TEXTAREA") return; const v = n.nodeValue; if (v && v !== n.__en) { const o = trText(v); n.__en = o; if (o !== v) n.nodeValue = o; } return; }
@@ -1179,7 +1179,7 @@ const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
-const NUM_LOC = LANG === "en" ? ({ es: "es-ES", pt: "pt-BR", de: "de-DE" }[LANG2] || "en-US") : "fr-FR"; /* V310.130 : nombres au format de la langue du joueur */
+const NUM_LOC = LANG === "en" ? ({ es: "es-ES", pt: "pt-BR", de: "de-DE", ru: "ru-RU" }[LANG2] || "en-US") : "fr-FR"; /* V310.130 : nombres au format de la langue du joueur */
 const fmt = n => Math.round(n).toLocaleString(NUM_LOC);
 const dstr = d => d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
 const todayStr = () => dstr(new Date()), yesterdayStr = () => dstr(new Date(Date.now() - 864e5));
@@ -9474,7 +9474,7 @@ function updateVeg(V, dt) {
   V.nearIdx.forEach(k => { if (!set.has(k)) vegFar(V, k, d, false); });
   pick.forEach((k, i) => { const [x, z, y0, h, ry] = V.spots[k]; d.position.set(x, y0, z); d.rotation.set(0, ry, 0); d.scale.setScalar(h); d.updateMatrix(); V.near.setMatrixAt(i, d.matrix); vegFar(V, k, d, true); });
   V.near.count = pick.length; V.near.instanceMatrix.needsUpdate = true; V.far.instanceMatrix.needsUpdate = true; V.nearIdx = pick; }
-const PALMX = { on: true, far: null, near: null, nearIdx: [], t: 0, N: 36, nk: [3.4, 2.8, 2.8] }; /* V310.206e */ try { PALMX.N = (typeof PHONE !== "undefined" && PHONE) ? 70 : 140; PALMX.R = (typeof PHONE !== "undefined" && PHONE) ? 120 : 170; } catch (e) { PALMX.R = 80; }
+const PALMX = { on: true, far: null, near: null, nearIdx: [], t: 0, N: 36, nk: [3.4, 2.8, 2.8] }; /* V310.206e */ try { PALMX.N = (typeof PHONE !== "undefined" && PHONE) ? 56 : 140; PALMX.R = (typeof PHONE !== "undefined" && PHONE) ? 110 : 170; } catch (e) { PALMX.R = 80; }
 // le vent dans les palmes : plus on monte, plus ça bouge (houle lente + petites rafales), chaque palmier a son rythme
 function palmWind(m, H) { m.onBeforeCompile = sh => { sh.uniforms.uSway = SWAY; sh.vertexShader = "uniform float uSway;\n" + sh.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
     float hk = clamp(position.y / ${H.toFixed(2)}, 0.0, 1.0); hk = hk * hk; vec3 ip = vec3(0.0);
@@ -9508,12 +9508,13 @@ function buildPalms() {
 }
 function updatePalms(dt) {
   if (PLIGHT.m) { const k = clamp((nightK - 0.12) / 0.4, 0, 1); PLIGHT.m.visible = k > 0.01; PLIGHT.m.material.opacity = k * (0.9 + 0.1 * Math.sin(performance.now() / 300)); }
-  if (!PALMX.near || !PALMX.far) return; PALMX.t += dt; if (PALMX.t < 0.15) return; PALMX.t = 0;
-  const cx = camera.position.x, cy = camera.position.y, cz = camera.position.z, best = [], d = new THREE.Object3D(), was = PALMX.nearSet || (PALMX.nearSet = new Set());
+  if (!PALMX.near || !PALMX.far) return; PALMX.t += dt; if (PALMX.t < 0.15) return;
+  const cx = camera.position.x, cy = camera.position.y, cz = camera.position.z; if (PALMX.lx !== undefined && PALMX.t < 0.6 && (cx - PALMX.lx) ** 2 + (cy - PALMX.ly) ** 2 + (cz - PALMX.lz) ** 2 < 16) return; PALMX.t = 0; PALMX.lx = cx; PALMX.ly = cy; PALMX.lz = cz; /* V310.206g */
+  const best = [], d = new THREE.Object3D(), was = PALMX.nearSet || (PALMX.nearSet = new Set());
   /* V310.18 (palmiers qui changeaient de modèle sur la plage de Venice, réel refusé) : distance 3D (altitude comprise) avec une marge · passe en 3D sous 80 m, revient en croix au-delà de 95 m */
   for (let k = 0; k < PALM_SPOTS.length; k++) { const p = PALM_SPOTS[k], dy = cy - (p[2] || 0) - 6, dd = (p[0] - cx) * (p[0] - cx) + (p[1] - cz) * (p[1] - cz) + dy * dy, R = was.has(k) ? (PALMX.R || 80) + 15 : (PALMX.R || 80); if (dd < R * R) best.push([dd, k]); }
   best.sort((u, v) => u[0] - v[0]); const pick = best.slice(0, PALMX.N).map(u => u[1]);
-  const set = new Set(pick); PALMX.nearIdx.forEach(k => { if (!set.has(k)) { const [x, z, y0, h, ry] = PALM_SPOTS[k], s = (h || 11) / 1.5 * 1.05; d.position.set(x, y0 - 0.2, z); d.rotation.set(0, ry || 0, 0); d.scale.set(s, s, s); d.updateMatrix(); PALMX.far.setMatrixAt(k, d.matrix); } });
+  const set = new Set(pick); if (set.size === was.size && pick.every(k => was.has(k)) && PALMX.nearIdx.length === pick.length) return; /* V310.206g : rien n'a changé, rien à renvoyer au GPU */ PALMX.nearIdx.forEach(k => { if (!set.has(k)) { const [x, z, y0, h, ry] = PALM_SPOTS[k], s = (h || 11) / 1.5 * 1.05; d.position.set(x, y0 - 0.2, z); d.rotation.set(0, ry || 0, 0); d.scale.set(s, s, s); d.updateMatrix(); PALMX.far.setMatrixAt(k, d.matrix); } });
   pick.forEach((k, i) => { const [x, z, y0, h, ry] = PALM_SPOTS[k]; d.position.set(x, y0 - 0.3, z); d.rotation.set(0, ry || 0, 0); d.scale.setScalar(h || 11); d.updateMatrix(); PALMX.near.setMatrixAt(i, d.matrix); d.scale.setScalar(0.0001); d.updateMatrix(); PALMX.far.setMatrixAt(k, d.matrix); });
   PALMX.near.count = pick.length; PALMX.near.instanceMatrix.needsUpdate = true; PALMX.far.instanceMatrix.needsUpdate = true; PALMX.nearIdx = pick; PALMX.nearSet = set;
 }

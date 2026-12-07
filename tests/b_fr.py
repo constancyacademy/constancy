@@ -14,6 +14,22 @@ for f in re.findall(r"<b>([^<]{1,120}?)</b>", src):
     ps = re.split(r"(?<=[.!?:…])\s+", k)
     if all((p in e) or (p.endswith(".") and p[:-1] in e) for p in ps): continue
     if FR.search(k) or re.match(r"^(Avancer|Accueil|Avance|Bateau|bateau|Bouge|Chasse|Descends|Enregistrer|Jumelles|Maintiens|Partager|Pousse|Regarde|Tire|double-tape)\b", k): miss[k] = miss.get(k, 0) + 1
+# V310.204i (Expert 7/12 6h20) : textes affichés en jeu et composés · titres et sous-titres de STORY_STEPS,
+# et le gras « Mission N · <titre>. » tel que storyStart le compose (découpé comme trText : fins de phrase et « · »)
+def tr_ok(k):
+    k = NUM.sub("#", k.strip())
+    if k in e: return True
+    ps = [q for i, q in enumerate(re.split(r"((?<=[.!?:…])\s+|\s+·\s+)", k)) if not i & 1]
+    return all((q in e) or (q.endswith(".") and q[:-1] in e) or not re.search(r"[a-zA-Zà-ÿ]{2}", q) or q == "Mission #" for q in ps)
+m = re.search(r"const STORY_STEPS = \{(.*?)\n\};", src, re.S)
+if m:
+    blk = m.group(1)
+    for f in re.findall(r"\b[ts]: \"([^\"]+)\"", blk):
+        if not tr_ok(f): miss["(mission) " + f] = 1
+    for f in re.findall(r"\bt: \"([^\"]+)\"", blk):
+        if not tr_ok("Mission 2 · " + f + "."): miss["(bandeau) Mission # · " + f + "."] = 1
+else: miss["STORY_STEPS introuvable"] = 1
+if "|\\s+·\\s+)/)" not in src: miss["trText ne découpe pas sur « · » (bandeau « Mission # · titre. » en français)"] = 1
 print("b_fr : %d morceau(x) en gras sans traduction" % len(miss))
 for k in sorted(miss): print("  " + repr(k))
 sys.exit(1 if miss else 0)

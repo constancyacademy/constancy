@@ -60,13 +60,16 @@ P = dec(fn, f'atempo={tempo}'); os.remove(fn)
 # 2b. Légère réverbération sur la phrase (24/11 16h22 : jamais de fin coupée net, plus discrète que sur « Constancy »)
 _rng = np.random.default_rng(3); _n = int(1.1 * SR)
 _ir = _rng.standard_normal(_n) * np.exp(-np.arange(_n) / SR * 4.2)
-_ir = np.convolve(_ir, np.ones(16) / 16, 'same'); _ir = np.concatenate([np.zeros(int(0.018 * SR)), _ir]); _ir /= np.sqrt((_ir ** 2).sum())
+_ir = np.convolve(_ir, np.ones(4) / 4, 'same'); _ir = np.concatenate([np.zeros(int(0.018 * SR)), _ir]); _ir /= np.sqrt((_ir ** 2).sum())
 _dry = len(P); _tail = int(0.85 * SR)
+# 7/12 (correctif avantapres_b1) : la fin sèche de la phrase s'éteint en sinus sur 0,14 s pour se fondre dans la queue de réverbération (plus de marche de -40 à -57 dB en 40 ms dans la bande 2-8 kHz)
+_fd = int(0.14 * SR); P = P.copy(); P[-_fd:] *= qsin_out(_fd)
 _x = np.concatenate([P, np.zeros(_tail)])
 _nf = 1 << (len(_x) + len(_ir)).bit_length()
 _wet = np.fft.irfft(np.fft.rfft(_x, _nf) * np.fft.rfft(_ir, _nf), _nf)[:len(_x)]
 _wet *= np.sqrt((P ** 2).mean()) / (np.sqrt((_wet[:_dry] ** 2).mean()) + 1e-12)
-P = _x + 0.28 * _wet
+_g = np.full(len(_x), 0.28); _g[_dry - _fd:] = 0.28 + (0.55 - 0.28) * np.sin(np.linspace(0, np.pi / 2, len(_x) - _dry + _fd))  # queue un peu plus présente, toujours en puissance constante
+P = _x + _g * _wet
 P_dry_len = _dry
 P *= 10 ** ((-21 - lufs(P)) / 20)
 W *= 10 ** ((-22.5 - lufs(W[:int(3.5 * SR)])) / 20)

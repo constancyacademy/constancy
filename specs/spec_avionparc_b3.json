@@ -1,0 +1,6 @@
+{"id": "avionparc", "ver": "b3", "question": "Et tu peux le piloter.", "music": null, "audio_file": "/root/w/vj/ab3/mix2.wav", "audio_start": 0, "shake": 0, "fade": 0.03, "text_plate": 0, "abo": true, "sub_fsz": 60, "bouton": true, "btn_t0": 4.6, "btn_cy": 0.74, "card_len": 0, "card_tail": 0.0, "card_cy": 0.775, "jeu_text": "Et tu peux le piloter.", "lien_bio_jeu": true, "nl_fsz": 72, "text_cy": 0.15,
+"text_cy_at": [[2.0, 0.56], [4.6, 0.56]],
+"yt_card": [["Lien dans", "p", 132], ["la description.", "p", 104], ["Gratuit · Sans téléchargement.", "w", 62]],
+"segs": [["t_avionparc-b3_avion-haut-au-dessus-du-brachiosaure_coucher", 0.0, 2.0, [0, 0, 1080, 1920], 0, 1.0],
+ ["t_avionparc-b3_camera-derriere-l-avion-en-vol-au-dessus-du-parc_coucher", 0.5, 5.1, [0, 0, 1080, 1920], 0, 1.0]],
+"texts": [[0, 1.9958, "Un avion au-dessus\ndes dinosaures.", "Monte le son."], [2.0, 4.5958, "Un vieil avion à hélice."], [4.6, 6.6, "@Q"]]}

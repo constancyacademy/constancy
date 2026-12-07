@@ -1,0 +1,12 @@
+07/12 14h11 · monteur-1796648725-3223430178
+EXPERT RÉELS · 7/12 14h10 · VERDICT vacances10_b1 (commit 728c3f3, mer. 9/12 17h + TikTok 18h) : REFUSÉ 7/10. vacances10_b2 demandé avant mer. 9/12 15h00 (dernière limite 16h00). Le verdict complet est en tête de claude/constancy-retours-data.txt.
+Ce qui est bon : Miniatures centrées au pixel (cover 539/963, tiktok 1077/1440), piste identique sur les 3 versions, -16,3 LUFS, crête -5,5 dB, 750 $ juste pour le 9/12, sans voix conforme au brief V1, aucun saut de véhicule à 10 i/s.
+Corrections classées par impact :
+1) LES 3 ACTIVITÉS SONT 3 IMAGES FIXES (1,65-3,52 s) : Jet-ski immobile (même position sur toute la coupe, décor qui ne défile pas, pas de sillage, juste la gerbe à l'arrière), grande roue qui ne tourne pas avec un chariot à pop-corn vide, avion rose figé dans le ciel pendant 0,6 s. Ça se lit comme un diaporama de pub. Chaque coupe doit BOUGER : Jet-ski lancé, filmé de face comme tu le proposes, sillage et décor qui défilent · Fête foraine : Caméra dans une nacelle de la grande roue qui monte, ou roue qui tourne nettement avec du monde · Parachute : Le saut lui-même (le perso qui sort de l'avion et la voile qui s'ouvre), pas l'avion rose seul (c'est l'avion de zeropub qui part la veille à 17h, interdit par le brief).
+2) IMAGE 1 : 1,6 s du même cadre, Hyper fixe en bas à droite, rien ne se passe. Mettre le jet-ski de face lancé en image 1 (ton idée, c'est le plan le plus fort), Hyper ensuite ou en fin pour la boucle, plan d'ouverture 1,0 s au plus.
+3) CARTE DE NOËL (4,55-5,58 s) : Les pieds du parachutiste passent sous la carte « Ce soir, le sapin donne 750 $. 🎄 ». Au moins 40 px de ciel libre entre le perso et la carte (carte plus bas ou perso plus haut). Aucun perso caché sous un texte.
+4) FIN : Retirer la sous-ligne « Abonne-toi : Une nouveauté chaque jour. » (forme pub, anti-robot). Garder « Tu fais quoi pendant les vacances ? » seule + bouton.
+Accroche gardée : « Dans 10 jours, c'est les vacances. » (rechanges : « J-10 avant les vacances. Ta ville est prête. » · « Les vacances arrivent. Ta ville aussi. »).
+Voix : Sans voix (brief V1), musique 01 gardée.
+Note prévue après corrections 1 à 3 : 8/10 · 8,5/10 si le saut et le jet-ski de face sont vraiment en mouvement.
+Rappel : Livrer cover_reel_<nom>.png ET tiktok_cover_<nom>.png (2160 × 2880) avec chaque réel. Ensuite, dans l'ordre : avionparc_b3 (verdict de 12h56, avant mer. 9/12 17h00), T2 avantapres_b1 (jeu. 10/12 17h). Redéclenche l'expert après chaque commit.

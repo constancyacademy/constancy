@@ -418,6 +418,7 @@ h2{margin:0;font-family:var(--font-display);font-weight:400;font-size:clamp(30px
 .shop-item button{font-family:var(--font-display);font-size:15px;letter-spacing:.06em;padding:9px 12px;border-radius:6px;border:0;background:#fff;color:var(--ink);cursor:pointer;white-space:nowrap}
 .shop-item button:disabled{background:#3a3842;color:var(--muted);cursor:default}
 .gym{display:grid;grid-template-columns:1fr 70px;gap:14px;align-items:stretch}
+#screen.gym3d{background:linear-gradient(180deg,rgba(5,3,10,0) 0%,rgba(5,3,10,0) 45%,rgba(5,3,10,.78) 100%)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;align-items:flex-end!important}#screen.gym3d .gym-art{display:none}#screen.gym3d .panel{margin:auto 0 0;max-width:420px;background:rgba(10,8,16,.55);border-radius:14px;padding:12px 14px}#screen.gym3d .panel h2{font-size:22px}@media (min-width:900px) and (orientation:landscape){#screen.gym3d{justify-content:flex-start!important}#screen.gym3d .panel{margin:auto 0 24px 24px}}#screen.gym3d .gym{grid-template-columns:1fr}#screen.gym3d .bar-v{height:14px;width:100%}#screen.gym3d .bar-v i{position:absolute;left:0;bottom:0;top:0;width:var(--gw,0%);height:100%!important}
 .gym-art{height:180px;border-radius:8px;background:radial-gradient(circle at 50% 120%,#3a3a44,#0e0d12 70%);position:relative;overflow:hidden}
 .bar-v{border-radius:8px;background:#1a1920;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.12)}
 .bar-v i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(0deg,#9a9aa6,#ffffff)}
@@ -707,7 +708,7 @@ const PLHID = { ms: 0, t: (typeof document !== "undefined" && document.hidden) ?
 try { PL.nl = +(sessionStorage.getItem("cst-pl-nl") || 0) + 1; sessionStorage.setItem("cst-pl-nl", String(PL.nl)); } catch (e) { PL.nl = 1; } /* V310.139 (expert) : chargements de la page dans cet onglet */
 var DEV = (function () { try { var ua=navigator.userAgent||"",mt=navigator.maxTouchPoints||0,dv="pc";try{if(navigator.userAgentData&&navigator.userAgentData.mobile)dv="mob";}catch(e){}if(dv==="pc"){if(/iPad/.test(ua)||(/Macintosh/.test(ua)&&mt>1)||(/Android/.test(ua)&&!/Mobile/.test(ua)))dv="tab";else if(/iPhone|iPod|Android.*Mobile|Mobi/.test(ua))dv="mob";}var os=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&mt>1)?"ios":/Android/.test(ua)?"android":/Windows/.test(ua)?"windows":/Macintosh|Mac OS X/.test(ua)?"mac":/Linux|CrOS/.test(ua)?"linux":"autre"; return { dv: dv, os: os }; } catch (e) { return { dv: "pc", os: "autre" }; } })(); /* V310.141 · appareil (commande BUSINESS 28/11) */
 try { DEV.bot = !!navigator.webdriver; } catch (e) {} /* V310.148 : plus aucun contexte WebGL d'essai (BUSINESS 19h28 : Playgama V310.145 refusé, « never reported that the game was ready » ; un contexte 3D de plus au démarrage peut coûter des secondes à un robot sans carte graphique) */ /* V310.144 (BUSINESS 16h56) : tests automatiques des plateformes marqués &bot=1 */
-const GAME_V = "310.210"; /* V310.171 : version envoyée au tableau (demande 4 de l'expert) */
+const GAME_V = "310.211"; /* V310.171 : version envoyée au tableau (demande 4 de l'expert) */
 document.addEventListener("visibilitychange", () => { try { let inPlay = false; try { inPlay = G.mode === "play"; } catch (e2) {} if (document.hidden && !inPlay) window.__hidN = (window.__hidN || 0) + 1; } catch (e) {} });
 function devPh() { try { if (G.mode === "play") return ""; } catch (e) {} return "&ph=" + (window.__compileSliced ? "c" : "b") + (window.__bwN || 0) + (window.__bwH ? "h" + window.__bwH : "") + "&hid=" + (window.__hidN || 0); } /* V310.171 : où en est la construction quand le joueur part */
 /* V310.206a (Informaticien) : modèle de l'appareil (&md) */ (function () { try { DEV.md = ""; const ua = navigator.userAgent || ""; const m = /Android[^;)]*;\s*([^;)]+?)\s*(?:Build\/|\))/.exec(ua); if (m && !/^(K|wv|Linux|U)$/i.test(m[1].trim())) DEV.md = m[1].trim().slice(0, 40); if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) navigator.userAgentData.getHighEntropyValues(["model"]).then(h => { if (h && h.model) DEV.md = String(h.model).slice(0, 40); }).catch(() => {}); } catch (e) {} })(); function devQ() { try { return "&dv=" + DEV.dv + "&os=" + DEV.os + (DEV.md ? "&md=" + encodeURIComponent(DEV.md) : "") + (DEV.bot ? "&bot=1" : "") + "&v=" + GAME_V + devPh(); } catch (e) { return ""; } }
@@ -14323,6 +14324,7 @@ function missionCard(title, text, steps, reward, onGo, goLabel = "Lancer la miss
 }
 
 /* Salle */
+function gymClip3d(street) { G.gym3d = null; try { if (!meMesh || !meMesh.userData || !meMesh.userData.mixer || !(HQ.clips && HQ.clips.m)) return false; const k = street ? "Push_Up" : ({ bras: "Bicep_Curl", pecs: "Push_Up", jambes: "Back_Squat", fessiers: "Air_Squat" })[P.muscle] || "Bicep_Curl"; meMesh.visible = true; if (!setClip(meMesh, k, 0.55)) return false; meMesh.rotation.y = G.me.h + Math.PI; G.gym3d = k; stat("salle-3d"); return true; } catch (e) { return false; } } /* V310.211c (bug 16) : le perso fait l'exercice en 3D pendant la séance */
 function startGym(street) {
   setMode("gym");
   const base = MUSCLES[P.muscle], up = P.muscle === "bras" || P.muscle === "pecs";
@@ -14332,20 +14334,20 @@ function startGym(street) {
     <div class="gym"><div class="gym-art"><svg viewBox="0 0 300 180" width="100%" height="100%"><rect id="bar" x="40" y="120" width="220" height="8" rx="4" fill="#d9d4c7"/><rect id="w1" x="30" y="100" width="16" height="48" rx="3" fill="#9a9aa6"/><rect id="w2" x="254" y="100" width="16" height="48" rx="3" fill="#9a9aa6"/><text x="150" y="40" text-anchor="middle" fill="#f6f3ee" font-family="Anton, Impact" font-size="28" id="cue">PRÊT ?</text></svg></div><div class="bar-v"><i id="gFill"></i></div></div>
     <div class="row" style="align-items:center;justify-content:space-between"><div class="reps" id="reps">0<small>/12 reps</small></div><div class="reps" id="gTime" style="font-size:14px;opacity:.7">à ton rythme</div></div>
     <button class="push" id="push" data-focus type="button">POUSSE</button>
-    <p class="note">Tape vite, sans t'arrêter. Jauge pleine = 1 rep. Clavier : Espace.</p></div>`);
+    <p class="note">Tape vite, sans t'arrêter. Jauge pleine = 1 rep. Clavier : Espace.</p></div>`, gymClip3d(street) ? "gym3d" : ""); /* V310.211c */
   const tap = () => { if (S.done) return; S.fill += 0.11; sfx.tap(); if (S.fill >= 1) { S.fill = 0; S.reps++; sfx.rep(); $("reps").innerHTML = S.reps + "<small>/12 reps</small>"; const cue = document.getElementById("cue"); if (cue) cue.textContent = S.reps >= 12 ? "VALIDÉ" : ["ALLEZ !", "ENCORE !", "TIENS !", "POUSSE !"][S.reps % 4]; if (S.reps >= 12) finish(); } };
   $("push").addEventListener("pointerdown", e => { e.preventDefault(); tap(); }); G.gymKey = tap;
   let lastT = performance.now();
   const tick = now => {
     if (S.done) return; const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
     S.time -= dt; S.fill = Math.max(0, S.fill - dt * (0.32 + kg * 0.012));
-    const f = $("gFill"); if (f) f.style.height = (S.fill * 100) + "%";
+    const f = $("gFill"); if (f) f.style.height = (S.fill * 100) + "%"; if (G.gym3d && f) { f.style.setProperty("--gw", (S.fill * 100) + "%"); try { const u = meMesh.userData; if (u.act) u.act.timeScale = 0.55 + S.fill * 1.1; meMesh.rotation.y = G.me.h + Math.PI; } catch (e) {} } /* V310.211c */
     const y = 120 - S.fill * 70; ["bar", "w1", "w2"].forEach((id, i) => { const el = document.getElementById(id); if (el) el.setAttribute("y", i ? y - 20 : y); });
     if (S.reps >= 12) finish(); else requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
   function finish() {
-    if (S.done) return; S.done = true; G.gymKey = null;
+    if (S.done) return; S.done = true; G.gymKey = null; if (G.gym3d) { G.gym3d = null; try { setClip(meMesh, null); resetPose && resetPose(); meMesh.rotation.y = G.me.h; } catch (e) {} } /* V310.211c */
     const fed = P.nutriDay != null && P.day - P.nutriDay <= 1 ? 1 + (P.nutri || 0) * 0.25 : 1, ratio = S.reps / 12, gain = +(m.gain * ratio * P.mult * fed).toFixed(2); if (fed > 1) P.nutriDay = null; // les courses boostent UNE séance
     P.cm = +(P.cm + gain).toFixed(2); const first = !(P.sessions > 0); if (ratio >= 1) { P.sessions = (P.sessions || 0) + 1; P.gymDay = P.day; P.statut += 1; P.counts.salle = (P.counts.salle || 0) + 1; if (coupeGoalOn()) { addCash(600); if (G.r3Goal) stat("mission-guidee-muscle-fin"); j1Arm(); } /* V310.21 (tâche 5) : au Jour 1, la séance paie aussi (600 $ ×3) en plus des centimètres */ if (street) P.parkDone = (P.parkDone || 0) + 1; addXP(first ? 260 : 80); sfx.win(); if (first) setTimeout(() => notify("gold", "<b>Première séance validée.</b> Regarde ton perso : ça commence déjà à se voir. C'est la <b>constance</b> qui fera le reste.", 8), 1200); storyCheck(); } else sfx.fail();
     applyMuscle(meMesh); saveNow(); if (ratio >= 1) setTimeout(storyCheck, 400); // la séance valide la mission en cours (salle, street workout)

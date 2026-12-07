@@ -15,6 +15,7 @@ LEN = [max(1, round(b * BAR * FPS)) for _, _, _, b, _o in PL]
 CUT = np.cumsum([0] + LEN)  # image de début de chaque plan dans le montage
 TOT = CUT[-1]; END = round(2 * BAR * FPS / 2)  # carton de fin : 2 temps... (1,82 s)
 END = round(BAR * FPS)
+VERT = os.environ.get("VERT") == "1"; VX = {int(a): int(b) for a, b in (x.split("=") for x in os.environ.get("VX", "").split(",") if x)}  # VX="0=300" : décalage du cadrage vertical par plan
 # ---------- image : chaque plan rendu en clip ffv1, puis xfade hblur ----------
 clips = []
 for i, (pre, n, fx, b, o0) in enumerate(PL):
@@ -30,17 +31,17 @@ for i, (pre, n, fx, b, o0) in enumerate(PL):
         ex += ",crop=1840:1035:x='40+if(lt(t\\,0.8)\\,22*sin(t*95)*(0.8-t)/0.8\\,0)':y='22+if(lt(t\\,0.8)\\,16*cos(t*83)*(0.8-t)/0.8\\,0)',scale=1920:1080"
     if any(f.startswith("volcan") for f in fx):  # éclair orange de l'explosion
         ex += ",eq=brightness='0.32*exp(-pow((t-0.12)/0.10\\,2))':saturation='1+0.5*exp(-pow((t-0.12)/0.2\\,2))':eval=frame"
-    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-vf", "fps=%d,scale=1920:1080:flags=lanczos%s,format=yuv420p" % (FPS, ex), "-frames:v", str(need), "-c:v", "libx264", "-preset", "veryfast", "-crf", "12", "-pix_fmt", "yuv420p", c], check=True)
+    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-vf", "fps=%d,scale=1920:1080:flags=lanczos%s%s,format=yuv420p" % (FPS, ex, (",crop=608:1080:%d:0,scale=1080:1920:flags=lanczos,setsar=1" % max(0, min(1312, 656 + VX.get(i, 0)))) if VERT else ""), "-frames:v", str(need), "-c:v", "libx264", "-preset", "veryfast", "-crf", "12", "-pix_fmt", "yuv420p", c], check=True)
     clips.append((c, need))
-# carton de fin
+# carton de fin · charte Constancy (logo « Plateformes · Logo Constancy ») : « Constancy » en EB Garamond, blanc cassé #F2F0EC sur noir,
+# « constancy.fr » en EB Garamond SemiBold blanc (charte des réels du 17/11) · VERT=1 : version verticale 1080x1920 pour les Shorts
+VERT = os.environ.get("VERT") == "1"; WW, HH = (1080, 1920) if VERT else (1920, 1080)
 endc = os.path.join(OUT, "fin.mkv")
-font = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-for cand in ["/home/claude/constancy/assets/fonts/Anton-Regular.ttf", "/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf"]:
-    if os.path.exists(cand): font = cand
-fd = END / FPS
-vf = ("drawtext=fontfile=%s:text='CONSTANCY':fontsize=190:fontcolor=white:x=(w-tw)/2:y=(h-th)/2-50:alpha='min(1,t/0.25)',"
-      "drawtext=fontfile=%s:text='constancy.fr':fontsize=58:fontcolor=0xff4fd8:x=(w-tw)/2:y=(h/2)+110:alpha='min(1,max(0,(t-0.2)/0.25))'") % (font, font)
-subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=black:s=1920x1080:r=%d:d=%f" % (FPS, fd), "-vf", vf + ",format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "12", "-pix_fmt", "yuv420p", endc], check=True)
+FR = "/home/claude/constancy/assets/fonts/EBGaramond-400.ttf"; FS = "/home/claude/constancy/assets/fonts/EBGaramond-600.ttf"
+fd = END / FPS; big = 200 if VERT else 210; small = 64 if VERT else 60
+vf = ("drawtext=fontfile=%s:text='Constancy':fontsize=%d:fontcolor=0xF2F0EC:x=(w-tw)/2:y=(h/2)-th+20:alpha='min(1,t/0.3)',"
+      "drawtext=fontfile=%s:text='constancy.fr':fontsize=%d:fontcolor=white:x=(w-tw)/2:y=(h/2)+90:alpha='min(1,max(0,(t-0.25)/0.3))'") % (FR, big, FS, small)
+subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=black:s=%dx%d:r=%d:d=%f" % (WW, HH, FPS, fd), "-vf", vf + ",format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "12", "-pix_fmt", "yuv420p", endc], check=True)
 # assemblage : xfade hblur centré sur chaque coupe (la coupe tombe sur le temps)
 inp = []; fc = []; cur = "[0:v]"; acc = clips[0][1] / FPS
 for c, n in clips: inp += ["-i", c]
@@ -112,6 +113,6 @@ out = mus * .62 + mix * .75
 out = out[:int(TV * SR)]; fo = int(.25 * SR); out[-fo:] *= np.linspace(1, 0, fo)
 out = np.tanh(out * 1.3) / np.tanh(1.3); out = out / np.abs(out).max() * .93
 wv.write(os.path.join(OUT, "son.wav"), SR, (out * 32767).astype(np.int16))
-fin = os.path.join(OUT, "bande_annonce.mp4")
+fin = os.path.join(OUT, "bande_annonce_verticale.mp4" if VERT else "bande_annonce.mp4")
 subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", vid, "-i", os.path.join(OUT, "son.wav"), "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-r", str(FPS), "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "256k", "-shortest", "-movflags", "+faststart", fin], check=True)
 print("plans", len(PL), "durée", round(TV, 2), "s", fin)

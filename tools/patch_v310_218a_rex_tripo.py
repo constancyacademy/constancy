@@ -24,6 +24,7 @@ rep('JUNGLE.dinos.forEach(d => { if (d.esc) return; d.g.visible = near; if (!nea
     'JUNGLE.dinos.forEach(d => { if (d.esc) return; d.g.visible = near; if (!near) return; if (d.key === "trex4" && d.mi) { const o = G.onFoot ? G.me : G.car, dd = Math.hypot(o.x - d.g.position.x, o.z - d.g.position.z), now = performance.now() / 1000; if (G.mode === "play" && dd < 60 && !(d.roarU > now) && now - (d.roarT || -99) > 20) { d.roarT = now; d.roarU = now + 4.6; playModelAnim(d.mi, "Roar"); try { stat("rex-rugit"); } catch (e) {} } if (d.roarU && now > d.roarU) { d.roarU = 0; playModelAnim(d.mi, "Walk"); } } d.a += (d.key === "trex4" && d.roarU ? 0 : d.s) * dt; /* V310.218a */')
 # positions des modèles animés compressés aussi remises en flottants
 rep("root.traverse(o => { if (o.isMesh && !o.isSkinnedMesh && o.geometry) try { dqGeo(o.geometry); } catch (e) {} }); /* V310.217a */", "root.traverse(o => { if (o.isMesh && o.geometry) try { dqGeo(o.geometry); } catch (e) {} }); /* V310.217a · V310.218a : animés compris */")
+rep('const useBones = skinned && /^w_/.test(key);', 'const useBones = skinned && (/^w_/.test(key) || !!def.bones); /* V310.218a : boîte mesurée sur les os (Rex Tripo : la boîte du maillage ne correspond pas à la pose) */')
 face = sys.argv[2] if len(sys.argv) > 2 else "z"
-s = s.replace('trex4: { len: 13, anim: "Walk", face: "FACE" }', 'trex4: { len: 13, anim: "Walk" }' if face == "z" else 'trex4: { len: 13, anim: "Walk", face: "%s" }' % face)
+s = s.replace('trex4: { len: 13, anim: "Walk", face: "FACE" }', 'trex4: { len: 13, anim: "Walk", bones: 1 }' if face == "z" else 'trex4: { len: 13, anim: "Walk", bones: 1, face: "%s" }' % face)
 open(p, "w", encoding="utf-8").write(s); print("218a OK", face)

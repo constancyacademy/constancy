@@ -710,7 +710,7 @@ const PLHID = { ms: 0, t: (typeof document !== "undefined" && document.hidden) ?
 try { PL.nl = +(sessionStorage.getItem("cst-pl-nl") || 0) + 1; sessionStorage.setItem("cst-pl-nl", String(PL.nl)); } catch (e) { PL.nl = 1; } /* V310.139 (expert) : chargements de la page dans cet onglet */
 var DEV = (function () { try { var ua=navigator.userAgent||"",mt=navigator.maxTouchPoints||0,dv="pc";try{if(navigator.userAgentData&&navigator.userAgentData.mobile)dv="mob";}catch(e){}if(dv==="pc"){if(/iPad/.test(ua)||(/Macintosh/.test(ua)&&mt>1)||(/Android/.test(ua)&&!/Mobile/.test(ua)))dv="tab";else if(/iPhone|iPod|Android.*Mobile|Mobi/.test(ua))dv="mob";}var os=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&mt>1)?"ios":/Android/.test(ua)?"android":/Windows/.test(ua)?"windows":/Macintosh|Mac OS X/.test(ua)?"mac":/Linux|CrOS/.test(ua)?"linux":"autre"; return { dv: dv, os: os }; } catch (e) { return { dv: "pc", os: "autre" }; } })(); /* V310.141 · appareil (commande BUSINESS 28/11) */
 try { DEV.bot = !!navigator.webdriver; } catch (e) {} /* V310.148 : plus aucun contexte WebGL d'essai (BUSINESS 19h28 : Playgama V310.145 refusé, « never reported that the game was ready » ; un contexte 3D de plus au démarrage peut coûter des secondes à un robot sans carte graphique) */ /* V310.144 (BUSINESS 16h56) : tests automatiques des plateformes marqués &bot=1 */
-const GAME_V = "310.232"; /* V310.171 : version envoyée au tableau (demande 4 de l'expert) */
+const GAME_V = "310.234"; /* V310.171 : version envoyée au tableau (demande 4 de l'expert) */
 document.addEventListener("visibilitychange", () => { try { let inPlay = false; try { inPlay = G.mode === "play"; } catch (e2) {} if (document.hidden && !inPlay) window.__hidN = (window.__hidN || 0) + 1; } catch (e) {} });
 function devPh() { try { if (G.mode === "play") return ""; } catch (e) {} return "&ph=" + (window.__compileSliced ? "c" : "b") + (window.__bwN || 0) + (window.__bwH ? "h" + window.__bwH : "") + "&hid=" + (window.__hidN || 0); } /* V310.171 : où en est la construction quand le joueur part */
 /* V310.206a (Informaticien) : modèle de l'appareil (&md) */ (function () { try { DEV.md = ""; const ua = navigator.userAgent || ""; const m = /Android[^;)]*;\s*([^;)]+?)\s*(?:Build\/|\))/.exec(ua); if (m && !/^(K|wv|Linux|U)$/i.test(m[1].trim())) DEV.md = m[1].trim().slice(0, 40); if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) navigator.userAgentData.getHighEntropyValues(["model"]).then(h => { if (h && h.model) DEV.md = String(h.model).slice(0, 40); }).catch(() => {}); } catch (e) {} })(); function devQ() { try { return "&dv=" + DEV.dv + "&os=" + DEV.os + (DEV.md ? "&md=" + encodeURIComponent(DEV.md) : "") + (DEV.bot ? "&bot=1" : "") + "&v=" + GAME_V + devPh(); } catch (e) { return ""; } }
@@ -1370,7 +1370,7 @@ const sfx = {
   cash: () => beep([[1318, .08], [1760, .14]], "triangle", .05),
   fail: () => beep([[330, .2], [247, .35]], "sawtooth", .05),
   tap: () => beep([[200, .05]], "square", .03),
-  bump: () => { G.bumps = (G.bumps || 0) + 1; crash(Math.min(1, Math.abs(G.car.v) / 28)); },
+  bump: () => { G.bumps = (G.bumps || 0) + 1; crash(Math.min(1, Math.abs(G.car.v) / 28)); try { sensBump(Math.min(1, Math.abs(G.car.v) / 28)); } catch (e) {} },
   door: () => playBuf("door", 0.5) || beep([[440, .06], [660, .08]], "triangle", .04),
   ui: () => playBuf("ui", 0.35) || beep([[660, .05]], "triangle", .03),
   step: () => footstep()
@@ -10487,6 +10487,18 @@ function spdTick(now) { requestAnimationFrame(spdTick); if (SPD.off) return; con
   if (SPD.k > 0 && !SPD.el) spdInit(); if (!SPD.el) return; const o = Math.round(SPD.k * 50) / 50; if (o !== SPD.o) { SPD.o = o; SPD.el.style.visibility = o > 0 ? "visible" : "hidden"; SPD.l.style.opacity = o; if (SPD.b) SPD.b.style.opacity = Math.min(1, o * 1.25); /* jamais d'opacité sur le parent : elle couperait le flou (backdrop-filter) */ if (o > 0.4 && !SPD.st) { SPD.st = 1; try { stat("flou-vitesse-" + (SPD.pc ? "pc" : "tel")); } catch (e) {} } }
   if (SPD.k > 0) { SPD.rot = (SPD.rot + 2.9 + Math.random() * 0.6) % 6.1; SPD.l.style.transform = "rotate(" + SPD.rot.toFixed(2) + "deg) scale(" + (1 + SPD.k * 0.06).toFixed(3) + ")"; } }
 requestAnimationFrame(spdTick); window.__SPD = () => SPD; /* pour tests/flou_vitesse.js */
+/* V310.234a · ville enneigée (Noël) */
+const SNOWC = { k: 0, done: new Set(), small: new Set(), t: 0, st: 0 };
+(function () { try { const C = THREE.ShaderChunk; if (C.__snow) return; C.__snow = 1;
+  C.common = C.common + "\n#ifdef SNOW_K\nvarying float vSnow;\n#endif\n";
+  C.project_vertex = C.project_vertex + "\n#ifdef SNOW_K\n{ vec3 snN = objectNormal;\n#ifdef USE_INSTANCING\nsnN = mat3(instanceMatrix) * snN;\n#endif\nvSnow = smoothstep(0.42, 0.82, normalize(mat3(modelMatrix) * snN).y) * SNOW_K; }\n#endif\n";
+  C.color_fragment = C.color_fragment + "\n#ifdef SNOW_K\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9, 0.93, 0.98), vSnow);\n#endif\n"; } catch (e) {} })();
+function snowLevel() { const q = /[?&]neige=([\d.]+)/.exec(location.search); if (q) return clamp(+q[1], 0, 1); let d = 0; try { d = xmasDay(); } catch (e) {} if (!d || d < 20) return 0; if (d >= 24 && d <= 26) return 1; if (d > 26) return 0.7; return [0.25, 0.4, 0.55, 0.7][d - 20]; }
+function snowApply() { const k = SNOWC.k; if (!(k > 0)) return; const big = [], lit = m => m && !m.transparent && (m.isMeshLambertMaterial || m.isMeshPhongMaterial || m.isMeshStandardMaterial) && !(m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0.9);
+  scene.traverse(o => { if (!o.isMesh || o.isSkinnedMesh) return; const ms = [].concat(o.material); let r = 0; try { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); r = o.geometry.boundingSphere.radius * Math.max(o.scale.x, o.scale.y, o.scale.z); } catch (e) {} const ok = o.isInstancedMesh ? o.count > 12 : r >= 3.5; ms.forEach(m => { if (!m) return; if (ok) big.push(m); else SNOWC.small.add(m); }); });
+  let n = 0; big.forEach(m => { if (SNOWC.done.has(m) || SNOWC.small.has(m) || !lit(m)) return; SNOWC.done.add(m); m.defines = Object.assign({}, m.defines, { SNOW_K: k.toFixed(2) }); m.needsUpdate = true; n++; }); return n; }
+function snowCoverTick() { if (!G.playT0 || SNOWC.k < 0) return; const now = performance.now(); if (now - SNOWC.t < (SNOWC.t ? 12000 : 0)) return; SNOWC.t = now; if (!SNOWC.k) { SNOWC.k = snowLevel(); if (!SNOWC.k) { SNOWC.k = -1; return; } } const n = snowApply(); if (n && !SNOWC.st) { SNOWC.st = 1; try { stat("neige-" + Math.round(SNOWC.k * 100)); } catch (e) {} } }
+setInterval(() => { try { snowCoverTick(); } catch (e) {} }, 1500); window.__SNOWC = () => SNOWC; /* pour tests/ville_enneigee.js */
 function snowPouf(k) { const c = SND.ctx; if (!c || !SND.on) return; const t = c.currentTime, s = c.createBufferSource(); s.buffer = SND.snowB || (SND.snowB = noiseBuf(0.38, q => Math.exp(-q * 7) * (1 - Math.exp(-q * 60))));
   const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 650; const g = c.createGain(); g.gain.value = 0.55 * clamp(k, 0.3, 1); s.connect(lp); lp.connect(g); g.connect(c.destination); s.start(t); }
 function snowTick(dt) { if (SNW.off) return; const o = G.onFoot ? G.me : G.car; if (!o) return; const dp = Math.hypot(o.x - XM.X, o.z - XM.Z);
@@ -12588,7 +12600,7 @@ function updateCamera0(dt, follow) {
       return;
     }
   }
-  { const bf = (window.innerWidth < window.innerHeight ? 74 : 62) + (G.tbOn && !G.onFoot ? 6 : 0) + (G.sprintMax && G.onFoot ? 8 : 0) + (!G.onFoot && G.ride && !isPlane(G.ride.kind) && !G.fpv ? clamp((Math.abs(G.car.v) - 12) / 40, 0, 1) * 5 : 0); if (Math.abs(camera.fov - bf) > 0.05) { camera.fov += (bf - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); } }
+  { const bf = (window.innerWidth < window.innerHeight ? 74 : 62) + (G.tbOn && !G.onFoot ? 6 : 0) + (G.sprintMax && G.onFoot ? 8 : 0) + (!G.onFoot && G.ride && !isPlane(G.ride.kind) && !G.fpv ? clamp((Math.abs(G.car.v) - 12) / 40, 0, 1) * 5 + SENS.acc * 7 : 0); if (Math.abs(camera.fov - bf) > 0.05) { camera.fov += (bf - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); } }
   const fpv = follow && G.fpv && !G.onFoot && G.ride.kind !== "none" && carMesh;
   const fpvPlane = !!fpv && isPlane(G.ride.kind);
   if (pCockpit) pCockpit.visible = fpvPlane;
@@ -12675,7 +12687,7 @@ function updateCamera0(dt, follow) {
   }
   // 3 vues : proche et basse (caméra à hauteur de coffre, qui regarde légèrement vers le haut = contre-plongée), moyenne, lointaine ; à pied aussi un chouïa en contre-plongée ; la 4e est la vue intérieure (cockpit)
   const cv = G.camView || 0, sv = Math.abs(G.car.v), sq = Math.min(sv, 42), VC = [[6.9 + sq * 0.04, 1.6 + sq * 0.004, 2.2, 16], [9.2 + sq * 0.05, 2.05 + sq * 0.01, 2.1, 13], [13.5 + sq * 0.07, 3.4 + sq * 0.02, 1.9, 10]][Math.min(cv, 2)], VF = [[4.3, 1.62, 1.82, 4], [6.2, 2.0, 1.85, 5], [9, 3.0, 1.8, 4]][Math.min(cv, 2)];
-  const h = (foot ? o.h : G.car.h) + (G.lookYaw || 0), back = (G.inside ? 4.6 : foot ? VF[0] : VC[0]) + (!foot && G.ride.kind === "jetski" ? 3.2 : 0) + (!foot && G.ride.kind === "tank" ? 6.5 : 0) + (!foot && bigRide() ? 7.5 : 0) + (!foot && carMesh && RIDES[G.ride.kind] && RIDES[G.ride.kind].boat ? boatBack(carMesh) : 0) /* V310.66 : les grands bateaux amarrés (voilier, yacht) se pilotent avec la caméra assez loin derrière */ /* V308.4 (MODIFICATION : « quand je prends le bus… en vue rapprochée, on me voit assis dans le bus ») : la caméra reste derrière le bus, plus jamais dedans */, lp = G.lookPitch || 0, lpU = Math.max(0, -lp), up = (G.inside ? 3 : foot ? VF[1] : VC[1]) * (1 - Math.min(0.4, lpU * 0.32)) + (!foot && G.ride.kind === "jetski" ? 0.9 : 0) + (!foot && G.ride.kind === "tank" ? 2.2 : 0) + (!foot && bigRide() ? 2.6 : 0) + Math.max(0, lp) * back * 0.9;
+  const h = (foot ? o.h : G.car.h) + (G.lookYaw || 0), back = (G.inside ? 4.6 : foot ? VF[0] : VC[0]) + (!foot && !G.inside ? SENS.acc * 1.3 : 0) + (!foot && G.ride.kind === "jetski" ? 3.2 : 0) + (!foot && G.ride.kind === "tank" ? 6.5 : 0) + (!foot && bigRide() ? 7.5 : 0) + (!foot && carMesh && RIDES[G.ride.kind] && RIDES[G.ride.kind].boat ? boatBack(carMesh) : 0) /* V310.66 : les grands bateaux amarrés (voilier, yacht) se pilotent avec la caméra assez loin derrière */ /* V308.4 (MODIFICATION : « quand je prends le bus… en vue rapprochée, on me voit assis dans le bus ») : la caméra reste derrière le bus, plus jamais dedans */, lp = G.lookPitch || 0, lpU = Math.max(0, -lp), up = (G.inside ? 3 : foot ? VF[1] : VC[1]) * (1 - Math.min(0.4, lpU * 0.32)) + (!foot && G.ride.kind === "jetski" ? 0.9 : 0) + (!foot && G.ride.kind === "tank" ? 2.2 : 0) + (!foot && bigRide() ? 2.6 : 0) + Math.max(0, lp) * back * 0.9;
   let tx = o.x - Math.sin(h) * back, tz = o.z - Math.cos(h) * back;
   const onBoat = !foot && RIDES[G.ride.kind] && RIDES[G.ride.kind].boat, lvl = G.inside || onBoat || !DK.ready ? null : foot ? (G.me.lvl != null ? G.me.lvl : null) : G.car.jy != null ? G.car.jy : null, gy = G.inside === "apt" ? APTW.y : G.inside || onBoat ? 0 : lvlGH(o.x, o.z, lvl); let cy = up + (onBoat ? 0.6 : 0) + Math.max(gy, G.inside || onBoat ? gy : lvlGH(tx, tz, lvl)); /* V310.48 (Thomas, 24/11 10h34 : « quand on roule sur les ponts, on a les vues de dessous ») : la caméra lisait le sol SOUS le pont (DK.y n'est tenu que pendant le calcul de la voiture) · sur un tablier à 11 m elle se posait à 2,6 m et regardait le dessous du pont · elle lit maintenant le tablier où roule la voiture */
   const fc = camClip(o, tx, tz, cy, gy); G.camF = (G.camF || 1) + (fc - (G.camF || 1)) * Math.min(1, dt * (fc < (G.camF || 1) ? 14 : 2.5)); // contre un mur : la caméra se rapproche vite, puis recule en douceur
@@ -15066,11 +15078,24 @@ function fxInit() {
   } catch (e) { FXR.fail = true; FXR.comp = null; } }
 function fxSize() { if (!FXR.comp) return; const w = window.innerWidth, h = window.innerHeight; FXR.comp.setPixelRatio(renderer.getPixelRatio()); FXR.comp.setSize(w, h); FXR.bloom.setSize(Math.max(2, Math.round(w * renderer.getPixelRatio() / 3)), Math.max(2, Math.round(h * renderer.getPixelRatio() / 3))); }
 const SHAKE = { k: 0, o: new THREE.Vector3() };
+/* V310.233a · sensation de conduite (références de Thomas : real-car-driving, xtreme-city-drifting, driving-school-simulator) */
+const SENS = { off: /[?&]sensation=0\b/.test(location.search), acc: 0, wob: 0, rz: 0, mm: 0, mmS: -1, t: 0, o: new THREE.Vector3(), st: 0 };
+function sensDriving() { try { return !SENS.off && G.started && !G.onFoot && G.car && G.ride && !isPlane(G.ride.kind) && G.mode === "play" && !G.map3d && !CINE.on && !G.inside; } catch (e) { return false; } }
+function sensBump(k) { if (SENS.off || G.onFoot) return; k = clamp(k || 0, 0, 1); try { shakeAdd(0.25 + 0.75 * k); } catch (e) {} SENS.wob = Math.max(SENS.wob, 0.35 + 0.65 * k); if (!SENS.st) { SENS.st = 1; try { stat("choc-secousse"); } catch (e) {} } }
+function sensFrame() { const now = performance.now(), dt = SENS.t ? Math.min(0.1, (now - SENS.t) / 1000) : 0.016, T = now / 1000; SENS.t = now; SENS.o.set(0, 0, 0); SENS.rz = 0; if (SENS.off) return;
+  const drv = sensDriving(), c = G.car, sv = drv ? Math.abs(c.v || 0) : 0;
+  const aw = drv && sv > 3 && c.v > 0 ? clamp((c.acc || 0) / 8, 0, 1) : 0; SENS.acc += (aw - SENS.acc) * Math.min(1, dt * (aw > SENS.acc ? 3 : 2));
+  if (drv && !G.fpv && sv > 20) { const k = clamp((sv - 20) / 22, 0, 1); SENS.o.set(Math.sin(T * 37) * 0.018 + Math.sin(T * 71) * 0.006, Math.sin(T * 29 + 1) * 0.022, Math.sin(T * 43 + 2) * 0.012).multiplyScalar(k); camera.position.add(SENS.o); }
+  if (SENS.wob > 0.01 && carMesh && !G.onFoot) { SENS.rz = Math.sin(T * 31) * 0.045 * SENS.wob; carMesh.rotation.z += SENS.rz; SENS.wob *= Math.pow(0.02, dt); } else SENS.wob = 0;
+  const mt = drv && sv > 4 ? clamp(sv / 30, 0, 1) * 30 : 0; SENS.mm += (mt - SENS.mm) * Math.min(1, dt * 2.5); const mr = Math.round(SENS.mm * 2) / 2;
+  if (mr !== SENS.mmS) { SENS.mmS = mr; const m = document.getElementById("minimap"); if (m) m.style.transform = mr > 0 ? "perspective(420px) rotateX(" + mr + "deg)" : ""; } }
+window.__SENS = () => ({ SENS, sensBump }); /* pour tests/sensation.js */
 function shakeAdd(k) { SHAKE.k = Math.min(1.2, Math.max(SHAKE.k, k)); }
 function renderFrame() {
+  try { sensFrame(); } catch (e) { SENS.o.set(0, 0, 0); SENS.rz = 0; }
   const sk = SHAKE.k; if (sk > 0.002 && camera) { const T = performance.now() / 1000; SHAKE.o.set(Math.sin(T * 61) * 0.09, Math.sin(T * 47 + 1) * 0.13, Math.sin(T * 53 + 2) * 0.07).multiplyScalar(sk); camera.position.add(SHAKE.o); SHAKE.k *= 0.86; } else SHAKE.o.set(0, 0, 0);
   const hid = []; if (CINE.on) { /* V309 : pendant le vol de drone, ni balise ni panneau « Ta voiture » au milieu de l'image */ try { [destBeacon, ownMark].forEach(o => { if (o && o.visible) { o.visible = false; hid.push(o); } }); } catch (e) {} }
-  try { renderFrame0(); } finally { if (camera) camera.position.sub(SHAKE.o); hid.forEach(o => o.visible = true); } }
+  try { renderFrame0(); } finally { if (camera) camera.position.sub(SHAKE.o).sub(SENS.o); if (SENS.rz && carMesh) carMesh.rotation.z -= SENS.rz; hid.forEach(o => o.visible = true); } }
 // V305.1 : à l'accueil, la Constancy City est la SEULE voiture à l'écran (vérifié au moment même du rendu : trafic, voitures garées, locations, bus, deux-roues)
 const CARRE = /^(car_|bus|firetruck|ambulance|crewcar|taxi|police|tracteur|scooter|moto|truck|van)/;
 function titleOnlyNacre() { if (G.started) return; const now = performance.now(); /* V305.2 : tant que la partie n'a pas commencé (accueil, avatar, sauvegarde, guides), aucune autre voiture ; liste refaite à chaque image les 20 premières secondes */

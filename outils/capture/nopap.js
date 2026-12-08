@@ -1,0 +1,1 @@
+{const W=window.__W();W.scene.traverse(o=>{if(o.isInstancedMesh&&!o.__hp&&o.geometry&&o.geometry.parameters&&Math.abs(o.geometry.parameters.width-0.28)<1e-3&&Math.abs(o.geometry.parameters.height-0.21)<1e-3){o.__hp=1;Object.defineProperty(o,'visible',{configurable:true,get:()=>false,set:()=>{}});}});}

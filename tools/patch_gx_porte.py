@@ -5,7 +5,7 @@ src, dst = sys.argv[1], sys.argv[2]; s = open(src, encoding="utf-8").read()
 def rep(a, b, n=1):
     global s
     assert s.count(a) == n, (a[:80], s.count(a)); s = s.replace(a, b)
-rep('if(!/^(itch|ng|gj|y8|cg|pk|pg|dc)$/.test(q))return;', 'if(!/^(itch|ng|gj|y8|cg|pk|pg|dc|gx)$/.test(q))return;')
+rep('if(!/^(itch|ng|gj|y8|cg|pk|pg|dc|kg)$/.test(q))return;', 'if(!/^(itch|ng|gj|y8|cg|pk|pg|dc|kg|gx)$/.test(q))return;')
 rep('gp: { door: "nomail", s: "gp", n: "GamePush" } /* V310.206i */, ', 'gp: { door: "nomail", s: "gp", n: "GamePush" } /* V310.206i */, gx: { door: "nomail", s: "gx", n: "GamePix" } /* GamePix (4/12) */, ')
 rep('gamepush: "gp", ', 'gamepush: "gp", gamepix: "gx", ')
 rep('const LANG = ((PORTAL && !/[?&]lang=fr\\b/.test(location.search))', 'const GX_FR = (() => { try { return PORTAL === "gx" && !/[?&]lang=en\\b/.test(location.search) && ((window.GamePix && GamePix.lang && GamePix.lang()) || String(navigator.language || "")).slice(0, 2).toLowerCase() === "fr"; } catch (e) { return false; } })(); /* GamePix : langue du joueur */\nconst LANG = ((PORTAL && !GX_FR && !/[?&]lang=fr\\b/.test(location.search))')

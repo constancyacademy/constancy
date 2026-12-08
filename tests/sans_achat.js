@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path');
 const dir = path.resolve(process.argv[2]), out = process.argv[3] || '/tmp/sa_', onlyStatic = process.argv.includes('statique');
 const html = fs.readFileSync(dir + '/index.html', 'utf8'), por = (html.match(/window\.CONSTANCY_PORTAIL\s*=\s*"(\w+)"/) || [])[1] || 'site';
-const SANS = ['cg', 'pg', 'y8', 'pk', 'ng', 'gx', 'dc'].includes(por);
+const SANS = ['cg', 'pg', 'y8', 'pk', 'ng', 'gx', 'dc', 'kg'].includes(por);
 const RE = /paypal|SHOP_PAY|buyPack|Secure payment|client-id|NEON_EUR|@ACHAT|SANS-ACHAT|\d[.,]\d\d ?€|€ ?\d|\d+ ?€/gi;
 let hits = {}, nFiles = 0;
 (function walk(d) { for (const f of fs.readdirSync(d)) { const p = path.join(d, f), st = fs.statSync(p); if (st.isDirectory()) walk(p); else if (/\.(html|js|json|css|txt|md|xml|svg|webmanifest)$/i.test(f)) { nFiles++; const m = fs.readFileSync(p, 'utf8').match(RE); if (m) hits[path.relative(dir, p)] = m.length; } } })(dir);

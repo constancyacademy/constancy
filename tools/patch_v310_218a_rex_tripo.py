@@ -14,7 +14,7 @@ rep('const NACV1 = /[?&]nacre=v1\\b/.test(location.search);', 'const NACV1 = /[?
 rep('if (REX.d) { if (REX.d.key === "trex" || !(MODELS.trex && MODELS.trex.skinned)) return;', 'if (REX.d) { if (!rexKey() || REX.d.key === rexKey()) return;')
 rep('const key = MODELS.trex && MODELS.trex.skinned ? "trex" : MODELS.trex3 ? "trex3" : MODELS.trex ? "trex" : null;', 'const key = rexKey() || (MODELS.trex3 ? "trex3" : MODELS.trex ? "trex" : null);')
 rep('if (REX.d && REX.d.key !== "trex" && !REX.swap && MODELS.trex && MODELS.trex.skinned) { REX.swap = 1;', 'if (REX.d && rexKey() && REX.d.key !== rexKey() && REX.swap !== rexKey()) { REX.swap = rexKey();')
-rep('const lw = key !== "trex" ? legWalk(mi, 0.42) : null;', 'const T4 = key === "trex4", lw = key !== "trex" && !T4 ? legWalk(mi, 0.42) : null;')
+rep('const lw = key !== "trex" ? legWalk(mi, 0.42) : null;', 'const T4 = key === "trex4", lw = key !== "trex" && !T4 ? legWalk(mi, 0.42) : null; if (T4) mi.traverse(o => { if (o.isSkinnedMesh) o.frustumCulled = false; }); /* la sphère du maillage ne suit pas la pose : jamais écarté à tort */')
 rep('if (key === "trex") rexNeon(mt); else {', 'if (key === "trex" || T4) rexNeon(mt); else {')
 rep('if (key === "trex") { /* yeux néon roses', 'if (key === "trex" || T4) { /* yeux néon roses')
 rep('let pw = null, yt = null; if (key === "trex") try {', 'let pw = null, yt = null; if (key === "trex" && !T4) try {')

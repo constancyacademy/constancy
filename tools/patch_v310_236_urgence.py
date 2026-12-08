@@ -68,4 +68,18 @@ rep(">On y va.</button>", ">${shT(\"On y va.\", \"Let's go.\")}</button>")
 # 236j · L'heure affichait « JOUR » en anglais dès qu'une série existait (traduction ratée sur le texte composé)
 rep('" · JOUR " + P.day + ((P.streakDays || 1) >= 2', '(LANG === "en" ? " · DAY " : " · JOUR ") + P.day + ((P.streakDays || 1) >= 2')
 
+# 236k · MINI-CARTE NOIRE OU BLEUE AU DÉPART (Thomas 18h32, et point 5 de sa liste) : sur les plateformes, le fond de carte n'était dessiné qu'une fois les terres prêtes (20 s et plus) · il est dessiné tout de suite (par tranches), puis redessiné quand les terres sont prêtes
+rep("if (RGNL.r) RGNL.map = true; else await drawMapBase();", "if (RGNL.r) { RGNL.map = true; setTimeout(() => { try { drawMapBase(true); } catch (e) {} }, 0); /* V310.236k : version rapide (mer, montagne, côte, ville) tout de suite */ } else await drawMapBase();")
+rep("async function drawMapBase() {", "async function drawMapBase(quick) { /* V310.236k : quick = sans les couches lourdes (campagne, régions, continent, marais, détails) */")
+rep('g.fillStyle = "#0e5f86"; g.fillRect(0, 0, MAPW, MAPW);', 'if (quick || !window.__dmbq) { g.fillStyle = "#0e5f86"; g.fillRect(0, 0, MAPW, MAPW); } if (quick) window.__dmbq = 1; /* après la version rapide, la carte complète se peint par-dessus sans repasser au bleu */')
+rep("{ const st = 8; for (let x = CS.cx - CS.rx * 1.15;", "if (!quick) { const st = 8; for (let x = CS.cx - CS.rx * 1.15;")
+rep("for (const R of REG) { const st = 10;", "if (!quick) for (const R of REG) { const st = 10;")
+rep("if (CONT.on) { const st = CONT.st;", "if (CONT.on && !quick) { const st = CONT.st;")
+rep("{ const st = 8; for (let x = -1290; x < -540; x += st)", "if (!quick) { const st = 8; for (let x = -1290; x < -540; x += st)")
+rep("await bwSlice(); await drawMapExtras(g);", "await bwSlice(); if (!quick) await drawMapExtras(g);")
+
+# 236l · RIEN NE SE CHEVAUCHE EN BAS DE L'ÉCRAN (Thomas 18h32 : la phrase du milieu couvrait la radio) · la bulle d'aide et la barre des touches restent entre la mini-carte et les boutons de droite, sinon la barre des touches se cache
+rep("#guide{position:fixed;inset:0;z-index:60;pointer-events:none}",
+    "#guide{position:fixed;inset:0;z-index:60;pointer-events:none}\n@media (min-width:601px){.tl .help{max-width:min(440px,calc(100vw - 380px))!important}#plKeys{max-width:calc(100vw - 380px);white-space:normal!important;text-align:center;font-size:12px!important;padding:8px 12px!important}}\n@media (max-width:700px) and (pointer:fine){#plKeys{display:none!important}}\nbody:has(.tl .help.on) #plKeys,body:has(.tl .help.on) #joyHint{visibility:hidden!important} /* V310.236l */")
+
 open(f, "w", encoding="utf-8").write(s); print("V310.236 appliqué", f)

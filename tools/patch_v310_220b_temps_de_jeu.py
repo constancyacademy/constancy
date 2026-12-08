@@ -4,7 +4,7 @@
 # b) SÉRIE : livraisons à moins de 90 s l'une de l'autre = +20 %, +50 %, puis ×2 (plafond), en grand sous le bandeau · stats serie-2|3|5|8
 # c) Coupé néon : « Plus qu'une livraison pour ta coupé néon ! » quand la prochaine livraison suffit · stat coupe-gagnee-<livraisons>-<minutes>
 # d) Compteur d'argent : avance à l'heure réelle (plus de comptage lent de 0 à 1 150 $ pendant 25 s sur machine lente), jamais de compte à rebours au départ
-# e) Tâche 2 : aide de conduite à 4 s (2 s téléphone, inchangé) et la voiture avance doucement toute seule à 8 s sans toucher (6 s au plus, vers la livraison) · stat auto-avance
+# e) Tâche 2 : aide de conduite à 4 s (2 s téléphone, inchangé) et la voiture avance doucement toute seule à 8 s sans toucher (10 s ou 20 m au plus, vers la livraison) · stat auto-avance
 import sys, json, os
 p = sys.argv[1] if len(sys.argv) > 1 else "index.html"; s = open(p, encoding="utf-8").read()
 def rep(a, b, n=1):
@@ -24,11 +24,11 @@ rep('G.shownCash += (P.cash - G.shownCash) * Math.min(1, dt * 4);',
     '{ const tn = performance.now(), rdt = Math.min(0.25, Math.max(dt, ((tn - (G.hudT || tn)) / 1000))); G.hudT = tn; if (!G.cashInit && G.mode === "play") { G.cashInit = 1; G.shownCash = P.cash; } G.shownCash += (P.cash - G.shownCash) * Math.min(1, rdt * 4); } /* V310.220b : à l\'heure réelle, pas de comptage depuis 0 au départ */')
 # e) avance douce à 8 s sans toucher
 rep("if (G.joy || (typeof keys !== \"undefined\" && keys.size) || (typeof GPAD !== \"undefined\" && GPAD.state) || Math.abs((G.car && G.car.v) || 0) > 0.8",
-    "if (G.joy || (typeof keys !== \"undefined\" && keys.size) || (typeof GPAD !== \"undefined\" && GPAD.state) || (!AIDC.creep && Math.abs((G.car && G.car.v) || 0) > 0.8)")
+    "if (G.joy || (typeof keys !== \"undefined\" && keys.size) || (typeof GPAD !== \"undefined\" && GPAD.state) || (!AIDC.creep && !AIDC.creepDone && Math.abs((G.car && G.car.v) || 0) > 0.8)")
 rep("if (n - AIDC.t0 > (TOUCH_DEV() ? 2000 : 4000)) aidcShow();",
     "if (n - AIDC.t0 > (TOUCH_DEV() ? 2000 : 4000)) aidcShow(); if (n - AIDC.t0 > 8000 && !AIDC.creep && !AIDC.creepDone && !G.onFoot && G.mission) { AIDC.creep = n; try { stat(\"auto-avance\"); } catch (e) {} } /* V310.220b */")
 rep("return { fwd, side, brake: G.brake || keys.has(\"Space\") || joyBrake };\n}",
-    """if (AIDC.creep && !fwd && !side && !G.onFoot) { if (AIDC.done || performance.now() - AIDC.creep > 6000) { AIDC.creep = 0; AIDC.creepDone = 1; } else { fwd = 0.4; const M = G.mission; if (M && M.dx != null) { let a = Math.atan2(M.dx - G.car.x, M.dz - G.car.z) - G.car.h; a = Math.atan2(Math.sin(a), Math.cos(a)); side = clamp(-a * 1.2, -0.5, 0.5) * CREEP_SGN; } } } /* V310.220b : la voiture avance doucement toute seule */
+    """if (AIDC.creep && !fwd && !side && !G.onFoot) { if (!AIDC.c0) AIDC.c0 = [G.car.x, G.car.z]; if (AIDC.done || performance.now() - AIDC.creep > 10000 || Math.hypot(G.car.x - AIDC.c0[0], G.car.z - AIDC.c0[1]) > 20) { AIDC.creep = 0; AIDC.creepDone = 1; } else { fwd = 0.6; const M = G.mission; if (M && M.dx != null) { let a = Math.atan2(M.dx - G.car.x, M.dz - G.car.z) - G.car.h; a = Math.atan2(Math.sin(a), Math.cos(a)); side = clamp(-a * 1.2, -0.5, 0.5) * CREEP_SGN; } } } /* V310.220b : la voiture avance doucement toute seule */
   return { fwd, side, brake: G.brake || keys.has("Space") || joyBrake };
 }""")
 # a) + b) + c) fonctions

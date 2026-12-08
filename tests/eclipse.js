@@ -17,7 +17,7 @@ const { chromium } = require('playwright'); const path = require('path');
     console.log(id, JSON.stringify(info));
     for (let k = 0; k < 6; k++) { const url = await p.evaluate(k => { const C = window.__CAP(), T = window.__T(), G = C.G, m = C.carMesh, a = G.car.h + k * Math.PI / 3, r = 6.5, cam = T.cam; cam.position.set(m.position.x + Math.sin(a) * r, m.position.y + 2.0, m.position.z + Math.cos(a) * r); cam.lookAt(m.position.x, m.position.y + 0.6, m.position.z); cam.updateMatrixWorld(); m.visible = true; T.renderer.render(T.scene, cam); return T.renderer.domElement.toDataURL('image/jpeg', 0.85); }, k);
       require('fs').writeFileSync(out + id + '_' + k + '.jpg', Buffer.from(url.split(',')[1], 'base64')); }
-    await p.evaluate(() => { const G = window.__CAP().G; G.fpv = true; G.camView = 2; G.snapCam = true; window.__camHold = null; }); await p.waitForTimeout(2500); await p.screenshot({ path: out + id + '_fpv.png' });
+    await p.evaluate(() => { const G = window.__CAP().G; G.fpv = true; G.camView = 2; G.snapCam = true; window.__camHold = null; }); await p.waitForTimeout(4000); await p.evaluate(() => { document.querySelectorAll('#tutPad,.tut,#guide,[id^=j1]').forEach(e => e.style.display = 'none'); }); await p.screenshot({ path: out + id + '_fpv.png' }); console.log(id, 'stats volant', JSON.stringify((await p.evaluate(() => (window.__stats || []).filter(s => /volant/.test(s))))));
     await p.evaluate(() => { const G = window.__CAP().G; G.fpv = false; G.camView = 0; G.snapCam = true; });
   }
   console.log('erreurs', errs.length, errs.slice(0, 3).join(' | ')); await b.close(); })();

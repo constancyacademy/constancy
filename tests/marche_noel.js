@@ -1,0 +1,11 @@
+// V310.231a · marché de Noël au port (?marche=1) : 10 chalets, guirlandes, nuit · vues
+const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs');
+(async () => { const b = await chromium.launch({ args: ['--allow-file-access-from-files', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
+  const ctx = await b.newContext({ viewport: { width: 960, height: 540 } }); await ctx.route(/^https?:/, r => r.abort()); await ctx.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }); });
+  const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message.slice(0, 160)));
+  await p.goto('file://' + path.resolve(process.argv[2]) + '?portail=cg&nostat=1&noprologue=1&noel=12' + (process.argv[3] === 'off' ? '' : '&marche=1')); await p.waitForFunction(() => (window.__stats || []).includes('partie-lancee'), null, { timeout: 600000, polling: 500 }); await p.waitForTimeout(3000);
+  await p.evaluate(() => { const { HALF, bC } = window.__MKN(), G = window.__CAP().G; G.car.x = HALF - 30; G.car.z = bC(5); G.car.v = 0; G.snapCam = true; window.__auto = () => ({ fwd: 0, side: 0, brake: true }); window.__W().creatorSetHour(20); });
+  for (let i = 0; i < 40; i++) { if (await p.evaluate(() => window.__MKN().MKN.list.length >= 8)) break; await p.waitForTimeout(2000); } await p.waitForTimeout(4000);
+  console.log('CHALETS', await p.evaluate(() => window.__MKN().MKN.list.length), 'lueurs', await p.evaluate(() => window.__MKN().MKN.glow.filter(g => g.visible).length));
+  for (const [tag, dx, dz, h] of [['allee', -14, -30, 4], ['haut', -40, 0, 30]]) { const url = await p.evaluate(([dx, dz, h]) => { const { HALF, bC, GH } = window.__MKN(), T = window.__T(), cam = T.cam, x = HALF + 17, z = bC(5); cam.position.set(x + dx, GH(x, z) + h, z + dz); cam.lookAt(x, GH(x, z) + 1.5, z); cam.updateMatrixWorld(); T.renderer.render(T.scene, cam); return T.renderer.domElement.toDataURL('image/jpeg', 0.85); }, [dx, dz, h]); fs.writeFileSync('/tmp/mk_' + tag + '.jpg', Buffer.from(url.split(',')[1], 'base64')); }
+  console.log('STATS', JSON.stringify((await p.evaluate(() => window.__stats || [])).filter(s => /marche/.test(s)))); console.log('erreurs', errs.length, errs.slice(0, 3).join(' | ')); await b.close(); })();

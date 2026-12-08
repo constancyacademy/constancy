@@ -1,0 +1,13 @@
+// Aperçu de GLB (planche) : node tools/apercu_glb.js out.jpg a.glb b.glb ...  · rendu three r128 (comme le jeu), décodeur meshopt, 3/4 avant
+const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs');
+(async () => { const out = process.argv[2], files = process.argv.slice(3).map(f => path.resolve(f)); const NM = path.join(require('os').homedir(), '.npm/_npx/a6797f7ff67bb1f2/node_modules/meshoptimizer/meshopt_decoder.cjs');
+  const html = `<!doctype html><html><body style="margin:0;background:#2a2a30"><script src="file:///tmp/three128/package/build/three.min.js"></script><script src="file:///tmp/three128/package/examples/js/loaders/GLTFLoader.js"></script><script src="file://${NM}"></script>
+<script>(async()=>{const F=${JSON.stringify(files.map(f => 'file://' + f))},W=420,H=420,cv=document.createElement('canvas');cv.width=W*Math.min(F.length,4);cv.height=H*Math.ceil(F.length/4);document.body.appendChild(cv);const ctx=cv.getContext('2d');
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(W,H);R.outputEncoding=THREE.sRGBEncoding;if(window.MeshoptDecoder.ready)await window.MeshoptDecoder.ready;const L=new THREE.GLTFLoader();L.setMeshoptDecoder(window.MeshoptDecoder);
+for(let i=0;i<F.length;i++){const sc=new THREE.Scene();sc.background=new THREE.Color(0x2a2a30);sc.add(new THREE.HemisphereLight(0xffffff,0x445566,1.1));const d=new THREE.DirectionalLight(0xffffff,1.2);d.position.set(3,5,4);sc.add(d);
+ const g=await new Promise(r=>L.load(F[i],x=>r(x.scene),undefined,e=>{console.log("LOADERR",F[i],e&&e.message);r(null)}));if(g){const bb=new THREE.Box3().setFromObject(g),c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3()).length();sc.add(g);const cam=new THREE.PerspectiveCamera(35,1,0.01,100);cam.position.set(c.x+sz*0.9,c.y+sz*0.45,c.z+sz*1.25);cam.lookAt(c);R.render(sc,cam);ctx.drawImage(R.domElement,(i%4)*W,Math.floor(i/4)*H);}
+ ctx.fillStyle='#fff';ctx.font='14px sans-serif';ctx.fillText(F[i].split('/').pop(),(i%4)*W+8,Math.floor(i/4)*H+18);}
+window.__done=cv.toDataURL('image/jpeg',0.85);})();</script></body></html>`;
+  fs.writeFileSync('/tmp/apercu_glb.html', html);
+  const b = await chromium.launch({ args: ['--allow-file-access-from-files', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }); const p = await b.newPage(); p.on('pageerror', e => console.log('ERR', e.message)); p.on('console', m => console.log(m.text()));
+  await p.goto('file:///tmp/apercu_glb.html'); await p.waitForFunction(() => window.__done, null, { timeout: 180000 }); const u = await p.evaluate(() => window.__done); fs.writeFileSync(out, Buffer.from(u.split(',')[1], 'base64')); await b.close(); console.log('ok', out); })();

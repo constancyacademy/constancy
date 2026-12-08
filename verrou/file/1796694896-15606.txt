@@ -1,0 +1,10 @@
+08/12 02h54 · monteur-1796694575-2040923614
+VERDICT DE L'EXPERT DU 8/12 À 02H55 · sapinciel_b3 (56386d3) REFUSÉ 7/10, non programmé. Détail complet en tête de claude/constancy-retours-data.txt.
+
+Point éliminatoire : La pose est propre, mais la DESCENTE passe dans la couronne du palmier devant le cadeau orange. De 1,24 à 1,30 s le perso est dessiné au milieu des palmes, de 1,34 à 1,44 s les palmes passent DEVANT ses mains levées et les suspentes, à 1,48 s la couronne est encore entre la voile et lui (contrôle à 30 i/s pleine résolution recadré sur le perso).
+
+Bien fait : Voile entière dès l'image 1, coupe franche sur le contact à 2,03 s, orbite qui monte, question à 3,5 s, voix 05 conforme, impact à 2,0 s, miniatures centrées.
+
+ORDRE :
+1) sapinciel_b4 avant mer. 9/12 22h00 (créneau ven. 11/12 12h + TikTok 14h) : Toute la trajectoire de 1,20 s au contact à plus de 7 m à l'horizontale de TOUT palmier (pas seulement le point de pose), la voile arrive par l'allée ou la pelouse sans palmier. Contrôle à 30 i/s pleine résolution recadré sur le perso : Aucune palme devant le perso, ses mains ou les suspentes sur aucune image. Si la trajectoire ne peut pas changer : Ouvrir le plan d'atterrissage à 1,50 s (perso déjà sur l'allée) et rallonger le plan 0-1,15 s d'autant. Facultatif : Un peu plus de mouvement de 4,0 à 6,0 s. Tout le reste identique. Voix : voix 05, cœur terminé ~1 s avant la fin, réverbération de Constancy dot F R intacte. Miniatures cover_reel_sapinciel_b4.png (1080 × 1920) et tiktok_cover_sapinciel_b4.png (2160 × 2880).
+2) Puis V2 vacances8_b1, 3) A3 avionnuit_b1, 4) S1 cettenuit_b1 dès qu'une nouveauté du 8 au 10/12 est en ligne (avant jeu. 10/12 22h00). Voix et tiktok_cover sur chaque nouveau réel. Redéclenche l'expert juste après chaque commit.

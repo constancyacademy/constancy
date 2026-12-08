@@ -23,7 +23,7 @@ if (PORTAL === "gs") { try { const g = window.GameSnacks; if (g) { g.game.onPaus
 '''
 rep('function gpInter() {', GS + 'function gpInter() {')
 # 2) cycle : ready() à l'entrée en jeu
-rep('try { PSDK.cg && PSDK.cg.game.loadingStop(); } catch (e) {}', 'try { PSDK.cg && PSDK.cg.game.loadingStop(); } catch (e) {} try { if (PORTAL === "gs" && window.GameSnacks && !window.__gsReady) { window.__gsReady = 1; window.GameSnacks.game.ready(); stat("gs-ready"); } } catch (e) {}')
+rep('function psdkTick() {', 'function psdkTick() { if (PORTAL === "gs" && !window.__gsReady && G.mode === "play" && window.GameSnacks) { window.__gsReady = 1; try { window.GameSnacks.game.ready(); stat("gs-ready"); } catch (e) {} } /* V310.223b */')
 # 3) le son coupé par la plateforme ne revient pas tout seul · la pause vient de la plateforme (onPause), pas de l'onglet caché
 rep('function sndShow() { try {', 'function sndShow() { if (window.__gsMute) return; try {')
 rep('if (document.hidden && G.mode === "play") { saveNow(); openMenu(); }', 'if (document.hidden && G.mode === "play" && PORTAL !== "gs") { saveNow(); openMenu(); }')

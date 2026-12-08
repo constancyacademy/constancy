@@ -12,7 +12,7 @@ const GSH = /GSH = """<script>([\s\S]*?)<\/script>/.exec(fs.readFileSync(path.jo
       ad: { break: o => { L.push('break:' + o.type); setTimeout(() => { try { o.beforeAd && o.beforeAd(); } catch (e) {} setTimeout(() => { try { o.afterAd && o.afterAd(); o.adBreakDone && o.adBreakDone({ breakStatus: 'viewed' }); } catch (e) {} L.push('break-done'); }, 2500); }, 300); } } }; });
   await ctx.addInitScript(GSH);
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message.slice(0, 140)));
-  await p.goto('file://' + path.resolve(process.argv[2]) + '?portail=gs&noprologue=1'); await p.waitForFunction(() => (window.__stats || []).includes('partie-lancee'), null, { timeout: 600000, polling: 300 }); const t0 = Date.now();
+  await p.goto('file://' + path.resolve(process.argv[2]) + '?portail=gs'); await p.waitForFunction(() => (window.__stats || []).includes('partie-lancee'), null, { timeout: 600000, polling: 300 }); const t0 = Date.now();
   let lastM = null, mT = 0;
   for (let k = 0; k < 160; k++) { const t = (Date.now() - t0) / 1000; const st = await p.evaluate(() => { const G = window.__CAP().G, M = G.mission; return { m: M ? M.type + (M.chain || '') : null }; });
     if (st.m !== lastM) { lastM = st.m; mT = t; } if (st.m && /^livraison/.test(st.m) && t - mT > 12) await p.evaluate(() => { const G = window.__CAP().G, M = G.mission; if (!M || M.dx == null) return; const o = G.onFoot ? G.me : G.car; o.x = M.dx + 3; o.z = M.dz + 1; o.v = 0; });

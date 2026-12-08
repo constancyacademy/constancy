@@ -418,6 +418,7 @@ h2{margin:0;font-family:var(--font-display);font-weight:400;font-size:clamp(30px
 .shop-item button{font-family:var(--font-display);font-size:15px;letter-spacing:.06em;padding:9px 12px;border-radius:6px;border:0;background:#fff;color:var(--ink);cursor:pointer;white-space:nowrap}
 .shop-item button:disabled{background:#3a3842;color:var(--muted);cursor:default}
 .gym{display:grid;grid-template-columns:1fr 70px;gap:14px;align-items:stretch}
+#screen.gym3d{background:linear-gradient(180deg,rgba(5,3,10,0) 0%,rgba(5,3,10,0) 45%,rgba(5,3,10,.78) 100%)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;align-items:flex-end!important}#screen.gym3d .gym-art{display:none}#screen.gym3d .panel{margin:auto 0 0;max-width:420px;background:rgba(10,8,16,.55);border-radius:14px;padding:12px 14px}#screen.gym3d .panel h2{font-size:22px}@media (min-width:900px) and (orientation:landscape){#screen.gym3d{justify-content:flex-start!important}#screen.gym3d .panel{margin:auto 0 24px 24px}}#screen.gym3d .gym{grid-template-columns:1fr}#screen.gym3d .bar-v{height:14px;width:100%}#screen.gym3d .bar-v i{position:absolute;left:0;bottom:0;top:0;width:var(--gw,0%);height:100%!important}
 .gym-art{height:180px;border-radius:8px;background:radial-gradient(circle at 50% 120%,#3a3a44,#0e0d12 70%);position:relative;overflow:hidden}
 .bar-v{border-radius:8px;background:#1a1920;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.12)}
 .bar-v i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(0deg,#9a9aa6,#ffffff)}
@@ -707,7 +708,7 @@ const PLHID = { ms: 0, t: (typeof document !== "undefined" && document.hidden) ?
 try { PL.nl = +(sessionStorage.getItem("cst-pl-nl") || 0) + 1; sessionStorage.setItem("cst-pl-nl", String(PL.nl)); } catch (e) { PL.nl = 1; } /* V310.139 (expert) : chargements de la page dans cet onglet */
 var DEV = (function () { try { var ua=navigator.userAgent||"",mt=navigator.maxTouchPoints||0,dv="pc";try{if(navigator.userAgentData&&navigator.userAgentData.mobile)dv="mob";}catch(e){}if(dv==="pc"){if(/iPad/.test(ua)||(/Macintosh/.test(ua)&&mt>1)||(/Android/.test(ua)&&!/Mobile/.test(ua)))dv="tab";else if(/iPhone|iPod|Android.*Mobile|Mobi/.test(ua))dv="mob";}var os=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&mt>1)?"ios":/Android/.test(ua)?"android":/Windows/.test(ua)?"windows":/Macintosh|Mac OS X/.test(ua)?"mac":/Linux|CrOS/.test(ua)?"linux":"autre"; return { dv: dv, os: os }; } catch (e) { return { dv: "pc", os: "autre" }; } })(); /* V310.141 · appareil (commande BUSINESS 28/11) */
 try { DEV.bot = !!navigator.webdriver; } catch (e) {} /* V310.148 : plus aucun contexte WebGL d'essai (BUSINESS 19h28 : Playgama V310.145 refusé, « never reported that the game was ready » ; un contexte 3D de plus au démarrage peut coûter des secondes à un robot sans carte graphique) */ /* V310.144 (BUSINESS 16h56) : tests automatiques des plateformes marqués &bot=1 */
-const GAME_V = "310.210"; /* V310.171 : version envoyée au tableau (demande 4 de l'expert) */
+const GAME_V = "310.211"; /* V310.171 : version envoyée au tableau (demande 4 de l'expert) */
 document.addEventListener("visibilitychange", () => { try { let inPlay = false; try { inPlay = G.mode === "play"; } catch (e2) {} if (document.hidden && !inPlay) window.__hidN = (window.__hidN || 0) + 1; } catch (e) {} });
 function devPh() { try { if (G.mode === "play") return ""; } catch (e) {} return "&ph=" + (window.__compileSliced ? "c" : "b") + (window.__bwN || 0) + (window.__bwH ? "h" + window.__bwH : "") + "&hid=" + (window.__hidN || 0); } /* V310.171 : où en est la construction quand le joueur part */
 /* V310.206a (Informaticien) : modèle de l'appareil (&md) */ (function () { try { DEV.md = ""; const ua = navigator.userAgent || ""; const m = /Android[^;)]*;\s*([^;)]+?)\s*(?:Build\/|\))/.exec(ua); if (m && !/^(K|wv|Linux|U)$/i.test(m[1].trim())) DEV.md = m[1].trim().slice(0, 40); if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) navigator.userAgentData.getHighEntropyValues(["model"]).then(h => { if (h && h.model) DEV.md = String(h.model).slice(0, 40); }).catch(() => {}); } catch (e) {} })(); function devQ() { try { return "&dv=" + DEV.dv + "&os=" + DEV.os + (DEV.md ? "&md=" + encodeURIComponent(DEV.md) : "") + (DEV.bot ? "&bot=1" : "") + "&v=" + GAME_V + devPh(); } catch (e) { return ""; } }
@@ -8247,7 +8248,7 @@ function buildPOI(r) { buildInlandWater(); try { buildFauna(r); } catch (e) { co
     for (let k = 0; k < 18; k++) { const row = Math.floor(k / 6), i = k % 6; const g = new THREE.CylinderGeometry(0.45, 0.45, 9, 8); g.rotateZ(Math.PI / 2); addGeo(new THREE.MeshLambertMaterial({ color: 0x8a6a48 }), g, sx + 16, GH(sx + 16, sz) + 0.45 + row * 0.8, sz + i * 0.95 + (row % 2) * 0.45, 0.4); }
     if (MODELS.car_pickup3) poiPut("car_pickup3", sx + 8, sz - 10, 1.1, 1); poiLabel("Scierie des Hauts", "#d6a36a", sx, GH(sx, sz) + 12, sz); }
   // tour de guet au sommet du grand pic
-  { const tx = -1360, tz = -1470; let bx = tx, bz = tz, bh = -1; for (let k = 0; k < 60; k++) { const x = tx + (k % 8 - 4) * 6, z = tz + (Math.floor(k / 8) - 4) * 6, h = GH(x, z); if (h > bh) { bh = h; bx = x; bz = z; } } poiPut("lookout3", bx, bz, 0.3, 1, -0.3); poiLabel("Tour de guet", "#ffb24a", bx, bh + 24, bz); }
+  { const tx = -1360, tz = -1470; let bx = tx, bz = tz, bh = -1; for (let k = 0; k < 60; k++) { const x = tx + (k % 8 - 4) * 6, z = tz + (Math.floor(k / 8) - 4) * 6, h = GH(x, z); if (h > bh) { bh = h; bx = x; bz = z; } } poiPut("lookout3", bx, bz, 0.3, 1, -0.3); poiLabel("Tour de guet", "#ffb24a", bx, bh + 24, bz); vpReg({ id: "guet", n: "Tour de guet · Les Hauts de Pins", x: bx, z: bz, y: bh + 19.5, r: 7 }); } /* V310.211e */
   // camping : tentes et feu de camp
   { const cx = -1230, cz = -2120; let n = 0; for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2, x = cx + Math.cos(a) * 9, z = cz + Math.sin(a) * 9; if (!free(x, z, 6)) continue; poiPut("w_tent", x, z, -a + Math.PI / 2, 1.2); n++; } poiPut("w_campfire", cx, cz, 0, 1.4); poiLabel("Camping des Cimes", "#ffcf6a", cx, GH(cx, cz) + 9, cz, 0.9); POI.camp = [cx, GH(cx, cz), cz]; }
   // EST · temple oublié dans la vallée
@@ -8836,7 +8837,7 @@ function buildMountain(r) {
     addGeo(pillarM, new THREE.CylinderGeometry(0.12, 0.16, 1.2, 8), tx, th + 0.6, tz); addGeo(scopeM, new THREE.CylinderGeometry(0.22, 0.3, 0.9, 10), tx, th + 1.45, tz, 0, 1, 1, 1, Math.PI / 2.4);
     addGeo(scopeM, new THREE.BoxGeometry(0.7, 0.35, 0.35), tx, th + 1.35, tz - 0.2); SCOPE.x = tx; SCOPE.z = tz; SCOPE.y = th; SCOPE.home = [tx, th, tz]; }
   // panneau au sommet
-  const top = label("Sommet · Mont Constancy", "#ff2d55"); top.position.set(MT.x, mtnH(MT.x, MT.z) + 14, MT.z); top.scale.set(22, 5.5, 1); scene.add(top);
+  try { vpReg({ id: "mont", n: "Sommet · Mont Constancy", x: MT.x, z: MT.z, y: mtnH(MT.x, MT.z) + 9, r: 14 }); const e = MROAD[MROAD.length - 1]; vpReg({ id: "belvedere", n: "Belvédère · Mont Constancy", x: e[0], z: e[1], y: mtnH(e[0], e[1]) + 6, r: 12 }); } catch (e) {} /* V310.211e */ const top = label("Sommet · Mont Constancy", "#ff2d55"); top.position.set(MT.x, mtnH(MT.x, MT.z) + 14, MT.z); top.scale.set(22, 5.5, 1); scene.add(top);
   const flagPole = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 10, 8), pillarM); flagPole.position.set(MT.x + 4, mtnH(MT.x + 4, MT.z) + 4, MT.z); flagPole.scale.y = 1.2; scene.add(flagPole);
   const fg = new THREE.PlaneGeometry(4, 2.4, 16, 4); fg.translate(2, 0, 0); const flag = new THREE.Mesh(fg, new THREE.MeshLambertMaterial({ map: (() => { const c = document.createElement("canvas"); c.width = 256; c.height = 154; const g = c.getContext("2d"); const gr = g.createLinearGradient(0, 0, 256, 154); gr.addColorStop(0, "#ff2d95"); gr.addColorStop(0.55, "#ff6fb8"); gr.addColorStop(1, "#ffcf4a"); g.fillStyle = gr; g.fillRect(0, 0, 256, 154); g.fillStyle = "#fff"; g.font = "500 120px 'EB Garamond', Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("C", 128, 84); return new THREE.CanvasTexture(c); })(), emissive: 0x401028, side: THREE.DoubleSide })); flag.position.set(MT.x + 4.2, mtnH(MT.x + 4, MT.z) + 8.6, MT.z); scene.add(flag); FLAGW.list.push({ m: flag, base: fg.attributes.position.array.slice() });
   // dinos (easter egg) : ils marchent en rond dans une clairière sur le versant nord
@@ -9503,7 +9504,7 @@ function buildRoofNeons() { // bandeaux néon au niveau des vitrines (rose, cyan
 const PALM_SPOTS = [], POSTS = { M: null };
 // végétation générique : modèle 3D (Tripo) près de la caméra + photo détourée en croix au loin
 const VEG = { flam: { spots: [], glb: "assets/veg_flamboyant.json", img: "assets/tree_flamboyant.webp", aspect: 1, N: 28, R: 80, far: null, near: null, nearIdx: [], t: 0 },
-  royal: { spots: [], glb: "assets/veg_royal.json", img: "assets/veg_royal.webp", aspect: 0.666, N: 26, R: 85, far: null, near: null, nearIdx: [], t: 0 } };
+  royal: { spots: [], glb: "assets/veg_royal.json", img: "assets/veg_royal.webp", aspect: 0.666, N: 26, R: 85, far: null, near: null, nearIdx: [], t: 0 } }; try { if (!(typeof PHONE !== "undefined" && PHONE)) { VEG.flam.N = 110; VEG.flam.R = 170; VEG.royal.N = 90; VEG.royal.R = 170; } } catch (e) {} /* V310.211a (bug 1) : ordinateur, arbres 3D jusqu'à 170 m */
 function buildVeg(V) {
   if (!V.spots.length) return; const n = V.spots.length, d = new THREE.Object3D(), tex = new THREE.TextureLoader().load(V.img); tex.anisotropy = 4;
   const mat = new THREE.MeshLambertMaterial({ map: tex, alphaTest: 0.42, side: THREE.DoubleSide }), a = new THREE.PlaneGeometry(V.aspect, 1); a.translate(0, 0.5, 0); const b = a.clone(); b.rotateY(Math.PI / 2); const c = a.clone(); c.rotateY(Math.PI / 4);
@@ -9514,8 +9515,10 @@ function buildVeg(V) {
 function vegFar(V, k, d, hide) { const [x, z, y0, h, ry] = V.spots[k]; d.position.set(x, y0, z); d.rotation.set(0, ry, 0); d.scale.setScalar(hide ? 0.0001 : h * 1.04); d.updateMatrix(); V.far.setMatrixAt(k, d.matrix); }
 function updateVeg(V, dt) {
   if (!V.near || !V.far) return; V.t += dt; if (V.t < 0.4) return; V.t = 0; const cx = camera.position.x, cz = camera.position.z, best = [], d = new THREE.Object3D(), R2 = V.R * V.R;
-  for (let k = 0; k < V.spots.length; k++) { const p = V.spots[k], dd = (p[0] - cx) ** 2 + (p[1] - cz) ** 2; if (dd < R2) best.push([dd, k]); }
+  const was = V.nearSet || (V.nearSet = new Set()), R2b = (V.R + 15) * (V.R + 15); /* V310.211a : marge de 15 m */
+  for (let k = 0; k < V.spots.length; k++) { const p = V.spots[k], dd = (p[0] - cx) ** 2 + (p[1] - cz) ** 2; if (dd < (was.has(k) ? R2b : R2)) best.push([dd, k]); }
   best.sort((u, v) => u[0] - v[0]); const pick = best.slice(0, V.N).map(u => u[1]), set = new Set(pick);
+  if (set.size === was.size && V.nearIdx.length === pick.length && pick.every(k => was.has(k))) return; V.nearSet = set; /* V310.211a : rien n'a changé */
   V.nearIdx.forEach(k => { if (!set.has(k)) vegFar(V, k, d, false); });
   pick.forEach((k, i) => { const [x, z, y0, h, ry] = V.spots[k]; d.position.set(x, y0, z); d.rotation.set(0, ry, 0); d.scale.setScalar(h); d.updateMatrix(); V.near.setMatrixAt(i, d.matrix); vegFar(V, k, d, true); });
   V.near.count = pick.length; V.near.instanceMatrix.needsUpdate = true; V.far.instanceMatrix.needsUpdate = true; V.nearIdx = pick; }
@@ -12404,7 +12407,21 @@ function titleCam(dt) {
   return true;
 }
 // V287 : fermeture de la carte en douceur · la caméra redescend vers le perso au lieu de sauter
-function updateCamera(dt, follow) { updateCamera0(dt, follow); if (M3.recull > 0 && !G.map3d) { M3.recull--; try { camera.updateMatrixWorld(); const st = M3.recull; if (st >= 2) cullChunks(); else if (st === 1) DCULL.rt = 0; else { RGN.t = 0; TREEHI.t = 0; TREEHI.cx = 1e9; } } catch (e) {} } /* V310.48 (Thomas, 24/11 : à-coup en refermant la carte) : le découpage du décor, les petits objets, puis les arbres, chacun sur sa propre image au lieu de tout recalculer 3 images de suite */ if (M3.outT > 0 && M3.outP && !(G.mode === "map" && G.map3d)) { M3.outT -= dt; const q = clamp(1 - M3.outT / (M3.outD || 1.1), 0, 1), k = q < 0.5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2;
+function vpReg(o) { const V = self.__VP || (self.__VP = { spots: [], on: null, t: 0, ck: 0, away: {} }); const i = V.spots.findIndex(q => q.id === o.id); if (i >= 0) V.spots[i] = o; else V.spots.push(o); }
+function vpInit() { try { vpReg({ id: "mont", n: "Sommet · Mont Constancy", x: MT.x, z: MT.z, y: mtnH(MT.x, MT.z) + 9, r: 14 }); const e = MROAD[MROAD.length - 1]; vpReg({ id: "belvedere", n: "Belvédère · Mont Constancy", x: e[0], z: e[1], y: mtnH(e[0], e[1]) + 6, r: 12 });
+  if (!self.__VP.spots.some(q => q.id === "guet")) { const tx = -1360, tz = -1470; let bx = tx, bz = tz, bh = -1; for (let k = 0; k < 60; k++) { const x = tx + (k % 8 - 4) * 6, z = tz + (Math.floor(k / 8) - 4) * 6, h = GH(x, z); if (h > bh) { bh = h; bx = x; bz = z; } } vpReg({ id: "guet", n: "Tour de guet · Les Hauts de Pins", x: bx, z: bz, y: bh + 19.5, r: 7 }); } } catch (e) {} } /* V310.211f */
+function vpTick(dt) { if (!self.__VPI && typeof G !== "undefined" && G.mode === "play") { self.__VPI = 1; vpInit(); } const V = self.__VP; if (!V || !V.spots.length || typeof G === "undefined" || G.mode !== "play") { if (V) V.on = null; return false; }
+  if (V.on) { const o = V.on; V.t = (performance.now() - V.t0) / 1000; const T = 9, k = Math.min(1, V.t / 1.4), e = k * k * (3 - 2 * k), a = V.a0 + (V.t / T) * Math.PI * 2;
+    camera.position.set(V.p0.x + (o.x - V.p0.x) * e, V.p0.y + (o.y - V.p0.y) * e, V.p0.z + (o.z - V.p0.z) * e); camera.lookAt(o.x + Math.sin(a) * 120, o.y - 39, o.z + Math.cos(a) * 120);
+    if (G.onFoot) { G.me.x = V.mx; G.me.z = V.mz; } else if (G.car) G.car.v = 0;
+    if (V.t >= T || V.skip) { V.on = null; V.skip = 0; G.snapCam = true; try { document.removeEventListener("keydown", V.sk, true); document.removeEventListener("pointerdown", V.sk, true); } catch (e) {} } return true; }
+  if ((V.ck -= dt) > 0) return false; V.ck = 0.5; const px = G.onFoot ? G.me.x : G.car.x, pz = G.onFoot ? G.me.z : G.car.z, still = G.onFoot || Math.abs(G.car.v || 0) < 1;
+  for (const o of V.spots) { const d = Math.hypot(px - o.x, pz - o.z); if (d > 15) { V.away[o.id] = 1; continue; } if (d < o.r && still && V.away[o.id] !== 0 && !G.inside && !(typeof TX !== "undefined" && TX.on)) {
+      V.away[o.id] = 0; V.on = o; V.t = 0; V.t0 = performance.now(); V.skip = 0; V.p0 = camera.position.clone(); V.mx = G.me.x; V.mz = G.me.z; V.a0 = Math.atan2(o.x - camera.position.x, o.z - camera.position.z);
+      V.sk = () => { if (V.t > 1) V.skip = 1; }; try { document.addEventListener("keydown", V.sk, true); document.addEventListener("pointerdown", V.sk, true); } catch (e) {}
+      try { help("<b>Point de vue · " + o.n + "</b> · Toute l'île sous tes yeux.", 6); stat("point-de-vue"); stat("point-de-vue-" + o.id); if (P && P.vpDay !== P.day + ":" + o.id) { P.vpDay = P.day + ":" + o.id; addXP(80); } } catch (e) {} return true; } }
+  return false; } /* V310.211e (bug 14) : points de vue */
+function updateCamera(dt, follow) { if (vpTick(dt)) return; updateCamera0(dt, follow); if (M3.recull > 0 && !G.map3d) { M3.recull--; try { camera.updateMatrixWorld(); const st = M3.recull; if (st >= 2) cullChunks(); else if (st === 1) DCULL.rt = 0; else { RGN.t = 0; TREEHI.t = 0; TREEHI.cx = 1e9; } } catch (e) {} } /* V310.48 (Thomas, 24/11 : à-coup en refermant la carte) : le découpage du décor, les petits objets, puis les arbres, chacun sur sa propre image au lieu de tout recalculer 3 images de suite */ if (M3.outT > 0 && M3.outP && !(G.mode === "map" && G.map3d)) { M3.outT -= dt; const q = clamp(1 - M3.outT / (M3.outD || 1.1), 0, 1), k = q < 0.5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2;
   const tq = camera.quaternion.clone(); camera.position.lerpVectors(M3.outP, camera.position.clone(), k); camera.quaternion.copy(M3.outQ).slerp(tq, k); sky.position.copy(camera.position); } }
 function updateCamera0(dt, follow) {
   if (G.mode === "map" && G.map3d) { map3dCam(dt); return; }
@@ -12850,7 +12867,7 @@ const APT_SPEC = {
   loft: { y: 17, W: 16, D: 11, H: 5.4, style: "loft", kick: "Loft · Marina", line: "Briques, poutres d'acier, 5 m sous plafond, les bateaux sous les baies." },
   mer: { y: 26, W: 18, D: 12, H: 3.8, style: "mer", kick: "Vue mer · Esplanade", line: "Chêne clair, lin blanc, la grande plage et le coucher de soleil plein cadre." },
   villa: { y: 0.35, W: 22, D: 14, H: 4.4, style: "villa", kick: "Villa · La Palme", line: "Sur pilotis face à La Palme, piscine à débordement, la mer sous tes pieds." },
-  penthouse: { y: 296, W: 24, D: 16, H: 5.8, style: "pent", kick: "Penthouse · 88e étage", line: "Verre du sol au plafond, piano, jacuzzi, toute Constancy City à tes pieds." } };
+  penthouse: { y: 296, W: 32, D: 20, H: 5.8, style: "pent", kick: "Penthouse · 88e étage", line: "Verre du sol au plafond, piano, jacuzzi, toute Constancy City à tes pieds." } };
 function aptCanvas(w, h, draw, rep) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.anisotropy = 4; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); } VISIT.tex.push(t); return t; }
 // sol, murs, tapis : dessinés par le jeu (aucun fichier, quelques Ko)
 function aptFloorTex(st) {
@@ -12925,7 +12942,7 @@ function buildApt(a) {
     const pool = new THREE.Mesh(new THREE.PlaneGeometry(W - 4, 4), M({ color: 0x2fd0e8, transparent: true, opacity: 0.88, emissive: 0x0a4a5a, shininess: 120 }, { phong: true })); pool.rotation.x = -Math.PI / 2; pool.position.set(0, 0.03, D / 2 + 4); g.add(pool); VISIT.water = pool;
     for (let k = -2; k <= 2; k += 2) { box(0.7, 0.18, 1.9, M({ color: 0xffffff, emissive: 0x333333 }), k * 2.2, 0.3, D / 2 + 1.1); } }
   /* V310.13 · mobilier Tripo : lustre en cristal au-dessus du salon, fauteuil lounge face à la vue, oliviers en pot (villa, vue mer) */
-  if (st !== "loft") { const ch = mi("chandelier3", -W / 4 + 0.6, D / 2 - 3.3, 0); if (ch) ch.position.y = H - 1.32; mi("lounge3", W / 2 - 1.7, D / 2 - 3.7, -0.55); }
+  if (st !== "loft") { const ch = mi("chandelier3", -W / 4 + 0.6, D / 2 - 3.3, 0); if (ch) ch.position.y = H - 1.32; mi("lounge3", W / 2 - 1.7, (st === "pent" || st === "villa") ? D / 2 - 7.4 : D / 2 - 3.7, -0.55); } /* V310.211b : le jacuzzi occupe le coin (W/2-3.2, D/2-3.2, rayon 1,6), le fauteuil passe 2 m devant */
   if (st === "villa" || st === "mer") [[W / 2 - 1.1, D / 2 - 1.1], [-W / 2 + 1.1, -D / 2 + 1.6]].forEach(([x, z]) => mi("olive3", x, z, Math.random() * 6));
   if (st === "loft" && mi("moto_real", W / 2 - 2.2, D / 2 - 2.4, Math.PI / 2)) {} else if (st === "loft") { const moto = M({ color: 0xff3fa4, emissive: 0x30081a }); box(1.8, 0.5, 0.35, moto, W / 2 - 2.2, 0.75, D / 2 - 2.4); [[-0.75], [0.75]].forEach(([x]) => { const w = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.09, 8, 20), M({ color: 0x111111 })); w.position.set(W / 2 - 2.2 + x, 0.4, D / 2 - 2.4); g.add(w); }); }
   g.userData.ms = ms; return g;
@@ -14321,6 +14338,7 @@ function missionCard(title, text, steps, reward, onGo, goLabel = "Lancer la miss
 }
 
 /* Salle */
+function gymClip3d(street) { G.gym3d = null; try { if (!meMesh || !meMesh.userData || !meMesh.userData.mixer || !(HQ.clips && HQ.clips.m)) return false; const k = street ? "Push_Up" : ({ bras: "Bicep_Curl", pecs: "Push_Up", jambes: "Back_Squat", fessiers: "Air_Squat" })[P.muscle] || "Bicep_Curl"; meMesh.visible = true; if (!setClip(meMesh, k, 0.55)) return false; meMesh.rotation.y = G.me.h + Math.PI; G.gym3d = k; stat("salle-3d"); return true; } catch (e) { return false; } } /* V310.211c (bug 16) : le perso fait l'exercice en 3D pendant la séance */
 function startGym(street) {
   setMode("gym");
   const base = MUSCLES[P.muscle], up = P.muscle === "bras" || P.muscle === "pecs";
@@ -14330,20 +14348,20 @@ function startGym(street) {
     <div class="gym"><div class="gym-art"><svg viewBox="0 0 300 180" width="100%" height="100%"><rect id="bar" x="40" y="120" width="220" height="8" rx="4" fill="#d9d4c7"/><rect id="w1" x="30" y="100" width="16" height="48" rx="3" fill="#9a9aa6"/><rect id="w2" x="254" y="100" width="16" height="48" rx="3" fill="#9a9aa6"/><text x="150" y="40" text-anchor="middle" fill="#f6f3ee" font-family="Anton, Impact" font-size="28" id="cue">PRÊT ?</text></svg></div><div class="bar-v"><i id="gFill"></i></div></div>
     <div class="row" style="align-items:center;justify-content:space-between"><div class="reps" id="reps">0<small>/12 reps</small></div><div class="reps" id="gTime" style="font-size:14px;opacity:.7">à ton rythme</div></div>
     <button class="push" id="push" data-focus type="button">POUSSE</button>
-    <p class="note">Tape vite, sans t'arrêter. Jauge pleine = 1 rep. Clavier : Espace.</p></div>`);
+    <p class="note">Tape vite, sans t'arrêter. Jauge pleine = 1 rep. Clavier : Espace.</p></div>`, gymClip3d(street) ? "gym3d" : ""); /* V310.211c */
   const tap = () => { if (S.done) return; S.fill += 0.11; sfx.tap(); if (S.fill >= 1) { S.fill = 0; S.reps++; sfx.rep(); $("reps").innerHTML = S.reps + "<small>/12 reps</small>"; const cue = document.getElementById("cue"); if (cue) cue.textContent = S.reps >= 12 ? "VALIDÉ" : ["ALLEZ !", "ENCORE !", "TIENS !", "POUSSE !"][S.reps % 4]; if (S.reps >= 12) finish(); } };
   $("push").addEventListener("pointerdown", e => { e.preventDefault(); tap(); }); G.gymKey = tap;
   let lastT = performance.now();
   const tick = now => {
     if (S.done) return; const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
     S.time -= dt; S.fill = Math.max(0, S.fill - dt * (0.32 + kg * 0.012));
-    const f = $("gFill"); if (f) f.style.height = (S.fill * 100) + "%";
+    const f = $("gFill"); if (f) f.style.height = (S.fill * 100) + "%"; if (G.gym3d && f) { f.style.setProperty("--gw", (S.fill * 100) + "%"); try { const u = meMesh.userData; if (u.act) u.act.timeScale = 0.55 + S.fill * 1.1; meMesh.rotation.y = G.me.h + Math.PI; } catch (e) {} } /* V310.211c */
     const y = 120 - S.fill * 70; ["bar", "w1", "w2"].forEach((id, i) => { const el = document.getElementById(id); if (el) el.setAttribute("y", i ? y - 20 : y); });
     if (S.reps >= 12) finish(); else requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
   function finish() {
-    if (S.done) return; S.done = true; G.gymKey = null;
+    if (S.done) return; S.done = true; G.gymKey = null; if (G.gym3d) { G.gym3d = null; try { setClip(meMesh, null); resetPose && resetPose(); meMesh.rotation.y = G.me.h; } catch (e) {} } /* V310.211c */
     const fed = P.nutriDay != null && P.day - P.nutriDay <= 1 ? 1 + (P.nutri || 0) * 0.25 : 1, ratio = S.reps / 12, gain = +(m.gain * ratio * P.mult * fed).toFixed(2); if (fed > 1) P.nutriDay = null; // les courses boostent UNE séance
     P.cm = +(P.cm + gain).toFixed(2); const first = !(P.sessions > 0); if (ratio >= 1) { P.sessions = (P.sessions || 0) + 1; P.gymDay = P.day; P.statut += 1; P.counts.salle = (P.counts.salle || 0) + 1; if (coupeGoalOn()) { addCash(600); if (G.r3Goal) stat("mission-guidee-muscle-fin"); j1Arm(); } /* V310.21 (tâche 5) : au Jour 1, la séance paie aussi (600 $ ×3) en plus des centimètres */ if (street) P.parkDone = (P.parkDone || 0) + 1; addXP(first ? 260 : 80); sfx.win(); if (first) setTimeout(() => notify("gold", "<b>Première séance validée.</b> Regarde ton perso : ça commence déjà à se voir. C'est la <b>constance</b> qui fera le reste.", 8), 1200); storyCheck(); } else sfx.fail();
     applyMuscle(meMesh); saveNow(); if (ratio >= 1) setTimeout(storyCheck, 400); // la séance valide la mission en cours (salle, street workout)

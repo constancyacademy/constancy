@@ -7,7 +7,7 @@ a = "function vpReg(o) {"
 assert s.count(a) == 1
 s = s.replace(a, """setInterval(() => { try { const m = document.getElementById("mission"), r = m && m.offsetParent && getComputedStyle(m).visibility !== "hidden" ? m.getBoundingClientRect() : null;
   ["talkie", "mainGoal"].forEach(id => { const t = document.getElementById(id); if (!t) return; const fx = id === "talkie", P_ = fx ? "top" : "margin-top", clr = () => { if (t.__mv) { t.__mv = 0; t.style.removeProperty(P_); } };
-    const vis = !!(r && r.height > 4 && t.offsetParent && getComputedStyle(t).visibility !== "hidden"); if (!vis) { clr(); return; }
+    const vis = !!(r && r.height > 4 && t.getClientRects().length && getComputedStyle(t).visibility !== "hidden" && +getComputedStyle(t).opacity > 0.05); if (!vis) { clr(); return; }
     const a = t.getBoundingClientRect(), base = a.top - (t.__mv || 0), over = a.left < r.right && a.right > r.left && base < r.bottom + 6; if (!over) { clr(); return; }
     const dlt = Math.round(r.bottom + 8 - base); if (t.__mv !== dlt) { t.__mv = dlt; if (fx) t.style.setProperty("top", Math.round(r.bottom + 8) + "px", "important"); else t.style.setProperty("margin-top", dlt + "px", "important"); } }); } catch (e) {} }, 250); /* V310.214c : talkie et objectif sous le bandeau de mission */
 """ + a)

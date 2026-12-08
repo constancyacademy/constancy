@@ -9,7 +9,7 @@ const { chromium } = require('playwright'); const path = require('path');
   await p.goto('file://' + page + '?portail=cg&nostat=1&noprologue=1');
   await p.waitForFunction(() => (window.__stats || []).includes('partie-lancee'), null, { timeout: 600000, polling: 500 }); await p.waitForTimeout(4000);
   for (const id of ids) {
-    const info = await p.evaluate(async id => { const W = window.__W(), C = window.__CAP(), G = W.G, wait = ms => new Promise(ok => setTimeout(ok, ms)); W.P.car = id; C.setCar(id); await wait(2500); const m = C.carMesh; if (!m) return { err: 'pas de voiture' };
+    const info = await p.evaluate(async id => { const W = window.__W(), C = window.__CAP(), G = W.G, wait = ms => new Promise(ok => setTimeout(ok, ms)); W.P.car = id; C.setCar(id); for (let i = 0; i < 90; i++) { let tx = 0; C.carMesh.traverse(o => { if (o.isMesh && o.material && /tripo/.test(o.material.name || "")) tx = 1; }); if (tx) break; await wait(1000); C.setCar(id); } await wait(1500); const m = C.carMesh; if (!m) return { err: 'pas de voiture' };
       G.car.v = 0; window.__auto = () => ({ fwd: 0, side: 0, brake: true }); W.creatorSetHour(13);
       // morceaux posés trop bas ou trop loin de la carrosserie
       m.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3()); const parts = []; m.traverse(o => { if (o.isMesh) { const b2 = new THREE.Box3().setFromObject(o), c2 = b2.getCenter(new THREE.Vector3()); parts.push({ n: (o.material && o.material.name || o.name || '').slice(0, 18), y0: +(b2.min.y - m.position.y).toFixed(2), y1: +(b2.max.y - m.position.y).toFixed(2), dx: +(c2.x - m.position.x).toFixed(2), dz: +(c2.z - m.position.z).toFixed(2), v: o.visible }); } });

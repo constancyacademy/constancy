@@ -12407,15 +12407,17 @@ function titleCam(dt) {
   return true;
 }
 // V287 : fermeture de la carte en douceur · la caméra redescend vers le perso au lieu de sauter
-function vpReg(o) { const V = self.__VP || (self.__VP = { spots: [], on: null, t: 0, ck: 0, away: {} }); V.spots.push(o); }
-function vpTick(dt) { const V = self.__VP; if (!V || !V.spots.length || typeof G === "undefined" || G.mode !== "play") { if (V) V.on = null; return false; }
-  if (V.on) { const o = V.on; V.t += dt; const T = 9, k = Math.min(1, V.t / 1.4), e = k * k * (3 - 2 * k), a = V.a0 + (V.t / T) * Math.PI * 2;
-    camera.position.set(V.p0.x + (o.x - V.p0.x) * e, V.p0.y + (o.y - V.p0.y) * e, V.p0.z + (o.z - V.p0.z) * e); camera.lookAt(o.x + Math.sin(a) * 120, o.y - 16, o.z + Math.cos(a) * 120);
+function vpReg(o) { const V = self.__VP || (self.__VP = { spots: [], on: null, t: 0, ck: 0, away: {} }); const i = V.spots.findIndex(q => q.id === o.id); if (i >= 0) V.spots[i] = o; else V.spots.push(o); }
+function vpInit() { try { vpReg({ id: "mont", n: "Sommet · Mont Constancy", x: MT.x, z: MT.z, y: mtnH(MT.x, MT.z) + 9, r: 14 }); const e = MROAD[MROAD.length - 1]; vpReg({ id: "belvedere", n: "Belvédère · Mont Constancy", x: e[0], z: e[1], y: mtnH(e[0], e[1]) + 6, r: 12 });
+  if (!self.__VP.spots.some(q => q.id === "guet")) { const tx = -1360, tz = -1470; let bx = tx, bz = tz, bh = -1; for (let k = 0; k < 60; k++) { const x = tx + (k % 8 - 4) * 6, z = tz + (Math.floor(k / 8) - 4) * 6, h = GH(x, z); if (h > bh) { bh = h; bx = x; bz = z; } } vpReg({ id: "guet", n: "Tour de guet · Les Hauts de Pins", x: bx, z: bz, y: bh + 19.5, r: 7 }); } } catch (e) {} } /* V310.211f */
+function vpTick(dt) { if (!self.__VPI && typeof G !== "undefined" && G.mode === "play") { self.__VPI = 1; vpInit(); } const V = self.__VP; if (!V || !V.spots.length || typeof G === "undefined" || G.mode !== "play") { if (V) V.on = null; return false; }
+  if (V.on) { const o = V.on; V.t = (performance.now() - V.t0) / 1000; const T = 9, k = Math.min(1, V.t / 1.4), e = k * k * (3 - 2 * k), a = V.a0 + (V.t / T) * Math.PI * 2;
+    camera.position.set(V.p0.x + (o.x - V.p0.x) * e, V.p0.y + (o.y - V.p0.y) * e, V.p0.z + (o.z - V.p0.z) * e); camera.lookAt(o.x + Math.sin(a) * 120, o.y - 39, o.z + Math.cos(a) * 120);
     if (G.onFoot) { G.me.x = V.mx; G.me.z = V.mz; } else if (G.car) G.car.v = 0;
     if (V.t >= T || V.skip) { V.on = null; V.skip = 0; G.snapCam = true; try { document.removeEventListener("keydown", V.sk, true); document.removeEventListener("pointerdown", V.sk, true); } catch (e) {} } return true; }
   if ((V.ck -= dt) > 0) return false; V.ck = 0.5; const px = G.onFoot ? G.me.x : G.car.x, pz = G.onFoot ? G.me.z : G.car.z, still = G.onFoot || Math.abs(G.car.v || 0) < 1;
   for (const o of V.spots) { const d = Math.hypot(px - o.x, pz - o.z); if (d > 15) { V.away[o.id] = 1; continue; } if (d < o.r && still && V.away[o.id] !== 0 && !G.inside && !(typeof TX !== "undefined" && TX.on)) {
-      V.away[o.id] = 0; V.on = o; V.t = 0; V.skip = 0; V.p0 = camera.position.clone(); V.mx = G.me.x; V.mz = G.me.z; V.a0 = Math.atan2(o.x - camera.position.x, o.z - camera.position.z);
+      V.away[o.id] = 0; V.on = o; V.t = 0; V.t0 = performance.now(); V.skip = 0; V.p0 = camera.position.clone(); V.mx = G.me.x; V.mz = G.me.z; V.a0 = Math.atan2(o.x - camera.position.x, o.z - camera.position.z);
       V.sk = () => { if (V.t > 1) V.skip = 1; }; try { document.addEventListener("keydown", V.sk, true); document.addEventListener("pointerdown", V.sk, true); } catch (e) {}
       try { help("<b>Point de vue · " + o.n + "</b> · Toute l'île sous tes yeux.", 6); stat("point-de-vue"); stat("point-de-vue-" + o.id); if (P && P.vpDay !== P.day + ":" + o.id) { P.vpDay = P.day + ":" + o.id; addXP(80); } } catch (e) {} return true; } }
   return false; } /* V310.211e (bug 14) : points de vue */

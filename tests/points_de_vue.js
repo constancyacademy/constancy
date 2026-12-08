@@ -14,7 +14,7 @@ const { chromium } = require('playwright'); const path = require('path');
     const r = await p.evaluate(async id => { const W = window.__W(), G = W.G, V = self.__VP, o = V.spots.find(q => q.id === id), wait = ms => new Promise(ok => setTimeout(ok, ms));
       if (!G.onFoot) { G.car.v = 0; W.toggleCar(); for (let i = 0; i < 20 && !G.onFoot; i++) await wait(250); }
       G.me.x = o.x + 30; G.me.z = o.z; G.snapCam = true; await wait(1500); G.me.x = o.x + 2; G.me.z = o.z + 1; G.snapCam = true; for (let i = 0; i < 20 && !V.on; i++) await wait(250);
-      const on = V.on && V.on.id; await wait(2500); const cy = camera ? null : null; return { on, camY: Math.round(window.__T ? window.__T().cam.position.y : 0), stats: (window.__stats || []).filter(s => /point-de-vue/.test(s)) }; }, o.id);
+      const on = V.on && V.on.id; await wait(2500); return { on, camY: Math.round(window.__T ? window.__T().cam.position.y : 0), stats: (window.__stats || []).filter(s => /point-de-vue/.test(s)) }; }, o.id);
     await p.screenshot({ path: out + o.id + '.png' });
     const fin = await p.evaluate(async () => { const V = self.__VP, wait = ms => new Promise(ok => setTimeout(ok, ms)); for (let i = 0; i < 60 && V.on; i++) await wait(250); return { libre: !V.on }; });
     console.log(o.id, JSON.stringify(r), JSON.stringify(fin)); if (r.on !== o.id || !fin.libre) bad++;

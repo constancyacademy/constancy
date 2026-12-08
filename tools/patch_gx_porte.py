@@ -23,7 +23,7 @@ if (PORTAL === "gx") (function gxInit() { const gp = window.GamePix; if (!gp || 
   let last = -1; const iv = setInterval(() => { try { const done = (window.__stats || []).includes("partie-lancee"), p = Math.max(0, Math.min(99, Math.floor(window.__plPct || 0)));
     if (!done && p > last) { last = p; gp.lifecycle.loading(p); }
     if (done) { clearInterval(iv); gp.lifecycle.loading(100); Promise.resolve(gp.lifecycle.loaded()).then(() => { window.__gxLoaded = 1; try { gp.lifecycle.gameStart(); stat("gx-game-start"); } catch (e) {} }); } } catch (e) {} }, 250); })();
-function pgInter() { if (PORTAL === "gp") return gpInter(); if (PORTAL === "gs") return gsInter(); if (PORTAL === "gx") return gxInter(); try {'''
-rep('function pgInter() { if (PORTAL === "gp") return gpInter(); if (PORTAL === "gs") return gsInter(); try {', GX)
-rep('if (!w || (PORTAL !== "pg" && PORTAL !== "gp" && PORTAL !== "gs")) return;', 'if (!w || (PORTAL !== "pg" && PORTAL !== "gp" && PORTAL !== "gs" && PORTAL !== "gx")) return;')
+function pgInter() { if (PORTAL === "gp") return gpInter(); if (PORTAL === "gs") return gsInter(); if (PORTAL === "gm") return gmInter(); if (PORTAL === "gx") return gxInter(); try {'''
+rep('function pgInter() { if (PORTAL === "gp") return gpInter(); if (PORTAL === "gs") return gsInter(); if (PORTAL === "gm") return gmInter(); try {', GX)
+rep('if (!w || (PORTAL !== "pg" && PORTAL !== "gp" && PORTAL !== "gs" && PORTAL !== "gm")) return;', 'if (!w || (PORTAL !== "pg" && PORTAL !== "gp" && PORTAL !== "gs" && PORTAL !== "gm" && PORTAL !== "gx")) return;')
 open(dst, "w", encoding="utf-8").write(s); print("porte gx OK →", dst)

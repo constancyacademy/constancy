@@ -1,0 +1,7 @@
+{"id": "vacances8", "ver": "b1", "question": "Tu coches laquelle en premier ?", "abo_sub": "", "music": null, "audio_file": "/root/w/v8/a/mix.wav", "audio_start": 0, "shake": 0, "fade": 0.05, "text_plate": 165, "abo": true, "beat_every": 1, "sub_fsz": 58, "bouton": true, "btn_t0": 3.0, "btn_cy": 0.915, "card_len": 0, "card_tail": 0.0, "card_cy": 0.775, "jeu_text": "Tu coches laquelle en premier ?", "lien_bio_jeu": true, "nl_fsz": 84, "text_cy": 0.79, "overlay_seq": "/root/w/v8/ov", "yt_card": [["Lien dans", "p", 132], ["la description.", "p", 104], ["Gratuit · Sans téléchargement.", "w", 62]],
+"segs": [["t_lions-b3_capot-longe-la-girafe-et-les-zebres_coucher", 0.45, 1.725, [60, 40, 1020, 1813], 0, 1.0],
+ ["t_villa-palme-b1_drone-tourne-villa-piscine-et-skyline_coucher", 0.0, 1.275, [0, 0, 1080, 1920], 0, 1.0],
+ ["t_feux-b1_bouquet-au-dessus-de-la-grande-roue_nuit", 0.0, 1.7083, [0, 0, 1080, 1920], 0, 1.0],
+ ["t_lions-b1_girafes-et-zebres-la-voiture-repart_coucher", 0.3333, 1.5917, [0, 0, 1080, 1920], 0, 1.0],
+ ["t_lions-b3_capot-longe-la-girafe-et-les-zebres_coucher", 0.0, 0.4417, [60, 40, 1020, 1813], 0, 1.0]],
+"texts": [[4.275, 5.1417, "Ce soir, le sapin\ndonne 850 $.", null, "🎄"], [5.1417, 6.0, "@Q"]], "yt_q": true}

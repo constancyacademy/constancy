@@ -16,10 +16,10 @@ rep('else if (key === "firetruck" && MODELS.firetruck3) key = "firetruck3";', 'e
 rep('{ model: MODELS.firetruck3 ? "firetruck3" : "firetruck" }', '{ model: MODELS.firetruck4 ? "firetruck4" : MODELS.firetruck3 ? "firetruck3" : "firetruck" }')
 OLD = 'FIRE.grp.add(g); FIRE.tank = g; FIRE.tankC = g.children[1]; }'
 NEW = '''FIRE.grp.add(g); FIRE.tank = g; FIRE.tankC = g.children[1];
-  /* V310.226a : la citerne Tripo remplace les boîtes (elles restent cachées, la boîte du réservoir sert de centre à l'explosion) · 3 s sans modèle : les anciennes formes */
+  /* V310.226a : la citerne Tripo remplace les boîtes (elles restent cachées, la boîte du réservoir sert de centre à l'explosion) · 3 s sans modèle : les anciennes formes, remplacées dès que le modèle arrive */
   g.children.forEach(o => { o.visible = false; }); let done = 0; const show = () => { if (done) return; done = 1; g.children.forEach(o => { if (!o.userData.cit3) o.visible = true; }); };
   setTimeout(() => { if (!g.userData.cit3) { show(); stat("citerne-3d-repli"); } }, 3000);
-  try { new THREE.GLTFLoader().load("assets/3d/citerne.glb", gl => { try { if (done || FIRE.tank !== g) return; done = 1; const m = gl.scene; m.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3()); const L = Math.max(sz.x, sz.z), sc = 9.4 / L;
+  try { new THREE.GLTFLoader().load("assets/3d/citerne.glb", gl => { try { if (FIRE.tank !== g || g.userData.cit3) return; done = 1; g.children.forEach(o => { o.visible = false; }); const m = gl.scene; /* arrivée après le repli : les boîtes repartent */ m.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3()); const L = Math.max(sz.x, sz.z), sc = 9.4 / L;
       const w = new THREE.Group(); m.position.set(-c.x, -bb.min.y, -c.z); w.add(m); w.scale.setScalar(sc); if (sz.z > sz.x) w.rotation.y = Math.PI / 2; w.position.y = 0; w.userData.cit3 = 1; m.traverse(o => { if (o.isMesh) { o.castShadow = false; o.frustumCulled = false; } }); g.add(w); g.userData.cit3 = w; stat("citerne-3d"); } catch (e) { show(); } }, undefined, () => show()); } catch (e) { show(); } }'''
 rep(OLD, NEW)
 rep('function fireTank(sp) {', 'try { window.__FIRE = () => ({ FIRE, fireStart, makeCar, MODELS }); } catch (e) {} /* pour tests/camions.js */\nfunction fireTank(sp) {')

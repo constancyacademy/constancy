@@ -1,0 +1,7 @@
+{"id": "devineprix", "ver": "b2", "question": "Tu avais dit combien ?", "music": null, "audio_file": "/root/w/dp/sfx1.wav", "audio_start": 0, "shake": 0, "fade": 0.05, "text_plate": 150, "abo": true, "abo_sub": "", "sub_fsz": 58, "bouton": true, "btn_t0": 5.9, "btn_cy": 0.74, "card_len": 0, "card_tail": 0.0, "card_cy": 0.775, "jeu_text": "Tu avais dit combien ?", "lien_bio_jeu": true, "nl_fsz": 88, "text_cy": 0.135, "overlay_seq": "/root/w/dp/ov", "yt_card": [["Lien dans", "p", 132], ["la description.", "p", 104], ["Gratuit · Sans téléchargement.", "w", 62]], "yt_q": true,
+"segs": [["t_devineprix-b1_la-tour-constancy-camera-qui-monte_nuit", 0.0, 1.45, [0, 0, 1080, 1920], 0, 1.0],
+ ["t_devineprix-b1_drone-qui-monte-jusqu-au-belvedere-du-88e_nuit", 0.25, 1.5, [0, 0, 1080, 1920], 0, 1.0],
+ ["t_devineprix-b1_la-vue-s-ouvre-depuis-le-88e-plongee-sur-la-ville_nuit", 0.1, 1.3, [0, 0, 1080, 1920], 0, 1.0],
+ ["t_devineprix-b1_le-jacuzzi-face-a-la-mer-au-88e_nuit", 0.05, 1.15, [0, 0, 1080, 1920], 0, 1.0],
+ ["t_devineprix-b1_toute-la-tour-constancy-au-dessus-de-la-ville_nuit", 0.0, 2.0, [0, 0, 1080, 1920], 0, 1.0]],
+"texts": [[0, 1.4417, "Devine le prix."], [1.4583, 2.6917, "Indice 1 :\n88e étage."], [2.7083, 3.8917, "Indice 2 :\n318 m de haut."], [3.9083, 4.9917, "Indice 3 :\nUn jacuzzi au 88e."], [5.0083, 5.8917, "Le vrai prix :"], [5.9083, 7.0, "@Q"]]}

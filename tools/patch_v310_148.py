@@ -1,2 +1,0 @@
-# V310.148 (BUSINESS 19h28 : Playgama V310.145 refusé par leur test automatique, « never reported that the game was ready ») : la détection de robot (&bot=1) ne crée plus de contexte WebGL d'essai (2 contextes de plus au tout début de la page, avant three.js et le SDK) · bot = navigator.webdriver seulement · tests/pg_ready.js (nouveau) : Chrome sans carte graphique, robot, game_ready vérifié · appliqué à la main
-# (suite) resize() : rien tant que la caméra n'existe pas (erreur « Cannot set properties of undefined (setting 'aspect') » vue une fois dans la recette)

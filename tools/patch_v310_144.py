@@ -1,1 +1,0 @@
-# V310.144 (BUSINESS 16h56, Playgama « 11 bloqués sur 14 » = leurs tests automatiques) : &bot=1 sur chaque ligne de data (pl, 1re ligne immédiate, entonnoir) quand navigator.webdriver est vrai ou que le navigateur n'a pas WebGL · appliqué à la main dans index.html (devQ et la 1re ligne de l'écran HTML)

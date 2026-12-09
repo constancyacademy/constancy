@@ -1624,7 +1624,8 @@ function addGeo(mat, geo, x, y, z, ry = 0, sx = 1, sy = 1, sz = 1, rx = 0, rz = 
   if (vcolOk(mat) && vcolGeo(g, mat)) mat = vcolMat(mat); /* V310.237a */
   // regroupement par zone de 400 m : le téléphone ne dessine que ce qui est dans le champ de la caméra
   const CS = TOUCH_DEV() ? 200 : 400, FL = fusLoin(x, z), ck = FL ? mat.uuid + "|L" + FL : mat.uuid + "|" + Math.floor((x + 3000) / CS) + "," + Math.floor((z + 3000) / CS); /* V310.162 (sprint 2/12, 60 i/s au départ) : au-delà de 150 m du départ, morceaux plus grands (moins d'appels de dessin) */ /* V310.125 : sur ordinateur, carrés de 400 m (1 450 → 1 200 appels de dessin au centre-ville) */
-  let B = batches.get(ck); if (!B) { B = { mat, list: [] }; batches.set(ck, B); }
+  const ck2 = mat.userData && mat.userData.vcol ? ck + "|" + Object.keys(g.attributes).sort().join(",") + (g.index ? "|i" : "|n") : ck; /* V310.239e : lots compatibles */
+  let B = batches.get(ck2); if (!B) { B = { mat, list: [] }; batches.set(ck2, B); }
   B.list.push(g);
 }
 /* V310.162 (sprint 2/12, 60 i/s au départ) : mesuré au point de départ, la moitié des appels de dessin venaient des lots du décor fixe, presque tous à plus de 150 m (un lot par matériau et par carré de 200 m sur téléphone, 400 m sur ordinateur) · au-delà de 150 m du départ, un lot par matériau pour le disque de 150 m autour du départ, puis par part de 45° autour du départ en 2 anneaux jusqu'à 1 500 m et par carré de 400 m plus loin (téléphone, champ étroit) ou par carré de 1 200 m (ordinateur) · mêmes objets, mêmes matériaux, même brouillard, et un lot plus grand n'est jamais caché plus tôt que ses morceaux */

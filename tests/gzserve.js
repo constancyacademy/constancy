@@ -1,0 +1,7 @@
+// serveur statique avec gzip (comme GitHub Pages) · racine argv[2], port argv[3]
+const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib');
+const root = process.argv[2], port = +process.argv[3]; const T = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.glb': 'model/gltf-binary', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
+const cache = {};
+http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u.endsWith('/')) u += 'index.html'; const f = path.join(root, u); fs.stat(f, (e, st) => { if (e || !st.isFile()) { r.writeHead(404); return r.end(); } const ext = path.extname(f), ty = T[ext] || 'application/octet-stream'; const gz = /html|javascript|css|json|manifest/.test(ty) && /gzip/.test(q.headers['accept-encoding'] || '');
+  if (gz) { const k = f + st.mtimeMs; if (!cache[k]) cache[k] = zlib.gzipSync(fs.readFileSync(f), { level: 6 }); r.writeHead(200, { 'Content-Type': ty, 'Content-Encoding': 'gzip', 'Cache-Control': 'no-store' }); return r.end(cache[k]); }
+  r.writeHead(200, { 'Content-Type': ty, 'Content-Length': st.size, 'Cache-Control': 'no-store' }); fs.createReadStream(f).pipe(r); }); }).listen(port, () => console.log('gz', port));

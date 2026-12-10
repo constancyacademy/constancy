@@ -1,0 +1,8 @@
+// Ordinateur 1280×720 : définition, étalonnage, lueur et i/s pendant 100 s en jeu · CPU bridé optionnel (CPU=6)
+const { chromium } = require('/home/claude/pw/node_modules/playwright');
+(async () => { const [url, tag] = process.argv.slice(2); const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio', '--disable-dev-shm-usage'] });
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 }); await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort()); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message.slice(0, 120)));
+  await p.goto(url); for (let i = 0; i < 200; i++) { await p.waitForTimeout(1500); const ok = await p.evaluate(() => { try { const T = window.__TG(); return T.G.mode === 'play' && T.G.playT0 && !document.getElementById('plLoad'); } catch (e) { return false; } }).catch(() => false); if (ok) break; }
+  if (process.env.CPU) { const c = await ctx.newCDPSession(p); await c.send('Emulation.setCPUThrottlingRate', { rate: +process.env.CPU }); }
+  for (let k = 0; k < 10; k++) { await p.waitForTimeout(10000); const r = await p.evaluate(() => { const T = window.__TG(); return { pr: T.renderer.getPixelRatio(), grade: !document.getElementById('game').classList.contains('nograde'), fps: Math.round((T.BUD.fps.slice(-1)[0] || 0) * 10) / 10, st: (window.__stats || []).filter(x => /qualite-pc/.test(x)).join(' ') }; }); console.log((k + 1) * 10, 's', JSON.stringify(r)); }
+   console.log('erreurs', errs.length, errs.join(' | ')); await b.close(); })();

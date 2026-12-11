@@ -1,0 +1,9 @@
+// Téléphone : palier automatique (qualite-auto-<n>), définition et lueur au fil du temps · CPU=6 pour brider
+const { chromium, devices } = require('/home/claude/pw/node_modules/playwright');
+(async () => { const [url, tag] = process.argv.slice(2); const D = devices['iPhone 13']; const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio', '--disable-dev-shm-usage'] });
+  const ctx = await b.newContext({ ...D }); await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort()); await ctx.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }); });
+  const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message.slice(0, 100))); if (process.env.CPU) { const c = await ctx.newCDPSession(p); await c.send('Emulation.setCPUThrottlingRate', { rate: +process.env.CPU }); }
+  await p.goto(url); for (let i = 0; i < 300; i++) { await p.waitForTimeout(1000); if (await p.evaluate(() => { try { return window.__TG().G.mode === 'play' && window.__TG().G.playT0; } catch (e) { return false; } }).catch(() => false)) break; }
+  await p.screenshot({ path: `/home/claude/cap/tl_${tag}_avant.png` }).catch(() => {});
+  for (let k = 0; k < 8; k++) { await p.waitForTimeout(5000); const r = await p.evaluate(() => { const T = window.__TG(); return { t: Math.round((performance.now() - T.G.playT0) / 1000), pr: T.renderer.getPixelRatio(), fx: T.FXR.on, fps: Math.round((T.BUD.fps.slice(-1)[0] || 0) * 10) / 10, rg: !!T.RG.done, st: (window.__stats || []).filter(x => /qualite-auto/.test(x)).join(' ') }; }).catch(e => e.message.slice(0, 60)); console.log(JSON.stringify(r)); }
+  await p.screenshot({ path: `/home/claude/cap/tl_${tag}_apres.png` }).catch(() => {}); console.log('erreurs', errs.length, errs.join(' | ')); await b.close(); })();

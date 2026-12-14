@@ -1,0 +1,3 @@
+{"id": "devinelieu", "ver": "b1", "question": "Tu avais trouvé ?", "music": null, "audio_file": "/root/w/dv/a/mix.wav", "audio_start": 0, "shake": 0, "fade": 0.0, "text_plate": 130, "abo": true, "abo_sub": "", "sub_fsz": 60, "bouton": true, "btn_t0": 3.4, "btn_cy": 0.86, "card_len": 0, "card_tail": 0.0, "card_cy": 0.775, "jeu_text": "Tu avais trouvé ?", "lien_bio_jeu": true, "nl_fsz": 84, "text_cy": 0.1, "yt_card": [["Lien dans", "p", 132], ["la description.", "p", 104], ["Gratuit · Sans téléchargement.", "w", 62]], "yt_q": true,
+"segs": [["t_devinelieu-b1_gros-plan-neon-puis-dezoom-grande-roue_nuit", 0.0, 5.6, [0, 0, 1080, 1920], 0, 1.0]],
+"texts": [[0, 1.2083, "Devine où c'est."], [2.1083, 3.4083, "La grande roue."], [3.4083, 5.6, "@Q"]]}

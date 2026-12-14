@@ -1,0 +1,48 @@
+# V310.256 · Yacht et bateaux (MODIFICATION 13.12 + file de l'Expert n°4) : le Yacht Constancy avançait à l'envers (modèle tourné), caméra dans la coque des grands bateaux, vue intérieure = intérieur de voiture givré, bateau livré sans repère ni GPS (G.gpsPt n'était lu nulle part), livraison trop près des routes et des rives
+import sys
+p=sys.argv[1]; s=open(p,encoding='utf-8').read()
+def rep(a,b,n=1):
+    global s
+    c=s.count(a); assert c==n,(a[:90],c); s=s.replace(a,b)
+# 256a · Yacht Constancy : la proue du modèle est côté −z (captures de côté et de dessus) → on le retourne comme le reste (avant = +z)
+rep("yacht_lux: { len: 38, vc: true }", "yacht_lux: { len: 38, vc: true, face: \"-z\" } /* V310.256a : le Yacht Constancy avançait à l'envers (sa proue était à l'arrière) */")
+# 256b · caméra des grands bateaux : derrière la poupe et au-dessus du pont, plus jamais dans la coque
+rep("return clamp((U.blen - 6) * 0.5, 0, 9); }",
+    "return U.blen > 14 ? U.blen * 0.75 + 2 : clamp((U.blen - 6) * 0.5, 0, 9); } /* V310.256b (MODIFICATION 13.12 : « mauvaise vue » du yacht) : la caméra était à 16 m derrière le centre d'un yacht de 24 à 34 m, donc sur son pont · elle se pose maintenant derrière la poupe */\nfunction boatUp(m) { boatBack(m); const L = m.userData.blen || 0; return L > 14 ? L * 0.26 : 0; }")
+rep("+ (!foot && bigRide() ? 2.6 : 0) + Math.max(0, lp) * back * 0.9;",
+    "+ (!foot && bigRide() ? 2.6 : 0) + (!foot && carMesh && RIDES[G.ride.kind] && RIDES[G.ride.kind].boat ? boatUp(carMesh) : 0) + Math.max(0, lp) * back * 0.9;")
+# 256c · vue intérieure sur un bateau : plus l'intérieur (givré à Noël) d'une voiture · on est à la barre, au-dessus du pont
+rep("if (cockpit) cockpit.visible = !!fpv && !fpvPlane && !nacreFP && G.ride.kind !== \"tank\" && !(RIDES[G.ride.kind] && !RIDES[G.ride.kind].car);",
+    "if (cockpit) cockpit.visible = !!fpv && !fpvPlane && !nacreFP && G.ride.kind !== \"tank\" && !(RIDES[G.ride.kind] && (!RIDES[G.ride.kind].car || RIDES[G.ride.kind].boat)); /* V310.256c (MODIFICATION 13.12 : « l'intérieur du yacht, c'est une voiture givrée ») : pas de tableau de bord de voiture sur un bateau */")
+rep("camera.position.set(c.x + fx * (two ? 0.2 : 0.1) + Math.cos(c.h) * (two ? 0 : 0.45), (two ? 1.9 : G.ride.kind === \"tank\" ? 3.3 : 1.6) + (c.jy != null ? c.jy : GH(c.x, c.z)), c.z + fz * (two ? 0.2 : 0.1) - Math.sin(c.h) * (two ? 0 : 0.45));",
+    "camera.position.set(c.x + fx * (two ? 0.2 : 0.1) + Math.cos(c.h) * (two ? 0 : 0.45), (two ? 1.9 : G.ride.kind === \"tank\" ? 3.3 : 1.6) + (c.jy != null ? c.jy : GH(c.x, c.z)), c.z + fz * (two ? 0.2 : 0.1) - Math.sin(c.h) * (two ? 0 : 0.45));\n    if (RIDES[G.ride.kind] && RIDES[G.ride.kind].boat && G.ride.kind !== \"jetski\") { boatBack(carMesh); const L = carMesh.userData.blen || 6; camera.position.set(c.x - fx * L * 0.12, L > 14 ? L * 0.3 + 1.4 : 2.3, c.z - fz * L * 0.12); } /* V310.256c : à la barre, au-dessus du pont (la caméra était dans la coque) */")
+# 256d · bateau ou avion livré : repère « Ton yacht » au-dessus de lui + GPS jusqu'à lui, tant qu'on n'est pas monté dessus
+rep("function gpsDestPoint(k) {\n  const d = GPS_DEST[k]; if (!d) return null;",
+    "function gpsDestPoint(k) {\n  if (k === \"mine\") { const r = rentals.find(a => a.mine && a.mine === G.mineDeliv); return r ? { x: r.mesh.position.x, z: r.mesh.position.z, color: \"#ff3fa4\" } : null; } /* V310.256d : GPS jusqu'au véhicule qu'on vient de se faire livrer */\n  const d = GPS_DEST[k]; if (!d) return null;")
+rep("rentals.push({ kind: v.kind, mesh: m, x, z, h, mine: id, big: !!v.big }); stat(\"achat-livre-\" + id);",
+    "rentals.push({ kind: v.kind, mesh: m, x, z, h, mine: id, big: !!v.big }); stat(\"achat-livre-\" + id);\n  if (v.cat !== \"2r\") { G.mineDeliv = id; G.gpsDest = \"mine\"; G.gpsUser = 1; G.gpsQuiet = false; try { mineMarkSet(v); } catch (e) {} } /* V310.256d (MODIFICATION 13.12 : « on ne sait pas où il est, pas de flèche ») */")
+rep("if (ownMark) { const pk = G.parked",
+    "try { mineMarkTick(dt); } catch (e) {} if (ownMark) { const pk = G.parked")
+rep("function vehBuy(id) {",
+    """let mineMark = null;
+function mineMarkSet(v) { if (!mineMark) { mineMark = makeBeacon(new THREE.Color(0xff3fa4)); mineMark.userData.col.scale.set(0.6, 0.4, 0.6); mineMark.userData.col.position.y = 14; mineMark.userData.spk.visible = false; scene.add(mineMark); } if (mineMark.userData.lab) mineMark.remove(mineMark.userData.lab); const nm = v.name.length > 16 ? v.name.split(" ")[0] : v.name, l = label((/^(Yacht|Jet|Avion|Hydravion)/.test(nm) ? "Ton " : "Ta ") + nm.toLowerCase(), "#ffffff"); l.scale.set(6.4, 1.6, 1); l.position.y = (v.len || 8) * 0.32 + 4; mineMark.add(l); mineMark.userData.lab = l; mineMark.userData.id = v.id; mineMark.visible = true; }
+function mineMarkTick(dt) { if (!mineMark) return; const id = G.mineDeliv, r = id && rentals.find(a => a.mine === id); if (!r || G.inside || (G.ride && G.ride.mine === id)) { mineMark.visible = false; if (!r || (G.ride && G.ride.mine === id)) { G.mineDeliv = null; if (G.gpsDest === "mine") { G.gpsDest = null; G.gpsUser = 0; } } return; } mineMark.visible = true; mineMark.position.set(r.mesh.position.x, Math.max(0, r.mesh.position.y), r.mesh.position.z); mineMark.userData.ring.rotation.z += dt; }
+function vehBuy(id) {""")
+# 256e · bateau livré en eau libre : loin des routes, ponts et pontons, de l'eau tout autour de sa coque (pas à cheval sur la rive ni « au milieu de la route »)
+rep("function waterNear(x, z, clear, maxR) { for (let r = 6; r <= maxR; r += 6) for (let k = 0; k < 24; k++) { const a = k / 24 * 6.2832, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; if (!isWater(px, pz)) continue;",
+    "function waterNear(x, z, clear, maxR, ok) { for (let r = 6; r <= maxR; r += 6) for (let k = 0; k < 24; k++) { const a = k / 24 * 6.2832, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; if (!isWater(px, pz)) continue; if (ok && !ok(px, pz)) continue;")
+rep("const w = waterNear(o.x, o.z, v.big ? v.len * 0.7 : 7, 160) || (v.big ? waterNear(o.x, o.z, v.len * 0.55, 520) : null);",
+    "const okB = (px, pz) => { const c = v.big ? v.len * 0.6 : 6; if (roadDist(px, pz) < c + 6) return false; for (let q = 0; q < 8; q++) { const b = q / 8 * 6.2832; if (!isWater(px + Math.cos(b) * c, pz + Math.sin(b) * c)) return false; } return true; }; /* V310.256e (MODIFICATION 13.12 : yacht « livré au milieu de la route ») */\n    const w = waterNear(o.x, o.z, v.big ? v.len * 0.7 : 7, 160, okB) || (v.big ? waterNear(o.x, o.z, v.len * 0.55, 520, okB) : null) || waterNear(o.x, o.z, v.big ? v.len * 0.7 : 7, 160);")
+rep("if (dw > 60) { far = true; G.gpsPt = [x, z]; } }", "if (dw > 60) far = true; { let bh = h, bl = -1; for (let q = 0; q < 16; q++) { const a = q / 16 * 6.2832; let l = 0; for (let r = 10; r <= 160; r += 10) { if (!isWater(x + Math.sin(a) * r, z + Math.cos(a) * r)) break; l = r; } if (l > bl + 0.1 || (l === bl && Math.abs(Math.sin((a - h0) / 2)) < Math.abs(Math.sin((bh - h0) / 2)))) { bl = l; bh = a; } } h = bh; } /* V310.256e : livré la proue vers le large (il était parfois livré nez contre la jetée et ne pouvait pas avancer) */ }")
+# 256f · Yacht Constancy acheté avant que son modèle (chargé après l'entrée) soit prêt : on livrait une vedette à la place · on attend le modèle et on livre le vrai yacht
+rep("function vehDeliver(id) { const v = VEH.find(x => x.id === id); if (!v || !(P.veh || []).includes(id)) return false;",
+    "function vehDeliver(id, again) { const v = VEH.find(x => x.id === id); if (!v || !(P.veh || []).includes(id)) return false;\n  if (v.model && !MODELS[v.model] && LATE_M.test(v.model) && !again) { help(`On amène ton <b>${v.name}</b>… quelques secondes.`, 4); Promise.resolve(LATEL.p || loadLateModels()).then(() => { if (MODELS[v.model]) vehDeliver(id, 1); else setTimeout(() => vehDeliver(id, 1), 8000); }); return true; } /* V310.256f */")
+# 256g · ponts dorés de La Palme (et rampes des échangeurs) solides à pied : à pied, on ne montait jamais sur un tablier depuis le sol (seulement en descendant d'un véhicule déjà dessus), on passait au travers et on nageait dessous
+rep("if (me.lvl != null && !G.inside) { const dh = DK.ready ? skyDeckH(me.x, me.z, me.lvl, 0.6, 1.4) : null;",
+    "if (me.lvl == null && !G.inside && DK.ready && !G.swimming) { const dk = skyDeckH(me.x, me.z, Math.max(0, GH(me.x, me.z)), 0.6, 0.7); if (dk != null) me.lvl = dk; } /* V310.256g (MODIFICATION 13.12 : « les ponts dorés de l'archipel, on passe à travers à pied ») */\n  if (me.lvl != null && !G.inside) { const dh = DK.ready ? skyDeckH(me.x, me.z, me.lvl, 0.6, 1.4) : null;")
+# 256h · les yachts amarrés de La Palme se prennent (« je suis dans l'eau, il y a des bateaux, je suis censé pouvoir les prendre ») · leur boîte de collision s'efface quand on part avec
+rep("y.position.set(x, -0.7, z); y.rotation.y = -a + (k % 4 ? 0 : Math.PI); G.add(y); sudBox(x, z, 9, 38, -a); (ARCH.yachts = ARCH.yachts || []).push(y);",
+    "const ry = -a + (k % 4 ? 0 : Math.PI), bg = new THREE.Group(); bg.position.set(x, 0, z); bg.rotation.y = ry; y.position.set(0, -0.7, 0); bg.add(y); G.add(bg); const sb = sudBox(x, z, 9, 38, -a); (ARCH.yachts = ARCH.yachts || []).push(y); try { bg.userData.blen = 34; rentals.push({ kind: \"bateau\", mesh: bg, x, z, h: ry, boat: true, big: true, sb }); } catch (e) {} /* V310.256h */")
+rep("G.rideHome = { x: n.r.x, z: n.r.z, h: n.r.h };", "G.rideHome = { x: n.r.x, z: n.r.z, h: n.r.h }; if (n.r.sb) { n.r.sb[2] = 0.01; n.r.sb[3] = 0.01; n.r.sb = null; } /* V310.256h : le yacht amarré emporte sa place */")
+n0=s.count('GAME_V = "310.255"'); assert n0==1; s=s.replace('GAME_V = "310.255"','GAME_V = "310.256"')
+open(p,'w',encoding='utf-8').write(s); print("ok")

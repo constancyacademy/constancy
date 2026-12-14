@@ -720,7 +720,7 @@ const PLHID = { ms: 0, t: (typeof document !== "undefined" && document.hidden) ?
 try { PL.nl = +(sessionStorage.getItem("cst-pl-nl") || 0) + 1; sessionStorage.setItem("cst-pl-nl", String(PL.nl)); } catch (e) { PL.nl = 1; } /* V310.139 (expert) : chargements de la page dans cet onglet */
 var DEV = (function () { try { var ua=navigator.userAgent||"",mt=navigator.maxTouchPoints||0,dv="pc";try{if(navigator.userAgentData&&navigator.userAgentData.mobile)dv="mob";}catch(e){}if(dv==="pc"){if(/iPad/.test(ua)||(/Macintosh/.test(ua)&&mt>1)||(/Android/.test(ua)&&!/Mobile/.test(ua)))dv="tab";else if(/iPhone|iPod|Android.*Mobile|Mobi/.test(ua))dv="mob";}var os=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&mt>1)?"ios":/Android/.test(ua)?"android":/Windows/.test(ua)?"windows":/Macintosh|Mac OS X/.test(ua)?"mac":/Linux|CrOS/.test(ua)?"linux":"autre"; return { dv: dv, os: os }; } catch (e) { return { dv: "pc", os: "autre" }; } })(); /* V310.141 · appareil (commande BUSINESS 28/11) */
 try { DEV.bot = !!navigator.webdriver; } catch (e) {} /* V310.148 : plus aucun contexte WebGL d'essai (BUSINESS 19h28 : Playgama V310.145 refusé, « never reported that the game was ready » ; un contexte 3D de plus au démarrage peut coûter des secondes à un robot sans carte graphique) */ /* V310.144 (BUSINESS 16h56) : tests automatiques des plateformes marqués &bot=1 */
-const GAME_V = "310.262"; /* V310.171 : version envoyée au tableau (demande 4 de l'expert) */
+const GAME_V = "310.264"; /* V310.171 : version envoyée au tableau (demande 4 de l'expert) */
 document.addEventListener("visibilitychange", () => { try { let inPlay = false; try { inPlay = G.mode === "play"; } catch (e2) {} if (document.hidden && !inPlay) window.__hidN = (window.__hidN || 0) + 1; } catch (e) {} });
 function devPh() { try { if (G.mode === "play") return ""; } catch (e) {} return "&ph=" + (window.__compileSliced ? "c" : "b") + (window.__bwN || 0) + (window.__bwH ? "h" + window.__bwH : "") + "&hid=" + (window.__hidN || 0); } /* V310.171 : où en est la construction quand le joueur part */
 /* V310.206a (Informaticien) : modèle de l'appareil (&md) */ (function () { try { DEV.md = ""; const ua = navigator.userAgent || ""; const m = /Android[^;)]*;\s*([^;)]+?)\s*(?:Build\/|\))/.exec(ua); if (m && !/^(K|wv|Linux|U)$/i.test(m[1].trim())) DEV.md = m[1].trim().slice(0, 40); if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) navigator.userAgentData.getHighEntropyValues(["model"]).then(h => { if (h && h.model) DEV.md = String(h.model).slice(0, 40); }).catch(() => {}); } catch (e) {} })(); function devQ() { try { return "&dv=" + DEV.dv + "&os=" + DEV.os + (DEV.md ? "&md=" + encodeURIComponent(DEV.md) : "") + (DEV.bot ? "&bot=1" : "") + "&v=" + GAME_V + devPh(); } catch (e) { return ""; } }
@@ -11161,7 +11161,7 @@ function freshSave(obj, muscle) { const dc = dreamCashNow();
     cars: ["citadine"], car: "citadine", day: 1, dayT: 0, nightStart: 1, counts: {}, mult: 1, bestMult: 1, jokers: 2,
     lastDate: todayStr(), streakDays: 1, deliveries: 0, sessions: 0, signed: false };
 }
-function saveNow() {
+function saveNow() { if (G && G.cloudChk === 3) return; /* V310.264 */
   if (!P) return;
   if (G.mode !== "bilan") { // pendant le bilan du soir, on garde l'endroit où le joueur s'est arrêté
   if (G.ride.kind === "own") P.carPos = { x: G.car.x, z: G.car.z, h: G.car.h }; else if (G.parked) P.carPos = { x: G.parked.x, z: G.parked.z, h: G.parked.h };
@@ -11602,7 +11602,7 @@ function input() {
   if (window.__auto) return window.__auto(G);
   if (GPAD.on && GPAD.state && (GPAD.state.fwd || GPAD.state.side || GPAD.state.brake)) return GPAD.state;
   let fwd = 0, side = 0, joyBrake = false;
-  if (G.joy) { fwd = -G.joy.y; side = G.joy.x; joyBrake = Math.hypot(G.joy.x, G.joy.y) < 0.2; if (Math.abs(fwd) < 0.12) fwd = 0; if (Math.abs(side) < 0.14) side = 0; else if (!G.onFoot) side = Math.sign(side) * Math.pow(Math.min(1, (Math.abs(side) - 0.14) / 0.86), PHONE ? 1.7 : 1.3); } /* V310.12 : à la souris, le volant répond plus tôt (courbe 1,3 au lieu de 2) */
+  if (G.joy) { fwd = -G.joy.y; side = G.joy.x; joyBrake = Math.hypot(G.joy.x, G.joy.y) < 0.2; if (Math.abs(fwd) < 0.12) fwd = 0; if (Math.abs(side) < 0.14) side = 0; else if (G.onFoot && G.joyM) side = Math.sign(side) * Math.pow(Math.min(1, (Math.abs(side) - 0.14) / 0.86), 1.6) * 0.8; /* V310.263 : à pied à la souris, virage progressif */ else if (!G.onFoot) side = Math.sign(side) * Math.pow(Math.min(1, (Math.abs(side) - 0.14) / 0.86), PHONE ? 1.7 : 1.3); } /* V310.12 : à la souris, le volant répond plus tôt (courbe 1,3 au lieu de 2) */
   if (keys.size) {
     fwd = (keys.has("ArrowUp") || keys.has("KeyW") ? 1 : 0) - (keys.has("ArrowDown") || keys.has("KeyS") ? 1 : 0);
     side = (keys.has("ArrowRight") || keys.has("KeyD") ? 1 : 0) - (keys.has("ArrowLeft") || keys.has("KeyA") ? 1 : 0);
@@ -13653,7 +13653,12 @@ function pwHashOf(v, pw) { return crypto.subtle.digest("SHA-256", new TextEncode
 addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && P && G.started) { try { saveNow(); } catch (e) {} cloudPush(true); } });
 addEventListener("pagehide", () => { if (P && G.started) { try { saveNow(); } catch (e) {} cloudPush(true); } });
 function cloudPush(force) { // sauvegarde en ligne : au plus une fois par minute
-  if (!VERIFY_URL || !P || !P.email || !P.pwH || navigator.webdriver) return; const now = Date.now(); if (!force && now - (G.cloudAt || 0) < 60000) return; G.cloudAt = now;
+  if (!VERIFY_URL || !P || !P.email || !P.pwH || navigator.webdriver) return;
+  if (G.cloudChk !== 2) { if (G.cloudChk === 1) return; G.cloudChk = 1; /* V310.264 : la 1re fois de la session, on lit d'abord la partie en ligne */
+    fetch(VERIFY_URL + "?action=load&email=" + encodeURIComponent(P.email) + "&h=" + P.pwH + "&t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(async j => { let d = null; if (j && j.ok && j.data) { try { d = JSON.parse(await unpackSave(j.data)); } catch (e) {} }
+      const sc = q => (q.earned || 0) + (q.deliveries || 0) * 500 + ((q.day || 1) - 1) * 5000;
+      if (d && typeof d === "object" && P && (sc(d) > sc(P) + 600 || (d.day || 1) > (P.day || 1))) { stat("sauvegarde-serveur-plus-avancee"); d.email = P.email; d.pwH = P.pwH; G.cloudChk = 3; try { localStorage.setItem(SAVE_KEY, JSON.stringify(d)); sessionStorage.setItem("cst-reprise", "1"); } catch (e) {} help("<b>Ta partie la plus avancée est en ligne.</b> On la reprend.", 3); setTimeout(() => location.reload(), 1600); return; }
+      G.cloudChk = 2; cloudPush(true); }).catch(() => { G.cloudChk = 2; cloudPush(true); }); return; } const now = Date.now(); if (!force && now - (G.cloudAt || 0) < 60000) return; G.cloudAt = now;
   /* V305.2 : une grosse partie n'était JAMAIS envoyée (au-delà de 48 000 caractères, l'envoi était abandonné en silence) : le joueur qui changeait de téléphone ou de navigateur ne retrouvait rien.
      Maintenant la sauvegarde est compressée (gzip) quand elle est grosse, l'envoi est vérifié (réponse lue) et refait à la minute suivante s'il a échoué. */
   try { const raw = localStorage.getItem(SAVE_KEY) || ""; packSave(raw).then(data => { if (data.length > 48000) { stat("sauvegarde-trop-grosse"); return; } const body = JSON.stringify({ email: P.email, h: P.pwH, data });
@@ -15681,7 +15686,7 @@ cv.addEventListener("pointerdown", e => {
   if (e.clientY < window.innerHeight * (e.pointerType === "mouse" ? 0.58 : 0.62) || (e.pointerType === "mouse" && (e.button === 2 || e.shiftKey))) { /* V308.3 (MODIFICATION, Thomas : « pourquoi je ne peux pas regarder autour de moi avec le curseur de la souris ? ») : sur ordinateur, clic droit maintenu (ou Maj + clic) n'importe où = regarder autour, sans jamais faire bouger le perso */ // haut de l'écran : regarder autour · V307 : sur ordinateur aussi, le bas de l'écran redonne le rond pour avancer à la souris (le clavier marche toujours)
     if (G.lookId == null) { G.lookId = e.pointerId; G.lookO = { x: e.clientX, y: e.clientY, yaw: G.lookYaw || 0, pitch: G.lookPitch || 0 }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} if (!P.lookTip && !((PORTAL && !CREATOR && P && (P.day || 1) === 1) && !(G.pay1 && performance.now() - G.pay1 > 25000))) { P.lookTip = true; help(e.pointerType === "mouse" ? "<b>Regarde autour de toi :</b> Clic droit maintenu n'importe où, ou clic maintenu dans le haut de l'écran. <b>Avancer :</b> Clic maintenu dans le bas (le rond) ou ZQSD et les flèches." : "<b>Regarde autour de toi.</b> Glisse le doigt en haut de l'écran. Relâche : La caméra revient derrière toi.", 6); } }
     return; }
-  joyId = e.pointerId; joyO = { x: e.clientX, y: e.clientY }; G.joy = { x: 0, y: 0 };
+  joyId = e.pointerId; joyO = { x: e.clientX, y: e.clientY }; G.joy = { x: 0, y: 0 }; G.joyM = e.pointerType === "mouse"; /* V310.263 */
   joyEl.style.left = e.clientX + "px"; joyEl.style.top = e.clientY + "px"; joyEl.classList.remove("hidden"); joyKnob.style.transform = ""; $("joyHint").classList.add("hidden");
   try { cv.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault();
 });
@@ -15689,9 +15694,9 @@ cv.addEventListener("pointermove", e => {
   if (joyId === null && G.mode === "play" && (e.buttons & 1) && e.pointerType !== "mouse" && e.pointerId !== G.lookId && e.clientY >= window.innerHeight * 0.62 && !document.getElementById("lookCard")) { joyId = e.pointerId; joyO = { x: e.clientX, y: e.clientY }; G.joy = { x: 0, y: 0 }; joyEl.style.left = e.clientX + "px"; joyEl.style.top = e.clientY + "px"; joyEl.classList.remove("hidden"); joyKnob.style.transform = ""; $("joyHint").classList.add("hidden"); try { cv.setPointerCapture(e.pointerId); } catch (_) {} if (!G.joyRe) { G.joyRe = 1; stat("joy-rearme"); } } /* V310.251d : doigt resté posé pendant un panneau */
   if (e.pointerId === G.lookId && G.lookO) { const m = e.pointerType === "mouse", ky = m ? 0.0042 : 0.008, kp = m ? 0.0026 : 0.004; G.lookT = { y: clamp(G.lookO.yaw - (e.clientX - G.lookO.x) * ky, -3.14, 3.14), p: clamp(G.lookO.pitch + (e.clientY - G.lookO.y) * kp, -1.25, 0.95), m }; return; }
   if (e.pointerId !== joyId) return;
-  let dx = e.clientX - joyO.x, dy = e.clientY - joyO.y; const d = Math.hypot(dx, dy), R = 60;
+  let dx = e.clientX - joyO.x, dy = e.clientY - joyO.y; const d = Math.hypot(dx, dy), R = G.joyM && G.onFoot ? 130 : 60; /* V310.263 : rond de 130 px à la souris, à pied */
   if (d > R) { dx *= R / d; dy *= R / d; }
-  G.joy = { x: dx / R, y: dy / R, over: d / R }; joyKnob.style.transform = `translate(${dx}px,${dy}px)`; // over > 1 : le doigt dépasse le rond
+  G.joy = { x: dx / R, y: dy / R, over: d / R }; joyKnob.style.transform = `translate(${dx * 60 / R}px,${dy * 60 / R}px)`; // over > 1 : le doigt dépasse le rond
 });
 function joyEnd(e) { if (e.pointerId === G.lookId) { G.lookId = null; G.lookO = null; return; } if (e.pointerId !== joyId) return; joyId = null; G.joy = null; joyEl.classList.add("hidden"); if (G.mode === "play") $("joyHint").classList.remove("hidden"); }
 ["pointerup", "pointercancel", "lostpointercapture"].forEach(ev => cv.addEventListener(ev, joyEnd));

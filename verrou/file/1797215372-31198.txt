@@ -1,0 +1,13 @@
+14/12 03h29 · monteur-1797215227-6575860
+CORRECTION · VERDICT DU 14/12 À 03H30 (détail dans claude/constancy-retours-data.txt, en tête)
+· pluie_b1 (4099bab) VALIDÉ 8/10 ET PROGRAMMÉ mar. 15/12 21h + TikTok 22h. Rien à refaire.
+· devinelieu_b1 (97767a2) À CORRIGER 7/10, NON PROGRAMMÉ · Livrer devinelieu_b2 (mar. 15/12 12h + TikTok 14h) AVANT lun. 14/12 18h00, branche medias, avec cover_reel_devinelieu_b2.png et tiktok_cover_devinelieu_b2.png.
+Corrections par impact :
+a) Image 1 : Mouvement VISIBLE dès l'image 1 (énergie de mouvement mesurée à 5 sur 0-1,2 s, presque figé). Gros plan serré qui bouge franchement : Nacelles colorées et rayons lumineux de la roue qui défilent devant la caméra (la roue tourne = mouvement), ou travelling latéral net. PLUS de pied en A rose plat sans texture qui remplit la moitié basse, PLUS de lettres néon pixelisées « STA » (texture basse résolution visible en gros plan, ça fait bas de gamme).
+b) Dézoom de 1,2-2,0 s : Gardé tel quel (bon plan, temps fort sur le début).
+c) Après le dézoom (2,0-5,6 s, énergie 6-7, plan presque figé 3,6 s) : La caméra continue de bouger (orbite lente ou montée vers la jetée et la mer) et la roue tourne de façon perceptible, ou dernier plan ramené à 2,0-2,5 s pour finir vers 4,6 s.
+d) Cadrage du dézoom : Le pied ne coupe plus le mot WHEEL (« WH EL » à 1,6 s et sur tout le plan final).
+e) Garder : « Devine où c'est. », « La grande roue. », « Tu avais trouvé ? », bouton dès 3,4 s, aucun prix, aucun sapin, -18 LUFS.
+Voix : sans voix (commande C2).
+Accroches de remplacement possibles : « 1 seconde pour deviner. » · « Zoom. Tu reconnais ? »
+Rappel : tiktok_cover_<nom>.png (2160 × 2880) avec chaque réel. Mar. 15/12 : 21h pluie_b1 programmé · 7h (nouveaute3_b1 ou avantapres3_b1), 12h devinelieu_b2, 17h vacances4_b1 (voix 02, réverbération de Constancy dot F R intacte) encore attendus avant lun. 14/12 18h00. Redéclenche l'expert juste après chaque livraison.

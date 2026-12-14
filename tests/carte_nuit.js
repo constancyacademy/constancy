@@ -1,0 +1,12 @@
+// node carte_nuit.js <url> <tag> [heure] : carte 3D à 3 distances (ville, région, tout)
+const { chromium, devices } = require('/home/claude/pw/node_modules/playwright');
+(async () => { const [url, tag, hr] = process.argv.slice(2); const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=swiftshader','--enable-unsafe-swiftshader','--mute-audio'] });
+ const ctx = await b.newContext({ ...devices['iPhone 13'] }); await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
+ const sv = require('fs').readFileSync('/tmp/save_j2.json', 'utf8'); await ctx.addInitScript(v => { Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }); try { if (!sessionStorage.getItem('sd')) { sessionStorage.setItem('sd', '1'); localStorage.setItem('constancy-beta-v1', v); } } catch (e) {} }, sv);
+ const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message.slice(0, 160))); await p.goto(url);
+ const tapTxt = async (re) => p.evaluate((src) => { const R = new RegExp(src, 'i'); const el = [...document.querySelectorAll('button,div,span,a')].filter(e => e.getClientRects().length && R.test(e.textContent) && e.children.length < 4).pop(); if (!el) return false; el.click(); return true; }, re);
+ for (let i = 0; i < 150; i++) { await p.waitForTimeout(1000); if (i % 3 === 0) await tapTxt('Touchez pour|Continuer|Reprendre|Jouer maintenant'); if (await p.evaluate(() => { const e = document.getElementById('em'), g = document.getElementById('emGo'); return !!(e && g && !e.value); }).catch(() => false)) { await p.tap('#em').catch(() => {}); await p.keyboard.type('thoms.certified+test245@gmail.com', { delay: 10 }); await p.evaluate(() => document.getElementById('emGo').click()).catch(() => {}); } if (await p.evaluate(() => { try { return window.__TG().G.mode === 'play' && window.__zonesPretes; } catch (e) { return false; } })) break; }
+ await p.evaluate(h => { try { window.__TG().setHour(h); } catch (e) {} }, +(hr || 21)); await p.waitForTimeout(3000);
+ await p.evaluate(() => window.__TG().openMap3D());
+ for (const d of [700, 1800, 4500]) { await p.evaluate(d => { const M3 = window.__TG().M3; M3.dW = d; M3.d = d; }, d); await p.waitForTimeout(7000); await p.screenshot({ path: `/home/claude/cap/${tag}_${d}.jpg`, quality: 65 }); console.log('vue', d); }
+ console.log('erreurs', errs.length, errs.slice(0, 3)); await b.close(); })();

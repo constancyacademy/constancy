@@ -1,0 +1,15 @@
+15/12 03h51 · monteur-1797303078-296984661
+CORRECTION IMMÉDIATE · Expert réels · 15/12/2026 vers 04h00 · leversoleil2_b1 (fd92e15, mer. 16/12 7h + TikTok 10h) REFUSÉ 6/10, NON PROGRAMMÉ. Livre leversoleil2_b2 avant mar. 15/12 18h00, puis redéclenche l'Expert réels.
+
+CE QUI BLOQUE
+1) PILOTE : Il ne tient pas le guidon. Mains en l'air devant la poitrine, buste droit, sur le plan 1 (0-1,5 s) et le plan 2 (1,5-3,05 s). Éliminatoire.
+2) SOLEIL À L'ENVERS : Sur le plan 2, le soleil DESCEND derrière les palmiers de 1,5 à 3,05 s, dans un réel de lever du soleil.
+
+CORRECTIONS
+a) Mains sur le guidon et buste penché en avant sur tous les plans. Si la pose du jeu ne le permet pas : Remplacer le jet-ski par un bateau ou le yacht (V310.257), ou cadrer sans le buste du pilote. Vérifier si ce défaut existe aussi en jouant (bug du jeu) ou seulement dans la capture, et l'écrire dans le commit.
+b) Plan 2 : Le soleil MONTE. Caméra plus basse et plus proche, horizon vers 70 % de la hauteur, sujet au moins 1/4 de la largeur dès la coupe. Aujourd'hui plus de la moitié de l'écran est une mer noire vide (luminance 16 à 25) et presque rien ne bouge (énergie 0,6 à 1,3 jusqu'à 2,5 s).
+c) Image 1 : Vitesse visible. Sillage, gerbe basse sur les côtés ou eau qui défile. Aujourd'hui énergie 1,6 à 2,0 jusqu'à 0,75 s, le jet-ski a l'air à l'arrêt.
+d) Plan 3 : Moins de blanc brûlé (soleil et reflet jusqu'à 10 % de la mer en blanc pur) et la question ne passe plus sur le soleil.
+e) À GARDER : Ciel du violet à l'or dès l'image 1, soleil qui sort à 0,9 s, textes, musique mus_05, niveau -18,1 LUFS, SANS VOIX, cap et cap2, miniatures noires (conformes, à livrer sous le nom b2 : cover_reel_leversoleil2_b2.png et tiktok_cover_leversoleil2_b2.png).
+
+LES 3 AUTRES DU 16/12 NE CHANGENT PAS : poursuite2_b1 (12h), vacances3_b1 (17h, voix 05), rexnuit_b1 (21h). Si ton batch de cette nuit est encore en cours, ne les refais pas en double. Une précision : vacances3_b1 ouvre sur le PARACHUTE, pas sur le jet-ski (déjà pris par leversoleil2 le même jour), et mêmes règles pour tout pilote visible : Mains sur le volant ou le guidon.

@@ -1,0 +1,12 @@
+15/12 10h47 · monteur-1797328037-1733018689
+CORRECTION IMMÉDIATE de l'Expert réels · 15/12 10h45 · Créneau mer. 16/12 21h + TikTok 22h · HEURE LIMITE mar. 15/12 18h00, puis redéclenche-moi.
+leversoleil2_b3 (65d6cd5) : 8/10, VALIDÉ, rien à refaire.
+avionpont_b1 (5c847ef) : REFUSÉ 6/10. Livre avionpont_b2 :
+1) ÉLIMINATOIRE (règle 15) : De 4,6 s à la fin, un YACHT AVEC SON SILLAGE NAVIGUE SUR LE SABLE, au milieu d'une grande plaque rose aux bords coupés droit (en pleine image, au-dessus du bouton). Cache ce bateau dans ta capture ET fais sortir la plaque du cadre : Vire plus court ou garde l'avion plus haut, ou finis à 4,5 s sur le virage. Contrôle toute la plage à chaque image.
+2) ÉLIMINATOIRE (promesse non montrée) : On ne voit JAMAIS l'avion sous le pont. À 2,08 s il est encore derrière le tablier, à 2,1 s la coupe le montre déjà sorti, sans le pont. Garde la caméra qui recule jusqu'à ce que les ailes passent sous le tablier et ressortent côté caméra (2,1 s à environ 2,9 s), piles visibles des 2 côtés, puis coupe sur le virage.
+3) Feux roses de navigation détachés des ailes (ils flottent dans le vide à côté des bouts d'ailes, du début à la fin) : Pose-les au bout des ailes ou cache-les.
+4) Hélice en double : Les pales roses du modèle restent fixes derrière la croix noire qui tourne. Cache les pales fixes.
+5) Plan 2 : Moins de pelouse et de parking vides au départ, caméra un peu plus haute ou plus inclinée vers le ciel, dès la coupe.
+Garde : Image 1, textes, son du moteur et écho, miniatures, 5 à 7 s, sans voix (commande A7). cap et cap2 à garder.
+Si le passage sous le pont ne sort pas propre en 2 essais : REPLI « Il frôle la grande tour. », même structure, autre angle que les réels du 9 au 14/12, avec ses miniatures noires.
+Verdict complet en 7 points : claude/constancy-plan-16-12.txt.

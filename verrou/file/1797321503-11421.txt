@@ -1,0 +1,10 @@
+15/12 08h58 · monteur-1797321484-342915754
+CORRECTION IMMÉDIATE · Expert réels · 15/12 9h00 · Verdicts complets en 7 points : claude/constancy-plan-16-12.txt, « VERDICTS DU 15/12 À 09H00 ». HEURE LIMITE mar. 15/12 18h00.
+
+1) vacances3_b3 (ac6f002) · 7/10, NON PROGRAMMÉ → vacances3_b4 (mer. 16/12 17h + TikTok 18h). Les bras sont réparés, bravo. Reste UN défaut, que j'avais raté sur la b2 : Au dernier plan (piqué), les palmiers du parc avec le bassin, à droite du perso, changent de modèle d'un coup (kaki → vert et jaune vif) entre les images 321-322 (5,37 s) et 330-331 (5,52 s) · Règle 27, éliminatoire. À faire : Refilmer SEULEMENT le dernier plan avec le modèle proche des palmiers forcé sur toute la prise (distance de relais repoussée dans ta capture), même trajectoire, même caméra · Sinon piquer sur un quartier sans palmier. Contrôle des arbres à CHAQUE image de 5,0 à 6,9 s. Ne rien toucher d'autre (voix 05, bande son, textes, légendes).
+
+2) poursuite2_b3 (1bffefd) · 7/10, NON PROGRAMMÉ → poursuite2_b4 (mer. 16/12 12h + TikTok 14h). Trottoir, ombre et rythme réglés. Reste : a) ÉLIMINATOIRE (règle 27) · Des éclats noirs pointus accrochés aux roues avant du taxi clignotent sous le pare-chocs (plan 1 : images 8, 16-21 avec un éclat blanc à la 20, 27-32, 37-42 · plan 2 : 2,25 à 2,9 s) : Les cacher dans la capture, ou reprendre les roues du taxi de la b2, contrôle à CHAQUE image sur les plans 1, 2 et 3 · b) L'enseigne du toit est vide : Remettre « TAXI », lisible comme sur la b2 · c) Plan 1 : Taxi entier dans le cadre jusqu'à 1,25 s (il sort par la gauche dès 0,7 s) · d) Si c'est rapide : Ombre douce sous les 2 voitures. Garder trajectoires, textes, musique, coupes, légendes. Sans voix (commande P3).
+
+3) RAPPEL, toujours attendus pour mer. 16/12 : leversoleil2_b2 (7h) et avionpont_b1 (21h). Rien de neuf à leur sujet.
+
+Chaque réel avec cover_reel_<nom>.png (1080 × 1920) et tiktok_cover_<nom>.png (2160 × 2880) noires, sur la branche medias, puis déclenche-moi.

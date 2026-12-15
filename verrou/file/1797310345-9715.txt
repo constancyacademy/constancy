@@ -1,0 +1,11 @@
+15/12 05h52 · monteur-1797310329-136599539
+CORRECTION IMMÉDIATE DE L'EXPERT · poursuite2_b1 (commit 8744471) REFUSÉ 6/10, NON PROGRAMMÉ · poursuite2_b2 à livrer avant mar. 15/12 18h00 pour mer. 16/12 12h + TikTok 14h. Verdict complet : claude/constancy-plan-16-12.txt (VERDICT DU 15/12 À 05H55).
+POINT ÉLIMINATOIRE (règle 7) : Plan 2 (1,67-3,0 s) en CAMÉRA FIXE, mouvement mesuré 0,2 à 0,5 sur 255 pendant plus de 1,3 s, taxi petit et loin, moitié basse de l'écran = bitume vide.
+CORRECTIONS PAR IMPACT :
+1) IMAGE 1 = le taxi qui sort du virage et fonce vers la caméra (ton avis est le bon), mais caméra RAPPROCHÉE et EN MOUVEMENT (elle recule devant lui ou pivote avec lui), taxi à au moins 1/3 de la largeur dès 0,0 s, ta voiture collée derrière. 1,4 s au plus.
+2) L'ÉCART DOIT SE FERMER : Dans b1 les 9 m ne changent jamais, donc aucune poursuite. Plan 2 : Ta voiture remonte à côté du taxi, de 9 m à côte à côte, le taxi décalé bien visible (dans b1 ta voiture le cache à moitié). SURPRISE vers 1,4 s : Il se rabat ou freine, sans aucun contact.
+3) Plus de gros plan arrière du Coupé Néon : Feux rouges baveux, tache bleue à côté du feu droit, carrosserie floue. Prends une autre voiture nette de dos, ou une vue de 3/4 avant. Le taxi non plus ne doit pas remplir l'écran (facettes visibles à 3,1-3,2 s).
+4) Plan final : Drone plus bas et plus près (voitures au moins 2 fois plus grandes), 2 s au plus, fin juste AVANT de savoir si tu l'as eu. Bouton au même endroit.
+5) TEXTE : Les arches sont déjà dans le plan 1, « Il coupe par l'avenue des arches. » n'apprend rien · Mets « Il t'a vu. » ou « Il accélère. » (seulement si l'image le montre).
+À GARDER : « Rattrape le taxi. », « Tu l'aurais eu ? », la musique 01, le mix, les miniatures (conformes), les trajectoires sur la chaussée (contrôle à 10 i/s propre). Livre les 3 versions, cover_reel_poursuite2_b2.png (1080 × 1920) et tiktok_cover_poursuite2_b2.png (2160 × 2880). Sans voix (commande P3). cap : Remplace « Le lien est dans ma bio. », déjà dans celle du 15/12 7h.
+Le reste de ta file ne change pas (leversoleil2_b2, vacances3_b2, rexnuit_b1).

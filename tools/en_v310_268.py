@@ -1,0 +1,35 @@
+# V310.268 : textes anglais des missions d'action (clés par phrase, nombres = #)
+import json, sys
+p = sys.argv[1]; d = json.load(open(p, encoding="utf-8"))
+T = {
+ "BRAQUAGE !": "HEIST!", "LE FOURGON BLINDÉ": "THE ARMORED TRUCK", "Colle-le pour qu'il s'arrête.": "Stay on its tail to make it stop.",
+ "Braquage en direct.": "Heist in progress.", "Le fourgon de la banque file avec la paie de la ville.": "The bank truck is getting away with the whole city's payroll.", "Colle-le !": "Stay on its tail!",
+ "Le fourgon de la banque file avec la paie de la ville. Colle-le !": "The bank truck is getting away with the whole city's payroll. Stay on its tail!",
+ "Reste collé…": "Stay on it…", "À # m": "# m away", "colle-le !": "stay on its tail!", "À # m · colle-le !": "# m away · stay on its tail!",
+ "LE CREW ARRIVE !": "THE CREW IS COMING!", "FUIS LE CREW": "LOSE THE CREW", "Ramène l'argent au Dépôt.": "Bring the money back to the Depot.",
+ "Tu as la paie.": "You've got the payroll.", "Deux voitures du crew te prennent en chasse.": "Two crew cars are on your tail.", "Ramène l'argent au Dépôt !": "Bring the money back to the Depot!",
+ "Deux voitures du crew te prennent en chasse. Ramène l'argent au Dépôt !": "Two crew cars are on your tail. Bring the money back to the Depot!",
+ "ILS TE COINCENT": "THEY'RE BOXING YOU IN", "Ils te coincent !": "They're boxing you in!", "Accélère !": "Floor it!", "Ils te coincent ! Accélère !": "They're boxing you in! Floor it!",
+ "Dépôt à # m": "Depot # m away",
+ "Argent rendu à la banque.": "Money returned to the bank.", "Le crew repart les mains vides.": "The crew leaves empty-handed.", "Le crew repart les mains vides. +# $": "The crew leaves empty-handed. +$#",
+ "Le fourgon de la banque braqué en plein centre… et ramené au Dépôt par un livreur.": "The bank truck was robbed downtown… and brought back to the Depot by a delivery driver.", "Constancy City a un héros.": "Constancy City has a hero.",
+ "Le fourgon de la banque braqué en plein centre… et ramené au Dépôt par un livreur. Constancy City a un héros. 🚐💰": "The bank truck was robbed downtown… and brought back to the Depot by a delivery driver. Constancy City has a hero. 🚐💰",
+ "Le fourgon t'a échappé.": "The truck got away.", "La prochaine fois, colle-le plus près.": "Next time, stay closer.", "La prochaine fois, colle-le plus près. +# $": "Next time, stay closer. +$#",
+ "CODE ROUGE": "CODE RED", "Code rouge.": "Code red.", "Arrête-toi à côté du blessé.": "Stop next to the injured person.",
+ "Un blessé au bord de la route.": "Someone is hurt by the side of the road.", "L'hôpital t'attend.": "The hospital is waiting.", "Chaque seconde compte.": "Every second counts.",
+ "Un blessé au bord de la route. L'hôpital t'attend. Chaque seconde compte.": "Someone is hurt by the side of the road. The hospital is waiting. Every second counts.",
+ "Arrête-toi…": "Stop…", "Blessé à # m": "Injured person # m away", "Le blessé est à bord.": "The patient is on board.", "Fonce à l'hôpital !": "Rush to the hospital!",
+ "À L'HÔPITAL !": "TO THE HOSPITAL!", "PATIENT À BORD": "PATIENT ON BOARD", "Hôpital à # m": "Hospital # m away",
+ "Patient sauvé, en avance.": "Patient saved, with time to spare.", "Patient sauvé.": "Patient saved.",
+ "Un livreur a amené un blessé à l'hôpital plus vite que l'ambulance. 🚑": "A delivery driver got an injured person to the hospital faster than the ambulance. 🚑",
+ "Le SAMU a pris le relais.": "The paramedics took over.", "Merci d'avoir essayé.": "Thanks for trying.", "Merci d'avoir essayé. +# $": "Thanks for trying. +$#",
+ "LE DÉFI DU CREW": "THE CREW CHALLENGE", "Premier à l'arrivée.": "First to the finish.", "Le crew te défie.": "The crew is challenging you.",
+ "« T'as jamais gagné contre nous. »": "\"You've never beaten us.\"", "Premier au point d'arrivée.": "First to the finish line.",
+ "« T'as jamais gagné contre nous. » Premier au point d'arrivée.": "\"You've never beaten us.\" First to the finish line.",
+ "Prêt…": "Ready…", "GO !": "GO!", "Tu mènes": "You're in the lead", "Le crew mène": "The crew is in the lead", "arrivée à # m": "finish # m away",
+ "Tu mènes · arrivée à # m": "You're in the lead · finish # m away", "Le crew mène · arrivée à # m": "The crew is in the lead · finish # m away",
+ "Tu as battu le crew.": "You beat the crew.", "Ils te doivent le respect.": "They owe you respect now.", "Ils te doivent le respect. +# $": "They owe you respect now. +$#",
+ "Le crew a perdu une course.": "The crew lost a race.", "Personne n'y croyait.": "Nobody saw that coming.", "Le crew a perdu une course. Personne n'y croyait. 🏁": "The crew lost a race. Nobody saw that coming. 🏁",
+ "Le crew a gagné cette fois.": "The crew won this time.", "Revanche bientôt.": "Rematch soon.", "Revanche bientôt. +# $": "Rematch soon. +$#",
+}
+d.update(T); json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":")); print(len(T), "clés")

@@ -21,3 +21,10 @@ rep('.phone .wall .clk{position:static;right:auto;top:auto;font:300 62px/1.05 In
 rep('{.phone{--phs:1.05}}', '{.phone{--phs:1}}'); rep('{.phone{--phs:1.15}}', '{.phone{--phs:1.05}}'); rep('{.phone{--phs:1.3}}', '{.phone{--phs:1.15}}'); rep('{.phone{--phs:1.5}}', '{.phone{--phs:1.3}}')
 open(dst, "w", encoding="utf-8").write(s)
 print("ok A10")
+
+# 3) liste C (Thomas) : « retour en ville » à tort près de l'aéroport · le bouton OVNI « Perdu loin de la ville ? » ne sort plus à l'aéroport ni sur son parvis (on y va exprès, à pied, pour prendre un avion)
+s = open(dst, encoding="utf-8").read()
+rep('const far = G.onFoot && !G.inside && !G.para && !G.ufoRide && Math.hypot(G.me.x, G.me.z) > HALF + 260 && !(UFO.st);',
+    'const far = G.onFoot && !G.inside && !G.para && !G.ufoRide && Math.hypot(G.me.x, G.me.z) > HALF + 260 && !(UFO.st) && !(Math.abs(G.me.x) < AP.x1 + 120 && G.me.z > AP.zg - 160 && G.me.z < AP.z1 + 120); /* V310.278 : pas à l\'aéroport */')
+open(dst, "w", encoding="utf-8").write(s)
+print("ok ovni")

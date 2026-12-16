@@ -720,7 +720,7 @@ const PLHID = { ms: 0, t: (typeof document !== "undefined" && document.hidden) ?
 try { PL.nl = +(sessionStorage.getItem("cst-pl-nl") || 0) + 1; sessionStorage.setItem("cst-pl-nl", String(PL.nl)); } catch (e) { PL.nl = 1; } /* V310.139 (expert) : chargements de la page dans cet onglet */
 var DEV = (function () { try { var ua=navigator.userAgent||"",mt=navigator.maxTouchPoints||0,dv="pc";try{if(navigator.userAgentData&&navigator.userAgentData.mobile)dv="mob";}catch(e){}if(dv==="pc"){if(/iPad/.test(ua)||(/Macintosh/.test(ua)&&mt>1)||(/Android/.test(ua)&&!/Mobile/.test(ua)))dv="tab";else if(/iPhone|iPod|Android.*Mobile|Mobi/.test(ua))dv="mob";}var os=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&mt>1)?"ios":/Android/.test(ua)?"android":/Windows/.test(ua)?"windows":/Macintosh|Mac OS X/.test(ua)?"mac":/Linux|CrOS/.test(ua)?"linux":"autre"; return { dv: dv, os: os }; } catch (e) { return { dv: "pc", os: "autre" }; } })(); /* V310.141 · appareil (commande BUSINESS 28/11) */
 try { DEV.bot = !!navigator.webdriver; } catch (e) {} /* V310.148 : plus aucun contexte WebGL d'essai (BUSINESS 19h28 : Playgama V310.145 refusé, « never reported that the game was ready » ; un contexte 3D de plus au démarrage peut coûter des secondes à un robot sans carte graphique) */ /* V310.144 (BUSINESS 16h56) : tests automatiques des plateformes marqués &bot=1 */
-const GAME_V = "310.273"; /* V310.171 : version envoyée au tableau (demande 4 de l'expert) */
+const GAME_V = "310.275"; /* V310.171 : version envoyée au tableau (demande 4 de l'expert) */
 document.addEventListener("visibilitychange", () => { try { let inPlay = false; try { inPlay = G.mode === "play"; } catch (e2) {} if (document.hidden && !inPlay) window.__hidN = (window.__hidN || 0) + 1; } catch (e) {} });
 function devPh() { try { if (G.mode === "play") return ""; } catch (e) {} return "&ph=" + (window.__compileSliced ? "c" : "b") + (window.__bwN || 0) + (window.__bwH ? "h" + window.__bwH : "") + "&hid=" + (window.__hidN || 0); } /* V310.171 : où en est la construction quand le joueur part */
 /* V310.206a (Informaticien) : modèle de l'appareil (&md) */ (function () { try { DEV.md = ""; const ua = navigator.userAgent || ""; const m = /Android[^;)]*;\s*([^;)]+?)\s*(?:Build\/|\))/.exec(ua); if (m && !/^(K|wv|Linux|U)$/i.test(m[1].trim())) DEV.md = m[1].trim().slice(0, 40); if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) navigator.userAgentData.getHighEntropyValues(["model"]).then(h => { if (h && h.model) DEV.md = String(h.model).slice(0, 40); }).catch(() => {}); } catch (e) {} })(); function devQ() { try { return "&dv=" + DEV.dv + "&os=" + DEV.os + (DEV.md ? "&md=" + encodeURIComponent(DEV.md) : "") + (DEV.bot ? "&bot=1" : "") + "&v=" + GAME_V + devPh(); } catch (e) { return ""; } }
@@ -1179,7 +1179,8 @@ const CARS = [
   { id: "hyper",    name: "Hyper Gold",          price: 180000, max: 84, color: 0xf6c945, statut: 40 },
   { id: "minuit",   name: "Prototype Minuit",        price: 450000, max: 104, color: 0x14213d, statut: 50, keepPaint: true },
   { id: "or",       name: "Prototype Éclipse",       price: 750000, max: 108, color: 0xd4af37, statut: 55, keepPaint: true },
-  { id: "nacre",    name: "Constancy City",          price: 1000000, max: 112, color: 0xf4f2ee, statut: 60 }
+  { id: "nacre",    name: "Constancy City",          price: 1000000, max: 112, color: 0xf4f2ee, statut: 60 },
+  { id: "givre",    name: "Constancy City Givre",    price: 0, max: 60, color: 0xd8ecfa, statut: 0, ex: true } /* V310.275 : case de l'Avent du 24, jamais en vente */
 ];
 const QUIZ = [
   { q: "Tu te réveilles sans aucune motivation. Tu fais quoi ?", o: ["Je repousse à demain.", "Je fais une version réduite, mais je la fais.", "J'attends que l'envie revienne."], a: 1, e: "Les jours sans, tu baisses le volume. Tu ne lâches pas." },
@@ -1272,7 +1273,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 let CREATOR = (() => { try { return localStorage.getItem(CREATOR_KEY) === "1"; } catch (e) { return false; } })();
 function creatorBoost() {
   if (!P) return;
-  P.cash = Math.max(P.cash, 9999999); CARS.forEach(c => { if (!P.cars.includes(c.id)) P.cars.push(c.id); }); P.jokers = 99; try { P.veh = P.veh || []; VEH.forEach(v => { if (!P.veh.includes(v.id)) P.veh.push(v.id); }); } catch (e) {} /* V310.257a (MODIFICATION 13.12 : « en mode créateur… deux roues, bateau, avion, je n'ai pas besoin d'aller au GPS pour l'acheter… comme les voitures ») */
+  P.cash = Math.max(P.cash, 9999999); CARS.forEach(c => { if (!c.ex && !P.cars.includes(c.id)) P.cars.push(c.id); }); P.jokers = 99; try { P.veh = P.veh || []; VEH.forEach(v => { if (!P.veh.includes(v.id)) P.veh.push(v.id); }); } catch (e) {} /* V310.257a (MODIFICATION 13.12 : « en mode créateur… deux roues, bateau, avion, je n'ai pas besoin d'aller au GPS pour l'acheter… comme les voitures ») */
 }
 /* ============ Son (synthétisé) ============ */
 const SND = { ctx: null, on: true, eng: null, engGain: null, sir: null, sirGain: null };
@@ -2007,7 +2008,7 @@ function buildShowroom(cx, cz, F, h) {
       scene.add(d); return { g: d, sd, x0: cx + sd * 1.6, k: 0 }; }); SHOWROOM_C.fz = fz;
     const sg = wallSign("Concession · Prestige", "#c9a24a", 6, 1.2); sg.position.set(cx, 4.4, fz + 0.2); scene.add(sg); }
   const spots = [[-7.5, -6.5], [7.5, -6.5], [-7.5, 6.5], [7.5, 6.5], [-12, 0.6], [12, 0.6], [0, -2.4]];
-  CARS.slice(1).forEach((c, k) => { const [ox, oz] = spots[k], x = cx + ox, z = cz + oz;
+  CARS.slice(1).filter(c => !c.ex).forEach((c, k) => { const [ox, oz] = spots[k], x = cx + ox, z = cz + oz;
     const star = c.id === "nacre", PH = star ? 1.7 : 0;
     if (!star) { ringM.userData.noVcol = 1; /* V310.237a : l'éclat du socle change de couleur, il garde son matériau */ addGeo(metal, new THREE.CylinderGeometry(3.3, 3.4, 0.3, 32), x, 0.6, z); addGeo(ringM, new THREE.TorusGeometry(3.32, 0.06, 6, 40), x, 0.76, z, 0, 1, 1, 1, Math.PI / 2); /* V310.167 : un éclat qui fait le tour du socle */ SHOWROOM_C.ringM = ringM; const ch = new THREE.Mesh(SHOWROOM_C.chG || (SHOWROOM_C.chG = new THREE.TorusGeometry(3.32, 0.1, 6, 14, Math.PI / 3)), SHOWROOM_C.chM || (SHOWROOM_C.chM = new THREE.MeshBasicMaterial({ color: 0xfff0c8 }))); ch.rotation.x = Math.PI / 2; ch.position.set(x, 0.77, z); scene.add(ch); (SHOWROOM_C.chase = SHOWROOM_C.chase || []).push(ch); }
     else { // piédestal de marbre blanc liseré or, anneaux de néon rose et cyan, halo au sol, cordons de velours tout autour
@@ -2196,7 +2197,7 @@ const GLASS = new THREE.MeshPhongMaterial({ color: 0x0c1220, shininess: 90, spec
 const TIRE = new THREE.MeshLambertMaterial({ color: 0x0b0b0d });
 const RIM = new THREE.MeshPhongMaterial({ color: 0xbfc4cc, shininess: 60 });
 const HEAD = new THREE.MeshBasicMaterial({ color: 0xfff1c4 }), TAIL = new THREE.MeshBasicMaterial({ color: 0xff2440 });
-const CAR_MODEL = { or: "car_or", minuit: "car_minuit", citadine: "car_city", coupe: "car_sport", suv: "car_suv", gt: "car_gt", hyper: "car_hyper", nacre: "car_nacre" };
+const CAR_MODEL = { givre: "car_nacre", or: "car_or", minuit: "car_minuit", citadine: "car_city", coupe: "car_sport", suv: "car_suv", gt: "car_gt", hyper: "car_hyper", nacre: "car_nacre" };
 /* Supercar dessinée sur mesure (GT Sunset, Hyper Gold) : profil en coin, habitacle vitré, jantes, feux LED, aileron */
 // surface lissée : f(t, a) -> [x, y, z] pour t ∈ [0,1] le long de la voiture, a ∈ [0, 2π] autour de la section
 function loftGeo(nt, na, f) {
@@ -5484,7 +5485,7 @@ function updateRainbow(dt) {
 }
 function updateWeather(dt) {
   if (!WX.lines) return; updateRainbow(dt);
-  WX.target = wxTarget(); WX.rain += (WX.target - WX.rain) * Math.min(1, dt * 0.09);
+  WX.target = SNOW.k > 0.5 ? 0 : wxTarget(); /* V310.275 : pas de pluie sur la ville enneigée */ WX.rain += (WX.target - WX.rain) * Math.min(1, dt * 0.09);
   WX.wet += ((WX.rain > 0.15 ? 1 : 0) - WX.wet) * Math.min(1, dt * (WX.rain > 0.15 ? 0.12 : 0.025));
   if (FX.asphalt) FX.asphalt.color.setScalar(1 - 0.38 * WX.wet);
   // annonces : la pluie arrive
@@ -12203,10 +12204,11 @@ function updateSkid(dt, c, inp, sp, yaw, tb, onRoad) {
   SKID.k += (k - SKID.k) * Math.min(1, dt * 10); skidSound(SKID.k);
   if (!SKID.inst) { const g = new THREE.PlaneGeometry(0.26, 1); g.rotateX(-Math.PI / 2); SKID.inst = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: 0x0c0c0c, transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), SKID.n);
     SKID.inst.frustumCulled = false; SKID.v.set(0, -99, 0); SKID.m.compose(SKID.v, SKID.q, SKID.s); for (let i = 0; i < SKID.n; i++) SKID.inst.setMatrixAt(i, SKID.m); scene.add(SKID.inst); }
-  const offT = !onRoad && sp > 2.5 && !(G.ride && RIDES[G.ride.kind] && RIDES[G.ride.kind].boat);
+  const boatT = !!(G.ride && RIDES[G.ride.kind] && RIDES[G.ride.kind].boat), snowT = SNOW.k > 0.5 && sp > 2.5 && !boatT, offT = (!onRoad && sp > 2.5 && !boatT) || snowT; /* V310.275 : traces dans la neige */
   if (!SKID.dirt) { const g = new THREE.PlaneGeometry(0.3, 1); g.rotateX(-Math.PI / 2); SKID.dirt = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: 0x3a2a18, transparent: true, opacity: 0.32, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), SKID.n); SKID.dirt.frustumCulled = false; for (let i = 0; i < SKID.n; i++) SKID.dirt.setMatrixAt(i, SKID.m); scene.add(SKID.dirt); SKID.di = 0; }
+  if (SKID.dirt.material.__sn !== (SNOW.k > 0.5)) { const on = SNOW.k > 0.5; SKID.dirt.material.__sn = on; SKID.dirt.material.color.setHex(on ? 0x7e8894 : 0x3a2a18); SKID.dirt.material.opacity = on ? 0.5 : 0.32; }
   if (SKID.k < 0.25 && !offT) { SKID.last = null; return; }
-  const INS = SKID.k < 0.25 ? SKID.dirt : SKID.inst, gy = offT ? GH(c.x, c.z) + 0.05 : 0.04;
+  const INS = SKID.k < 0.25 ? SKID.dirt : SKID.inst, gy = offT && !onRoad ? GH(c.x, c.z) + 0.05 : 0.04;
   const fx = Math.sin(c.h), fz = Math.cos(c.h), bx = c.x - fx * 1.45, bz = c.z - fz * 1.45;
   if (!SKID.last) { SKID.last = [bx, bz]; return; } const dx = bx - SKID.last[0], dz = bz - SKID.last[1], L = Math.hypot(dx, dz); if (L < 0.45) return;
   const a = Math.atan2(dx, dz), mx = (bx + SKID.last[0]) / 2, mz = (bz + SKID.last[1]) / 2; SKID.e.set(0, a, 0); SKID.q.setFromEuler(SKID.e); SKID.s.set(1, 1, L + 0.05);
@@ -13117,8 +13119,8 @@ function phoneMail(open) {
   screen.querySelectorAll("[data-m]").forEach(e => e.addEventListener("click", () => phoneMail(e.dataset.m))); on("phHome", openPhone);
 }
 function phoneShop() {
-  const nxt = CARS.find(c => !P.cars.includes(c.id));
-  show(phoneFrame("Concession", `<h3>Concession · $${fmt(P.cash)}</h3><h3 style="margin-top:10px">Voitures</h3>` + CARS.map(c => { const own = P.cars.includes(c.id), k = own ? 1 : clamp(P.cash / Math.max(1, c.price), 0, 1);
+  const nxt = CARS.find(c => !c.ex && !P.cars.includes(c.id));
+  show(phoneFrame("Concession", `<h3>Concession · $${fmt(P.cash)}</h3><h3 style="margin-top:10px">Voitures</h3>` + CARS.filter(c => !c.ex || P.cars.includes(c.id)).map(c => { const own = P.cars.includes(c.id), k = own ? 1 : clamp(P.cash / Math.max(1, c.price), 0, 1);
     return `<div class="car"><img src="${snapshot("car-" + c.id, () => makeCar(c), 220, 140, 0.75)}" alt=""><div style="flex:1"><b style="font-size:13px">${c.name}</b><div style="font-size:12px;opacity:.75">${own ? (P.car === c.id ? (carFar() ? `Ta voiture · <button class="pbtn" data-deliver="${c.id}" type="button" style="display:inline-block;width:auto;padding:4px 10px;margin:4px 0 0;font-size:12px">Faire livrer ici</button>` : "Ta voiture") : `Au garage · <button class="pbtn" data-deliver="${c.id}" type="button" style="display:inline-block;width:auto;padding:4px 10px;margin:4px 0 0;font-size:12px">Faire livrer ici</button>`) : "$" + fmt(c.price) + (k >= 1 ? " · tu peux l'acheter" : " · il te manque $" + fmt(c.price - P.cash))}</div><div class="bar"><i style="width:${Math.round(k * 100)}%"></i></div></div></div>`; }).join("")
     + Object.entries(VEH_CAT).map(([ck, C]) => `<h3 style="margin-top:14px">${C.t}</h3>` + VEH.filter(v => v.cat === ck && (!v.gift || (P.veh || []).includes(v.id))).map(v => { const own = (P.veh || []).includes(v.id), k = own ? 1 : clamp(P.cash / Math.max(1, v.price), 0, 1); return `<div class="car"><div style="width:56px;height:40px;display:grid;place-items:center;font-size:24px;background:#16151b;border-radius:8px">${v.ic}</div><div style="flex:1"><b style="font-size:13px">${v.name}</b><div style="font-size:12px;opacity:.75">${own ? `Au garage · <button class="pbtn" data-veh="${v.id}" type="button" style="display:inline-block;width:auto;padding:4px 10px;margin:4px 0 0;font-size:12px">Faire livrer ici</button>` : "$" + fmt(v.price) + " · " + C.where + (k >= 1 ? " · tu peux l'acheter" : "")}</div><div class="bar"><i style="width:${Math.round(k * 100)}%"></i></div></div></div>`; }).join("") + `<button class="pbtn" data-vgps="${C.gps}" type="button">📍 GPS vers ${C.where === "Concession" ? "la Concession" : "l'" + C.where}</button>`).join("") /* V310.73 : deux-roues, bateaux et avions dans le garage du téléphone */
     + `<p style="font-size:12px;opacity:.7">On achète sur place : les modèles t'attendent dans le showroom vitré.</p><button class="pbtn" id="goShop" type="button">📍 GPS vers la Concession</button><button class="pbtn" id="goGarage" type="button">📍 GPS vers le Garage</button>`));
@@ -14563,7 +14565,7 @@ function chestToast() { if (!chestDue() || (P.retDay !== todayStr() && retBack()
 setInterval(() => { try { chestToast(); } catch (e) {} }, 2500);
 /* V310.204 · LOT B : le joueur qui revient un autre jour réel (carte du jour puis case de l'Avent, un toucher, jamais d'achat) */
 const RET = { t0: 0 };
-function advDay() { const d = new Date(); return d.getMonth() === 11 && d.getDate() <= 24 ? d.getDate() : 0; }
+function advDay() { const d = nowD(); return d.getMonth() === 11 && d.getDate() <= 24 ? d.getDate() : 0; }
 function advGift(n) { return 500 + n * 250; }
 function retBack() { try { const t = todayStr(); return (P.playDates || []).some(x => x && x < t) || !!(P.chestDay && P.chestDay !== t) || !!(P.chestPromise && P.chestPromise !== t); } catch (e) { return false; } }
 function retTick() { if (!P || CREATOR || P.dream || P.retDay === todayStr() || !retBack()) return;
@@ -14578,10 +14580,10 @@ function retCard() { const day = Math.max(2, P.day || 2), due = chestDue(), adv 
   setTimeout(() => { if (!gone && document.body.contains(d)) { if (due && !P.chestOpen) { d.classList.remove("in"); setTimeout(() => d.remove(), 700); gone = 1; } else close(); } }, 12000); } /* coffre pas ouvert : il reviendra en carte (chestToast), la case de l'Avent attend */
 function advCard() { const n = advDay(); if (!n || !P || (P.advent || {})[n] || document.querySelector(".advc")) return;
   const d = document.createElement("div"); d.className = "chestc chestt advc";
-  d.innerHTML = `<div class="ck">Calendrier de l'Avent · ${n} décembre</div><div class="ct">Ta case du jour</div><button class="btn" id="advGo" type="button">Ouvrir · +${fmtSp(advGift(n))} $</button><div class="cw">${n < 24 ? "Le 24 : un véhicule d'hiver" : "Joyeux Noël !"}</div>`;
+  d.innerHTML = `<div class="ck">Calendrier de l'Avent · ${n} décembre</div><div class="ct">Ta case du jour</div><button class="btn" id="advGo" type="button">Ouvrir · +${fmtSp(advGift(n))} $${n === 24 ? " + Constancy City Givre" : ""}</button><div class="cw">${n < 24 ? "Le 24 : un véhicule d'hiver" : "Joyeux Noël ! Ton véhicule d'hiver est au garage."}</div>`;
   document.body.appendChild(d); requestAnimationFrame(() => d.classList.add("in")); stat("avent-vu");
   let gone = 0; const close = () => { if (gone) return; gone = 1; d.classList.remove("in"); setTimeout(() => d.remove(), 700); };
-  const b = d.querySelector("#advGo"); b.addEventListener("click", e => { e.stopPropagation(); if ((P.advent || {})[n]) return; P.advent = P.advent || {}; P.advent[n] = 1; addCash(advGift(n), true); saveNow(); stat("avent-ouvert"); b.textContent = `✓ +${fmtSp(advGift(n))} $`; b.disabled = true; try { navigator.vibrate && navigator.vibrate([20, 50, 40]); } catch (e) {} try { sfx.win && sfx.win(); } catch (e) {} setTimeout(close, 1600); });
+  const b = d.querySelector("#advGo"); b.addEventListener("click", e => { e.stopPropagation(); if ((P.advent || {})[n]) return; P.advent = P.advent || {}; P.advent[n] = 1; addCash(advGift(n), true); if (n === 24 && !(P.cars || []).includes("givre")) { P.cars.push("givre"); stat("avent-givre"); setTimeout(() => { try { notify("gold", "🎄 <b>Constancy City Givre</b> : ton véhicule d'hiver est au garage. Fais-la livrer depuis la Concession.", 9); } catch (e) {} }, 1800); } saveNow(); stat("avent-ouvert"); b.textContent = `✓ +${fmtSp(advGift(n))} $`; b.disabled = true; try { navigator.vibrate && navigator.vibrate([20, 50, 40]); } catch (e) {} try { sfx.win && sfx.win(); } catch (e) {} setTimeout(close, 1600); });
   setTimeout(close, 12000); }
 setInterval(() => { try { retTick(); } catch (e) {} }, 500);
 /* V310.178 (expert jeu 3/12, tâche 1) : la promesse du Jour 2 reste sous l'objectif dès la 1re livraison, puis le scooter du coffre est livré à côté du joueur */
@@ -14796,7 +14798,7 @@ function showroomTap(e) {
 function openShop() {
   setMode("shop");
   show(`<div class="panel"><div class="kicker">Concession · ton compte : $${fmt(P.cash)}</div><h2>Monte en gamme.</h2>
-    ${CARS.map(c => { const own = P.cars.includes(c.id), cur = P.car === c.id; return `<div class="shop-item"><img src="${snapshot("car-" + c.id, () => makeCar(c), 220, 140, 0.75)}" alt="${c.name}" style="width:96px;height:62px;object-fit:contain;background:radial-gradient(circle at 50% 70%,#2a2a33,#0e0d12);border-radius:6px"><div><b>${c.name}</b><small>Vitesse max ${c.max} · ${c.statut ? "+" + c.statut + " statut" : "de base"}</small></div><button type="button" data-id="${c.id}" ${cur || (!own && P.cash < c.price) ? "disabled" : ""}>${cur ? "Au volant" : own ? "Prendre" : "$" + fmt(c.price)}</button></div>`; }).join("")}
+    ${CARS.filter(c => !c.ex || P.cars.includes(c.id)).map(c => { const own = P.cars.includes(c.id), cur = P.car === c.id; return `<div class="shop-item"><img src="${snapshot("car-" + c.id, () => makeCar(c), 220, 140, 0.75)}" alt="${c.name}" style="width:96px;height:62px;object-fit:contain;background:radial-gradient(circle at 50% 70%,#2a2a33,#0e0d12);border-radius:6px"><div><b>${c.name}</b><small>Vitesse max ${c.max} · ${c.statut ? "+" + c.statut + " statut" : "de base"}</small></div><button type="button" data-id="${c.id}" ${cur || (!own && P.cash < c.price) ? "disabled" : ""}>${cur ? "Au volant" : own ? "Prendre" : "$" + fmt(c.price)}</button></div>`; }).join("")}
     <button class="btn" id="shop2r" type="button">Deux-roues · motos, vélos, trottinettes</button><button class="btn alt" id="close" data-focus type="button">Reprendre la route</button></div>`);
   on("shop2r", () => openAgency("2r")); /* V310.73 : le coin deux-roues de la Concession */
   screen.querySelectorAll(".shop-item button").forEach(b => b.addEventListener("click", () => {
@@ -15289,7 +15291,7 @@ function renderFrame0() { if (window.__norender) return; if (PORTAL && G.mode ==
   camShield(); /* V310.249b */
   if (FXR.on && FXR.comp && !MIR.on && !(DREAM && DREAM.on)) { const nk = typeof nightK === "number" && !G.inside ? nightK : 0; FXR.bloom.strength = 0.22 + nk * 0.26; FXR.bloom.threshold = 0.86 - nk * 0.04; FXR.bloom.radius = 0.35 + nk * 0.15; /* V310.251a : plus d'éblouissement la nuit */
     try { FXR.comp.render(); noirTest(); return; } catch (e) { if (renderHeal(e) && RHEAL.n < 3) return; FXR.on = false; FXR.fail = true; } }
-  try { if (renderer.getRenderTarget()) renderer.setRenderTarget(null); try { cullInst(camera); } catch (e) {} renderer.render(scene, camera); noirTest(); } catch (e) { renderHeal(e); } }
+  try { if (renderer.getRenderTarget()) renderer.setRenderTarget(null); try { cullInst(camera); } catch (e) {} try { const tn = performance.now(); snowTick(Math.min(0.1, (tn - (SNOW.t0 || tn)) / 1000)); SNOW.t0 = tn; } catch (e) {} renderer.render(scene, camera); noirTest(); } catch (e) { renderHeal(e); } }
 /* V310.239f : détecteur d'image noire · toutes les 3 s, un pixel au centre juste après le rendu · noir pur deux fois de suite en jeu (la nuit n'est jamais noire pure : brouillard violet) → lueur coupée, matériaux recompilés, caméra recalée · si ça revient trois fois : sauvegarde et reprise de la ville */
 const NOIR = { t: 0, k: 0, fix: 0, px: new Uint8Array(4) };
 function noirTest() { const now = performance.now(); if (G.mode !== "play" || G.inside || (typeof PHOTO !== "undefined" && PHOTO.on)) { noirDrop(); return; } try { const gl = renderer.getContext(), c = renderer.domElement; if (NOIR.sync) { const st = gl.clientWaitSync(NOIR.sync, 0, 0); if (st === gl.TIMEOUT_EXPIRED) { if (now - NOIR.pt > 2000) noirDrop(); return; } gl.deleteSync(NOIR.sync); NOIR.sync = null; gl.bindBuffer(gl.PIXEL_PACK_BUFFER, NOIR.pbo); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, NOIR.px); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); noirJuge(); return; } const w2 = !!(renderer.capabilities.isWebGL2 && gl.fenceSync && gl.PIXEL_PACK_BUFFER); if (now - NOIR.t < (w2 ? 3000 : 6000)) return; NOIR.t = now; if (w2) { if (!NOIR.pbo) { NOIR.pbo = gl.createBuffer(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, NOIR.pbo); gl.bufferData(gl.PIXEL_PACK_BUFFER, 4, gl.STREAM_READ); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); } gl.bindBuffer(gl.PIXEL_PACK_BUFFER, NOIR.pbo); gl.readPixels(c.width >> 1, c.height >> 2, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, 0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); NOIR.sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); NOIR.pt = now; return; } gl.readPixels(c.width >> 1, c.height >> 2, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, NOIR.px); noirJuge(); } catch (e) { noirDrop(); } }
@@ -15719,6 +15721,19 @@ function cullInst(cam) { if (!CULLI.on) cam = null; try { ciScan(); } catch (e) 
     IM.needsUpdate = true; if (col) im.instanceColor.needsUpdate = true; C.ver = IM.version; }
   if (cam) { CULLI.n = tn; CULLI.k = tk; } }
 window.__CULLI = () => CULLI;
+/* V310.275 · NEIGE PARTOUT DU 22/12 AU 6/1 : un seul réglage (SNOW.u) blanchit dans le shader tout ce qui regarde le ciel, sur tous les matériaux éclairés */
+const SNOW = { u: { value: 0 }, k: 0, foot: null, day: -1 };
+(function () { try { const MP = THREE.Material.prototype, base = MP.onBeforeCompile;
+  const inj = function (sh) { if (!(this.isMeshLambertMaterial || this.isMeshPhongMaterial || this.isMeshStandardMaterial) || this.userData.noSnow) return; const v = sh.vertexShader, f = sh.fragmentShader; if (v.indexOf("#include <defaultnormal_vertex>") < 0 || f.indexOf("#include <alphamap_fragment>") < 0 || v.indexOf("vSnowUp") >= 0) return;
+    sh.uniforms.uSnow = SNOW.u; sh.vertexShader = "varying float vSnowUp;\n" + v.replace("#include <defaultnormal_vertex>", "#include <defaultnormal_vertex>\n{ vec3 snN = objectNormal;\n#ifdef USE_INSTANCING\nsnN = mat3(instanceMatrix) * snN;\n#endif\nvSnowUp = normalize(mat3(modelMatrix) * snN).y; }");
+    sh.fragmentShader = "uniform float uSnow;\nvarying float vSnowUp;\n" + f.replace("#include <alphamap_fragment>", "#include <alphamap_fragment>\nif (uSnow > 0.0) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.92, 0.94, 0.97), uSnow * (smoothstep(0.35, 0.8, vSnowUp) * 0.9 + 0.06));"); };
+  Object.defineProperty(MP, "onBeforeCompile", { configurable: true, get() { const own = this.__obc; return function (sh, r) { if (own) own.call(this, sh, r); try { inj.call(this, sh); } catch (e) {} }; }, set(fn) { this.__obc = fn; } });
+  MP.customProgramCacheKey = function () { return (this.__obc || base).toString(); }; } catch (e) { console.warn("neige", e); } })();
+function snowTick(dt) { try { const d = typeof xmasDay === "function" ? xmasDay() : 0, on = d >= 22 && d <= 37, inside = !!G.inside;
+    const t = on && !inside ? 1 : 0; SNOW.k += (t - SNOW.k) * Math.min(1, dt * (inside ? 8 : 1.5)); if (Math.abs(SNOW.k - t) < 0.002) SNOW.k = t; SNOW.u.value = SNOW.k;
+    if (on && !SNOW.st && SNOW.k > 0.5 && G.mode === "play") { SNOW.st = 1; try { stat("noel-ville-blanche"); } catch (e) {} }
+    if (d !== SNOW.day || (!SNOW.foot && XM.built)) { SNOW.day = d; if (d >= 20 && d <= 37 && XM.built && !SNOW.foot) { const g = new THREE.CircleGeometry(9, 40); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: 0xf2f5fa, polygonOffset: true, polygonOffsetFactor: -2 })); m.position.set(XM.X, GH(XM.X, XM.Z) + 0.05, XM.Z); m.name = "neige-sapin"; scene.add(m); SNOW.foot = m; }
+      if (SNOW.foot) SNOW.foot.visible = d >= 20 && d <= 37; } } catch (e) {} }
 const BUDH = { list: [], t: 0, hid: new Set(), v: new WeakMap(), st: 0 };
 function budHide() { try { const on = BUD.on && BUD.c; if (!on) { if (BUDH.hid.size) { BUDH.hid.forEach(o => { if (o.__budH && !o.visible) o.visible = true; o.__budH = 0; }); BUDH.hid.clear(); } return; }
     const now = performance.now(); if (now - BUDH.t > 10000) { BUDH.t = now; const L = []; scene.traverse(o => { if (o.frustumCulled === false && !o.__ci && (o.isMesh || o.isPoints) && o.geometry) { let q = o, ok = true; while (q) { if (q === camera || q === carMesh || q === meMesh) { ok = false; break; } q = q.parent; } if (ok) L.push(o); } }); BUDH.list = L; }

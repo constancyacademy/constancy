@@ -1,8 +1,8 @@
 set -e
 cd /home/user/repo
-export NODE_PATH=/home/user/nm/node_modules OUT=/home/user/build/p280 GM_ID=752r05rv8w60fmhhl035j1yc5nnd21eo
+export NODE_PATH=/home/user/nm/node_modules OUT=/home/user/build/p281 GM_ID=752r05rv8w60fmhhl035j1yc5nnd21eo
 rm -rf $OUT; mkdir -p $OUT
 python3 tools/patch_gx_porte.py index.html index_gx.html
-for p in dc gj gm gx gp gs kg ng pg y8 itch pk; do echo "== $p"; src=index.html; [ $p = gx ] && src=index_gx.html; python3 tools/mkportail.py $src $p 310.280 2>&1 | tail -1; done
-python3 tools/mk_gm_light.py $OUT/build_gm "$OUT/Constancy · GameMonetize léger · 310.280.zip"
+for p in dc gj gm gx gp gs kg ng pg y8 itch pk; do echo "== $p"; src=index.html; [ $p = gx ] && src=index_gx.html; python3 tools/mkportail.py $src $p 310.281 2>&1 | tail -1; done
+python3 tools/mk_gm_light.py $OUT/build_gm "$OUT/Constancy · GameMonetize léger · 310.281.zip"
 echo FINI

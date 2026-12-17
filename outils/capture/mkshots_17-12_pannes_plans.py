@@ -22,8 +22,8 @@ D={}
 HIDEFX="{const g=window.__ME;if(g&&g.userData.nacre){const U=g.userData.nacre;U.em=[];['fx','pool','beams','halo','haloS','under','trail','tr'].forEach(k=>{const o=U[k];(Array.isArray(o)?o:[o]).forEach(q=>{if(q&&q.isObject3D&&!q.__h){q.__h=1;Object.defineProperty(q,'visible',{configurable:true,get:()=>false,set:()=>{}});}});});}}"
 if __name__=="__main__":
   out=sys.argv[1]; Wd=int(sys.argv[2])
-  sh=[PSHOT("w0",SIM+CA,D,2,pre=3,extra=MK,cid="nacre",wait=3000)]
+  sh=[PSHOT("w0",SIM+CA,D,2,pre=3,extra=MK,cid="nacre",wait=3000,dt=int(os.environ.get("DT","840")))]
   for a in sys.argv[3:]:
     q=a.split(':'); k=q[0]; t0=float(q[1]); n=int(q[2]); ev=int(q[3]) if len(q)>3 else 1
-    sh.append(PSHOT(k+"_%03d"%int(round(t0*100)),SIM+S_[k],D,n,t0=t0,every=ev,extra=MK+HIDEFX,cid="nacre",pre=int(os.environ.get("PRE","14"))))
+    sh.append(PSHOT(k+"_%03d"%int(round(t0*100)),SIM+S_[k],D,n,t0=t0,every=ev,extra=MK+HIDEFX,cid="nacre",pre=int(os.environ.get("PRE","14")),dt=int(os.environ.get("DT","840"))))
   print(run(sh,out,w=Wd,h=Wd*16//9))

@@ -6,6 +6,7 @@ def rep(a, b, n=1):
     global s
     assert s.count(a) == n, (a[:80], s.count(a)); s = s.replace(a, b)
 # V310.249 : la sortie gx ne sert qu'au zip GamePix · on retire d'abord les ajouts GameMonetize (248a) aux mêmes lignes, sans effet sur GamePix
+s = s.replace(' || PORTAL === "gd")', ')').replace(' && PORTAL !== "gd")', ')').replace('if (PORTAL === "gm" || PORTAL === "gd") return gmInter();', 'if (PORTAL === "gm") return gmInter();')  # V310.292 : ajouts GameDistribution retirés d'abord
 s = s.replace(' || PORTAL === "gm")', ')').replace(' && PORTAL !== "gm")', ')').replace('function pgInter() { if (PORTAL === "gm") return gmInter(); if (PORTAL === "gp")', 'function pgInter() { if (PORTAL === "gp")')
 rep('if(!/^(itch|ng|gj|y8|cg|pk|pg|dc|kg)$/.test(q))return;', 'if(!/^(itch|ng|gj|y8|cg|pk|pg|dc|kg|gx)$/.test(q))return;')
 rep('gp: { door: "nomail", s: "gp", n: "GamePush" } /* V310.206i */, ', 'gp: { door: "nomail", s: "gp", n: "GamePush" } /* V310.206i */, gx: { door: "nomail", s: "gx", n: "GamePix" } /* GamePix (4/12) */, ')

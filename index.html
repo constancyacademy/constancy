@@ -720,7 +720,7 @@ const PLHID = { ms: 0, t: (typeof document !== "undefined" && document.hidden) ?
 try { PL.nl = +(sessionStorage.getItem("cst-pl-nl") || 0) + 1; sessionStorage.setItem("cst-pl-nl", String(PL.nl)); } catch (e) { PL.nl = 1; } /* V310.139 (expert) : chargements de la page dans cet onglet */
 var DEV = (function () { try { var ua=navigator.userAgent||"",mt=navigator.maxTouchPoints||0,dv="pc";try{if(navigator.userAgentData&&navigator.userAgentData.mobile)dv="mob";}catch(e){}if(dv==="pc"){if(/iPad/.test(ua)||(/Macintosh/.test(ua)&&mt>1)||(/Android/.test(ua)&&!/Mobile/.test(ua)))dv="tab";else if(/iPhone|iPod|Android.*Mobile|Mobi/.test(ua))dv="mob";}var os=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&mt>1)?"ios":/Android/.test(ua)?"android":/Windows/.test(ua)?"windows":/Macintosh|Mac OS X/.test(ua)?"mac":/Linux|CrOS/.test(ua)?"linux":"autre"; return { dv: dv, os: os }; } catch (e) { return { dv: "pc", os: "autre" }; } })(); /* V310.141 · appareil (commande BUSINESS 28/11) */
 try { DEV.bot = !!navigator.webdriver; } catch (e) {} /* V310.148 : plus aucun contexte WebGL d'essai (BUSINESS 19h28 : Playgama V310.145 refusé, « never reported that the game was ready » ; un contexte 3D de plus au démarrage peut coûter des secondes à un robot sans carte graphique) */ /* V310.144 (BUSINESS 16h56) : tests automatiques des plateformes marqués &bot=1 */
-const GAME_V = "310.290"; /* V310.171 : version envoyée au tableau (demande 4 de l'expert) */
+const GAME_V = "310.291"; /* V310.171 : version envoyée au tableau (demande 4 de l'expert) */
 document.addEventListener("visibilitychange", () => { try { let inPlay = false; try { inPlay = G.mode === "play"; } catch (e2) {} if (document.hidden && !inPlay) window.__hidN = (window.__hidN || 0) + 1; } catch (e) {} });
 function devPh() { try { if (G.mode === "play") return ""; } catch (e) {} return "&ph=" + (window.__compileSliced ? "c" : "b") + (window.__bwN || 0) + (window.__bwH ? "h" + window.__bwH : "") + "&hid=" + (window.__hidN || 0); } /* V310.171 : où en est la construction quand le joueur part */
 /* V310.206a (Informaticien) : modèle de l'appareil (&md) */ (function () { try { DEV.md = ""; const ua = navigator.userAgent || ""; const m = /Android[^;)]*;\s*([^;)]+?)\s*(?:Build\/|\))/.exec(ua); if (m && !/^(K|wv|Linux|U)$/i.test(m[1].trim())) DEV.md = m[1].trim().slice(0, 40); if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) navigator.userAgentData.getHighEntropyValues(["model"]).then(h => { if (h && h.model) DEV.md = String(h.model).slice(0, 40); }).catch(() => {}); } catch (e) {} })(); function devQ() { try { return "&dv=" + DEV.dv + "&os=" + DEV.os + (DEV.md ? "&md=" + encodeURIComponent(DEV.md) : "") + (DEV.bot ? "&bot=1" : "") + "&v=" + GAME_V + devPh(); } catch (e) { return ""; } }
@@ -2558,11 +2558,11 @@ function nckDraw(dt) {
 }
 function nacreCockpitCam(dt) {
   if (!NCK) buildNacreCockpit(); const U = NCK.userData, c = G.car, T = U.t += dt, nk = typeof nightK === "number" ? nightK : 0.5, sp = Math.abs(c.v);
-  NCK.visible = true; NCK.position.copy(carMesh.position); NCK.quaternion.copy(carMesh.quaternion); NCK.scale.copy(carMesh.scale); NCK.updateMatrixWorld(true);
+  NCK.visible = true; if (P && P.car === "hyper" && !carMesh.userData.nacre) carMesh.visible = false; /* V310.291 */ NCK.position.copy(carMesh.position); NCK.quaternion.copy(carMesh.quaternion); NCK.scale.copy(carMesh.scale); NCK.updateMatrixWorld(true);
   if (carMesh.userData.nacre) carMesh.userData.nacre.insideT = performance.now();
   // volant sur ressort amorti, synchronisé avec la direction
   { const tgt = -c.s * 2.2, h = Math.min(dt, 0.05); G.wRot = G.wRot || 0; G.wVel = G.wVel || 0; G.wVel += ((tgt - G.wRot) * 38 - G.wVel * 12.3) * h; G.wRot += G.wVel * h; U.wheelR.rotation.z = -G.wRot; }
-  nckDraw(dt);
+  nckDraw(dt); try { nckLook291(); nckLever291(dt); } catch (e) {}
   const E = G.eng || { rpm: 0.2 }, rpm = clamp(E.rpm || 0, 0, 1.1), wave = 0.5 + 0.5 * Math.sin(T * 0.5);
   U.glow.forEach((m, i) => { const h = m.userData.hue; if (h == null || h < 0) return; m.color.setHSL((h + wave * 0.06 * Math.sin(i)) % 1, 1, 0.45 + 0.15 * rpm + 0.06 * Math.sin(T * 2 + i)); });
   U.crystal.rotation.y += dt * (0.6 + rpm * 4); U.start.color.setHSL(0, 1, 0.35 + 0.2 * (0.5 + 0.5 * Math.sin(T * 3)));
@@ -12599,6 +12599,20 @@ function buildCockpit() {
   try { ckBuild290(); } catch (e) { console.warn("ck290", e); }
   cockpit.visible = false; camera.add(cockpit); scene.add(camera);
 }
+/* V310.291 : une ambiance par voiture (cuir, garnissage, filets, accents des cadrans) */
+const CK_LOOK = { coupe: { leather: 0x1b1a20, soft: 0x18161c, alu: 0xb8bcc4, acc: 0xff2d95, dial: "#ff2d55" }, gt: { leather: 0x121214, soft: 0x0e0e10, alu: 0x6a6c72, acc: 0xff7a1a, dial: "#ff8a2a" },
+  minuit: { leather: 0x13203f, soft: 0x0a1022, alu: 0xc8ccd4, acc: 0x3aa0ff, dial: "#4aa8ff" }, or: { leather: 0x17120d, soft: 0x0d0a08, alu: 0xd9b45a, acc: 0xffc23f, dial: "#e6be5a" }, suv: { dial: "#c8874a" }, citadine: { dial: "#c2241a" }, loc: { leather: 0x3a3b40, soft: 0x2c2d31, alu: 0x9a9ca2, acc: 0xd8dce4, dial: "#e0e4ec" } };
+function ckLookId() { return G.ride && G.ride.kind !== "own" ? "loc" : P.car; }
+function ckColors291() { if (!cockpit || !cockpit.userData.mats) return; const L = CK_LOOK[ckLookId()], M = cockpit.userData.mats; if (!L || !L.leather) return; M.leather.color.setHex(L.leather); M.soft.color.setHex(L.soft); M.alu.color.setHex(L.alu); if (M.accent && M.accent.color) M.accent.color.setHex(L.acc); try { cockpit.userData.gold && cockpit.userData.gold.color.setHex(ckLookId() === "minuit" ? 0xc8ccd4 : 0xd9b45a); } catch (e) {} }
+/* Hyper Gold : cuir noir et lumières or dans l'habitacle de la Constancy City · les deux : levier séquentiel 3D */
+function nckLook291() { if (!NCK) return; const U = NCK.userData, hy = P && P.car === "hyper"; if (U.look === hy) return; U.look = hy;
+  if (U.mats) { U.mats.leather.color.setHex(hy ? 0x1d1b20 : 0xf1e7d8); U.mats.alcan.color.setHex(hy ? 0x141216 : 0x232028); }
+  U.glow.forEach(m => { const d = m.userData; if (d.hue0 == null) d.hue0 = d.hue; if (d.hue0 == null || d.hue0 < 0) return; d.hue = hy ? 0.115 + (d.hue0 % 0.1) * 0.15 : d.hue0; });
+  if (!U.lev) { const blk = new THREE.MeshPhongMaterial({ color: 0x17161a, shininess: 36, specular: 0x333338 }), alu = new THREE.MeshPhongMaterial({ color: 0xcfd3da, shininess: 160, specular: 0xffffff }); const L = new THREE.Group(); L.position.set(0.1, 0.5, 0.14); NCK.add(L); const piv = new THREE.Group(); L.add(piv);
+    const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.012, 0.2, 12), alu); sh.position.y = 0.1; piv.add(sh); const k = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.024, 0.065, 18), blk); k.position.y = 0.22; piv.add(k); const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.021, 0.008, 18), U.mats ? U.mats.gold : alu); cap.position.y = 0.256; piv.add(cap);
+    const bt = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.08, 16, 1, true), U.mats ? U.mats.dark : blk); bt.position.y = 0.03; L.add(bt); U.lev = L; U.levP = piv; U.seq = 0; U.gear = -9; } }
+function nckLever291(dt) { const U = NCK && NCK.userData; if (!U || !U.levP) return; const c = G.car, E = G.eng || { gear: 1 }, gear = c.v < -0.3 ? -1 : Math.abs(c.v) < 0.3 ? 0 : (E.gear || 1);
+  if (U.gear !== gear && U.gear > 0 && gear > 0) U.seq = gear > U.gear ? 1 : -1; U.gear = gear; U.seq += -U.seq * Math.min(1, Math.min(dt, 0.05) * 7); if (Math.abs(U.seq) < 0.01) U.seq = 0; U.levP.rotation.x = -U.seq * 0.3; }
 /* V310.290 : levier 3D + cadrans à aiguilles 3D (voir l'en-tête du correctif) */
 const CK2 = { lev: {}, style: "", cur: { c: 0, r: 0 }, seq: 0, gear: -9, ana: null, mx: 200, retroN: null };
 function ckDialFace(max, red, unit, step, accent) { const cv = document.createElement("canvas"); cv.width = cv.height = 256; const g = cv.getContext("2d"), cx = 128, cy = 128;
@@ -12641,7 +12655,7 @@ function ckBuild290() { const U = cockpit.userData, M = U.mats, clu = U.modern &
 function ckStyle290() { const id = G.ride && G.ride.kind !== "own" ? G.ride.kind : P.car; return id === "citadine" ? "retro" : id === "suv" ? "auto" : (id === "gt" || id === "minuit" || id === "or") ? "seq" : "sport"; }
 function ckTheme290() { if (!cockpit || !CK2.ana) return; const st = ckStyle290(), id = G.ride && G.ride.kind !== "own" ? G.ride.kind : P.car; CK2.style = st; for (const k in CK2.lev) CK2.lev[k].visible = k === st;
   try { const SV = cockpit.userData.suv; if (SV && SV.g) SV.g.children.forEach(o => { if (o.geometry && o.geometry.type === "CylinderGeometry" && o.position.y > -0.8) o.visible = false; }); } catch (e) {}
-  const def = CARS.find(c => c.id === id) || { max: 52 }, mx = Math.max(140, Math.ceil((def.max || 52) * 4.2 * 1.08 / 20) * 20), acc = id === "suv" ? "#c8874a" : "#ff2d55", key = mx + acc;
+  const def = CARS.find(c => c.id === id) || { max: 52 }, mx = Math.max(140, Math.ceil((def.max || 52) * 4.2 * 1.08 / 20) * 20), acc = (CK_LOOK[ckLookId()] && CK_LOOK[ckLookId()].dial) || "#ff2d55", key = mx + acc;
   if (CK2.faceKey !== key) { CK2.faceKey = key; CK2.mx = mx; const d = CK2.ana.userData.d; const step = mx > 300 ? 40 : 20; d[0].userData.face.material.map = ckDialFace(mx, 1.01, "km/h", step, acc); d[1].userData.face.material.map = ckDialFace(8, 0.8, "x1000 tr/min", 1, acc); d.forEach(x => x.userData.face.material.needsUpdate = true); }
   if (cockpit.userData.isRetro && CK2.retroN) { const RT = cockpit.userData.retro; RT.last = -2; } }
 function ckTick290(dt, kmh) { if (!CK2.ana) return; if (CK2.idFor !== (P && P.car) + "|" + (G.ride && G.ride.kind)) { CK2.idFor = (P && P.car) + "|" + (G.ride && G.ride.kind); ckTheme290(); }
@@ -12688,7 +12702,7 @@ function xmasCock(dt) { try { if (XM.off || !XM.day || XM.day < 1 || !cockpit) r
     const snowing = !!(XM.snow && XM.snow.visible); XWS.t += dt; if (XWS.sw <= 0 && snowing && XWS.t > 9) { XWS.sw = 1; XWS.t = 0; }
     let ph = 0; if (XWS.sw > 0) { XWS.ph = (XWS.ph || 0) + dt / 1.1; if (XWS.ph >= 1) { XWS.ph = 0; XWS.sw--; XWS.t = 0; } ph = Math.sin((XWS.ph || 0) * Math.PI); }
     XWS.w.forEach(pv => { pv.rotation.z = -1.45 + ph * 1.55; }); } catch (e) {} } /* V310.213a */
-function cockpitTheme() { cockpitTheme0(); try { const id = P.car, pr = (CARS.find(c => c.id === id) || {}).price || 0, own = !G.ride || G.ride.kind === "own"; ckVolant(own && pr >= 150000 && id !== "citadine" && id !== "suv"); } catch (e) {} }
+function cockpitTheme() { cockpitTheme0(); try { ckColors291(); } catch (e) {} try { const id = P.car, pr = (CARS.find(c => c.id === id) || {}).price || 0, own = !G.ride || G.ride.kind === "own"; ckVolant(own && pr >= 150000 && id !== "citadine" && id !== "suv"); } catch (e) {} }
 function cockpitTheme0() { if (!cockpit || !cockpit.userData.mats) return; const id = P.car, pr = (CARS.find(c => c.id === id) || {}).price || 0, th = COCK_THEME[pr >= 900000 ? "ultra" : pr >= 150000 ? "luxe" : pr >= 6000 ? "mid" : "base"], M = cockpit.userData.mats;
   M.leather.color.setHex(th.leather); M.soft.color.setHex(th.soft); M.alu.color.setHex(th.alu); M.alu.shininess = th.lux ? 140 : 60; cockpit.userData.lux.visible = th.lux; const RT = cockpit.userData.retro; if (RT) { const retro = id === "citadine" && (!G.ride || G.ride.kind === "own"); RT.g.visible = retro; (cockpit.userData.modern || []).forEach(o => { if (o !== cockpit.userData.lux) o.visible = !retro; }); if (retro) cockpit.userData.lux.visible = false; const SV = cockpit.userData.suv; if (SV) { const suv = id === "suv" && (!G.ride || G.ride.kind === "own"); SV.g.visible = suv; if (suv) { cockpit.userData.lux.visible = false; M.accent && M.accent.color && M.accent.color.setHex(0xc8874a); M.leather.color.setHex(0x8a5a36); } else if (M.accent && M.accent.color) M.accent.color.setHex(0xff2d95); } cockpit.userData.wheel = retro ? RT.wheel : cockpit.userData.wheelModern; cockpit.userData.isRetro = retro; } }
 function drawGauge(kmh) { try { if (CKD.g && CKD.g.visible) ckDashNeedles(kmh); } catch (e) {}
@@ -12872,7 +12886,7 @@ function updateCamera0(dt, follow) {
     /* V308.4 : en vue tourelle, la caméra était à 1,6 m, dans la carrosserie du char (on ne voyait que sa peinture) · elle monte à 3,3 m et le char est masqué, on voit à travers le viseur */
     if (carMesh && carMesh.userData.neonLiv) carMesh.children.forEach(ch => { if (ch.userData.livStrip) ch.visible = !tk; }); /* V308.3 : en vue tourelle, les néons du char ne passent plus devant l'objectif */
     if (ov) { ov.style.display = tk ? "block" : "none"; if (tk) { const e = $("tankSpd"); if (e) e.textContent = Math.round(Math.abs(G.car.v) * 3.6) + " km/h"; } } }
-  { const ov = $("cockpitOv"), lux = !!fpv && !fpvPlane && !nacreFP && G.ride.kind === "own" && ["nacre", "hyper", "gt"].includes(P.car);
+  { const ov = $("cockpitOv"), lux = false; /* V310.291 (Thomas 17.12 : « pas une simple image ») : plus jamais d'intérieur en image plate */
     if (ov) { if (lux && !ov.getAttribute("src")) ov.src = ov.dataset.src; ov.style.display = lux ? "block" : "none"; if (!lux && $("cockpitTop")) $("cockpitTop").style.display = "none"; if (lux) { const port = window.innerWidth < window.innerHeight, sh = clamp(Math.abs(G.car.v) / 60, 0, 1), t = performance.now() / 1000;
       ov.style.width = port ? "190%" : "100%"; ov.style.left = port ? "-45%" : "0"; ov.style.objectFit = port ? "contain" : "cover";
       const top = $("cockpitTop"); if (top) { const W2 = window.innerWidth * 1.9, H2 = window.innerHeight, ih = Math.min(W2 / 1536, H2 / 1024) * 1024, gap = port ? Math.max(0, H2 - ih) : 0; top.style.display = gap > 2 ? "block" : "none"; top.style.height = (gap + 6) + "px"; }

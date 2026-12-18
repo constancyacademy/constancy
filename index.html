@@ -720,7 +720,7 @@ const PLHID = { ms: 0, t: (typeof document !== "undefined" && document.hidden) ?
 try { PL.nl = +(sessionStorage.getItem("cst-pl-nl") || 0) + 1; sessionStorage.setItem("cst-pl-nl", String(PL.nl)); } catch (e) { PL.nl = 1; } /* V310.139 (expert) : chargements de la page dans cet onglet */
 var DEV = (function () { try { var ua=navigator.userAgent||"",mt=navigator.maxTouchPoints||0,dv="pc";try{if(navigator.userAgentData&&navigator.userAgentData.mobile)dv="mob";}catch(e){}if(dv==="pc"){if(/iPad/.test(ua)||(/Macintosh/.test(ua)&&mt>1)||(/Android/.test(ua)&&!/Mobile/.test(ua)))dv="tab";else if(/iPhone|iPod|Android.*Mobile|Mobi/.test(ua))dv="mob";}var os=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&mt>1)?"ios":/Android/.test(ua)?"android":/Windows/.test(ua)?"windows":/Macintosh|Mac OS X/.test(ua)?"mac":/Linux|CrOS/.test(ua)?"linux":"autre"; return { dv: dv, os: os }; } catch (e) { return { dv: "pc", os: "autre" }; } })(); /* V310.141 · appareil (commande BUSINESS 28/11) */
 try { DEV.bot = !!navigator.webdriver; } catch (e) {} /* V310.148 : plus aucun contexte WebGL d'essai (BUSINESS 19h28 : Playgama V310.145 refusé, « never reported that the game was ready » ; un contexte 3D de plus au démarrage peut coûter des secondes à un robot sans carte graphique) */ /* V310.144 (BUSINESS 16h56) : tests automatiques des plateformes marqués &bot=1 */
-const GAME_V = "310.295"; /* V310.171 : version envoyée au tableau (demande 4 de l'expert) */
+const GAME_V = "310.296"; /* V310.171 : version envoyée au tableau (demande 4 de l'expert) */
 document.addEventListener("visibilitychange", () => { try { let inPlay = false; try { inPlay = G.mode === "play"; } catch (e2) {} if (document.hidden && !inPlay) window.__hidN = (window.__hidN || 0) + 1; } catch (e) {} });
 function devPh() { try { if (G.mode === "play") return ""; } catch (e) {} return "&ph=" + (window.__compileSliced ? "c" : "b") + (window.__bwN || 0) + (window.__bwH ? "h" + window.__bwH : "") + "&hid=" + (window.__hidN || 0); } /* V310.171 : où en est la construction quand le joueur part */
 /* V310.206a (Informaticien) : modèle de l'appareil (&md) */ (function () { try { DEV.md = ""; const ua = navigator.userAgent || ""; const m = /Android[^;)]*;\s*([^;)]+?)\s*(?:Build\/|\))/.exec(ua); if (m && !/^(K|wv|Linux|U)$/i.test(m[1].trim())) DEV.md = m[1].trim().slice(0, 40); if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) navigator.userAgentData.getHighEntropyValues(["model"]).then(h => { if (h && h.model) DEV.md = String(h.model).slice(0, 40); }).catch(() => {}); } catch (e) {} })(); function devQ() { try { return "&dv=" + DEV.dv + "&os=" + DEV.os + (DEV.md ? "&md=" + encodeURIComponent(DEV.md) : "") + (DEV.bot ? "&bot=1" : "") + "&v=" + GAME_V + devPh(); } catch (e) { return ""; } }
@@ -1385,7 +1385,7 @@ const sfx = {
   cash: () => beep([[1318, .08], [1760, .14]], "triangle", .05),
   fail: () => beep([[330, .2], [247, .35]], "sawtooth", .05),
   tap: () => beep([[200, .05]], "square", .03),
-  bump: () => { G.bumps = (G.bumps || 0) + 1; crash(Math.min(1, Math.abs(G.car.v) / 28)); try { dmgHit(Math.min(1, Math.abs(G.car.v) / 28)); } catch (e) {} },
+  bump: () => { G.bumps = (G.bumps || 0) + 1; crash(Math.min(1, Math.abs(G.car.v) / 28)); try { dmgHit(Math.min(1, Math.abs(G.car.v) / 28)); } catch (e) {} try { if (!G.dmgSkip) rollStart(Math.min(1, Math.abs(G.car.v) / 28)); } catch (e) {} },
   door: () => playBuf("door", 0.5) || beep([[440, .06], [660, .08]], "triangle", .04),
   ui: () => playBuf("ui", 0.35) || beep([[660, .05]], "triangle", .03),
   step: () => footstep()
@@ -12296,6 +12296,7 @@ function updateCar(dt) {
   if (G.ride && isPlane(G.ride.kind)) return updatePlane(dt);
   if (G.ride && RIDES[G.ride.kind] && RIDES[G.ride.kind].boat) return updateBoat(dt);
   const c = G.car, def = carDef(), inp = input();
+  if (ROLL.on) { rollTick(c, Math.min(dt, 0.05)); return; } /* V310.296 */
   const inTownC = Math.abs(c.x) < HALF + 2 && Math.abs(c.z) < HALF + 2, onRoadC = inTownC || onHighway(c.x, c.z) || onAirport(c.x, c.z) || (c.z < -470 && (nearNat(c.x, c.z) < 8 || nearMRoad(c.x, c.z) < 7 || padMask(c.x, c.z) > 0.5 || (c.z < -1500 && nearJT(c.x, c.z) < 6.5)));
   const offRoad = !onRoadC; c.offRoad = offRoad; const ok4 = OFFROAD[G.ride.kind === "own" ? P.car : G.ride.kind] || G.ride.offroad;
   // pente : sans 4x4 ni moto, les voitures ne grimpent pas hors des routes
@@ -15401,6 +15402,17 @@ const SPD = { k: 0, s: 0 };
 function spdK() { /* 0 à l'arrêt ou en ville tranquille, 1 à fond : seulement en conduisant une voiture (ni avion, ni à pied, ni caméra cinéma, ni carte) */
   let want = 0; try { if (G.started && !G.onFoot && G.ride && G.ride.kind !== "none" && !isPlane(G.ride.kind) && !window.__camK && !(CINE && CINE.on) && !(M3 && M3.on) && !G.inside && !(MIR && MIR.on)) want = Math.pow(clamp((Math.abs(G.car.v) - 17) / 30, 0, 1), 1.25); } catch (e) {}
   SPD.k += (want - SPD.k) * 0.12; if (SPD.k < 0.002) SPD.k = 0; return SPD.k; }
+/* V310.296 : tonneaux */
+const ROLL = { on: false, t: 0, dur: 1.35, sd: 1, n: 1, hc: 0.7, lift: 1.2, force: /[?&]roll=1/.test(location.search), cnt: 0 }; window.__ROLL = ROLL;
+function rollStart(k) { if (ROLL.on || G.fpv || G.onFoot || G.inside || !carMesh || !G.ride || G.ride.kind !== "own" || (typeof DREAM !== "undefined" && DREAM.on)) return false; if (k < 0.75 || (!ROLL.force && Math.random() > 0.45)) return false;
+  let hc = 0.7; try { const bb = new THREE.Box3().setFromObject(carMesh); hc = clamp((bb.max.y - bb.min.y) * 0.45, 0.5, 1.1); } catch (e) {}
+  Object.assign(ROLL, { on: true, t: 0, sd: Math.random() < 0.5 ? -1 : 1, n: k > 0.92 ? 2 : 1, hc, lift: k > 0.92 ? 1.7 : 1.15, dur: k > 0.92 ? 1.6 : 1.3 }); ROLL.cnt++; G.car.v = 0; try { stat("tonneau"); } catch (e) {} return true; }
+function rollTick(c, dt) { ROLL.t += dt; const u = Math.min(1, ROLL.t / ROLL.dur), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2, r = ROLL.sd * Math.PI * 2 * ROLL.n * e;
+  c.v = 0; const Lx = ROLL.hc * Math.sin(r), y = ROLL.hc * (1 - Math.cos(r)) + ROLL.lift * Math.sin(Math.PI * u) + 0.3 * Math.abs(Math.sin(r)), ch = Math.cos(c.h), sh = Math.sin(c.h);
+  carMesh.rotation.order = "YXZ"; carMesh.position.set(c.x + ch * Lx, (c.jy || 0) + y, c.z - sh * Lx); carMesh.rotation.set(0, c.h, r);
+  if (typeof meMesh !== "undefined" && meMesh) meMesh.visible = false;
+  if (u >= 1) { ROLL.on = false; carMesh.rotation.z = 0; carMesh.position.set(c.x, c.jy || 0, c.z); try { crash(0.55); } catch (e) {} try { if (typeof thump === "function") thump(0.5); } catch (e) {} try { navigator.vibrate && navigator.vibrate([30, 40, 60]); } catch (e) {}
+    try { help(shT("<b>Tonneau !</b> La voiture retombe sur ses roues.", "<b>Rollover!</b> The car lands back on its wheels."), 3); } catch (e) {} } }
 /* V310.294 : dégâts visibles + garage qui répare */
 const DMG = { mesh: null, car: null, n: -1, dirty: false, last: 0, smk: [], smT: 0, tex: null, rt: 0, off: /[?&]nodmg=1/.test(location.search) }; window.__DMG = DMG;
 function dmgList(id) { if (!P) return []; P.dmgs = P.dmgs || {}; const k = id || P.car; return P.dmgs[k] || (P.dmgs[k] = []); }

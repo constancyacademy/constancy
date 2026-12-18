@@ -720,7 +720,7 @@ const PLHID = { ms: 0, t: (typeof document !== "undefined" && document.hidden) ?
 try { PL.nl = +(sessionStorage.getItem("cst-pl-nl") || 0) + 1; sessionStorage.setItem("cst-pl-nl", String(PL.nl)); } catch (e) { PL.nl = 1; } /* V310.139 (expert) : chargements de la page dans cet onglet */
 var DEV = (function () { try { var ua=navigator.userAgent||"",mt=navigator.maxTouchPoints||0,dv="pc";try{if(navigator.userAgentData&&navigator.userAgentData.mobile)dv="mob";}catch(e){}if(dv==="pc"){if(/iPad/.test(ua)||(/Macintosh/.test(ua)&&mt>1)||(/Android/.test(ua)&&!/Mobile/.test(ua)))dv="tab";else if(/iPhone|iPod|Android.*Mobile|Mobi/.test(ua))dv="mob";}var os=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&mt>1)?"ios":/Android/.test(ua)?"android":/Windows/.test(ua)?"windows":/Macintosh|Mac OS X/.test(ua)?"mac":/Linux|CrOS/.test(ua)?"linux":"autre"; return { dv: dv, os: os }; } catch (e) { return { dv: "pc", os: "autre" }; } })(); /* V310.141 · appareil (commande BUSINESS 28/11) */
 try { DEV.bot = !!navigator.webdriver; } catch (e) {} /* V310.148 : plus aucun contexte WebGL d'essai (BUSINESS 19h28 : Playgama V310.145 refusé, « never reported that the game was ready » ; un contexte 3D de plus au démarrage peut coûter des secondes à un robot sans carte graphique) */ /* V310.144 (BUSINESS 16h56) : tests automatiques des plateformes marqués &bot=1 */
-const GAME_V = "310.296"; /* V310.171 : version envoyée au tableau (demande 4 de l'expert) */
+const GAME_V = "310.297"; /* V310.171 : version envoyée au tableau (demande 4 de l'expert) */
 document.addEventListener("visibilitychange", () => { try { let inPlay = false; try { inPlay = G.mode === "play"; } catch (e2) {} if (document.hidden && !inPlay) window.__hidN = (window.__hidN || 0) + 1; } catch (e) {} });
 function devPh() { try { if (G.mode === "play") return ""; } catch (e) {} return "&ph=" + (window.__compileSliced ? "c" : "b") + (window.__bwN || 0) + (window.__bwH ? "h" + window.__bwH : "") + "&hid=" + (window.__hidN || 0); } /* V310.171 : où en est la construction quand le joueur part */
 /* V310.206a (Informaticien) : modèle de l'appareil (&md) */ (function () { try { DEV.md = ""; const ua = navigator.userAgent || ""; const m = /Android[^;)]*;\s*([^;)]+?)\s*(?:Build\/|\))/.exec(ua); if (m && !/^(K|wv|Linux|U)$/i.test(m[1].trim())) DEV.md = m[1].trim().slice(0, 40); if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) navigator.userAgentData.getHighEntropyValues(["model"]).then(h => { if (h && h.model) DEV.md = String(h.model).slice(0, 40); }).catch(() => {}); } catch (e) {} })(); function devQ() { try { return "&dv=" + DEV.dv + "&os=" + DEV.os + (DEV.md ? "&md=" + encodeURIComponent(DEV.md) : "") + (DEV.bot ? "&bot=1" : "") + "&v=" + GAME_V + devPh(); } catch (e) { return ""; } }
@@ -11579,9 +11579,13 @@ function drawHomePlan() {
   mctx.fillStyle = "#fff"; mctx.strokeStyle = "#000"; mctx.lineWidth = 3; mctx.stroke(); mctx.fill();
   mctx.restore();
 }
+const MMK = { k: 0, a: -1, off: /[?&]nomm3d=1/.test(location.search) }; window.__MMK = MMK; /* V310.297 : mini-carte qui bascule en 3D en roulant */
+function mmTilt() { const c = G.car, drive = !MMK.off && !G.onFoot && !G.inside && G.ride && !(typeof isPlane === "function" && isPlane(G.ride.kind)), want = drive ? clamp((Math.abs(c.v) - 5) / 20, 0, 1) : 0;
+  MMK.k += (want - MMK.k) * (want > MMK.k ? 0.035 : 0.06); if (MMK.k < 0.002) MMK.k = 0; const a = Math.round(MMK.k * 42 * 2) / 2; if (a !== MMK.a) { MMK.a = a; try { mm.style.transformOrigin = "50% 100%"; mm.style.transform = a ? `perspective(380px) rotateX(${a}deg)` : ""; } catch (e) {} } }
 function drawMinimap() {
+  try { mmTilt(); } catch (e) {}
   if (G.inside === "home") return drawHomePlan();
-  const W = mm.width, R = 130, s = W / (R * 2), me = target(), cx = me.x, cz = me.z;
+  const W = mm.width, R = 130 * (1 + 0.45 * MMK.k), s = W / (R * 2), me = target(), cx = me.x, cz = me.z;
   mctx.save(); mctx.clearRect(0, 0, W, W);
   mctx.beginPath(); mctx.arc(W / 2, W / 2, W / 2, 0, Math.PI * 2); mctx.clip();
   mctx.drawImage(mapBase, (cx - R + MO) * MS, (cz - R + MO) * MS, R * 2 * MS, R * 2 * MS, 0, 0, W, W);

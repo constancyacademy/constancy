@@ -65,7 +65,16 @@ if por == "gm":  # V310.248a · GameMonetize : SDK officiel (api.gamemonetize.co
     GM = """<script>window.SDK_OPTIONS = { gameId: "%s", onEvent: function (a) { try { window.__gmLast = a.name; if (a.name === "SDK_READY") window.__gmReady = 1; if (window.__gmEv) window.__gmEv(a.name); } catch (e) {} } };
 (function (a, b, c) { var d = a.getElementsByTagName(b)[0]; a.getElementById(c) || (a = a.createElement(b), a.id = c, a.src = "https://api.gamemonetize.com/sdk.js", d.parentNode.insertBefore(a, d)); })(document, "script", "gamemonetize-sdk");</script>
 """ % GMID
-    s = s.replace('<script>window.CONSTANCY_PORTAIL = "gm";</script>', '<script>window.CONSTANCY_PORTAIL = "gm";</script>\n' + GM, 1); assert "api.gamemonetize.com/sdk.js" in s
+    # V310.300.2 (GameMonetize a refusé le 18.12 : aucune requête externe pendant la partie, seul leur SDK) : polices du zip, garde réseau qui ne laisse sortir que *.gamemonetize.com
+    s = re.sub(r'<link rel="preconnect" href="https://fonts\.(googleapis|gstatic)\.com"[^>]*>\s*', '', s)
+    s, k = re.subn(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com/css2[^"]*">', '<link rel="stylesheet" href="assets/fonts/fonts.css">', s); assert k == 1, k
+    GMG = """<script>(function(){var loc=function(u){try{var x=new URL(String(u),location.href);return x.origin===location.origin||x.protocol==="data:"||x.protocol==="blob:"||/(^|\\.)gamemonetize\\.(com|co)$/.test(x.hostname);}catch(e){return false;}};
+var f=window.fetch;if(f)window.fetch=function(u,o){var url=typeof u==="string"?u:(u&&u.url);if(!loc(url))return Promise.reject(new TypeError("offline"));return f.apply(this,arguments);};
+var xo=XMLHttpRequest.prototype.open,xs=XMLHttpRequest.prototype.send;XMLHttpRequest.prototype.open=function(m,u){this.__off=!loc(u);return xo.apply(this,arguments);};XMLHttpRequest.prototype.send=function(){if(this.__off){var me=this;setTimeout(function(){try{me.dispatchEvent(new Event("error"));}catch(e){}},0);return;}return xs.apply(this,arguments);};
+try{var sb=navigator.sendBeacon&&navigator.sendBeacon.bind(navigator);navigator.sendBeacon=function(u,d){return loc(u)&&sb?sb(u,d):false;};}catch(e){}var wo=window.open;window.open=function(u){return loc(u)&&wo?wo.apply(window,arguments):null;};
+document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(a&&!loc(a.getAttribute("href"))){e.preventDefault();e.stopPropagation();}},true);})();</script>
+"""
+    s = s.replace('<script>window.CONSTANCY_PORTAIL = "gm";</script>', '<script>window.CONSTANCY_PORTAIL = "gm";</script>\n' + GMG + GM, 1); assert "api.gamemonetize.com/sdk.js" in s and "fonts.googleapis" not in s
 if por == "gd":  # V310.292 · GameDistribution : SDK officiel (html5.api.gamedistribution.com/main.min.js), identifiant du jeu par GD_ID (tableau de bord développeur GameDistribution, après création du jeu)
     GDID = os.environ.get("GD_ID", "").strip()
     if not re.fullmatch(r"[0-9a-f]{32}", GDID): sys.exit("GD_ID absent ou invalide (32 caractères du tableau de bord GameDistribution) : zip GameDistribution non construit")
@@ -98,7 +107,7 @@ if os.environ.get("MINI", "1") != "0":  # V310.200 : index.html minifié (−0,2
 for sub_ in ["assets", "icons"]: shutil.copytree(os.path.join(REPO, sub_), os.path.join(d, sub_))
 if por in ("cg", "pg", "y8", "pk", "ng", "dc", "gx", "gp", "gs", "gm", "gd"):  # V310.133 (V310.157 : toutes les plateformes sans e-mail) : textures des modèles et photos allégées (leur outil compte les Mo jusqu'au début du jeu)
     import subprocess; print(subprocess.run([sys.executable, os.path.join(REPO, "tools", "cg_assets.py"), os.path.join(d, "assets")], capture_output=True, text=True, check=True).stdout.strip())
-if por in ("gx", "gp", "gs"): shutil.copytree(os.path.join(REPO, "tools", "gx_fonts"), os.path.join(d, "assets", "fonts"))
+if por in ("gx", "gp", "gs", "gm"): shutil.copytree(os.path.join(REPO, "tools", "gx_fonts"), os.path.join(d, "assets", "fonts"))
 if por == "dc": shutil.copytree(os.path.join(REPO, "tools", "gx_fonts"), os.path.join(d, "assets", "fonts")); shutil.copy(os.path.join(REPO, "tools", "discord-sdk.js"), os.path.join(d, "lib", "discord-sdk.js"))
 if por == "pg":  # V310.94 : Playgama Bridge v2.4.4 et son fichier de réglages, à côté d'index.html
     for f_ in ["playgama-bridge.js", "playgama-bridge-config.json"]: shutil.copy(os.path.join(REPO, f_), os.path.join(d, f_))

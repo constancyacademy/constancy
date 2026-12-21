@@ -12,10 +12,12 @@ def _emoji(ch, size):
     ef = ImageFont.truetype(FE, 109); e = Image.new('RGBA', (160, 160), (0, 0, 0, 0))
     ImageDraw.Draw(e).text((10, 10), ch, font=ef, embedded_color=True); e = e.crop(e.getbbox())
     r = size / max(e.size); return e.resize((int(e.size[0] * r), int(e.size[1] * r)), Image.LANCZOS)
+URL={'yt':'constancy.fr/yt'}  # 20.12 : lien YouTube écrit dans la vidéo (Analyste)
+CUR=['q']
 def pill(cy):
     """Pilule de base (sans échelle), renvoie (image RGBA plein cadre, boîte)."""
     f = ImageFont.truetype(FI, 50); im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    t1 = 'JOUER GRATUIT'; t2 = ' · '; t3 = 'constancy.fr'
+    t1 = 'JOUER GRATUIT'; t2 = ' · '; t3 = URL.get(CUR[0], 'constancy.fr')
     w1, w2, w3 = (d.textlength(t, font=f) for t in (t1, t2, t3))
     ico = 64; gap = 22; tw = ico + gap + w1 + w2 + w3; ph = 124; pw = int(tw + 96)
     x0 = (W - pw) // 2; y0 = cy - ph // 2; box = (x0, y0, x0 + pw, y0 + ph)
@@ -49,7 +51,7 @@ def card(ver, cy):
 def ease(x): x = max(0., min(1., x)); return x * x * (3 - 2 * x)
 def make(out, total, ver, cy=None, card_len=2.0, card_cy=None, period=1.2, card_tail=0.0, btn_t0=0.0):
     os.makedirs(out, exist_ok=True); cy = cy or int(H * 0.735); card_cy = card_cy or int(H * 0.50)
-    base, (bx0, by0, bx1, by1) = pill(cy); hand = _emoji('\U0001F446', 132); cd = card(ver, card_cy)
+    CUR[0] = ver; base, (bx0, by0, bx1, by1) = pill(cy); hand = _emoji('\U0001F446', 132); cd = card(ver, card_cy)
     n = round(total * 60)
     tipx = bx0 + (bx1 - bx0) * 0.74; tipy = by1 - 18
     for i in range(n):

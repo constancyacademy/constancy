@@ -9763,7 +9763,7 @@ async function buildWorld() {
   [RZ0, RZ1].forEach(z => addGeo(quayM, new THREE.BoxGeometry(HALF * 2 + 40, 3, 0.6), 0, -1.4, z + (z === RZ0 ? 0.3 : -0.3)));
   // plage tout autour : palmiers, transats, marina
   for (let a = -HALF + 10; a < HALF; a += 18) {
-    palm(HALF + 8 + r() * 20, a + r() * 8, r); palm(-HALF - 8 - r() * 20, a + r() * 8, r);
+    { let px = HALF + 8 + r() * 20, pz = a + r() * 8; const tx = HALF + 25, dl = Math.hypot(px - tx, pz); if (dl < 16) { const k = 16 / (dl || 1); px = tx + (px - tx) * k; pz *= k; } palm(px, pz, r); } /* V310.317 · R70 (« Vue Mer » : un palmier dans la tour Sea-View, plage est, x 425, z 0) : la tour (19 × 13 m, demi-diagonale 11,5 m) se pose après les palmiers · un palmier de la plage est tiré à moins de 16 m de son centre (demi-diagonale + houppier) est poussé à 16 m, sur le sable · mêmes tirages, aucun autre palmier ne bouge */ palm(-HALF - 8 - r() * 20, a + r() * 8, r);
     if (a < AP.x0 - 10 || a > AP.x1 + 4) palm(a + r() * 8, HALF + 8 + r() * 20, r); palm(a + r() * 8, -HALF - 8 - r() * 20, r);
   }
   const wood = new THREE.MeshLambertMaterial({ color: 0x9a7650 });
@@ -10706,7 +10706,7 @@ function updateAct(dt) {
     const p = Math.round(ACT.pts), nx = p >= 1100 ? null : p >= 600 ? 1100 : p >= 250 ? 600 : 250; actUI(p / 1100, ACT.t, nx ? p + " pts · prochaine médaille à " + nx : p + " pts · médaille d'or !", p >= 1100 ? "CASCADEUR · OR" : p >= 600 ? "CASCADEUR · ARGENT" : p >= 250 ? "CASCADEUR · BRONZE" : "CASCADEUR");
     if (ACT.t <= 0) { if (p >= 250) actEnd(true); else actEnd(false, "zero"); } }
   else { const a = ACT.riv; if (ACT.cd > 0) { const before = Math.ceil(ACT.cd); ACT.cd -= dt; const now = Math.ceil(ACT.cd); if (now !== before || !ACT.cdShown) { ACT.cdShown = 1; try { ldCount(now > 0 ? String(now) : "GO !", true); } catch (e) {} if (now <= 0) setTimeout(() => { try { ldCount(null); } catch (e) {} }, 700); } if (ACT.cd <= 0) { a.speed = a.base = Math.min(40, carDef().max * 0.93); stat("act-crew-depart"); crewSnap(a); } actUI(0, ACT.t, "Prêt…"); return; }
-    if (!a.speed) a.speed = a.base = Math.min(40, carDef().max * 0.93); const rx = ACT.fx, rz = ACT.fz, choose = chooseTo(rx, rz); stepAgent(a, dt, choose); const dr = Math.hypot(rx - a.x, rz - a.z), dm = Math.hypot(rx - me.x, rz - me.z);
+    if (!a.speed) a.speed = a.base = Math.min(40, carDef().max * 0.93); const rx = ACT.fx, rz = ACT.fz, choose = chooseTo(rx, rz); if (a.to && a.t > 0.5 && !a.nextTo) { try { a.nextTo = choose({ from: a.to, prev: a.from }) || null; } catch (e) {} } /* V310.317 · L1a (Testeur 22.12 : « la décapotable recule d'un coup au 1er virage ») : le virage suivant du crew est connu avant le carrefour, comme pour la circulation · la courbe d'entrée se fait, la voiture ne saute plus au milieu de la courbe de sortie */ stepAgent(a, dt, choose); const dr = Math.hypot(rx - a.x, rz - a.z), dm = Math.hypot(rx - me.x, rz - me.z);
     actUI(1 - dm / Math.max(dm, dr, 1) * 0.999, ACT.t, dm <= dr ? "Tu mènes · arrivée à " + Math.round(dm) + " m" : "Le crew mène · arrivée à " + Math.round(dm) + " m");
     if (dm < 16) actEnd(true); else if (dr < 9) actEnd(false, "battu"); else if (ACT.t <= 0) actEnd(false, "temps"); }
 }

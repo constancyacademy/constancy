@@ -18,7 +18,7 @@ def lire(nom):
 
 
 def poser(nom, temoin, regles, js=None, tics=None, cles=None):
-    """regles : liste de (ancre, remplacement) · js : fichier de tools/missions · tics : appel à chaque image · cles : {fr: (en, de, es, pt, ru)}"""
+    """regles : liste de (ancre, remplacement) · js : un fichier de tools/missions, ou une liste · tics : appel à chaque image · cles : {fr: (en, de, es, pt, ru)}"""
     page, dico = args()
     s = open(page, encoding="utf-8").read()
     if temoin in s:
@@ -26,7 +26,7 @@ def poser(nom, temoin, regles, js=None, tics=None, cles=None):
     else:
         R = list(regles)
         if js:
-            R.append((MODULE, lire(js) + MODULE))
+            R.append((MODULE, "".join(lire(f) for f in ([js] if isinstance(js, str) else js)) + MODULE))
         if tics:
             R.append((BOUCLE, tics + " " + BOUCLE))
         for a, _ in R:

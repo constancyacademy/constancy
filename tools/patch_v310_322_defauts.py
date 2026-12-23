@@ -37,5 +37,18 @@ m = re.search(r'const GAME_V = "[^"]*"; /\* V310\.171 : version envoyée au tabl
 decl = m.group(0); s = s.replace(decl, "")
 rep('if (LANG === "en") { try { document.documentElement.lang = LANG2 || "en"; } catch (e) {}\n  Promise.all([fetch("assets/i18n/en.json").then(r => r.json()), LANG2 ? fetch("assets/i18n/" + LANG2 + ".json").then(',
     decl + 'if (LANG === "en") { try { document.documentElement.lang = LANG2 || "en"; } catch (e) {} const IV = PORTAL ? "" : "?v=" + GAME_V; /* V310.322 (L1f, point a) : sur le site, le dictionnaire suit la version (l\'ancien sw.js servait sa vieille copie pendant toute la 1re partie après une mise en ligne) */\n  Promise.all([fetch("assets/i18n/en.json" + IV).then(r => r.json()), LANG2 ? fetch("assets/i18n/" + LANG2 + ".json" + IV).then(')
+# « QUITTER » et « JUMELLES » (bouton des jumelles du parc et de la longue-vue) : les clés manquaient dans les dictionnaires, les mots restaient en français sur les plateformes (• Testeur, 23.12 15h39, bloquant pour CrazyGames) · « EXIT » existait déjà dans les 4 autres langues
+import os as _os, json as _json
+_dd = _os.path.join(_os.path.dirname(_os.path.abspath(p)), "assets", "i18n")
+def _cle(nom, kv):
+    f = _os.path.join(_dd, nom + ".json")
+    if not _os.path.exists(f): return
+    raw = open(f, encoding="utf-8").read(); j = _json.loads(raw); new = {k: v for k, v in kv.items() if k not in j}
+    if not new: return
+    b = raw.rstrip(); assert b.endswith("}")
+    b = b[:-1].rstrip() + "".join("," + _json.dumps(k, ensure_ascii=False) + ":" + _json.dumps(v, ensure_ascii=False) for k, v in new.items()) + "}"
+    j2 = _json.loads(b); assert all(j2[k] == v for k, v in new.items()) and len(j2) == len(j) + len(new); open(f, "w", encoding="utf-8").write(b)
+_cle("en", {"QUITTER": "EXIT", "JUMELLES": "BINOCULARS"})
+for _l, _v in {"de": "FERNGLAS", "es": "PRISMÁTICOS", "pt": "BINÓCULOS", "ru": "БИНОКЛЬ"}.items(): _cle(_l, {"BINOCULARS": _v})
 open(p, "w", encoding="utf-8").write(s)
 print("ok")

@@ -58,6 +58,9 @@ def S(k,n,ev=1):
   if k=="9": # final : elle arrive de l'avenue aux palmiers, se met en travers et s'arrête, faisceaux et enseignes derrière
     dz=float(os.environ.get("DZ","0"))
     return D(k,(-2.4,-176+dz,0),20,[[-2.4,-166+dz],[-2.4,-155+dz],[-2.4,-60+dz]],"const w=Math.min(1,T/2.4);"+K((os.environ.get("X9","-3.2"),"0.42","%g-0.9*w"%(-133.4+dz)),(os.environ.get("TX9","-2.2"),"1.9","%g"%(-158+dz)),36),n,ev,dt=840,cid="hyper",vt=21,wait=9000,js=FWB,keys="[[0.9,1.15,1,0,1],[1.15,1.6,-1,0,1],[1.6,4,0,0,1]]")
+  if k=="V": # final au vrai spectacle du jeu : feu d'artifice de la plage (P.day=3), à sa place et à son rythme, voiture qui se met en travers sur le front de mer
+    X,Z=[float(v) for v in os.environ.get("VXZ","394.4,-187").split(",")]; C=os.environ.get("VC","393,0.42,44").split(","); TG=os.environ.get("VT","399,2.6,22").split(","); FV=float(os.environ.get("VF","36"))
+    return D(k,(X,Z,PI),20,[[X,Z-10],[X,Z-21],[X,Z-116]],"const w=Math.min(1,T/2.4);"+K((C[0],C[1],"%g+0.9*w"%(Z-float(C[2]))),(TG[0],TG[1],"%g"%(Z-float(TG[2]))),FV),n,ev,dt=float(os.environ.get("VDT","840")),vt=21,cid="hyper",wait=int(os.environ.get("VW","14000")),js=FWON+"{const W=window.__W();W.P.day=%s;if(W.FW)W.FW.party=0;const E3=window.__EX;const CP=()=>{const F=window.__W().FW;if(F&&F.next>0.8)F.next=0.8;};setInterval(CP,60);window.__EX=()=>{E3&&E3();CP();const F=window.__W().FW;if(F&&F.pts)F.pts.visible=true;};}"%os.environ.get("VD","3"),keys=os.environ.get("VK","[[0.9,1.15,1,0,1],[1.15,1.6,-1,0,1],[1.6,4,0,0,1]]"))
   if k=="Y": # Y8 : un seul plan continu de 20 s, vraie conduite, aucune coupe · la caméra tourne autour de la voiture
     KF=eval(os.environ.get("YC","[[0,-20,7.4,0.45,40,1.9],[1.5,-32,6.6,0.45,40,1.7],[3.4,-100,5.2,0.8,48,1.4],[5.0,-172,6.4,1.35,58,1.4],[9.5,-176,6.4,1.25,60,1.4],[12.4,-110,5.9,0.7,50,1.2],[14.3,-70,6.2,0.55,48,1.2],[15.6,-28,6.8,0.5,44,1.4],[20.5,-14,6.6,0.42,40,1.6]]"))
     t0=float(os.environ.get("YT","13.4"))
@@ -65,7 +68,7 @@ def S(k,n,ev=1):
     cam_=("const KF=%s;let i=0;while(i<KF.length-2&&T>KF[i+1][0])i++;const A=KF[i],B=KF[i+1];let w=Math.min(1,Math.max(0,(T-A[0])/(B[0]-A[0])));w=w*w*(3-2*w);const L=j=>A[j]+(B[j]-A[j])*w;"
       "const a=L(1)*Math.PI/180,d=L(2);const ux=vx*Math.cos(a)+vz*Math.sin(a),uz=vz*Math.cos(a)-vx*Math.sin(a);"
       "return {p:[c.x+ux*d,cy+L(3),c.z+uz*d],t:[c.x-ux*9,cy+L(5),c.z-uz*9],fov:L(4)};"%json.dumps(KF))
-    return D(k,(-2.4,-172,float(os.environ.get("PH","0.45"))),17,[[-2.4,-150],[-2.4,97],[8,110.5],[90,114],[400,114]],cam_,n,ev,dt=840,cid="hyper",vt=20,look=7,wait=9000,keys=ks,side=[["or",-5.8,-181,0,6],["gt",1.2,-179,0,6]],js="{const I0=window.__INIT;window.__INIT=()=>{I0();window.__W().G.car.vh=0;};}")
+    return D(k,(-2.4,-172,float(os.environ.get("PH","0.45"))),17,[[-2.4,-150],[-2.4,97],[8,110.5],[90,114],[400,114]],cam_,n,ev,dt=840,cid="hyper",vt=20,look=7,wait=9000,keys=ks,side=[] if os.environ.get("NOSIDE") else [["or",-5.8,-181,0,6],["gt",1.2,-179,0,6]],js="{const I0=window.__INIT;window.__INIT=()=>{I0();window.__W().G.car.vh=0;};}")
 def ST(k,n,ev): # devant le grand sapin de la place, tours allumées derrière
     c=[float(v) for v in os.environ.get("TC","152,0.5,-7.5,128,8,26,50").split(",")]
     return D(k,(114,2.4,PI/2),21,[[128,2.4],[400,2.4]],K((c[0],c[1],c[2]),("%g+0.25*(c.x-130)"%c[3],c[4],c[5]),c[6]),n,ev,dt=840,cid="hyper",vt=22,wait=9000,keys=os.environ.get("TK","[]"))

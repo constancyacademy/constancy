@@ -4,7 +4,8 @@ import numpy as np, cv2, json, sys
 from PIL import Image
 A = '/home/user/constancy/assets/'; OUT = '/home/user/t/w10/tex/'
 Z0 = 1.6; ZMAX = 1.6
-K = 6; F = [0.05 + 0.13 * k for k in range(K)]   # mêmes valeurs que dans le shader (tools/graphiste_lr1.js)
+NEAR = 0.38
+K = 3; F = [0.05 + 0.13 * k for k in range(K)]   # mêmes valeurs que dans le shader (tools/graphiste_lr1.js)
 CFG = {
  'shopfront1': { 'dF': 4.14, 'gy': (146, 501), 'cy': 280, 'yf': 500, 'yc': 118,
    'shops': [ { 'x': (7, 303), 's': (0, 334), 'D': 1.30, 'dB': 0.07 }, { 'x': (365, 664), 's': (334, 694.5), 'D': 1.30, 'dB': 0.08 }, { 'x': (725, 1017), 's': (694.5, 1024), 'D': 1.20, 'dB': 0.05 } ] },
@@ -34,7 +35,7 @@ def run(name):
             zf = np.where(pv < -1e-4, Z0 * (yf / pv - 1), 1e9); zc = np.where(pv > 1e-4, Z0 * (yc / pv - 1), 1e9)
             zl = np.where(pu < -1e-4, Z0 * (xl / pu - 1), 1e9); zr = np.where(pu > 1e-4, Z0 * (xr / pu - 1), 1e9)
         zs = np.minimum(np.minimum(np.minimum(zf, zc), np.minimum(zl, zr)), D); zs = np.clip(zs, 0, D)
-        f = ins & (z < 0.72 * zs - 0.02)
+        f = ins & (z < 0.72 * zs - 0.02) & (z < NEAR * D)   # seuls les objets proches de la vitre deviennent des plaques : étagères, affiches et tables du fond restent peintes sur le fond de la pièce, nettes, sans zone à reboucher
         Z = np.where(ins, z, Z); Zs = np.where(ins, zs, Zs); fg |= f; sh['_c'] = (cx, cy)
     k5 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
     fgm = cv2.morphologyEx(fg.astype(np.uint8) * 255, cv2.MORPH_OPEN, k5); fgm = cv2.morphologyEx(fgm, cv2.MORPH_CLOSE, k5)
@@ -48,7 +49,8 @@ def run(name):
         gx = cv2.Sobel(zq, cv2.CV_32F, 1, 0, ksize=3) / 8; gy = cv2.Sobel(zq, cv2.CV_32F, 0, 1, ksize=3) / 8
         edge = np.hypot(gx, gy) * 3 > 0.10
         comp = (m & ~edge).astype(np.uint8); n, lab, stats, _ = cv2.connectedComponentsWithStats(comp, connectivity=4)
-        px = np.clip(np.round((zq - F[0]) / (F[1] - F[0])), 0, K - 1).astype(np.uint8) + 1     # couche point par point
+        wm = m.astype(np.float32); zl = cv2.GaussianBlur(zq * wm, (0, 0), 4) / np.maximum(cv2.GaussianBlur(wm, (0, 0), 4), 1e-3)   # profondeur lissée dans le masque : les couches point par point ont des bords réguliers
+        px = np.clip(np.round((zl - F[0]) / (F[1] - F[0])), 0, K - 1).astype(np.uint8) + 1     # couche point par point
         Ls = np.zeros(zq.shape, np.uint8); order = np.argsort(lab, axis=None); labs = lab.ravel()[order]; cuts = np.searchsorted(labs, np.arange(1, n + 1))
         zr = zq.ravel(); pr = px.ravel(); Lr = Ls.ravel()
         for i in range(1, n):
@@ -60,8 +62,14 @@ def run(name):
         Lf = np.where(Ls > 0, Ls, 255).astype(np.uint8)
         for _ in range(8): Lf = np.where((Lf == 255) & m, cv2.erode(Lf, one3), Lf)        # bords de coupe : la couche la plus proche de la vitre parmi les voisines
         Lf = np.where((Lf == 255) & m, px, Lf)
-        Lm = cv2.medianBlur(np.where(m, Lf, 0).astype(np.uint8), 5); Lf = np.where(m & (Lm > 0), Lm, Lf); Lf = np.where(m, Lf, 255)
-        near = cv2.erode(Lf, np.ones((5, 5), np.uint8)); gap = m & (near < Lf)             # liseré de 2 points retiré à la couche du fond là où elle touche une couche plus proche
+        Lf = np.where(m, Lf, 0).astype(np.uint8)
+        for ks in (9, 9):                                                                   # vote majoritaire : plus de grain ni d'îlots entre deux couches
+            best = np.zeros(Lf.shape, np.float32); out = Lf.copy()
+            for k in range(1, K + 1):
+                v = cv2.blur((Lf == k).astype(np.float32), (ks, ks)); up = v > best; out = np.where(up, k, out); best = np.maximum(best, v)
+            Lf = np.where(m, out, 0).astype(np.uint8)
+        Lf = np.where(m & (Lf > 0), Lf, 255).astype(np.uint8)
+        near = cv2.erode(Lf, np.ones((5, 5), np.uint8)); gap = m & (near.astype(np.int16) < Lf.astype(np.int16) - 1)   # liseré de 2 points retiré à la couche du fond là où elle touche une couche plus proche d'au moins 2 rangs (entre deux rangs voisins, le filtrage ne peut tomber sur aucune autre couche)
         Lf = np.where(gap, 255, Lf)
         L[sl] = np.where(Lf < 255, Lf, 0)
     obj = L > 0
@@ -82,6 +90,7 @@ def run(name):
         if m.min() == 255: continue
         for src, dst in ((img, fond), (night, fondN)):
             crop = np.ascontiguousarray(src[sl]); out = crop.copy(); cv2.xphoto.inpaint(crop, cv2.bitwise_not(m), out, cv2.xphoto.INPAINT_SHIFTMAP); dst[sl] = out
+    # pas de flou sur les zones rebouchées : les morceaux recopiés restent nets (un flou y laissait des taches visibles de biais)
     # le décor de chaque vitre est prolongé en miroir jusqu'aux murs de sa pièce, et jusqu'en haut et en bas de la bande : tout rayon trouve une image
     for a in (fond, fondN):
         full = np.zeros_like(a)

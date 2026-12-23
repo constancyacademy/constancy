@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # • Graphiste · LR1 vitrines en relief [Bandes de boutiques au pied des immeubles : vitre en retrait, pièce en volume, objets détachés du fond, personnes qui marchent]
 # Pose le bloc tools/graphiste_lr1.js dans index.html. Actif par défaut sur ordinateur (WebGL2), ?lr1=0 pour le couper.
-# 0 dessin en plus, 0 triangle en plus : seuls les shaders de DM.shopRow et DM.shopRow2 changent, après le chargement de 5 textures (assets/lr1/, 290 Ko, après l'entrée en jeu).
+# 0 dessin en plus, 0 triangle en plus : seuls les shaders de DM.shopRow et DM.shopRow2 changent, après le chargement de 5 textures (assets/lr1/, 313 Ko, après l'entrée en jeu).
 #
 #   python3 tools/patch_graphiste_lr1.py index.html
 #

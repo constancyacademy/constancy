@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+# V310.323 · Parking souterrain du parc des dinosaures (Thomas, 23.12.2026 : « Crée un parking et tu mets toutes les voitures. Fais un parking souterrain » · 17h36 : « Le parking souterrain n'a pas été fait »)
+#   Plus aucune voiture alignée le long de l'Allée des Géants. Sous le parvis, au bord de la piste avant le portique : une rampe à deux voies, 152 places, 140 voitures à prendre, 12 places libres.
+#   On entre en voiture, on se gare, on descend, on repart à pied ou au volant. Sol, murs, piliers et voitures garées solides, caméra tenue sous le plafond.
+# usage : python3 tools/patch_v310_323_parking.py index.html   (après patch_physique_obstacles.py s'il est posé · rejouable · ?parking=0 : comme avant)
+import sys
+p = sys.argv[1]; s = open(p, encoding="utf-8").read()
+if "const PKG =" in s: print("parking : déjà posé"); sys.exit(0)
+def rep(a, b, n=1):
+    global s
+    c = s.count(a); assert c == n, (c, a[:90]); s = s.replace(a, b)
+
+JS = r'''/* ============ PARKING SOUTERRAIN DU PARC (?parking=0) ============
+   Le trou de la rampe suit la grille du sol (6 m, 12 m de loin) : aucun raccord visible. « PKG.in » dit si le joueur est sous terre, GH() rend alors la hauteur de la dalle. */
+const PKG = { on: !/[?&]parking=0/.test(location.search), in: false, x0: -168, x1: -96, xr: -72, z0: -2611, z1: -2561, r0: -2592, r1: -2580, fl: -0.3, ce: 2.75, cars: [], pil: [], top: null, lx: 0, lz: 0, li: 0 };
+function pkgHole(x, z, m = 0) { return PKG.on && x > PKG.x1 - m && x < PKG.xr + m && z > PKG.r0 - m && z < PKG.r1 + m; }
+function pkgRamp(x, z) { if (!PKG.top) PKG.top = [0, 1, 2].map(i => landH(PKG.xr, PKG.r0 + i * 6)); const w = clamp((z - PKG.r0) / 6, 0, 2), i = Math.min(1, Math.floor(w)), y1 = PKG.top[i] + (PKG.top[i + 1] - PKG.top[i]) * (w - i), a = 0.16, k = 1 / (1 - a), t = clamp((PKG.xr - x) / (PKG.xr - PKG.x1), 0, 1), e = t < a ? k * t * t / (2 * a) : t > 1 - a ? 1 - k * (1 - t) * (1 - t) / (2 * a) : k * (t - a / 2); return y1 + (PKG.fl - y1) * e; }
+function pkgGH(x, z) { if (x > PKG.x1) return z > PKG.r0 && z < PKG.r1 ? pkgRamp(x, z) : PKG.in && x < PKG.x1 + 2.5 ? PKG.fl : null; return PKG.in ? PKG.fl : null; }
+/* murs : [x0, x1, z0, z1, où] · où : 1 sous terre, 0 en surface */
+const PKG_W = [[PKG.x0 - 34, PKG.x0, -2650, -2520, 1], [PKG.x0 - 34, PKG.x1, PKG.z1, -2530, 1], [PKG.x0 - 34, PKG.x1, -2642, PKG.z0, 1], [PKG.x1, PKG.xr, PKG.r1 - 0.3, PKG.r1 + 24, 1], [PKG.x1, PKG.xr, PKG.r0 - 24, PKG.r0 + 0.3, 1],
+  [PKG.x1 - 0.3, PKG.xr, PKG.r1 - 0.3, PKG.r1 + 0.3, 0], [PKG.x1 - 0.3, PKG.xr, PKG.r0 - 0.3, PKG.r0 + 0.3, 0], [PKG.x1 - 0.35, PKG.x1 + 0.35, PKG.r0, PKG.r1, 0]];
+function pkgPush(q, r, b) { const cx = clamp(q.x, b[0], b[1]), cz = clamp(q.z, b[2], b[3]); let dx = q.x - cx, dz = q.z - cz; const d2 = dx * dx + dz * dz; if (d2 >= r * r) return 0;
+  if (d2 > 1e-8) { const d = Math.sqrt(d2), k = (r - d) / d; q.x += dx * k; q.z += dz * k; PKG.nx = dx / d; PKG.nz = dz / d; return 1; }
+  const a = q.x - b[0], c = b[1] - q.x, e = q.z - b[2], f = b[3] - q.z, m = Math.min(a, c, e, f); PKG.nx = PKG.nz = 0; if (m === a) { q.x = b[0] - r; PKG.nx = -1; } else if (m === c) { q.x = b[1] + r; PKG.nx = 1; } else if (m === e) { q.z = b[2] - r; PKG.nz = -1; } else { q.z = b[3] + r; PKG.nz = 1; } return 1; }
+/* où est le joueur (surface, rampe, sous-sol) : on ne change d'étage que par la rampe */
+function pkgLevel(o) { const far = Math.abs(o.x - PKG.lx) + Math.abs(o.z - PKG.lz) > 12; PKG.lx = o.x; PKG.lz = o.z; if (pkgHole(o.x, o.z, 0)) PKG.in = true; else if (far || o.x >= PKG.xr || o.x < PKG.x0 - 4 || o.z < PKG.z0 - 4 || o.z > PKG.z1 + 4) PKG.in = false; }
+/* 0 : rien · 1 : touché en surface (le reste des collisions suit) · 2 : sous terre, rien touché · 3 : sous terre, touché */
+function pkgHit(o, L, r) { if (!PKG.on || G.inside || !(o === G.me || o === G.car)) return 0; if (o.x < -210 || o.x > -50 || o.z < -2660 || o.z > -2510) { if (PKG.in) PKG.in = false; PKG.lx = o.x; PKG.lz = o.z; return 0; }
+  if ((o === G.car) !== !G.onFoot || G.para || (G.ride && isPlane(G.ride.kind) && G.car.alt > 6)) return 0; pkgLevel(o); let hit = 0; const inn = PKG.in ? 1 : 0, fx = Math.sin(o.h), fz = Math.cos(o.h), q = PKG.q || (PKG.q = {});
+  for (const k of L ? [L, -L, 0] : [0]) { q.x = o.x + fx * k; q.z = o.z + fz * k; const x = q.x, z = q.z; for (const b of PKG_W) if (b[4] === inn) hit |= pkgPush(q, r, b);
+    if (inn && q.x < PKG.x1) { for (const b of PKG.pil) if (Math.abs(b[0] - q.x) < 4 && Math.abs(b[2] - q.z) < 4) hit |= pkgPush(q, r, b); for (const c of PKG.cars) if (!c.p.taken && Math.abs(c.x - q.x) < 3.5 && Math.abs(c.z - q.z) < 5) hit |= pkgPush(q, r, c.b); }
+    o.x += q.x - x; o.z += q.z - z; }
+  if (hit && typeof collideProps === "function") { collideProps.nx = PKG.nx; collideProps.nz = PKG.nz; } return inn ? 2 + hit : hit; }
+/* un véhicule garé dessous ne se prend pas depuis le parvis, et inversement */
+function pkgSame(m, x, z) { return !PKG.on || !m || x < PKG.x0 - 6 || x > PKG.xr + 2 || z < PKG.z0 - 6 || z > PKG.z1 + 6 || !meMesh || Math.abs(m.position.y - meMesh.position.y) < 2.4; }
+function pkgCam(cp, o) { const e = 0.45; if (cp.x < PKG.x1 + 0.2) { if (o.x > PKG.x1) cp.z = clamp(cp.z, PKG.r0 + 0.7, PKG.r1 - 0.7); cp.x = Math.max(cp.x, PKG.x0 + e); cp.z = clamp(cp.z, PKG.z0 + e, PKG.z1 - e); const m = o === G.car || PKG.cars.some(c => !c.p.taken && Math.abs(c.x - cp.x) < 1.7 && Math.abs(c.z - cp.z) < 3) ? 2.14 : 1.75; PKG.cm = PKG.cm == null || cp.x > PKG.x1 - 1 ? Math.min(m, Math.max(1.75, cp.y)) : PKG.cm + (m - PKG.cm) * 0.14; cp.y = clamp(cp.y, PKG.cm, PKG.ce - 0.35); } /* au-dessus des toits, jamais dans une voiture garée */
+  else if (cp.z < PKG.r0 + 0.7 || cp.z > PKG.r1 - 0.7) { if (o.x < PKG.x1) { cp.x = PKG.x1 - e; cp.z = clamp(cp.z, PKG.z0 + e, PKG.z1 - e); cp.y = Math.min(cp.y, PKG.ce - 0.35); } else cp.z = clamp(cp.z, PKG.r0 + 0.7, PKG.r1 - 0.7); } }
+function pkgTree(x, z) { return pkgHole(x, z, 5) ? z + (z > -2586 ? 17 : -17) : z; }
+/* le sol est ouvert au-dessus de la rampe : on retire des mailles entières, de près comme de loin */
+function pkgCut(m, X, Zt, TS) { if (!PKG.on || X > PKG.x1 || X + TS < PKG.xr || Zt > PKG.r0 || Zt + TS < PKG.r1 || !m.geometry.index) return; const A = m.geometry.index.array, V = m.geometry.attributes.position, cx = X + TS / 2, cz = Zt + TS / 2, out = []; for (let k = 0; k < A.length; k += 3) { const a = A[k], b = A[k + 1], c = A[k + 2]; if (!pkgHole(cx + (V.getX(a) + V.getX(b) + V.getX(c)) / 3, cz - (V.getY(a) + V.getY(b) + V.getY(c)) / 3)) out.push(a, b, c); } m.geometry.setIndex(out); PKG.cut = (PKG.cut || 0) + 1; }
+function pkgStalls() { const L = [], cz = (PKG.z0 + PKG.z1) / 2; [-1, 1].forEach(sd => { [[6.5, 24, 7.25, 0], [11.5, 24, 7.25, 1], [22.5, 28, 2.25, 0]].forEach(([dz, n, xs, back], row) => { for (let i = 0; i < n; i++) L.push({ x: PKG.x0 + xs + i * 2.5, z: cz + sd * dz, ry: ((sd > 0) === !back ? Math.PI : 0) + (((i * 7 + row * 3) % 5) === 0 ? Math.PI : 0), row, i, sd }); }); }); return L; }
+const PKG_FREE = [[0, 21, 1], [0, 22, 1], [0, 16, -1], [0, 9, 1], [1, 20, -1], [1, 21, -1], [1, 12, 1], [1, 4, -1], [2, 25, 1], [2, 24, 1], [2, 17, -1], [2, 8, 1]];
+function buildPkg() { if (!PKG.on || PKG.g) return; const cz = (PKG.z0 + PKG.z1) / 2, W = PKG, GR = PKG.g = new THREE.Group(), r = mulberry(9162);
+  const free = q => PKG_FREE.some(f => f[0] === q.row && f[1] === q.i && f[2] === q.sd), st = pkgStalls(); let n = 0;
+  st.forEach(q => { const h = r(); if (free(q)) return; park3DAdd(q.x, W.fl + 0.02, q.z, q.ry, h, "parc"); const G3 = PARK3D.G.parc, p = G3.spots[G3.spots.length - 1]; if (p.box) { p.box[2] = p.box[3] = -50; } W.cars.push({ p, x: q.x, z: q.z, b: [q.x - 0.98, q.x + 0.98, q.z - 2.25, q.z + 2.25] }); n++; });
+  for (let i = 0; i <= 8; i++) [-9, 9].forEach(dz => { const x = W.x0 + 6 + i * 7.5; W.pil.push([x - 0.24, x + 0.24, cz + dz - 0.24, cz + dz + 0.24]); });
+  /* --- maillage unique : positions, couleurs déjà éclairées, grain du béton --- */
+  const mk = () => ({ p: [], c: [], u: [], n: [] }), tri = (B, a, b, c, d, col, nn) => { const f = typeof col === "function" ? col : () => col; [[a, b, c], [a, c, d]].forEach(t => t.forEach(v => { const k = f(v[0], v[1], v[2]); B.p.push(v[0], v[1], v[2]); B.c.push(k[0], k[1], k[2]); B.n.push(nn[0], nn[1], nn[2]); B.u.push((Math.abs(nn[0]) > 0.5 ? v[2] : v[0]) / 5, (Math.abs(nn[1]) > 0.5 ? v[2] : v[1]) / 5); })); };
+  const hor = (B, x0, x1, z0, z1, y, up, col, sx = 1, sz = 1) => { for (let i = 0; i < sx; i++) for (let j = 0; j < sz; j++) { const a = x0 + (x1 - x0) * i / sx, b = x0 + (x1 - x0) * (i + 1) / sx, c = z0 + (z1 - z0) * j / sz, d = z0 + (z1 - z0) * (j + 1) / sz, Y = typeof y === "function" ? y : () => y; const A = [a, Y(a, c), c], Bb = [a, Y(a, d), d], C = [b, Y(b, d), d], D = [b, Y(b, c), c]; up ? tri(B, A, Bb, C, D, col, [0, 1, 0]) : tri(B, A, D, C, Bb, col, [0, -1, 0]); } };
+  const vx = (B, x, z0, z1, y0, y1, s, col, n = 1, m = 1) => { for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = z0 + (z1 - z0) * i / n, b = z0 + (z1 - z0) * (i + 1) / n, c = y0 + (y1 - y0) * j / m, d = y0 + (y1 - y0) * (j + 1) / m, P = [x, c, a], Q = [x, c, b], R = [x, d, b], S = [x, d, a]; s > 0 ? tri(B, Q, P, S, R, col, [1, 0, 0]) : tri(B, P, Q, R, S, col, [-1, 0, 0]); } };
+  const vz = (B, z, x0, x1, y0, y1, s, col, n = 1, m = 1) => { const F = (y, x) => typeof y === "function" ? y(x) : y; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = x0 + (x1 - x0) * i / n, b = x0 + (x1 - x0) * (i + 1) / n, Y = (x, t) => F(y0, x) + (F(y1, x) - F(y0, x)) * t, P = [a, Y(a, j / m), z], Q = [b, Y(b, j / m), z], R = [b, Y(b, (j + 1) / m), z], S = [a, Y(a, (j + 1) / m), z]; s > 0 ? tri(B, P, Q, R, S, col, [0, 0, 1]) : tri(B, Q, P, S, R, col, [0, 0, -1]); } };
+  const bx = (B, x0, x1, y0, y1, z0, z1, col) => { vx(B, x0, z0, z1, y0, y1, -1, col); vx(B, x1, z0, z1, y0, y1, 1, col); vz(B, z0, x0, x1, y0, y1, -1, col); vz(B, z1, x0, x1, y0, y1, 1, col); hor(B, x0, x1, z0, z1, y0, false, col); hor(B, x0, x1, z0, z1, y1, true, col); };
+  const PK = [1, 0.25, 0.64], CY = [0.2, 0.88, 1], WH = [1, 0.96, 0.9], TUB = [[-1.7, WH, 1], [1.7, WH, 1], [-17, PK, 1.15], [17, CY, 1.15]];
+  const lit = (x, y, z) => { const o = [0.2, 0.2, 0.23], ex = clamp(Math.min(x - W.x0, W.x1 - x) / 5 + 0.62, 0.62, 1); for (const [dz, c, k] of TUB) { const d = z - cz - dz, h = Math.max(0.25, W.ce - 0.15 - y), q = k * 0.62 / (1 + (d * d + h * h * 0.25) / 11); o[0] += c[0] * q; o[1] += c[1] * q; o[2] += c[2] * q; } return o.map(v => v * ex); };
+  const shade = (c, g = 1) => (x, y, z) => { const l = lit(x, y, z); return [Math.min(1, c[0] * l[0] * g), Math.min(1, c[1] * l[1] * g), Math.min(1, c[2] * l[2] * g)]; };
+  const I = mk(), O = mk(), fl = W.fl;
+  hor(I, W.x0, W.x1, W.z0, W.z1, fl, true, shade([0.5, 0.5, 0.53]), 24, 50); hor(I, W.x0, W.x1, W.z0, W.z1, W.ce, false, shade([0.62, 0.62, 0.66]), 24, 50);
+  /* murs : bas peint, haut béton */ const bas = [[1, 0.3, 0.62], [0.2, 0.78, 0.95]], mur = (f, a, b, c) => { f(fl, fl + 1.05, shade(c, 1.05)); f(fl + 1.05, fl + 1.13, shade([1.2, 1.2, 1.2])); f(fl + 1.13, W.ce, shade([0.78, 0.78, 0.82])); };
+  mur((a, b, c) => vz(I, W.z0, W.x0, W.x1, a, b, 1, c, 24), 0, 0, bas[0]); mur((a, b, c) => vz(I, W.z1, W.x0, W.x1, a, b, -1, c, 24), 0, 0, bas[1]); mur((a, b, c) => vx(I, W.x0, W.z0, W.z1, a, b, 1, c, 25), 0, 0, [0.42, 0.3, 0.62]);
+  [[W.z0, W.r0], [W.r1, W.z1]].forEach(([a0, b0], i) => mur((a, b, c) => vx(I, W.x1, a0, b0, a, b, -1, c, 10), 0, 0, bas[i]));
+  /* piliers, poutres, tubes, gaine */ W.pil.forEach((b, i) => { const c = i % 2 ? bas[1] : bas[0]; bx(I, b[0], b[1], fl, fl + 1.2, b[2], b[3], shade(c, 1.1)); bx(I, b[0], b[1], fl + 1.2, W.ce, b[2], b[3], shade([0.85, 0.85, 0.88])); });
+  for (let i = 0; i <= 8; i++) { const x = W.x0 + 6 + i * 7.5; vx(I, x - 0.2, W.z0, W.z1, W.ce - 0.28, W.ce, -1, shade([0.5, 0.5, 0.54]), 25); vx(I, x + 0.2, W.z0, W.z1, W.ce - 0.28, W.ce, 1, shade([0.5, 0.5, 0.54]), 25); hor(I, x - 0.2, x + 0.2, W.z0, W.z1, W.ce - 0.28, false, shade([0.55, 0.55, 0.6]), 1, 25); }
+  TUB.forEach(([dz, c]) => { for (let x = W.x0 + 2.5; x < W.x1 - 2; x += 7.5) bx(I, x, x + 5, W.ce - 0.14, W.ce - 0.06, cz + dz - 0.06, cz + dz + 0.06, c.map(v => Math.min(1, v * 0.7 + 0.3))); });
+  [-9.8, 9.8].forEach(dz => { bx(I, W.x0, W.x1, W.ce - 0.6, W.ce - 0.36, cz + dz - 0.22, cz + dz + 0.22, shade([0.7, 0.7, 0.74])); bx(I, W.x0, W.x1, W.ce - 0.42, W.ce - 0.34, cz + dz * 1.45 - 0.05, cz + dz * 1.45 + 0.05, shade([0.95, 0.16, 0.14])); });
+  /* marquage : places, flèches, bande du passage */ const ln = (x0, x1, z0, z1, c = [1.25, 1.25, 1.2]) => hor(I, x0, x1, z0, z1, fl + 0.012, true, shade(c), Math.max(1, Math.round((x1 - x0) / 8)), 1);
+  [-1, 1].forEach(sd => { const z = (a, b) => sd > 0 ? [cz + a, cz + b] : [cz - b, cz - a]; for (let i = 0; i <= 24; i++) ln(W.x0 + 6 + i * 2.5 - 0.05, W.x0 + 6 + i * 2.5 + 0.05, ...z(4, 14)); for (let i = 0; i <= 28; i++) ln(W.x0 + 1 + i * 2.5 - 0.05, W.x0 + 1 + i * 2.5 + 0.05, ...z(20, 25)); ln(W.x0 + 6, W.x1 - 6, ...z(8.95, 9.05)); });
+  const arrow = (x, z, s) => { const y = fl + 0.014, c = shade([1.25, 1.2, 1.1]); hor(I, Math.min(x, x - s * 1.6), Math.max(x, x - s * 1.6), z - 0.1, z + 0.1, y, true, c); const a = [x + s * 0.9, y, z], b = [x, y, z - 0.42], d = [x, y, z + 0.42]; s > 0 ? tri(I, b, d, a, a, c, [0, 1, 0]) : tri(I, d, b, a, a, c, [0, 1, 0]); }; for (let x = W.x1 - 10; x > W.x0 + 6; x -= 14) { arrow(x, cz + 2, -1); arrow(x + 5, cz - 2, 1); }
+  /* rampe et parapets : dehors, éclairés comme le reste du parc */ const as = (x, y, z) => { const k = 0.2 + 0.05 * Math.sin(x * 3.1) * Math.sin(z * 2.3); return [k, k, k * 1.08]; }, co = [0.6, 0.58, 0.56];
+  hor(O, W.x1, W.xr, W.r0, W.r1, (x, z) => pkgRamp(x, z), true, as, 24, 4); for (let x = W.x1 + 1; x < W.xr - 1; x += 3) hor(O, x, x + 1.6, cz - 0.07, cz + 0.07, (a, b) => pkgRamp(a, b) + 0.02, true, [0.95, 0.78, 0.2], 2, 1);
+  const th = 0.3, top = z => x => landH(x, z) + 0.95; [[W.r0, 1], [W.r1, -1]].forEach(([z, s]) => { const zi = z + s * th, T = top(z), lo = x => pkgRamp(x, clamp(zi, W.r0, W.r1)) - 0.05; vz(O, zi, W.x1, W.xr, lo, T, s, co, 12, 2); vz(O, z - s * 0.02, W.x1 - th, W.xr, x => landH(x, z) - 0.4, T, -s, co, 12); hor(O, W.x1 - th, W.xr, Math.min(z - s * 0.02, zi), Math.max(z - s * 0.02, zi), (x) => landH(x, z) + 0.95, true, [0.72, 0.7, 0.68], 12, 1); vx(O, W.xr, Math.min(z - s * 0.02, zi), Math.max(z - s * 0.02, zi), landH(W.xr, z) - 0.4, landH(W.xr, z) + 0.95, 1, co);
+    const nc = s > 0 ? PK : CY; vz(I, zi + s * 0.02, W.x1, W.xr - 0.4, x => pkgRamp(x, zi) + 0.55, x => pkgRamp(x, zi) + 0.63, s, nc, 24); vz(I, zi + s * 0.02, W.x1, W.xr, x => landH(x, z) + 0.8, x => landH(x, z) + 0.88, s, nc, 12); });
+  /* fronton de l'entrée */ const yt = landH(W.x1, cz) + 1.9; vx(O, W.x1 + 0.02, W.r0, W.r1, W.ce, yt, 1, [0.12, 0.1, 0.16], 6, 2); vx(O, W.x1 - th, W.r0, W.r1, landH(W.x1, cz) - 0.5, yt, -1, co, 6); hor(O, W.x1 - th, W.x1 + 0.02, W.r0, W.r1, yt, true, [0.72, 0.7, 0.68], 1, 6); [[W.r0, -1], [W.r1, 1]].forEach(([z, s]) => vz(O, z, W.x1 - th, W.x1 + 0.02, W.ce, yt, s, co)); hor(O, W.x1 - th, W.x1 + 0.02, W.r0, W.r1, W.ce, false, co);
+  bx(I, W.x1 + 0.03, W.x1 + 0.09, W.ce + 0.06, W.ce + 0.14, W.r0 + 0.4, W.r1 - 0.4, PK); bx(I, W.x1 + 0.03, W.x1 + 0.09, yt - 0.14, yt - 0.06, W.r0 + 0.4, W.r1 - 0.4, CY);
+  const cv = document.createElement("canvas"); cv.width = cv.height = 256; { const x = cv.getContext("2d"), q = mulberry(77); x.fillStyle = "#f4f4f4"; x.fillRect(0, 0, 256, 256); for (let i = 0; i < 2600; i++) { const v = 205 + q() * 50 | 0; x.fillStyle = `rgba(${v},${v},${v},.5)`; x.fillRect(q() * 256, q() * 256, 1 + q() * 3, 1 + q() * 3); } for (let i = 0; i < 9; i++) { x.fillStyle = "rgba(120,120,125,.07)"; x.beginPath(); x.arc(q() * 256, q() * 256, 10 + q() * 34, 0, 7); x.fill(); } x.strokeStyle = "rgba(90,90,95,.35)"; x.lineWidth = 1.4; x.strokeRect(0, 0, 256, 256); }
+  const tx = new THREE.CanvasTexture(cv); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; try { tx.anisotropy = PHONE ? 2 : 8; } catch (e) {}
+  const mesh = (B, m) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(B.p, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(B.n, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(B.c, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(B.u, 2)); g.computeBoundingSphere(); const o = new THREE.Mesh(g, m); GR.add(o); return o; };
+  W.mi = mesh(I, new THREE.MeshBasicMaterial({ map: tx, vertexColors: true })); W.mo = mesh(O, new THREE.MeshLambertMaterial({ map: tx, vertexColors: true })); W.mo.receiveShadow = true;
+  /* enseignes : fronton « P PARKING » et totem au bord de la piste, une seule image */
+  const sc = document.createElement("canvas"); sc.width = 1024; sc.height = 256; { const x = sc.getContext("2d"); x.fillStyle = "#120c1c"; x.fillRect(0, 0, 1024, 256); x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#1769ff"; x.beginPath(); x.rect(14, 14, 228, 228); x.fill(); x.strokeStyle = "#fff"; x.lineWidth = 9; x.strokeRect(22, 22, 212, 212); x.fillStyle = "#fff"; x.font = "900 190px Inter, Arial, sans-serif"; x.fillText("P", 128, 140); x.font = "900 150px Inter, Arial, sans-serif"; x.shadowColor = "#ff3fa4"; x.shadowBlur = 34; x.fillStyle = "#ffd9ee"; x.fillText("PARKING", 640, 138); x.fillText("PARKING", 640, 138); }
+  const S = mk(), sg = (a, b, c, d, u0, u1) => { [[a, b, c], [a, c, d]].forEach(t => t.forEach(v => { S.p.push(v[0], v[1], v[2]); S.c.push(1, 1, 1); S.n.push(1, 0, 0); })); [[u0, 0], [u1, 0], [u1, 1], [u0, 0], [u1, 1], [u0, 1]].forEach(q => S.u.push(q[0], q[1])); };
+  { const x = W.x1 + 0.1, h = yt - W.ce - 0.34, w = h * 4, y0 = W.ce + 0.17; sg([x, y0, cz + w / 2], [x, y0, cz - w / 2], [x, y0 + h, cz - w / 2], [x, y0 + h, cz + w / 2], 0, 1); }
+  { const x = W.xr - 0.6, z = W.r1 + 1.5, y = landH(x, z); bx(O, x - 0.12, x + 0.12, y - 0.3, y + 3.2, z - 0.12, z + 0.12, [0.16, 0.16, 0.18]); bx(O, x - 0.95, x + 0.95, y + 3.15, y + 5.05, z - 0.1, z + 0.1, [0.16, 0.16, 0.18]); [1, -1].forEach(s => { const q = z + s * 0.12; sg([x - s * 0.88, y + 3.22, q], [x + s * 0.88, y + 3.22, q], [x + s * 0.88, y + 4.98, q], [x - s * 0.88, y + 4.98, q], 0, 0.25); }); addProp(x, z, 0.3); GR.remove(W.mo); W.mo = mesh(O, W.mo.material); }
+  const st2 = new THREE.CanvasTexture(sc); try { st2.anisotropy = PHONE ? 2 : 8; } catch (e) {} W.ms = mesh(S, new THREE.MeshBasicMaterial({ map: st2 }));
+  GR.traverse(o => { if (o.isMesh) { o.matrixAutoUpdate = false; o.userData.keepCPU = true; } }); scene.add(GR); W.n = n; W.places = st.length; window.__parcParking = { places: st.length, voitures: n, souterrain: 1 }; }
+/* chaque image : ce qui est sous terre n'est dessiné que près de la rampe ou dedans */
+function pkgTick() { if (!PKG.g || !camera) return; const cp = camera.position, d = Math.hypot(cp.x - PKG.xr + 12, cp.z + 2586), inn = PKG.in && G.mode === "play" && !G.inside; const ex = cp.x - PKG.xr, dz = Math.abs(cp.z + 2586); PKG.show = inn || (d < 190 && (cp.y > 9 || (ex > -26 && ex < 110 && dz < 9 + 0.6 * Math.max(0, ex)))); /* vues depuis le parvis seulement là où le regard passe sous le fronton */ PKG.g.visible = d < 900; PKG.mi.visible = PKG.ms.visible = inn || d < 340; if (PKG.show !== PKG.sh0) { PKG.sh0 = PKG.show; const P3 = PARK3D.G.parc; if (P3) P3.t = 0; }
+  if (gymLight && G.mode === "play" && !G.inside) { if (inn && cp.x < PKG.x1 + 6) { const o = target(); if (!PKG.li) { PKG.li = 1; PKG.l0 = [gymLight.position.x, gymLight.position.y, gymLight.position.z, gymLight.distance]; gymLight.distance = 34; } gymLight.position.set(clamp(o.x, PKG.x0 + 3, PKG.x1 - 3), PKG.ce - 0.5, clamp((cp.z + o.z) / 2, PKG.z0 + 3, PKG.z1 - 3)); gymLight.intensity = 0.95; } else if (PKG.li) pkgLightOff(); } else if (PKG.li) pkgLightOff(); }
+function pkgLightOff() { PKG.li = 0; const l = PKG.l0; gymLight.position.set(l[0], l[1], l[2]); gymLight.distance = l[3]; gymLight.intensity = G.inside === true ? 1.2 : 0; }
+'''
+rep('function lvlGH(x, z, lvl) {', JS + 'function lvlGH(x, z, lvl) {')
+rep('function GH(x, z) { if (DK.y != null', 'function GH(x, z) { if (x < -72 && x > -168 && z < -2561 && z > -2611 && PKG.on) { const q = pkgGH(x, z); if (q != null) return q; } if (DK.y != null')
+# sol ouvert au-dessus de la rampe, ni herbe ni fougère dedans
+rep('  CONT.tiles.push(land); }', '  pkgCut(land, X, Zt, TS); pkgCut(lo, X, Zt, TS); CONT.tiles.push(land); }')
+rep('function grassBlocked(x, z) {', 'function grassBlocked(x, z) { if (pkgHole(x, z, 1.2)) return true;')
+rep('function jpalm(x, z, r, y0, big) {', 'function jpalm(x, z, r, y0, big) { if (pkgHole(x, z, 4)) z -= 24;')
+rep('function jfern(x, z, y0, r, sc) {', 'function jfern(x, z, y0, r, sc) { if (pkgHole(x, z, 3)) z -= 24;')
+rep('.list.push([x, (CONT.on ? landH(x, z) : h) - 0.2, z, sMin', '.list.push([x, (CONT.on ? landH(x, pkgTree(x, z)) : h) - 0.2, pkgTree(x, z), sMin')
+rep('  const im = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true }), L.length), m4', '  if (PKG.on) L.forEach(q => { q[1] = pkgTree(q[0], q[1]); });\n  const im = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true }), L.length), m4')
+# les voitures de l'allée passent sous terre, les lampadaires de l'allée restent
+rep('const hd = Math.atan2(ux, uz); let n = 0, lamps = 0;', 'const hd = Math.atan2(ux, uz); let n = 0, lamps = 0; if (PKG.on) buildPkg();')
+rep('      addGeo(tar, new THREE.BoxGeometry(5.4, 0.1, 2.8)', '      if (!PKG.on) { addGeo(tar, new THREE.BoxGeometry(5.4, 0.1, 2.8)')
+rep('park3DAdd(x, y + 0.08, z, hd + Math.PI / 2 + (sd * (row ? 1 : -1) > 0 ? Math.PI : 0), r(), "parc"); n++; }\n      if (k % 6 === 3) {', 'park3DAdd(x, y + 0.08, z, hd + Math.PI / 2 + (sd * (row ? 1 : -1) > 0 ? Math.PI : 0), r(), "parc"); n++; } }\n      if (k % 6 === 3 && !(PKG.on && row)) {')
+rep('  if (n) (typeof MODELS_P !== "undefined" && MODELS_P ? MODELS_P', '  if (PKG.on) n = PKG.n || 0; if (n) (typeof MODELS_P !== "undefined" && MODELS_P ? MODELS_P')
+rep('window.__parcParking = { places: n, lampadaires: lamps }; }', 'window.__parcParking = PKG.on ? Object.assign(window.__parcParking || {}, { lampadaires: lamps }) : { places: n, lampadaires: lamps }; }')
+rep('cp.z - bb[3]) > 1400;', 'cp.z - bb[3]) > 1400 || (P3.grp === "std" && P3.all && PKG.g && !PKG.show);')
+rep('function updateMall(dt) { try { park3DUpdate(dt); } catch (e) {}', 'function updateMall(dt) { try { pkgTick(); park3DUpdate(dt); } catch (e) {}')
+# collisions, étage, caméra
+rep('function collide(o, rad, swim) {', 'function collide(o, rad, swim) { if (PKG.on) { const q = pkgHit(o, 0, Math.min(rad, 1)); if (q > 1) { o._lx = o.x; o._lz = o.z; return q === 3; } }')
+rep('  hitPosts(c, c.v, c.h, 1.1); try { hitWoodPoles(c); }', '  if (PKG.on) { const q = pkgHit(c, L, r0); if (q > 1) { c._lx = c.x; c._lz = c.z; return q === 3; } if (q) hit = true; }\n  hitPosts(c, c.v, c.h, 1.1); try { hitWoodPoles(c); }')
+if 'if (OBST.on) obstSweep(c' in s: rep('if (OBST.on) obstSweep(c', 'if (OBST.on && !PKG.in) obstSweep(c')
+rep('if (two) hitPosts(c, c.v, c.h, 0.8);', 'if (two && !PKG.in) hitPosts(c, c.v, c.h, 0.8);')
+rep('const offRoad = !onRoadC;', 'const offRoad = !onRoadC && !PKG.in;')
+rep('const snk = (SNOW.k > 0.02 &&', 'const snk = (SNOW.k > 0.02 && !(PKG.in && c.x < PKG.x1) &&')
+rep('snowT = SNOW.k > 0.5 && sp > 2.5 && !boatT, offT = (!onRoad &&', 'snowT = SNOW.k > 0.5 && sp > 2.5 && !boatT && !PKG.in, offT = (!onRoad && !PKG.in &&')
+rep('snowRoll(SNOW.k > 0.5 &&', 'snowRoll(SNOW.k > 0.5 && !PKG.in &&')
+rep('if (!(SNOW.k > 0.5) || G.inside || me.lvl', 'if (!(SNOW.k > 0.5) || G.inside || PKG.in || me.lvl')
+rep('if (near && G.mode === "play" && JUNGLE.neonF && JUNGLE.neonF.pts &&', 'if (near && G.mode === "play" && !PKG.in && JUNGLE.neonF && JUNGLE.neonF.pts &&')
+rep('if (me.lvl != null || G.para || G.inside || G.ufoRide', 'if (me.lvl != null || PKG.in || G.para || G.inside || G.ufoRide')
+rep('if (G.parked) { const d = Math.hypot(G.me.x - G.parked.x, G.me.z - G.parked.z); if (d < 5 && d < bd)', 'if (G.parked) { const d = Math.hypot(G.me.x - G.parked.x, G.me.z - G.parked.z); if (d < 5 && d < bd && pkgSame(G.parked.mesh, G.parked.x, G.parked.z))')
+rep('RIDES[r.kind].car ? 4.5 : 3; if (d < lim && d < bd)', 'RIDES[r.kind].car ? 4.5 : 3; if (d < lim && d < bd && pkgSame(r.mesh, r.x, r.z))')
+rep("  G.camYaw = Math.atan2(o.x - camera.position.x, o.z - camera.position.z);\n  sky.position.copy(camera.position);", "  G.camYaw = Math.atan2(o.x - camera.position.x, o.z - camera.position.z);\n  sky.position.copy(camera.position);")
+rep('  camera.lookAt(o.x + Math.sin(h) * (foot ? VF[3] : VC[3]),', '  if (PKG.in && !G.inside && !onBoat) pkgCam(camera.position, o);\n  camera.lookAt(o.x + Math.sin(h) * (foot ? VF[3] : VC[3]),')
+# ni flocons ni pluie sous le plafond
+rep('sn.visible = !G.inside && !G.map3d && !hi && !snowHome()', 'sn.visible = !G.inside && !G.map3d && !hi && !snowHome() && !(PKG.in && cp.x < PKG.x1 && cp.y < PKG.ce)')
+rep('const show = WX.rain > 0.02 && !G.inside && G.mode !== "title";', 'const show = WX.rain > 0.02 && !G.inside && G.mode !== "title" && !(PKG.in && camera.position.x < PKG.x1 && camera.position.y < PKG.ce);')
+# pas de neige sur les voitures garées dessous
+rep('const im = new THREE.InstancedMesh(m.geometry, m.material, P3.NT);', 'const im = new THREE.InstancedMesh(m.geometry, P3.all && PKG.g ? pkgDry(m.material) : m.material, P3.NT);')
+rep('function pkgLightOff() {', 'function pkgDry(m) { if (Array.isArray(m)) return m.map(pkgDry); const D = PKG.dry || (PKG.dry = new Map()); let c = D.get(m); if (!c) { c = m.clone(); c.userData.noSnow = true; D.set(m, c); } return c; }\nfunction pkgLightOff() {')
+open(p, "w", encoding="utf-8").write(s); print("parking posé", len(s))

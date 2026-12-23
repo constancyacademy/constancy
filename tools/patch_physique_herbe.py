@@ -12,4 +12,6 @@ def rep(a, b, n=1):
 rep("function updateGrassFieldPop(dt) {", "const HERBE323 = !/[?&]herbe=0\\b/.test(location.search); /* V310.323 · ?herbe=0 : réglage précédent */\nfunction updateGrassFieldPop(dt) {")
 rep("U.gn.value.set(1.3, 2, rn, touch ? 0.25 : 1 / 6); U.gf.value.set(Math.max(0, rn - 6), 1 / 3,", "U.gn.value.set(1.3, 2, rn, HERBE323 ? 1 / Math.max(4, Math.min(touch ? 11 : 12, rn * 0.6)) : touch ? 0.25 : 1 / 6); U.gf.value.set(HERBE323 ? 0.8 : Math.max(0, rn - 6), HERBE323 ? -1 : 1 / 3,")
 rep("transformed *= clamp((gfd - uGfR.x) * uGfR.y, 0.0, 1.0) *", "transformed *= (uGfR.y < 0.0 ? clamp((gfd - uGfR.x) * 2.0, 0.0, 1.0) * mix(0.4, 1.0, clamp((gfd - 4.0) * 0.055, 0.0, 1.0)) : clamp((gfd - uGfR.x) * uGfR.y, 0.0, 1.0)) *") # grosses touffes : 40 % de leur taille près du joueur, taille entière à 22 m, jamais zéro
+rep("c.on = Math.hypot(qx, qz) < (small ? U.rs : U.rt) + 40; return true; }", "c.on = Math.hypot(qx, qz) < (small ? U.rs : U.rt) + (HERBE323 && small ? 12 : 40); return true; }") # une cellule de buissons n'est plus dessinée 40 m trop tôt (tout y est encore à taille zéro)
+rep("U.rs = touch ? Math.max(130, far - 700)", "U.rs = touch ? Math.max(HERBE323 ? 115 : 130, far - 700)")
 open(p, "w", encoding="utf-8").write(s); print("ok")

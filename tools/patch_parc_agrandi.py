@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """• Développeur · Parc : le parc des dinosaures deux fois plus grand (V310.323).
 usage : python3 tools/patch_parc_agrandi.py index.html [assets/i18n]
-Code du parc : tools/parc_agrandi.js. Témoin : ?parc2=0 rend l'ancien parc. Se rejoue sans effet (« déjà posé »).
+Code du parc : tools/parc_agrandi.js. Témoin : ?parc2=0 rend l'ancien parc. Rejoué sur un parc déjà posé : le met à jour s'il est plus ancien, sinon « déjà posé ».
 Ne touche ni au parking souterrain, ni au Constancy Rex, ni aux gestes."""
 import sys, os, json, re
 p = sys.argv[1] if len(sys.argv) > 1 else "index.html"; I = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(os.path.abspath(p)), "assets/i18n")
@@ -38,7 +38,12 @@ def dic():
             open(f, "w", encoding="utf-8").write(t + ("\n" if raw.endswith("\n") else ""))
         print(lg, ":", k, "textes ajoutés")
 s = open(p, encoding="utf-8").read()
-if "const PK2 = {" in s: print("déjà posé :", p); dic(); sys.exit(0)
+if "const PK2 = {" in s:  # déjà posé : le module est remis à la version de tools/parc_agrandi.js s'il est plus ancien
+    J = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "parc_agrandi.js"), encoding="utf-8").read(); a = s.index(J[:60]); e = "try { window.__PK2 = () => PK2; } catch (e) {}\n"; b = s.index(e, a) + len(e); o = s
+    s = s[:a] + J + s[b:]; q = "* (PK2.on ? 0.5 : 1) }); }"; assert s.count(q) <= 1
+    s = s.replace(q, "* (PK2.on ? 0.5 : 1) }); if (PK2.on) m.userData.noSolid = true; /* une Jeep roule : pas de mur invisible à son point de départ */ }")
+    if s != o: open(p, "w", encoding="utf-8").write(s)
+    print("mis à jour :" if s != o else "déjà posé :", p); dic(); sys.exit(0)
 def rep(a, b, n=1):
     global s
     c = s.count(a); assert c == n, (c, a[:140]); s = s.replace(a, b)

@@ -64,8 +64,23 @@ patch_v310_323_apparitions.py
 patch_physique_herbe.py
 patch_physique_apparitions.py
 patch_realisateur_vertical.py
+patch_realisateur_suite.py
 patch_missions_pr18.py
 patch_missions_pr14.py assets/i18n
-patch_missions_pr13.py
 patch_graphiste_m3d_lp1.py
 patch_graphiste_m3d_lt1.py
+patch_realisme_explosion.py
+patch_realisme_feux.py
+patch_realisme_tornade.py
+patch_graphiste_pn1.py
+patch_producteur_bras_clim.py
+patch_graphiste_bras.py
+patch_v310_323_reprise.py assets/i18n
+patch_v310_323_lr2tel.py
+patch_graphiste_lx2.py
+patch_producteur_neige_accueil.py
+patch_producteur_vitesse.py
+patch_v310_323_noir.py
+patch_realisme_roues.py
+patch_parc_agrandi.py assets/i18n
+patch_monde_piliers.py

@@ -1,0 +1,42 @@
+• GRAPHISTE · ACCESSOIRES TENUS EN MAIN [LM3, LM4]
+Proposition du fil • Graphiste (23.12.2026). Rien n'est branché dans index.html : À poser par le • Développeur, avec le oui de Thomas.
+
+FICHIERS (créés dans Tripo le 23.12.2026, plan Max actif, puis allégés)
+· camera.glb · Appareil photo · 25 Ko, 1 196 triangles · geste photo du photographe et du touriste (LM3)
+· nozzle.glb · Lance du pompier · 28 Ko, 1 000 triangles · geste hose du pompier (LM4)
+· Un maillage, une matière, une texture de couleur de 256 px : 1 dessin chacun. Même format que assets/3d (meshopt, quantification, WebP).
+· Aucune marque : Le marquage du boîtier brut est effacé sur l'appareil allégé (plaque blanche).
+
+REPÈRE (différent des autres modèles allégés)
+· Vraie taille en mètres, origine à la prise, avant vers +z, haut vers +y.
+· Appareil photo : 20,5 cm de large, origine au centre du boîtier, objectif vers +z.
+· Lance : 40 cm de long, origine à la poignée pistolet, sortie de l'eau vers +z. Le jet part du point (0, 0.07, 0.32) de la lance, dans l'axe +z.
+
+POSE DANS LA MAIN (repère de l'os mixamorigRightHand, une ligne par personnage et par geste)
+· Photographe, geste photo · position (-0.0300, 0.1260, -0.0514) · quaternion (0.2507, 0.8185, 0.2090, 0.4727)
+· Touriste, geste photo    · position (-0.0193, 0.1144, -0.0395) · quaternion (0.2392, 0.7979, 0.2221, 0.5067)
+· Pompier, geste hose      · position (-0.0053, 0.0305, 0.0009) · quaternion (-0.5458, 0.2038, 0.5062, 0.6359)
+· Échelle : 1 / échelle monde de l'os. L'accessoire garde sa vraie taille quelle que soit la taille donnée au personnage.
+· Valable pour les versions « [Allégé] » et « [Léger] » des personnages (mêmes os, mêmes gestes).
+· Chaque pose est réglée pour son geste : L'accessoire se retire de la main dès que le geste s'arrête.
+
+EXEMPLE (three r128, personnage déjà chargé et à sa taille dans la scène)
+  const POSE = { photographe: { p: [-0.0300, 0.1260, -0.0514], q: [0.2507, 0.8185, 0.2090, 0.4727] },
+                 touriste:    { p: [-0.0193, 0.1144, -0.0395], q: [0.2392, 0.7979, 0.2221, 0.5067] },
+                 pompier:     { p: [-0.0053, 0.0305, 0.0009], q: [-0.5458, 0.2038, 0.5062, 0.6359] } };
+  function tenir(personnage, accessoire, pose) {        // accessoire = scène du GLB chargé
+    const os = personnage.getObjectByName('mixamorigRightHand'); if (!os) return;
+    personnage.updateMatrixWorld(true);
+    const k = 1 / os.getWorldScale(new THREE.Vector3()).x;
+    accessoire.position.fromArray(pose.p); accessoire.quaternion.fromArray(pose.q).normalize(); accessoire.scale.setScalar(k);
+    os.add(accessoire);
+  }
+  function lacher(accessoire) { if (accessoire.parent) accessoire.parent.remove(accessoire); }
+
+CONTRÔLE
+· Les 3 poses ci-dessus ont été rejouées telles quelles (valeurs arrondies) sur les personnages livrés : Planche « • Graphiste · Accessoires tenus en main [LM3 et LM4].jpg » du Contexte (dossier • Jeu · Captures).
+· Le nouveau geste hose (jambes écartées, les deux mains devant, 4,4 s, en boucle) est dans « • Personnage · Pompier [Allégé].glb » depuis le 23.12.2026 à 08h29.
+
+RECETTE
+· Allègement : Outils du fil (pipe/one.sh, 1 200 et 1 000 triangles, texture 256). efface.mjs retire le marquage de la texture avant l'emballage. prop_norm.py règle la taille, l'origine et le sens (il ne touche qu'au nœud).
+· Bébé Rex et élèves du bus (LM8) : tools/graphiste_rex.mjs (squelette de 17 os et 5 gestes écrits à la main) et tools/graphiste_gestes_role.sh (12 gestes des élèves, option --mix de tools/graphiste_geste.mjs pour les gestes assis). Les fichiers sont dans le Contexte : « • Jeu · Modèles 3D allégés [Tripo] ».

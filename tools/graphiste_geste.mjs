@@ -11,6 +11,7 @@
 //   --doigts 0 = pas de piste pour les doigts : leur pose détendue est écrite dans la pose de repos (fichier bien plus léger)
 //   Les positions sortent en nombres flottants, à la vraie taille : la boîte du maillage est juste (le jeu s'en sert pour régler la taille du personnage).
 //   --garde = clips de la cible à garder, repassés dans le même format léger (sinon ils sont retirés)
+//   --mix "nom=bas|haut;…" = geste composé : Hanches et jambes figées dans la première pose du clip « bas » (assis, par exemple), le reste du corps joue le clip « haut » et garde son orientation monde (buste penché d'un clip déjà assis). « nom=bas|haut|debout » : Pour un clip « haut » joué debout (qui tourne sur lui-même), le buste part de la pose assise du clip « bas » et n'ajoute que ses propres flexions. Un clip dont le nom commence par « _ » est un ingrédient : Il est cuit mais pas écrit dans le fichier.
 //   --couleur 1 = version légère : La texture de couleur seule (relief et brillance retirés, leur moyenne passe dans les réglages du matériau), pose de repos arrondie au millionième
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
@@ -34,7 +35,7 @@ import sharp from 'sharp';
 import fs from 'fs';
 
 const args = process.argv.slice(2), [srcP, tgtP, outP] = args;
-const opt = { clips: '', garde: '', fps: 12, tris: 0, tex: 0, q: 80, compare: '', doigts: 1, err: 0.02, fondu: 0.3, couleur: 0, json: '', liste: 0, source2: '', clips2: '' };
+const opt = { clips: '', garde: '', fps: 12, tris: 0, tex: 0, q: 80, compare: '', doigts: 1, err: 0.02, fondu: 0.3, couleur: 0, json: '', liste: 0, source2: '', clips2: '', mix: '' };
 for (let i = 3; i < args.length; i += 2) { const k = args[i].replace(/^--/, ''); opt[k] = args[i + 1] !== '' && !isNaN(+args[i + 1]) ? +args[i + 1] : args[i + 1]; }
 await MeshoptDecoder.ready; await MeshoptEncoder.ready; await MeshoptSimplifier.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
@@ -136,13 +137,23 @@ const baked = [];
 const cuire = (W, An, S_, C_) => { for (const w of W) { const sa = find(An, w.pat); if (!sa) { console.error('clip absent de la source :', w.pat); continue; } const t0 = w.a === null ? 0 : w.a, t1 = w.b === null ? sa.dur : Math.min(sa.dur, w.b); baked.push({ name: w.name, doigts: w.doigts, B: bake(S_, T, C_, sa.tr, t0, t1, opt.fps, w.inPlace, w.loop, w.hop, w.sol), de: sa.name.slice(0, 40) + '@' + t0 + '-' + +t1.toFixed(2) }); } };
 cuire(want, sAn, S, C);
 if (opt.source2) { const d2 = await io.read(opt.source2), S2 = skel(d2); cuire(lire(opt.clips2), clipsDe(d2, S2), S2, corr(S2, T)); }   /* deuxième source de gestes (par exemple les passants du jeu), cuite à la suite de la première */
+const BAS = /^(Hips|(Left|Right)(UpLeg|Leg|Foot|ToeBase|Toe_End))$/;   /* geste composé : le bas du corps d'un clip, le haut d'un autre */
+for (const s of String(opt.mix || '').split(';').map(x => x.trim()).filter(Boolean)) { const m = s.match(/^([^=]+)=([^|]+)\|([^|]+)(\|debout)?$/); if (!m) throw new Error('mélange mal écrit : ' + s);
+  const A = baked.find(x => x.name === m[2].trim()), H = baked.find(x => x.name === m[3].trim()); if (!A || !H) { console.error('mélange : clip absent pour', s); continue; }
+  const n = H.B.n, hA = T.hips >= 0 ? Array.from(A.B.rot[T.hips].subarray(0, 4)) : [0, 0, 0, 1], rot = T.js.map((_, i) => { const r = new Float32Array(n * 4);
+    if (BAS.test(T.short[i])) { for (let k = 0; k < n; k++) r.set(A.B.rot[i].subarray(0, 4), k * 4); return r; }
+    if (T.hips < 0 || T.par[i] !== T.hips) return H.B.rot[i];
+    if (m[4]) { const base = qmul(Array.from(A.B.rot[i].subarray(0, 4)), qinv(T.rl[i])); for (let k = 0; k < n; k++) { let q = qnorm(qmul(base, Array.from(H.B.rot[i].subarray(k * 4, k * 4 + 4)))); if (k) { const j = (k - 1) * 4; if (r[j] * q[0] + r[j + 1] * q[1] + r[j + 2] * q[2] + r[j + 3] * q[3] < 0) q = q.map(v => -v); } r.set(q, k * 4); } return r; }   /* clip « haut » joué debout : le buste part de la pose assise du clip « bas » et n'ajoute que ses propres flexions */
+    /* premier os du haut (colonne) : il garde son orientation monde du clip « haut », réécrite par rapport aux hanches figées */
+    for (let k = 0; k < n; k++) { let q = qnorm(qmul(qmul(qinv(hA), Array.from(H.B.rot[T.hips].subarray(k * 4, k * 4 + 4))), Array.from(H.B.rot[i].subarray(k * 4, k * 4 + 4)))); if (k) { const j = (k - 1) * 4; if (r[j] * q[0] + r[j + 1] * q[1] + r[j + 2] * q[2] + r[j + 3] * q[3] < 0) q = q.map(v => -v); } r.set(q, k * 4); } return r; }), pos = new Float32Array(n * 3); for (let k = 0; k < n; k++) pos.set(A.B.pos.subarray(0, 3), k * 3);
+  baked.push({ name: m[1].trim(), doigts: H.doigts, B: { n, times: H.B.times, rot, pos, dur: H.B.dur }, de: A.name + ' | ' + H.name }); }
 const keep = String(opt.garde || '').split(',').map(s => s.trim()).filter(Boolean), CT = corr(T, T), kept = [];
 if (sdoc !== tdoc) for (const k of keep) { const ta = find(tAn, k); if (!ta) { console.error('clip à garder absent de la cible :', k); continue; } kept.push({ name: ta.name, B: bake(T, T, CT, ta.tr, 0, ta.dur, opt.fps, false), de: 'cible' }); }
 if (outP && outP !== '-') {
   for (const a of tdoc.getRoot().listAnimations()) { for (const c of a.listChannels()) c.dispose(); for (const s of a.listSamplers()) s.dispose(); a.dispose(); }
   { const sk0 = tdoc.getRoot().listSkins()[0], js0 = sk0.listJoints(), pes = new Set(), a4 = [], b4 = []; for (const m of tdoc.getRoot().listMeshes()) for (const p of m.listPrimitives()) { const Ja = p.getAttribute('JOINTS_0'), Wa = p.getAttribute('WEIGHTS_0'); if (!Ja || !Wa) continue; for (let i = 0; i < Ja.getCount(); i++) { Ja.getElement(i, a4); Wa.getElement(i, b4); for (let c = 0; c < 4; c++) if (b4[c] > 0) pes.add(js0[a4[c]]); } }
     if (pes.size) { UTIL = new Set(); for (const n of pes) { let x = n; while (x && !UTIL.has(x)) { UTIL.add(x); x = x.getParentNode(); } } rep.osUtiles = T.js.filter(j => UTIL.has(j)).length; } }
-  rep.clips = []; const det = [...kept, ...baked][0]; for (const x of [...baked, ...kept]) {   /* les clips reportés d'abord : le premier clip du fichier est celui que le jeu joue par défaut */ const fx = addClip(tdoc, T, x.name, x.B, x.doigts && det ? { main: x.doigts, ref: det.B.rot.map(r => r.subarray(0, 4)) } : null); rep.clips.push({ nom: x.name, de: x.de, s: +x.B.dur.toFixed(2), cles: x.B.n, fixes: fx }); }
+  rep.clips = []; const det = [...kept, ...baked][0]; for (const x of [...baked, ...kept]) { if (x.name.startsWith('_')) continue;   /* les clips reportés d'abord : le premier clip du fichier est celui que le jeu joue par défaut */ const fx = addClip(tdoc, T, x.name, x.B, x.doigts && det ? { main: x.doigts, ref: det.B.rot.map(r => r.subarray(0, 4)) } : null); rep.clips.push({ nom: x.name, de: x.de, s: +x.B.dur.toFixed(2), cles: x.B.n, fixes: fx }); }
   let tris0 = 0; for (const m of tdoc.getRoot().listMeshes()) for (const p of m.listPrimitives()) tris0 += (p.getIndices() ? p.getIndices().getCount() : p.getAttribute('POSITION').getCount()) / 3;
   if (opt.tris && tris0 > opt.tris * 1.05) await tdoc.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: opt.tris / tris0, error: opt.err, lockBorder: false }));
   if (opt.couleur) { for (const m of tdoc.getRoot().listMaterials()) { const rm = m.getMetallicRoughnessTexture(); let r = 0.85, me = 0;

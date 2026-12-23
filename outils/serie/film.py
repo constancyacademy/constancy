@@ -19,6 +19,6 @@ for j,(a,b,t) in enumerate(S['texts']):
     p=f'{wk}/t{j}.png'; png(t,p); inp+=['-i',p]; fc.append(f"[{last}][{n+j}:v]overlay=0:0:enable='between(t,{a},{b})'[o{j}]"); last=f'o{j}'
 k=n+len(S['texts']); inp+=['-i',S['audio']]; fc.append(f'[{last}]format=yuv420p[v]')
 out=f"/root/monteur/out/reel_{S['id']}_{S['ver']}_q.mp4"
-subprocess.run(['ffmpeg','-v','error','-y']+inp+['-filter_complex',';'.join(fc),'-map','[v]','-map',f'{k}:a','-t',f'{tot:.4f}','-c:v','libx264','-preset','medium','-crf','18','-c:a','aac','-b:a','192k','-movflags','+faststart',out],check=True)
+subprocess.run(['ffmpeg','-v','error','-y']+inp+['-filter_complex',';'.join(fc),'-map','[v]','-map',f'{k}:a','-t',f'{tot:.4f}','-c:v','libx264','-preset','medium','-crf','18','-maxrate','11M','-bufsize','14M','-c:a','aac','-b:a','192k','-movflags','+faststart',out],check=True)
 for v in('jeu','yt'): subprocess.run(['cp',out,out.replace('_q.mp4',f'_{v}.mp4')])
 print(out,round(tot,3))

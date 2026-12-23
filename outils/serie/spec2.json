@@ -1,0 +1,1 @@
+{"id": "livraison2", "ver": "b1", "segs": [["l2_A", 0, 5.0], ["l2_B", 0, 3.0], ["l2_C", 0, 3.0]], "grade": "lut3d=/root/w/n24/neige.cube:interp=tetrahedral", "texts": [[0, 2.8, "Il y a un renne sur l’autoroute."], [3.0, 4.9, "Je répète. Un renne."], [5.5, 7.9, "J’accélère."], [8.6, 11, "Lui aussi."]], "audio": "/root/w/n24/a2.wav", "cy": 0.735, "fsz": 54}

@@ -1,0 +1,36 @@
+patch_v310_322_flou.py
+patch_v310_322_qualite.py
+patch_v310_322_minicarte.py
+patch_v310_322_decompte.py
+patch_graphiste_rendu.py
+patch_graphiste_lg6.py
+patch_graphiste_lr1.py
+patch_v310_322_rendu.py
+patch_graphiste_neige_nuit.py coupe
+patch_graphiste_rendu_telephone.py
+patch_graphiste_rendu_halo.py
+patch_graphiste_corps_telephone.py
+patch_graphiste_feux_telephone.py
+patch_graphiste_mer_decoupee.py
+patch_v310_322_arrivees.py
+patch_v310_322_defauts.py
+patch_v310_322_credits.py
+patch_v310_322_voix.py
+patch_v310_322_tel.py
+patch_v310_322_mesure.py
+patch_v310_322_minicarte_sens.py
+patch_realisateur_messages.py
+patch_realisateur_sons.py
+patch_realisateur_complement.py
+patch_realisateur_chargement.py assets/load/v3_poster.webp assets/load/v4_poster.webp
+patch_v310_322_textes.py assets/i18n
+patch_producteur_invite_photo.py assets/i18n
+patch_producteur_interieurs.py
+patch_producteur_sans_bras.py
+patch_v310_322_gestes.py
+patch_v310_323_gestes.py
+patch_v310_322_sortie.py
+patch_v310_322_pilote.py
+patch_v310_322_2_mesure.py
+patch_graphiste_lr3.py
+patch_realisateur_descente.py

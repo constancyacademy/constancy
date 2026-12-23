@@ -13962,7 +13962,7 @@ function vehCap(m) { const u = m.userData; if (u._hl == null) { let hw = 1, hl =
 function vehIn(m, x, y, z, pad) { const u = vehCap(m), p = m.position, dx = x - p.x, dz = z - p.z, R = u._hl + u._hw + pad; if (Math.abs(dx) > R || Math.abs(dz) > R) return -1; const top = p.y + u._ct; if (y > top + pad) return -1; const h = m.rotation.y, fx = Math.sin(h), fz = Math.cos(h), w = u._hw + pad, L = Math.max(0, u._hl - u._hw), t = clamp(dx * fx + dz * fz, -L, L), ex = dx - fx * t, ez = dz - fz * t; return ex * ex + ez * ez < w * w ? top : -1; }
 function vehNear(x, z, r) { const L = []; for (const a of traffic) { const m = a.mesh; if (m && m.visible && m !== carMesh && Math.abs(m.position.x - x) < r && Math.abs(m.position.z - z) < r) L.push(m); } for (const q of rentals) { const m = q.mesh; if (m && m.visible && m.parent && m !== carMesh && Math.abs(m.position.x - x) < r && Math.abs(m.position.z - z) < r) L.push(m); } return L; }
 function camClip(o, tx, tz, cy, gy) { // fraction du recul possible avant de rentrer dans un mur
-  if (G.inside || Math.abs(o.x) > HALF + 20 || Math.abs(o.z) > HALF + 20) return 1;
+  if (G.inside || Math.abs(o.x) > HALF + 20 || Math.abs(o.z) > HALF + 20) return mursCam(o, tx, tz, cy, gy);
   for (let s = 1; s <= 10; s++) { const t = s / 10, x = o.x + (tx - o.x) * t, z = o.z + (tz - o.z) * t, y = gy + 1.6 + (cy - gy - 1.6) * t; if (inBuilding(x, z, y)) return Math.max(0.12, (s - 1.5) / 10); }
   return 1;
 }
@@ -14493,10 +14493,17 @@ function nearestRide() {
 }
 let paraMesh = null;
 const UNST = { t: 0, x: 0, z: 0 };
+/* V310.323 · À PIED CONTRE UN MUR · ?murs=0 remet l'ancien comportement */
+const MURS = { on: !/[?&]murs=0\b/.test(location.search) };
+function mursLibre(me) { if (!MURS.on) return false; let n = 0; for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6, sx = Math.sin(a), cz = Math.cos(a), o = { x: me.x, z: me.z }; for (let q = 0; q < 6; q++) { o._lx = o.x; o._lz = o.z; o.x += sx * 0.25; o.z += cz * 0.25; collide(o, 0.6, false); } if ((o.x - me.x) * sx + (o.z - me.z) * cz > 1.2 && !isWater(o.x, o.z)) n++; } return n >= 3; } /* au moins 3 directions sur 12 où l'on avance de plus d'1,2 m : pas coincé */
+function mursCam(o, tx, tz, cy, gy) { if (!MURS.on || !G.onFoot || G.inside || cy > gy + 7) return 1; const L = []; const near = (l, z0) => { if (l) for (const b of l) { if (b[6] || Math.min(b[2], b[3]) < 2.2 || L.includes(b)) continue; const R = Math.hypot(b[2], b[3]) + 12; if (Math.abs(o.x - b[0]) < R && Math.abs(o.z - b[1]) < R) L.push(b); } };
+  const c = SUDB.cell, i0 = Math.floor(Math.min(o.x, tx) / c), i1 = Math.floor(Math.max(o.x, tx) / c), j0 = Math.floor(Math.min(o.z, tz) / c), j1 = Math.floor(Math.max(o.z, tz) / c); for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) near(SUDB.map.get(i + "," + j)); if (o.z < -470 && CS_BOX) near(CS_BOX); if (!L.length) return 1;
+  const dans = (b, x, z, m) => { const dx = x - b[0], dz = z - b[1], cs = Math.cos(b[4]), sn = Math.sin(b[4]); return Math.abs(dx * cs - dz * sn) < b[2] + m && Math.abs(dx * sn + dz * cs) < b[3] + m; };
+  for (let s = 1; s <= 12; s++) { const t = s / 12, x = o.x + (tx - o.x) * t, z = o.z + (tz - o.z) * t; for (const b of L) if (dans(b, x, z, 0.3) && !dans(b, o.x, o.z, -0.2)) return Math.max(0.12, (s - 1.5) / 12); } return 1; }
 function unstick(dt) {
   const me = G.me; if (me.lvl != null || G.para || G.inside || G.ufoRide || G.swimming || (Math.abs(me.x) < HALF + 30 && Math.abs(me.z) < HALF + 30)) { UNST.t = 0; return; }
   const inp = input(), push = Math.abs(inp.fwd) > 0.4, moved = Math.hypot(me.x - UNST.x, me.z - UNST.z); UNST.x = me.x; UNST.z = me.z;
-  if (!push || moved > 0.02) { UNST.t = 0; return; } UNST.t += dt; if (UNST.t < 1.4) return; UNST.t = 0;
+  if (!push || moved > 0.02) { UNST.t = 0; return; } UNST.t += dt; if (UNST.t < 1.4) return; UNST.t = 0; if (mursLibre(me)) return;
   for (const r of [3, 6, 10, 16, 24, 36]) for (let k = 0; k < 12; k++) { const a = me.h + k * Math.PI / 6, x = me.x + Math.sin(a) * r, z = me.z + Math.cos(a) * r; if (isWater(x, z)) continue;
     const o = { x, z, _lx: x, _lz: z }; collide(o, 0.6, false); if (Math.hypot(o.x - x, o.z - z) < 0.3) { me.x = x; me.z = z; me._lx = x; me._lz = z; G.snapCam = true; help("Petit coup de pouce : Te revoilà sur la terre ferme.", 3); return; } }
 }

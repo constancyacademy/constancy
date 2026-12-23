@@ -45,3 +45,13 @@ patch_file_rappel.py
 patch_realisme_ecorce.py
 patch_monde_routes.py assets/i18n
 patch_v310_323_zoom.py
+patch_producteur_relief.py
+patch_producteur_relief2.py
+patch_producteur_clim.py
+patch_monde_cratere.py
+patch_realisme_tronc.py
+patch_file_createur.py
+patch_file_avions_nuit.py
+patch_graphiste_lr2.py
+patch_physique_maisons.py
+patch_parc_rex.py

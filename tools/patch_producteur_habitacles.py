@@ -19,8 +19,8 @@ k = "/* ===== • Producteur, 23.12.2026 (Thomas 15h58"
 r(k, A + js + Z + k)
 r("try { VIN.hit = true; vinTick(!!fpv, fpvPlane, nacreFP); }", "try { habShow(!!fpv && !fpvPlane && !nacreFP && !!cockpit); } catch (e) { HAB.on = false; HAB.id = \"\"; if (HAB.cur) HAB.cur.visible = false; if (cockpit && fpv && !fpvPlane && !nacreFP) cockpit.visible = true; console.warn(\"habitacles\", e); }\n  try { VIN.hit = true; vinTick(!!fpv && !HAB.id, fpvPlane, nacreFP); }")
 r("function camCloseD(cp) { if ((cockpit && cockpit.visible) ||", "function camCloseD(cp) { if (HAB.id || (cockpit && cockpit.visible) ||")
-if "ACB.g.visible = CLIM_FIXE ? " in s:  # après patch_producteur_clim.py
-    r("ACB.g.visible = CLIM_FIXE ? ", "ACB.g.visible = HAB.id ? false : CLIM_FIXE ? ")
+if "ACB.g.visible = CLIM_FIXE ? " in s:  # après patch_producteur_clim.py : le bouton reste, posé sur la planche de l'habitacle
+    r("ACB.base.position.copy(ACB.P); /* même place", "habAcb(ACB.g, cx0, cy0, cz0); ACB.base.position.copy(ACB.P); /* même place")
 else:
     r("ACB.g.visible = !VIN.on || (", "ACB.g.visible = HAB.id ? false : !VIN.on || (")
 r("cockpit.userData.mirG.color.setHex(nightK > 0.5 ? 0x1a2230 : 0x52687c); } }\n", "cockpit.userData.mirG.color.setHex(nightK > 0.5 ? 0x1a2230 : 0x52687c); } }\n    if (HAB.id) { try { habCam(dt); } catch (e) { HAB.on = false; console.warn(\"habitacles\", e); } }\n")

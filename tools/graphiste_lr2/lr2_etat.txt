@@ -1,10 +1,11 @@
-• Graphiste · LR2 fenêtres en relief · état à la remise du 23.12.2026 (18h31)
+• Graphiste · LR2 fenêtres en relief · état à la remise du 23.12.2026 (19h35, version 2)
 
-COUVERT : 22 des 23 matériaux de fenêtres (winMats). Photos fac_res2, fac_art1, fac_wgold, fac_coral (immeubles), fac_graphite, fac_glass2, fac_bronze, fac_day1, fac_day2, fac_day3 (tours) et les 4 textures de tours générées. De jour (couleur de la façade) et de nuit (émission, à la place de la pièce simple d'interiorMap).
-PAS COUVERT : fac_res1 (winMats[5], façade de bureaux aux petites baies irrégulières), laissée telle quelle.
+COUVERT : Les 23 matériaux de fenêtres (winMats). fac_res1 (façade de bureaux) est ajoutée à la version 1. De jour (couleur de la façade) et de nuit (émission, à la place de la pièce simple d'interiorMap).
+PIÈCES : 4 types (salon, cuisine, chambre, bureau). Part de bureaux : 80 % sur fac_res1, 70 % sur les tours, 12 % ailleurs (réglage B de chaque façade).
+POSE : tools/patch_graphiste_lr2.py index.html. Il remplace la version 1 déjà posée (vérifié sur assemblage-323, 9e3d232), un seul bloc après la pose, deuxième passage « déjà posé ».
 TÉMOINS : ?lr2=0 coupe tout. Sur téléphone le lot est coupé par défaut, ?lr2tel=1 l'allume.
-MESURES (image figée, avenue du départ, rendu logiciel au cloud) : ordinateur de jour 542 à 544 dessins avec comme sans, de nuit 644 à 648 avec comme sans. Téléphone 844 × 390 avec ?lr2tel=1 : 1 055 à 1 073 avec comme sans (décor encore en construction). 0 erreur de shader.
-NON MESURÉ : images par seconde réelles, vrai iPhone, scintillement en mouvement.
+ESSAYÉ (rendu logiciel au cloud, 1280 × 720, ordinateur) : 12 façades au banc et l'avenue du départ, de jour et de nuit, 0 erreur de shader. Le lot n'ajoute ni objet, ni triangle, ni fichier. Dessins relevés sans puis avec, la ville continuant de vivre entre les deux relevés : jour 564 et 585, jour de près 750 et 722, nuit 706 et 638, nuit de près 806 et 708. Ces écarts ne mesurent donc pas le lot seul.
+NON ESSAYÉ : Images par seconde réelles, scintillement en mouvement, version 2 sur téléphone.
 PIÈGE : three r128 ne donne pas cameraPosition aux matériaux Lambert : le lot porte son uniform uL2C. Dans le jeu sans le lot, les pièces de nuit d'interiorMap sont donc calculées depuis (0, 0, 0) sur les 12 façades d'immeubles (défaut ancien, signalé, pas corrigé).
 OUTILS : banc.py (12 panneaux au-dessus de l'avenue), vue.py (paires avant et après), hot.py (recharge le GLSL à chaud), cal.py, zoom.py, per.py (grilles des photos).
-RESTE : fac_res1, pièces plus variées (cuisine, bureau, chambre), allègement et mesure pour le téléphone, contrôle en mouvement.
+RESTE : Allègement et mesure pour le téléphone, contrôle en mouvement.

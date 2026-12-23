@@ -64,7 +64,7 @@ rep("rib.rotateX(Math.PI / 2); scene.add(rib); }", "rib.rotateX(Math.PI / 2); if
 rep("b.rotation.y = hd + Math.PI / 2; scene.add(b); }", "b.rotation.y = hd + Math.PI / 2; if (PK2.on) addGeo(banner, b.geometry, b.position.x, b.position.y, b.position.z, b.rotation.y); else scene.add(b); }")
 # 6. les Jeeps suivent la route du visiteur, les réverbères du parking s'en écartent
 rep("  SAFARI.loop = loop; SAFARI.WP = WP;", "  SAFARI.loop = PK2.on ? pk2Loop() : loop; SAFARI.WP = WP;")
-rep("SAFARI.jeeps.push({ m, u: k / 3, sp: 0.0045 + k * 0.0006 });", "SAFARI.jeeps.push({ m, u: k / 3, sp: (0.0045 + k * 0.0006) * (PK2.on ? 0.5 : 1) });")
+rep("SAFARI.jeeps.push({ m, u: k / 3, sp: 0.0045 + k * 0.0006 });", "SAFARI.jeeps.push({ m, u: k / 3, sp: (0.0045 + k * 0.0006) * (PK2.on ? 0.5 : 1) }); if (PK2.on) m.userData.noSolid = true; /* une Jeep roule : pas de mur invisible à son point de départ */")
 rep("j.m.position.set(x, Math.max(0.6, jgH(x, z)) + 0.05, z);", "j.m.position.set(x, PK2.on ? landH(x, z) + 0.13 : Math.max(0.6, jgH(x, z)) + 0.05, z);")
 rep("if (isWater(x, z) || GH(x, z) < 0.4) return false; for (const [dx, dz] of [[0, 0], [1.3, 2.4]", "if (isWater(x, z) || GH(x, z) < 0.4 || pk2Rd(x, z) < 7.5) return false; for (const [dx, dz] of [[0, 0], [1.3, 2.4]")
 # 7. à chaque image : les troupeaux, les lumières, la pente sous chaque dinosaure

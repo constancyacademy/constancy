@@ -40,12 +40,15 @@ function updateGrassFieldPop(dt) {
   /* sens et vitesse du joueur : le disque est posé en avant, de la marge M, et refait dès que le joueur s'éloigne de M de son centre · le joueur reste donc toujours à plus de (rayon - M) du bord */
   const cv = G.onFoot ? 0 : (G.car.v || 0), sp = Math.abs(cv), sg = cv < 0 ? -1 : 1, ux = G.onFoot ? 0 : Math.sin(G.car.h) * sg, uz = G.onFoot ? 0 : Math.cos(G.car.h) * sg;
   const RB = touch ? 31 : 36, M = clamp(sp * 0.37 + 2, 7, 20); GFIELD.pm = GFIELD.pm == null ? M : GFIELD.pm + (M - GFIELD.pm) * Math.min(1, dt * 2.5);
-  const cd = Math.hypot(camera.position.x - o.x, camera.position.y - landH(o.x, o.z), camera.position.z - o.z), R2 = clamp(120 + Math.round(cd * 2.6 / 40) * 40, 120, 340), st2 = Math.max(2.3, R2 / 52), RF = touch ? R2 : R2 + 22, M2 = Math.max(21, M) * R2 / 120;
-  const rn = RB - 1 - GFIELD.pm, r2 = RF - 1 - M2; GFIELD.r2 = GFIELD.r2 == null ? r2 : GFIELD.r2 + (r2 - GFIELD.r2) * Math.min(1, dt * 2.5);
-  U.gc.value.set(o.x, o.z); U.gn.value.set(1.3, 2, rn, touch ? 0.25 : 1 / 6); U.gf.value.set(Math.max(0, rn - 6), 1 / 3, GFIELD.r2, 1 / (25 * R2 / 120));
+  const cd = Math.hypot(camera.position.x - o.x, camera.position.y - landH(o.x, o.z), camera.position.z - o.z), rq = cd * 2.6 / 40; if (GFIELD.rk == null || Math.abs(rq - GFIELD.rk) > 0.65) GFIELD.rk = Math.round(rq); /* le rayon lointain ne change de palier que franchement, jamais par aller-retour */
+  const R2 = clamp(120 + GFIELD.rk * 40, 120, 340), st2 = Math.max(2.3, R2 / 52) * (touch ? 1.08 : 1), RF = touch ? R2 : R2 + 22, M2 = Math.max(21, M) * R2 / 120;
+  /* rayons vivants : jamais plus grands que ce qui est déjà posé autour du joueur (rayon du disque posé moins la distance du joueur à son centre) · ils rétrécissent aussitôt et regrandissent en douceur, donc aucune touffe ne naît à sa taille */
+  const dn = GFIELD.cx == null ? 1e9 : Math.hypot(o.x - GFIELD.cx, o.z - GFIELD.cz), df = GFIELD.fx == null ? 1e9 : Math.hypot(o.x - GFIELD.fx, o.z - GFIELD.fz);
+  let rn = Math.min(Math.max(0, Math.min(RB - 1 - GFIELD.pm, RB - 1 - dn)), (GFIELD.rn || 0) + dt * 40), r2 = Math.min(Math.max(0, Math.min(RF - 1 - M2, (GFIELD.frf || 0) - 1 - df)), (GFIELD.r2 || 0) + dt * 120); if (!(rn >= 0)) rn = 0; if (!(r2 >= 0)) r2 = 0; GFIELD.rn = rn; GFIELD.r2 = r2;
+  U.gc.value.set(o.x, o.z); U.gn.value.set(1.3, 2, rn, touch ? 0.25 : 1 / 6); U.gf.value.set(Math.max(0, rn - 6), 1 / 3, GFIELD.r2, 1 / (45 * R2 / 120)); /* les grosses touffes grandissent sur 45 m : au bord elles font moins d'un point à l'écran */
   GFIELD.cool = (GFIELD.cool || 0) - dt;
   const d = updateGrassFieldPop.d || (updateGrassFieldPop.d = new THREE.Object3D()), col = updateGrassFieldPop.c || (updateGrassFieldPop.c = new THREE.Color()), tint = [null, [0.62, 0.95, 0.5], [0.95, 0.92, 0.55], [0.45, 0.85, 0.42]];
-  if (GFIELD.cool <= 0 && Math.hypot(o.x - GFIELD.cx, o.z - GFIELD.cz) > (GFIELD.bm || 0)) { GFIELD.cool = 0.7; const st = touch ? 0.9 : 0.75; gfCacheCheck(st); const L = Math.min(M, sp * 0.5), bx = o.x + ux * L, bz = o.z + uz * L; GFIELD.bm = M; GFIELD.cx = bx; GFIELD.cz = bz; let n = 0;
+  if (GFIELD.cool <= 0 && dn > (GFIELD.bm || 0)) { GFIELD.cool = Math.min(0.7, 1.4 * M / Math.max(1, sp)); const st = touch ? 0.9 : 0.75; gfCacheCheck(st); const L = Math.min(M, sp * 0.5), bx = o.x + ux * L, bz = o.z + uz * L; GFIELD.bm = M; GFIELD.cx = bx; GFIELD.cz = bz; let n = 0;
     for (let i = Math.floor((bx - RB) / st); i * st < bx + RB && n < NC; i++) for (let j = Math.floor((bz - RB) / st); j * st < bz + RB && n < NC; j++) {
       const h1 = Math.abs(Math.sin(i * 12.9898 + j * 78.233) * 43758.5453) % 1, h2 = Math.abs(Math.sin(i * 39.346 + j * 11.135) * 23421.631) % 1, x = (i + h1) * st, z = (j + h2) * st;
       if ((x - bx) * (x - bx) + (z - bz) * (z - bz) > RB * RB) continue; const gk = gfKind(GFIELD.cN, i * 262144 + j, x, z), k = gk[0]; if (!k || contPend(x, z) || lilasHide(x, z)) continue; const y = gk[1], sc = 0.62 + h1 * 0.5;
@@ -53,7 +56,7 @@ function updateGrassFieldPop(dt) {
       const t = tint[k], v = 0.85 + h1 * 0.3, dry = h2 > 0.82 ? 0.25 : 0; col.setRGB(t[0] * v + dry, t[1] * v - dry * 0.2, t[2] * v - dry * 0.3); { const ar = aridAt(x, z); if (ar > 0.02) col.setRGB(col.r + (2.7 * v - col.r) * ar, col.g + (1.05 * v - col.g) * ar, col.b + (1.6 * v - col.b) * ar); } GFIELD.im.setColorAt(n, col); n++; }
     GFIELD.im.count = n; GFIELD.im.instanceMatrix.needsUpdate = true; if (GFIELD.im.instanceColor) GFIELD.im.instanceColor.needsUpdate = true; return; /* une seule couronne refaite par image */ }
   if (GFIELD.cFst !== st2) { GFIELD.cFst = st2; GFIELD.cF.clear(); }
-  if (Math.hypot(o.x - (GFIELD.fx == null ? 1e9 : GFIELD.fx), o.z - (GFIELD.fz == null ? 1e9 : GFIELD.fz)) > (GFIELD.fm || 0) || Math.abs(R2 - (GFIELD.fr || 0)) > 40) { const L2 = Math.min(M2, sp * 0.75), fx = o.x + ux * L2, fz = o.z + uz * L2; GFIELD.fm = M2; GFIELD.fx = fx; GFIELD.fz = fz; GFIELD.fr = R2; let m = 0;
+  if (df > (GFIELD.fm || 0) || R2 !== GFIELD.fr) { const L2 = Math.min(M2, sp * 0.75), fx = o.x + ux * L2, fz = o.z + uz * L2; GFIELD.fm = M2; GFIELD.fx = fx; GFIELD.fz = fz; GFIELD.fr = R2; GFIELD.frf = RF; let m = 0;
     for (let i = Math.floor((fx - RF) / st2); i * st2 < fx + RF && m < FC; i++) for (let j = Math.floor((fz - RF) / st2); j * st2 < fz + RF && m < FC; j++) {
       const h1 = Math.abs(Math.sin(i * 7.13 + j * 91.7) * 43758.5453) % 1, h2 = Math.abs(Math.sin(i * 19.3 + j * 3.71) * 13421.63) % 1, x = (i + h1) * st2, z = (j + h2) * st2;
       if ((x - fx) * (x - fx) + (z - fz) * (z - fz) > RF * RF) continue; const gk = gfKind(GFIELD.cF, i * 262144 + j, x, z), k = gk[0]; if (!k || contPend(x, z) || lilasHide(x, z)) continue; const sc = (1.05 + h1 * 0.75) * Math.min(1.25, Math.sqrt(st2 / 2.3));

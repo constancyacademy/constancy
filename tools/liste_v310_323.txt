@@ -31,6 +31,7 @@ patch_v310_322_gestes.py
 patch_v310_323_gestes.py
 patch_v310_322_sortie.py
 patch_v310_322_pilote.py
+patch_physique_obstacles.py
 patch_v310_323_montagne.py
 patch_v310_323_chute.py
 patch_v310_322_2_mesure.py
@@ -38,3 +39,9 @@ patch_graphiste_lr3.py
 patch_realisateur_descente.py
 patch_producteur_carte.py
 patch_graphiste_lr1_tel.py
+patch_realisateur_chocs.py
+patch_file_ln2.py
+patch_file_rappel.py
+patch_realisme_ecorce.py
+patch_monde_routes.py assets/i18n
+patch_v310_323_zoom.py

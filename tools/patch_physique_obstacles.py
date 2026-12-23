@@ -16,7 +16,7 @@ rep("const PROPC = new Map();\n", """const PROPC = new Map();
 /* V310.323 · OBSTACLES (Thomas 23.12 : « tout doit être un obstacle ») · ?obst=0 remet l'ancien comportement · e[4] = matière cognée, lue par le bruit de choc (G.hitEl) */
 const OBST = { on: !/[?&]obst=0\\b/.test(location.search), n: 0, t: 0 };
 function obstAdd(x, z, r, el) { if (!OBST.on || !isFinite(x + z)) return null; const e = addProp(x, z, r); e[4] = el; OBST.n++; return e; }
-function obstBar(x, z, w, d, a) { if (!OBST.on || !isFinite(x + z)) return; const b = sudBox(x, z, w, d, a); b[6] = "barriere"; OBST.n++; } /* clôture ou glissière : on glisse le long */
+function obstBar(x, z, w, d, a) { if (!OBST.on || !isFinite(x + z)) return; if (roadDist(x, z) < 0) return; /* une glissière qui coupe un carrefour ne ferme pas la route */ const b = sudBox(x, z, w, d, a); b[6] = "barriere"; OBST.n++; } /* clôture ou glissière : on glisse le long */
 /* rayon du tronc (ou du rocher) des espèces semées, à l'échelle 1 · buissons, fougères et herbes se traversent */
 const OBST_R = { pine: 0.34, fir: 0.32, broad: 0.44, palm: 0.36, autumn: 0.38, cactus: 0.42, rock: 1.3 };
 function obstNear(x, z, r) { const gx = Math.floor(x / 16), gz = Math.floor(z / 16); for (let a = gx - 1; a <= gx + 1; a++) for (let b = gz - 1; b <= gz + 1; b++) { const l = PROPC.get(a + "," + b); if (l) for (let i = 0; i < l.length; i++) { const e = l[i], m = r + e[2]; if (e[3] != null || m <= 0) continue; const dx = x - e[0], dz = z - e[1]; if (dx * dx + dz * dz < m * m) return true; } } return false; }
@@ -51,7 +51,7 @@ rep("addGeo(kind === \"autumn\" ? M.birch : M.bark, v.trunk, x, y, z, ry, H, H, 
     "if (OBST.on) SOLC.mute = 1; try { addGeo(kind === \"autumn\" ? M.birch : M.bark, v.trunk, x, y, z, ry, H, H, H); addGeo(M[kind], v.leaves, x, y, z, ry, H, H, H); } finally { SOLC.mute = 0; } obstAdd(x, z, clamp(H * 0.03, 0.28, 0.6), \"arbre\");")
 rep("{ if (SOLC && SOLC.st.length) { try { SOLC.q.push([0, geo,", "{ if (SOLC && SOLC.st.length && !SOLC.mute) { try { SOLC.q.push([0, geo,")
 # rochers des zones : un rond à hauteur de pare-chocs, rien si le sommet dépasse à peine du sol
-rep("const mn = Math.min(w, d), mx = Math.max(w, d), c = {", "if (OBST.on && y0 + h - gy < 0.8) return; const mn = Math.min(w, d), mx = Math.max(w, d), c = {")
+rep("const mn = Math.min(w, d), mx = Math.max(w, d), c = {", "if (OBST.on && (y0 + h - gy < 0.8 || Math.hypot(cx, cz) < 0.2)) return; /* ras du sol, ou objet mesuré à l'origine : mur invisible en plein centre-ville */ const mn = Math.min(w, d), mx = Math.max(w, d), c = {")
 rep("c.ok = 1; if (mn < 1.6 && mx < 3.2)", "c.ok = 1; if (OBST.on && solReg.roc) obstAdd(cx, cz, clamp(mn * 0.36, 0.35, 2.4), \"rocher\"); else if (mn < 1.6 && mx < 3.2)")
 rep("solReg(x + lx * c + lz * s, z - lx * s + lz * c, (f[1] - f[0]) * Math.abs(sx), (f[3] - f[2]) * Math.abs(sz), ry, h, y + f[4] * sy); }",
     "solReg.roc = geo.type === \"DodecahedronGeometry\" || geo.type === \"IcosahedronGeometry\" || !!geo.userData.roc; try { solReg(x + lx * c + lz * s, z - lx * s + lz * c, (f[1] - f[0]) * Math.abs(sx), (f[3] - f[2]) * Math.abs(sz), ry, h, y + f[4] * sy); } finally { solReg.roc = false; } }")

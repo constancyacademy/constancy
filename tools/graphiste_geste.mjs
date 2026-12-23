@@ -1,0 +1,134 @@
+// Dépendances (hors dépôt) : npm i @gltf-transform/core@4 @gltf-transform/extensions@4 @gltf-transform/functions@4 meshoptimizer sharp
+// Les 4 clients refaits sont dans tools/graphiste_clients/ (proposition, rien n'est remplacé dans assets/3d).
+// • Graphiste · Gestes : reporte les clips d'un personnage à squelette mixamorig sur un autre personnage (poses de repos différentes),
+// puis allège le maillage et les textures si demandé. Les clips sortent en rotations seules (plus la translation des hanches), à cadence fixe.
+// usage : node pipe/geste.mjs source.glb cible.glb sortie.glb --clips "nom=motif[@début-fin][!][~][^0.3];…" [--garde "bow,greet_01"] [--fps 12] [--doigts 0] [--tris 7500] [--tex 512] [--q 80] [--compare nomCible=motifSource]
+//   motif = début du nom du clip dans la source (sans tenir compte de la casse) · @2-6.5 = extrait en secondes · ! = sur place (hanches sans dérive au sol)
+//   ~ = boucle sans à-coup (la fin revient en fondu sur la première pose) · ^0.3 = un saut ajouté, haut de 0.3 fois la hauteur des hanches
+//   --doigts 0 = pas de piste pour les doigts : leur pose détendue est écrite dans la pose de repos (fichier bien plus léger)
+//   Les positions sortent en nombres flottants, à la vraie taille : la boîte du maillage est juste (le jeu s'en sert pour régler la taille du personnage).
+//   --garde = clips de la cible à garder, repassés dans le même format léger (sinon ils sont retirés)
+import { NodeIO } from '@gltf-transform/core';
+import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+import { EXTMeshoptCompression } from '@gltf-transform/extensions';
+import { weld, simplify, textureCompress, prune, dedup, reorder, quantize } from '@gltf-transform/functions';
+// matrices 4×4 en colonnes (comme glTF) : produit et inverse
+const mat4 = { create: () => new Float32Array(16),
+  multiply: (o, a, b) => { const r = new Float64Array(16); for (let c = 0; c < 4; c++) for (let l = 0; l < 4; l++) { let v = 0; for (let k = 0; k < 4; k++) v += a[k * 4 + l] * b[c * 4 + k]; r[c * 4 + l] = v; } for (let i = 0; i < 16; i++) o[i] = r[i]; return o; },
+  invert: (o, m) => { const a = Array.from(m), inv = new Float64Array(16);
+    inv[0] = a[5] * a[10] * a[15] - a[5] * a[11] * a[14] - a[9] * a[6] * a[15] + a[9] * a[7] * a[14] + a[13] * a[6] * a[11] - a[13] * a[7] * a[10]; inv[4] = -a[4] * a[10] * a[15] + a[4] * a[11] * a[14] + a[8] * a[6] * a[15] - a[8] * a[7] * a[14] - a[12] * a[6] * a[11] + a[12] * a[7] * a[10];
+    inv[8] = a[4] * a[9] * a[15] - a[4] * a[11] * a[13] - a[8] * a[5] * a[15] + a[8] * a[7] * a[13] + a[12] * a[5] * a[11] - a[12] * a[7] * a[9]; inv[12] = -a[4] * a[9] * a[14] + a[4] * a[10] * a[13] + a[8] * a[5] * a[14] - a[8] * a[6] * a[13] - a[12] * a[5] * a[10] + a[12] * a[6] * a[9];
+    inv[1] = -a[1] * a[10] * a[15] + a[1] * a[11] * a[14] + a[9] * a[2] * a[15] - a[9] * a[3] * a[14] - a[13] * a[2] * a[11] + a[13] * a[3] * a[10]; inv[5] = a[0] * a[10] * a[15] - a[0] * a[11] * a[14] - a[8] * a[2] * a[15] + a[8] * a[3] * a[14] + a[12] * a[2] * a[11] - a[12] * a[3] * a[10];
+    inv[9] = -a[0] * a[9] * a[15] + a[0] * a[11] * a[13] + a[8] * a[1] * a[15] - a[8] * a[3] * a[13] - a[12] * a[1] * a[11] + a[12] * a[3] * a[9]; inv[13] = a[0] * a[9] * a[14] - a[0] * a[10] * a[13] - a[8] * a[1] * a[14] + a[8] * a[2] * a[13] + a[12] * a[1] * a[10] - a[12] * a[2] * a[9];
+    inv[2] = a[1] * a[6] * a[15] - a[1] * a[7] * a[14] - a[5] * a[2] * a[15] + a[5] * a[3] * a[14] + a[13] * a[2] * a[7] - a[13] * a[3] * a[6]; inv[6] = -a[0] * a[6] * a[15] + a[0] * a[7] * a[14] + a[4] * a[2] * a[15] - a[4] * a[3] * a[14] - a[12] * a[2] * a[7] + a[12] * a[3] * a[6];
+    inv[10] = a[0] * a[5] * a[15] - a[0] * a[7] * a[13] - a[4] * a[1] * a[15] + a[4] * a[3] * a[13] + a[12] * a[1] * a[7] - a[12] * a[3] * a[5]; inv[14] = -a[0] * a[5] * a[14] + a[0] * a[6] * a[13] + a[4] * a[1] * a[14] - a[4] * a[2] * a[13] - a[12] * a[1] * a[6] + a[12] * a[2] * a[5];
+    inv[3] = -a[1] * a[6] * a[11] + a[1] * a[7] * a[10] + a[5] * a[2] * a[11] - a[5] * a[3] * a[10] - a[9] * a[2] * a[7] + a[9] * a[3] * a[6]; inv[7] = a[0] * a[6] * a[11] - a[0] * a[7] * a[10] - a[4] * a[2] * a[11] + a[4] * a[3] * a[10] + a[8] * a[2] * a[7] - a[8] * a[3] * a[6];
+    inv[11] = -a[0] * a[5] * a[11] + a[0] * a[7] * a[9] + a[4] * a[1] * a[11] - a[4] * a[3] * a[9] - a[8] * a[1] * a[7] + a[8] * a[3] * a[5]; inv[15] = a[0] * a[5] * a[10] - a[0] * a[6] * a[9] - a[4] * a[1] * a[10] + a[4] * a[2] * a[9] + a[8] * a[1] * a[6] - a[8] * a[2] * a[5];
+    const det = a[0] * inv[0] + a[1] * inv[4] + a[2] * inv[8] + a[3] * inv[12]; if (!det) throw new Error('matrice non inversible'); for (let i = 0; i < 16; i++) o[i] = inv[i] / det; return o; } };
+import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
+import sharp from 'sharp';
+import fs from 'fs';
+
+const args = process.argv.slice(2), [srcP, tgtP, outP] = args;
+const opt = { clips: '', garde: '', fps: 12, tris: 0, tex: 0, q: 80, compare: '', doigts: 1, err: 0.02, fondu: 0.3 };
+for (let i = 3; i < args.length; i += 2) { const k = args[i].replace(/^--/, ''); opt[k] = args[i + 1] !== '' && !isNaN(+args[i + 1]) ? +args[i + 1] : args[i + 1]; }
+await MeshoptDecoder.ready; await MeshoptEncoder.ready; await MeshoptSimplifier.ready;
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
+
+// --- quaternions [x, y, z, w] ---
+const qmul = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
+const qinv = q => [-q[0], -q[1], -q[2], q[3]];
+const qnorm = q => { const l = Math.hypot(q[0], q[1], q[2], q[3]) || 1; return [q[0] / l, q[1] / l, q[2] / l, q[3] / l]; };
+const qrot = (q, v) => { const [x, y, z, w] = q, ix = w * v[0] + y * v[2] - z * v[1], iy = w * v[1] + z * v[0] - x * v[2], iz = w * v[2] + x * v[1] - y * v[0], iw = -x * v[0] - y * v[1] - z * v[2]; return [ix * w + iw * -x + iy * -z - iz * -y, iy * w + iw * -y + iz * -x - ix * -z, iz * w + iw * -z + ix * -y - iy * -x]; };
+const vnorm = v => { const l = Math.hypot(v[0], v[1], v[2]); return l > 1e-9 ? [v[0] / l, v[1] / l, v[2] / l] : null; };
+const qarc = (u, v) => { const d = u[0] * v[0] + u[1] * v[1] + u[2] * v[2]; if (d > 0.999999) return [0, 0, 0, 1];
+  if (d < -0.999999) { let a = Math.abs(u[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]; const c = vnorm([u[1] * a[2] - u[2] * a[1], u[2] * a[0] - u[0] * a[2], u[0] * a[1] - u[1] * a[0]]); return [c[0], c[1], c[2], 0]; }
+  return qnorm([u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0], 1 + d]); };
+const qslerp = (a, b, t) => { let d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3], s = 1; if (d < 0) { d = -d; s = -1; } let ka, kb; if (d > 0.9995) { ka = 1 - t; kb = t; } else { const th = Math.acos(d), sn = Math.sin(th); ka = Math.sin((1 - t) * th) / sn; kb = Math.sin(t * th) / sn; } kb *= s; return qnorm([a[0] * ka + b[0] * kb, a[1] * ka + b[1] * kb, a[2] * ka + b[2] * kb, a[3] * ka + b[3] * kb]); };
+const qang = (a, b) => { const d = Math.abs(a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]); return 2 * Math.acos(Math.min(1, d)) * 180 / Math.PI; };
+
+// --- squelette : os, parents, pose de repos (locale et monde) ---
+function skel(doc) {
+  const sk = doc.getRoot().listSkins()[0]; if (!sk) throw new Error('pas de squelette');
+  const js = sk.listJoints(), idx = new Map(js.map((j, i) => [j, i])), name = js.map(j => j.getName()), short = name.map(n => n.replace(/^mixamorig:?/, ''));
+  const par = js.map(j => { const p = j.getParentNode(); return p && idx.has(p) ? idx.get(p) : -1; });
+  const kids = js.map(() => []); par.forEach((p, i) => { if (p >= 0) kids[p].push(i); });
+  const order = []; const walk = i => { order.push(i); kids[i].forEach(walk); }; par.forEach((p, i) => { if (p < 0) walk(i); });
+  const rl = js.map(j => qnorm(Array.from(j.getRotation()))), tl = js.map(j => Array.from(j.getTranslation())), rw = js.map(j => qnorm(Array.from(j.getWorldRotation()))), pw = js.map(j => Array.from(j.getWorldTranslation()));
+  const rootW = js.map((j, i) => { if (par[i] >= 0) return null; const p = j.getParentNode(); return p ? qnorm(Array.from(p.getWorldRotation())) : [0, 0, 0, 1]; });
+  // enfant principal : celui qui donne la direction de l'os
+  const main = js.map((j, i) => { const k = kids[i]; if (!k.length) return -1; if (k.length === 1) return k[0]; const want = /Hips$/.test(short[i]) ? /^Spine$/ : /Spine2$/.test(short[i]) ? /^Neck$/ : /Hand$/.test(short[i]) ? /HandMiddle1$/ : null; const f = want ? k.find(c => want.test(short[c])) : undefined; return f === undefined ? -1 : f; });
+  const dir = js.map((j, i) => main[i] < 0 ? null : vnorm([pw[main[i]][0] - pw[i][0], pw[main[i]][1] - pw[i][1], pw[main[i]][2] - pw[i][2]]));
+  const hips = short.findIndex(n => n === 'Hips'), minY = Math.min(...pw.map(p => p[1])), hipH = hips >= 0 ? pw[hips][1] - minY : 1;
+  return { doc, js, idx, name, short, par, kids, order, rl, tl, rw, pw, rootW, main, dir, hips, hipH, byName: new Map(short.map((n, i) => [n, i])), aw: js.map(() => [0, 0, 0, 1]) };
+}
+function tracks(anim, S) { const tr = S.js.map(() => ({})); let dur = 0;
+  for (const ch of anim.listChannels()) { const i = S.idx.get(ch.getTargetNode()); if (i === undefined) continue; const sm = ch.getSampler(), p = ch.getTargetPath(), inp = sm.getInput(), o = sm.getOutput(), n = inp.getCount(), t = new Float32Array(n), w = p === 'rotation' ? 4 : 3, v = new Float32Array(n * w), e = [];
+    if (p !== 'rotation' && p !== 'translation') continue; const step = sm.getInterpolation() === 'STEP'; if (sm.getInterpolation() === 'CUBICSPLINE') throw new Error('interpolation CUBICSPLINE non gérée : ' + anim.getName());
+    for (let k = 0; k < n; k++) { t[k] = inp.getScalar(k); o.getElement(k, e); for (let c = 0; c < w; c++) v[k * w + c] = e[c]; } dur = Math.max(dur, t[n - 1]); tr[i][p] = { t, v, w, step }; }
+  return { tr, dur }; }
+function sample(tk, time) { const { t, v, w } = tk, n = t.length; let a = 0, b = n - 1; if (time <= t[0]) b = 0; else if (time >= t[n - 1]) a = n - 1; else { while (b - a > 1) { const m = (a + b) >> 1; if (t[m] <= time) a = m; else b = m; } }
+  if (b <= a) { const k = time <= t[0] ? 0 : n - 1; return Array.from(v.subarray(k * w, k * w + w)); }
+  const f = tk.step ? 0 : (time - t[a]) / (t[b] - t[a] || 1), A = v.subarray(a * w, a * w + w), B = v.subarray(b * w, b * w + w); return w === 4 ? qslerp(A, B, f) : [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f]; }
+
+// --- report d'un clip de S (source) sur T (cible) ---
+function corr(S, T) { const C = T.js.map(() => [0, 0, 0, 1]); for (const i of T.order) { const si = S.byName.get(T.short[i]); if (si === undefined || !T.dir[i] || !S.dir[si]) { C[i] = T.par[i] >= 0 ? C[T.par[i]] : [0, 0, 0, 1]; continue; } C[i] = S === T ? [0, 0, 0, 1] : qarc(T.dir[i], S.dir[si]); } return C; }
+function bake(S, T, C, tk, t0, t1, fps, inPlace, loop = false, hop = 0) {
+  const n = Math.max(2, Math.round((t1 - t0) * fps) + 1), times = new Float32Array(n), rot = T.js.map(() => new Float32Array(n * 4)), pos = new Float32Array(n * 3), k0 = T.hipH / (S.hipH || 1), sh = S.hips, th = T.hips, aw = S.js.map(() => [0, 0, 0, 1]), bw = T.js.map(() => [0, 0, 0, 1]); let p0 = null;
+  for (let k = 0; k < n; k++) { const t = t0 + (t1 - t0) * k / (n - 1); times[k] = (t1 - t0) * k / (n - 1);
+    for (const i of S.order) { const L = tk[i].rotation ? sample(tk[i].rotation, t) : S.rl[i]; aw[i] = qnorm(S.par[i] < 0 ? qmul(S.rootW[i], L) : qmul(aw[S.par[i]], L)); }
+    for (const i of T.order) { const si = S.byName.get(T.short[i]), pw = T.par[i] < 0 ? T.rootW[i] : bw[T.par[i]]; const A = si === undefined ? qmul(pw, T.rl[i]) : qmul(qmul(qmul(aw[si], qinv(S.rw[si])), C[i]), T.rw[i]); bw[i] = qnorm(A);
+      let L = qnorm(qmul(qinv(pw), bw[i])); if (k) { const o = rot[i], j = (k - 1) * 4; if (o[j] * L[0] + o[j + 1] * L[1] + o[j + 2] * L[2] + o[j + 3] * L[3] < 0) L = [-L[0], -L[1], -L[2], -L[3]]; } rot[i].set(L, k * 4); }
+    if (sh >= 0 && th >= 0) { const ps = tk[sh].translation ? sample(tk[sh].translation, t) : S.tl[sh]; if (!p0) p0 = ps; const d = [ps[0] - S.tl[sh][0], ps[1] - S.tl[sh][1], ps[2] - S.tl[sh][2]], d0 = [p0[0] - S.tl[sh][0], 0, p0[2] - S.tl[sh][2]];
+      pos[k * 3] = T.tl[th][0] + (inPlace ? 0 : (d[0] - d0[0]) * k0); pos[k * 3 + 1] = T.tl[th][1] + d[1] * k0; pos[k * 3 + 2] = T.tl[th][2] + (inPlace ? 0 : (d[2] - d0[2]) * k0); } }
+  if (hop > 0) for (let k = 0; k < n; k++) { const u = k / (n - 1); pos[k * 3 + 1] += hop * T.hipH * 4 * u * (1 - u); }
+  if (loop) { const nb = Math.max(1, Math.min(n - 2, Math.round(opt.fondu * fps))); for (let k = n - nb; k < n; k++) { const w = (k - (n - 1 - nb)) / nb; for (const r of rot) { const q = qslerp(r.subarray(k * 4, k * 4 + 4), r.subarray(0, 4), w), j = (k - 1) * 4; if (r[j] * q[0] + r[j + 1] * q[1] + r[j + 2] * q[2] + r[j + 3] * q[3] < 0) { q[0] = -q[0]; q[1] = -q[1]; q[2] = -q[2]; q[3] = -q[3]; } r.set(q, k * 4); } for (let c = 0; c < 3; c++) pos[k * 3 + c] += (pos[c] - pos[k * 3 + c]) * w; } }
+  return { n, times, rot, pos, dur: t1 - t0 }; }
+function addClip(doc, T, name, B) { const buf = doc.getRoot().listBuffers()[0], an = doc.createAnimation(name), tA = doc.createAccessor(name + '_t').setType('SCALAR').setArray(B.times).setBuffer(buf), t2 = doc.createAccessor(name + '_t2').setType('SCALAR').setArray(new Float32Array([0, B.dur])).setBuffer(buf); let fixes = 0, used2 = false;
+  const put = (node, path, arr, w) => { let flat = true; for (let k = 1; k < B.n && flat; k++) for (let c = 0; c < w; c++) if (Math.abs(arr[k * w + c] - arr[c]) > (w === 4 ? 0.0015 : 0.0004)) { flat = false; break; }
+    let inp = tA, out = arr; if (flat) { fixes++; used2 = true; inp = t2; out = new Float32Array(w * 2); out.set(arr.subarray(0, w), 0); out.set(arr.subarray(0, w), w); }
+    const o = doc.createAccessor().setType(w === 4 ? 'VEC4' : 'VEC3').setArray(out).setBuffer(buf), s = doc.createAnimationSampler().setInput(inp).setOutput(o).setInterpolation('LINEAR'), c = doc.createAnimationChannel().setTargetNode(node).setTargetPath(path).setSampler(s); an.addSampler(s).addChannel(c); };
+  T.js.forEach((j, i) => { if (!opt.doigts && /Hand(Thumb|Index|Middle|Ring|Pinky)/.test(T.short[i])) return; put(j, 'rotation', B.rot[i], 4); }); if (T.hips >= 0) put(T.js[T.hips], 'translation', B.pos, 3); if (!used2) t2.dispose(); return fixes; }
+
+const sdoc = await io.read(srcP), tdoc = srcP === tgtP ? sdoc : await io.read(tgtP), S = skel(sdoc), T = sdoc === tdoc ? S : skel(tdoc), C = corr(S, T);
+const manque = T.short.filter(n => !S.byName.has(n)); if (manque.length) console.error('os absents de la source :', manque.join(' '));
+const sAn = sdoc.getRoot().listAnimations().map(a => ({ a, name: a.getName(), ...tracks(a, S) }));
+const tAn = sdoc === tdoc ? sAn : tdoc.getRoot().listAnimations().map(a => ({ a, name: a.getName(), ...tracks(a, T) }));
+const find = (L, m) => L.find(x => x.name.toLowerCase() === m.toLowerCase()) || L.find(x => x.name.toLowerCase().startsWith(m.toLowerCase()));
+const out = [], rep = { cible: tgtP.split('/').pop(), os: T.js.length, hanches: +(T.hipH / S.hipH).toFixed(3) };
+
+// --- contrôle : mon report face au report fait par l'outil d'origine sur la cible (même préréglage) ---
+if (opt.compare) { const [tn, sn] = String(opt.compare).split('='), ta = find(tAn, tn), sa = find(sAn, sn || tn);
+  if (ta && sa) { const d = Math.min(ta.dur, sa.dur), B1 = bake(S, T, C, sa.tr, 0, d, 15, false), CT = corr(T, T), B2 = bake(T, T, CT, ta.tr, 0, d, 15, false); const err = T.js.map(() => 0), wA = T.js.map(() => [0, 0, 0, 1]), wB = T.js.map(() => [0, 0, 0, 1]); let dmax = 0, dsum = 0, dn = 0;
+    for (let k = 0; k < B1.n; k++) { for (const i of T.order) { const pA = T.par[i] < 0 ? T.rootW[i] : wA[T.par[i]], pB = T.par[i] < 0 ? T.rootW[i] : wB[T.par[i]]; wA[i] = qnorm(qmul(pA, Array.from(B1.rot[i].subarray(k * 4, k * 4 + 4)))); wB[i] = qnorm(qmul(pB, Array.from(B2.rot[i].subarray(k * 4, k * 4 + 4))));
+        if (T.dir[i]) { const l = qrot(qinv(T.rw[i]), T.dir[i]), a = qrot(wA[i], l), b = qrot(wB[i], l), an = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))) * 180 / Math.PI; err[i] += an / B1.n; if (!/Hand(Thumb|Index|Middle|Ring|Pinky)|Toe/.test(T.short[i])) { dmax = Math.max(dmax, an); dsum += an; dn++; } } } }
+    rep.compare = { clip: ta.name, moyenne: +(dsum / dn).toFixed(1), max: +dmax.toFixed(1), os: Object.fromEntries(['Hips', 'Spine2', 'Head', 'LeftArm', 'LeftForeArm', 'LeftHand', 'RightArm', 'RightForeArm', 'RightHand', 'LeftUpLeg', 'LeftLeg', 'RightUpLeg', 'RightLeg'].map(n => [n, +(err[T.byName.get(n)] || 0).toFixed(1)])) }; }
+  else rep.compare = 'clip introuvable'; }
+
+// --- clips demandés ---
+const want = String(opt.clips || '').split(';').map(s => s.trim()).filter(Boolean).map(s => { const m = s.match(/^([^=]+)=([^@!~^]+)(?:@([\d.]+)-([\d.]+))?([!~]*)(?:\^([\d.]+))?$/); if (!m) throw new Error('clip mal écrit : ' + s); return { name: m[1].trim(), pat: m[2].trim(), a: m[3] === undefined ? null : +m[3], b: m[4] === undefined ? null : +m[4], inPlace: m[5].includes('!'), loop: m[5].includes('~'), hop: m[6] === undefined ? 0 : +m[6] }; });
+const baked = [];
+for (const w of want) { const sa = find(sAn, w.pat); if (!sa) { console.error('clip absent de la source :', w.pat); continue; } const t0 = w.a === null ? 0 : w.a, t1 = w.b === null ? sa.dur : Math.min(sa.dur, w.b); baked.push({ name: w.name, B: bake(S, T, C, sa.tr, t0, t1, opt.fps, w.inPlace, w.loop, w.hop), de: sa.name.slice(0, 40) + '@' + t0 + '-' + +t1.toFixed(2) }); }
+const keep = String(opt.garde || '').split(',').map(s => s.trim()).filter(Boolean), CT = corr(T, T), kept = [];
+if (sdoc !== tdoc) for (const k of keep) { const ta = find(tAn, k); if (!ta) { console.error('clip à garder absent de la cible :', k); continue; } kept.push({ name: ta.name, B: bake(T, T, CT, ta.tr, 0, ta.dur, opt.fps, false), de: 'cible' }); }
+if (outP && outP !== '-') {
+  for (const a of tdoc.getRoot().listAnimations()) { for (const c of a.listChannels()) c.dispose(); for (const s of a.listSamplers()) s.dispose(); a.dispose(); }
+  rep.clips = []; for (const x of [...baked, ...kept]) {   /* les clips reportés d'abord : le premier clip du fichier est celui que le jeu joue par défaut */ const fx = addClip(tdoc, T, x.name, x.B); rep.clips.push({ nom: x.name, de: x.de, s: +x.B.dur.toFixed(2), cles: x.B.n, fixes: fx }); }
+  let tris0 = 0; for (const m of tdoc.getRoot().listMeshes()) for (const p of m.listPrimitives()) tris0 += (p.getIndices() ? p.getIndices().getCount() : p.getAttribute('POSITION').getCount()) / 3;
+  if (opt.tris && tris0 > opt.tris * 1.05) await tdoc.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: opt.tris / tris0, error: opt.err, lockBorder: false }));
+  if (opt.tex) await tdoc.transform(textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [opt.tex, opt.tex], quality: opt.q }));
+  // vraie boîte : les positions quantifiées d'un maillage à squelette vivent dans un cube de −1 à 1 (l'échelle est dans les matrices de liaison) → on les remet à la vraie taille, en flottants
+  { const sk = tdoc.getRoot().listSkins()[0], ibm = sk.getInverseBindMatrices(), js = sk.listJoints(), e = [], qOf = i => { ibm.getElement(i, e); return mat4.multiply(mat4.create(), js[i].getWorldMatrix(), e); }, Q = qOf(Math.max(0, T.hips)); let dev = 0; for (let i = 0; i < js.length; i++) { const q = qOf(i); for (let k = 0; k < 16; k++) dev = Math.max(dev, Math.abs(q[k] - Q[k])); }
+    const ident = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1].every((v, k) => Math.abs(Q[k] - v) < 1e-5), unif = Math.abs(Q[0] - Q[5]) < 1e-4 * Math.abs(Q[0]) && Math.abs(Q[0] - Q[10]) < 1e-4 * Math.abs(Q[0]); rep.boite = { ecart: +dev.toExponential(2), echelle: +Q[0].toFixed(5), dejaVraie: ident };
+    if (dev > 2e-3 || !unif) throw new Error('pose de repos différente de la pose de liaison : vraie boîte impossible (écart ' + dev + ')');
+    const done = new Set(), G = 2048; let lo = Infinity, hi = -Infinity;   /* grille de 1/2048 d'unité (moins d'un millimètre à l'échelle du jeu) : les flottants se compriment presque comme des entiers */ for (const m of tdoc.getRoot().listMeshes()) for (const p of m.listPrimitives()) { const a = p.getAttribute('POSITION'); if (!a || done.has(a)) continue; done.add(a); const nV = a.getCount(), out = new Float32Array(nV * 3), v = [];
+        for (let i = 0; i < nV; i++) { a.getElement(i, v); const x = v[0], y = v[1], z = v[2]; out[i * 3] = Math.round((Q[0] * x + Q[4] * y + Q[8] * z + Q[12]) * G) / G; out[i * 3 + 1] = Math.round((Q[1] * x + Q[5] * y + Q[9] * z + Q[13]) * G) / G; out[i * 3 + 2] = Math.round((Q[2] * x + Q[6] * y + Q[10] * z + Q[14]) * G) / G; lo = Math.min(lo, out[i * 3 + 1]); hi = Math.max(hi, out[i * 3 + 1]); }
+        a.setArray(out).setNormalized(false); }
+    if (!ident) { const Qi = mat4.invert(mat4.create(), Q), nJ = js.length, o = new Float32Array(nJ * 16); for (let i = 0; i < nJ; i++) { ibm.getElement(i, e); o.set(mat4.multiply(mat4.create(), e, Qi), i * 16); } ibm.setArray(o).setNormalized(false); }
+    rep.boite.hauteur = [+lo.toFixed(3), +hi.toFixed(3)]; }
+  { const all = [...kept, ...baked]; if (!opt.doigts && all.length) T.js.forEach((j, i) => { if (/Hand(Thumb|Index|Middle|Ring|Pinky)/.test(T.short[i])) j.setRotation(Array.from(all[0].B.rot[i].subarray(0, 4))); }); }   /* doigts : pose détendue du premier clip, écrite dans la pose de repos */
+  await tdoc.transform(prune({ keepAttributes: false, keepLeaves: true }), dedup(), reorder({ encoder: MeshoptEncoder }), quantize({ pattern: /^(?!POSITION$)\w+$/, quantizeNormal: 10, quantizeTexcoord: 12 }));
+  tdoc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
+  let tris1 = 0; for (const m of tdoc.getRoot().listMeshes()) for (const p of m.listPrimitives()) tris1 += (p.getIndices() ? p.getIndices().getCount() : p.getAttribute('POSITION').getCount()) / 3;
+  await io.write(outP, tdoc); rep.triangles = [tris0, tris1]; rep.octets = fs.statSync(outP).size; }
+console.log(JSON.stringify(rep));

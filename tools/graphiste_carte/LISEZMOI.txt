@@ -1,0 +1,16 @@
+• GRAPHISTE · CARTE D'APPEL DU COLIS SANS ADRESSE [LM9]
+Proposition du fil • Graphiste (23.12.2026). Rien n'est branché dans index.html : À poser par le • Développeur, avec le oui de Thomas.
+
+PORTRAITS (WebP, carré de 384 px, buste de face sur fond uni, la tête tient dans le cercle inscrit)
+· portrait_repartitrice.webp · fond #58c7b6
+· portrait_responsable.webp · fond #58c7b6
+· portrait_josette.webp · fond #ff9f7a
+· portrait_chef_crew.webp · fond #7d8bff
+
+DESSINS (SVG en traits simples, moins de 600 octets chacun, à coller tels quels dans la page)
+· colis.svg · carré de 48
+· timbre_coeur.svg, timbre_croix_verte.svg, timbre_eclair.svg, timbre_bougie.svg, timbre_etoile_rose.svg · carré de 32
+· Un timbre pas encore gagné : Le même dessin à 25 % d'opacité.
+
+À SAVOIR
+· Prendre ces fichiers ici, pas dans le Contexte du projet : Le stockage du Contexte ajoute une étiquette de provenance à chaque image (environ 6 Ko), qui ferait dépasser les poids demandés.

@@ -15,7 +15,7 @@ def rep(a, b):
 
 rep('.bj1{display:inline-block;', '''#screen.map3d:has(.m3v2){padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px));overflow:hidden}#screen.map3d .m3s.m3v2{flex-direction:row;align-items:center;gap:6px;width:auto;max-width:min(1080px,100%);min-width:0;padding:5px;border-radius:999px;background:linear-gradient(180deg,rgba(26,12,38,.66),rgba(10,6,18,.8));box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 8px 24px rgba(0,0,0,.45);touch-action:none}
 #screen.map3d .m3v2 .btn{flex:none;width:auto;min-width:0;min-height:40px;margin:0;padding:0 14px;border-radius:999px;font-size:12.5px;line-height:1.1;white-space:nowrap}#screen.map3d .m3v2 .m3c{flex:1 1 auto;min-width:0;padding:0 10px;touch-action:pan-x;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 22px),transparent)}#screen.map3d .m3v2 .chip{min-height:40px;padding:0 13px;white-space:nowrap;touch-action:pan-x;-webkit-user-select:none;user-select:none}
-@media (max-width:480px){#screen.map3d .m3v2 .btn{padding:0 11px;font-size:12px}#screen.map3d .m3v2 .m3c{gap:5px}#screen.map3d .m3v2 .chip{padding:0 11px}}#m3hint{transition:opacity .8s}#m3hint.off{opacity:0}
+@media (max-width:480px){#screen.map3d .m3v2 .btn{padding:0 11px;font-size:12px}#screen.map3d .m3v2 .m3c{gap:5px}#screen.map3d .m3v2 .chip{padding:0 11px}}#m3tools #m3nm.w{width:auto;min-width:46px;padding:0 10px;align-self:flex-end}#m3hint{transition:opacity .8s}#m3hint.off{opacity:0}
 .bj1{display:inline-block;''')
 
 rep('function m3Want() {', '''const MAP2_ON = !/[?&]carte2=0/.test(location.search); /* • Producteur, 23.12 (Thomas : « la vue 2D, je veux qu'on l'enlève… réduire ça en format horizontal ») */
@@ -24,7 +24,7 @@ function m3Want() { if (MAP2_ON) return true;''')
 a = '''  show(`<div class="m3s"><div class="m3h"><b>Constancy City</b>'''
 rep(a, '''  if (MAP2_ON) show(`<div class="m3s m3v2"><button class="btn alt" id="m3me" type="button">Ma position</button><div class="m3c">${chips}</div><button class="btn" id="close" data-focus type="button">Fermer</button></div>`, "map3d"); else
 ''' + a)
-rep('''  const zoom = k => { M3.dW = clamp((M3.dW || M3.d) * k''', '''  if (MAP2_ON) { if (TOUCH_DEV()) ["m3in", "m3out", "m3rl", "m3rr"].forEach(k => { $(k).style.display = "none"; }); setTimeout(() => hint.classList.add("off"), 6000); m3Strip(document.querySelector("#screen .m3c")); }
+rep('''  const zoom = k => { M3.dW = clamp((M3.dW || M3.d) * k''', '''  if (MAP2_ON) { if (TOUCH_DEV()) ["m3in", "m3out", "m3rl", "m3rr"].forEach(k => { $(k).style.display = "none"; }); $("m3nm").classList.add("w"); setTimeout(() => hint.classList.add("off"), 6000); m3Strip(document.querySelector("#screen .m3c")); }
   const zoom = k => { M3.dW = clamp((M3.dW || M3.d) * k''')
 rep('''  document.querySelectorAll("#screen .gpsd").forEach(bt => bt.addEventListener("click", () => { G.gpsDest = bt.dataset.d || null;''',
     '''  document.querySelectorAll("#screen .gpsd").forEach(bt => bt.addEventListener("click", () => { if (MAP2_ON && G.gpsDest === bt.dataset.d) { G.gpsDest = null; G.gpsUser = 0; bt.classList.remove("on"); return; } G.gpsDest = bt.dataset.d || null;''')

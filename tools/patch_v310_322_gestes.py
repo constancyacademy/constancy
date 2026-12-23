@@ -27,6 +27,7 @@ rep("G.car.v *= Math.pow(0.004, dt); if (Math.abs(G.car.v) < 4)", "G.car.v *= Ma
 rep("  if (SCOPE.on) { if (!scopeNear()) toggleScope(); G.me.speed = 0; return; }\n  const me = G.me, inp = input();", "  if (SCOPE.on) { if (!scopeNear()) toggleScope(); G.me.speed = 0; return; }\n  if (G.saut && gstMe(dt)) return;\n  const me = G.me, inp = input();")
 rep("const fpvFoot = follow && G.fpv && G.onFoot && !G.entering && meMesh;", "const fpvFoot = follow && G.fpv && G.onFoot && !G.entering && !G.saut && meMesh;")
 # portières
+rep("G.onFoot = false; sfx.door(); G.lastZone = null; G.eng = null;", "G.onFoot = false; if (GST.bruit) GST.bruit = 0; else sfx.door(); G.lastZone = null; G.eng = null;")
 rep("function updateEnter(dt) {\n", "function updateEnter(dt) { if (gdEnter(dt)) return;\n")
 rep("mesh.add(h0); return h0; /* V310.279.1", "mesh.add(h0); if (GST.porte) try { gdOpen(h0, mesh); } catch (e) { console.warn(\"portière\", e); } return h0; /* V310.279.1")
 i = s.index("function jump() {"); assert s.count("function jump() {") == 1; s = s.replace("function jump() {", "function jump() { if (G.saut) return;")

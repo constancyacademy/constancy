@@ -83,6 +83,69 @@ def FEU(n,ev):
   os.environ.update(VXZ="394.4,-133",VF="52",VC="390,0.42,38",VT="401.5,5.8,16"); s=S("V",n,ev); s["name"]="feu"; s["js"]=s["js"]+NOFLY+NOB; return s
 V3["feu"]=FEU
 V3["yacht"]=lambda n,ev:L_("yacht",(-520,-40),("-668-2*T","4.5","74"),("-600-7*T","15","-30"),50,n,ev,js=FLY("M:yacht_lux",-628,"-0.2",18,-PI/2,9))
+V3["rexv"]=lambda n,ev:L_("rexv",(60,-2720),("-23-7*T","46-1.5*T","-2743-7*T"),(-44,18,-2866),48,n,ev,js=VOLJS+RXP.replace("x=-58","x=-77"),wait=16000)
+def FEU(n,ev):
+  # 5 s de jeu avant la prise, sans dessiner, pour que le vrai spectacle de la plage soit lancé
+  os.environ.update(VXZ="394.4,-133",VF="52",VC="390,0.42,38",VT="401.5,5.8,16"); s=S("V",n,ev); s["name"]="feu"
+  s["js"]=s["js"]+NOFLY+NOB+"{const R=window.__W().renderer;if(!R.__r0){R.__r0=R.render.bind(R);R.render=function(a,b){if(window.__SKP&&window.__T0&&window.__iT!==window.__T0)return;return R.__r0(a,b);};}window.__SKP=1;}"
+  a="if(window.__T0&&window.__iT!==window.__T0){window.__iT=window.__T0;window.__INIT();}"; assert s["camjs"].count(a)==1
+  s["camjs"]=s["camjs"].replace(a,"if(window.__T0&&window.__iT!==window.__T0&&performance.now()-window.__T0>5000){window.__T0=performance.now();window.__iT=window.__T0;window.__SKP=0;window.__INIT();}")
+  s["pre"]=305; return s
+V3["feu"]=FEU
+V3["palmair"]=lambda n,ev:L_("palmair",(-1000,340),("-900-26*T","190-10*T","470-6*T"),(-1430,0,360),52,n,ev)
+V3["palmav"]=lambda n,ev:L_("palmav",(-1000,340),("-980-34*T","95","385"),(-1500,0,345),56,n,ev,js=FLY("avion",-996,"92",378,-PI/2-0.03,34,0,0.15))
+V3["tour"]=lambda n,ev:L_("tour",(62,130),("60-1*T","1.2","92-10*T"),("38","46+34*T",-40),66,n,ev,side=[["or",58.6,80,PI,15]])
+V3["phare"]=lambda n,ev:L_("phare",(1500,-2300),("q[0]+60*Math.cos(2.4+0.1*T)","q[1]-8","q[2]+60*Math.sin(2.4+0.1*T)"),("q[0]","q[1]-6","q[2]"),52,n,ev,pre="const q=window.__W().POI.lh||[0,0,0];")
+V3["holly2"]=lambda n,ev:L_("holly2",(-60,-1500),("-95+34*T","96+22*T","-1530-46*T"),("0+4*T","147","-1900"),42,n,ev,js=FLY("M:heli",-62,"107+22*T",-1556,PI-0.62,57.2,0.1,0))
+V3["palmav"]=lambda n,ev:L_("palmav",(-1000,340),("-960-34*T","118","452-4*T"),("-1420-10*T","20","350"),54,n,ev,js=FLY("avion",-977,"113.6",444,-PI/2-0.12,34.2,0,0.16))
+# T-Rex laissé au jeu (sa marche ou son rugissement), caméra de haut
+def RXN(act): return "{const E6=window.__EX;window.__ra=null;window.__EX=()=>{E6&&E6();const W=window.__W(),d=W.REX.d;d.esc=false;try{W.REXE.on=false;}catch(e){}d.cx=-43;d.cz=-2856;if(window.__T0&&window.__ra!==window.__T0){window.__ra=window.__T0;d.a=%s;d.roarT=performance.now()/1000;d.roarU=%s;W.playModelAnim(d.mi,'%s');}d.g.visible=true;d.g.rotation.y=%s;};}"%("-0.4","performance.now()/1000+4.6" if act=="Roar" else "0",act,"1.2")
+for a in ("Roar","Walk"):
+  V3["rex"+a[0]]=(lambda a:lambda n,ev:L_("rex"+a[0],(60,-2720),("-23-7*T","46-1.5*T","-2743-7*T"),(-44,18,-2866),48,n,ev,js=VOLJS+RXN(a),wait=16000))(a)
+def RXS(mode): return "{const E6=window.__EX;window.__ra=null;window.__EX=()=>{E6&&E6();const W=window.__W(),d=W.REX.d,R=d.g;d.esc=true;try{W.REXE.on=false;}catch(e){}const T=window.__T0?(performance.now()-window.__T0)/1000:0;if(window.__T0&&window.__ra!==window.__T0){window.__ra=window.__T0;%s}const h=1.25;R.visible=true;R.traverse(o=>{o.frustumCulled=false;});R.position.set(-46,W.GH(-46,-2866)-0.15,-2868);R.rotation.y=h;R.updateMatrixWorld(true);};}"%("W.playModelAnim(d.mi,'Roar');" if mode=="Roar" else "if(d.mi.userData.mixer)d.mi.userData.mixer.stopAllAction();d.mi.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.pose();});")
+for a in ("Roar","Pose"):
+  V3["rx"+a[0]]=(lambda a:lambda n,ev:L_("rx"+a[0],(60,-2720),("-23-7*T","46-1.5*T","-2743-7*T"),(-44,18,-2866),48,n,ev,js=VOLJS+RXS(a),wait=16000))(a)
+V3["rexb"]=lambda n,ev:L_("rexb",(60,-2720),("-25-7*T","27-0.6*T","-2752-7*T"),(-44,24,-2866),48,n,ev,js=VOLJS+RXP.replace("x=-58","x=-73").replace("d.pw&&","d.pw&&!1&&"),wait=16000)
+V3["holly2"]=lambda n,ev:L_("holly2",(-60,-1500),("-95+34*T","96+22*T","-1530-46*T"),("-8+16*T","143+4*T","-1900"),42,n,ev,js=FLY("gyro",-90.5,"97.4+22*T",-1545,PI-0.64,57.2,-0.08,-0.1))
+V3["holly2"]=lambda n,ev:L_("holly2",(-60,-1500),("-95+34*T","96+22*T","-1530-46*T"),("-8+16*T","143+4*T","-1900"),40,n,ev)
+V3["rexb"]=lambda n,ev:L_("rexb",(60,-2720),("-25-7*T","27-0.6*T","-2752-7*T"),("-44","24","-2866"),48,n,ev,js=VOLJS+"window.__W().playModelAnim(window.__W().REX.d.mi,'Walk');"+RXP.replace("x=-58","x=-73"),wait=16000)
+V3["volc2"]=lambda n,ev:L_("volc2",(60,-2720),("%f+170-34*T"%VX,"44+3*T","%f+190-38*T"%VZ),(VX,88,VZ),50,n,ev,js=VOLJS,wait=19000)
+V3["parcv"]=lambda n,ev:L_("parcv",(60,-2720),("60-22*T","40+4*T","-2650-18*T"),(VX+40,60,VZ),44,n,ev,js=VOLJS+"setTimeout(()=>{const R=window.__W().REX;},10);",wait=17000)
+V3["volc3"]=lambda n,ev:L_("volc3",(60,-2720),("%f+120-26*T"%VX,"9+2*T","%f+150-30*T"%VZ),(VX,72,VZ),58,n,ev,js=VOLJS,wait=19000)
+# dinosaure du parc suivi de profil avant : espece, rang, angle, distance, hauteurs
+def DINO(nm,sp,rg,ang,D,yc,yt,fov,tr=3):
+  V3[nm]=lambda n,ev:L_(nm,(60,-2720),("X.x+sx*D+cx*(%g*T)"%tr,"gy+%g"%yc,"X.z+cx*D-sx*(%g*T)"%tr),("X.x","gy+%g"%yt,"X.z"),fov,n,ev,wait=14000,
+    pre="const L7=window.__W().JUNGLE.dinos.filter(d=>d.sp==='%s'),g7=L7[%d].g,X=g7.position,a7=g7.rotation.y+(%g),sx=Math.sin(a7),cx=Math.cos(a7),D=%g,gy=window.__W().GH(X.x+sx*D,X.z+cx*D);"%(sp,rg,ang,D))
+DINO("brac","brachio_real",0,0.7,30,3,9,50)
+DINO("trice","trice",0,0.7,15,2,3,46)
+DINO("stego","stego",0,0.8,17,2,3.5,46)
+DINO("brac2","brachio_real",0,-0.7,30,3,9,50)
+# troupeau : camera dans l'enclos, du cote du centre
+def HERD(nm,rot,D,yc,yt,fov,me=(60,-2720),tr=3):
+  V3[nm]=lambda n,ev:L_(nm,me,("X.x+sx*D+cx*(%g*T)"%tr,"gy+%g"%yc,"X.z+cx*D-sx*(%g*T)"%tr),("X.x-sx*6","gy+%g"%yt,"X.z-cx*6"),fov,n,ev,wait=14000,
+    pre="const d7=window.__W().JUNGLE.dinos.filter(d=>d.sp==='brachio_real')[0];if(!window.__H0||window.__H0.k!=='%s'||!T){const p=d7.g.position;window.__H0={k:'%s',x:p.x,z:p.z,a:Math.atan2(d7.cx-p.x,d7.cz-p.z)+(%g)};}const X=window.__H0,sx=Math.sin(X.a),cx=Math.cos(X.a),D=%g,gy=window.__W().GH(X.x+sx*D,X.z+cx*D);"%(nm,nm,rot,D))
+HERD("hA",0,22,2.2,8.5,56)
+HERD("hB",0.5,24,2.2,8.5,56)
+HERD("hC",-0.5,24,2.2,8.5,56)
+HERD("hD",0,22,2.2,8.5,56,me=(60,-2640))
+HERD("hE",0.2,23,2.0,9,56)
+HERD("hF",-0.12,20,2.0,9,56)
+V3["ville2"]=lambda n,ev:L_("ville2",(200,230),("214-34*T","128-4*T","268-30*T"),("30-10*T",78,-40),52,n,ev,js=FLY("heli",176,"114",230,math.pi+math.atan2(34,30),45.3,0.06,0.1))
+V3["tour2"]=lambda n,ev:L_("tour2",(62,190),("60.5-1.5*T","1.3","139-12*T"),("36","62+14*T",-60),58,n,ev,side=[["or",58.6,121,PI,16]])
+# grand feu de minuit du jeu (24.12 et 31.12) : FW.party + __fwBig, le meme code que la fete
+PARTY="{const W=window.__W();window.__fwBig=1;W.FW.party=900;}"
+def PRER(s,sec):
+  if '__SKP=1' not in s["js"]: s["js"]=s["js"]+"{const R=window.__W().renderer;if(!R.__r0){R.__r0=R.render.bind(R);R.render=function(a,b){if(window.__SKP&&window.__T0&&window.__iT!==window.__T0)return;return R.__r0(a,b);};}window.__SKP=1;}"
+  a="if(window.__T0&&window.__iT!==window.__T0){window.__iT=window.__T0;window.__INIT();}"
+  if s["camjs"].count(a)==1: s["camjs"]=s["camjs"].replace(a,"if(window.__T0&&window.__iT!==window.__T0&&performance.now()-window.__T0>%d){window.__T0=performance.now();window.__iT=window.__T0;window.__SKP=0;window.__INIT();}"%(sec*1000))
+  else: print("PRER: pas de repere",s["camjs"].count(a))
+  s["pre"]=int(sec*60)+5; return s
+def FEUP(n,ev):
+  s=FEU(n,ev); s["name"]="feup"; s["js"]+=PARTY; return s
+V3["feup"]=FEUP
+V3["cielf"]=lambda n,ev:PRER(L_("cielf",(40,60),("236-20*T","74+3*T","292-18*T"),("20-6*T","100+3*T",-40),58,n,ev,js=PARTY),7)
+FWV="{const E8=window.__EX;window.__EX=()=>{E8&&E8();const F=window.__W().FW;if(F&&F.pts)F.pts.visible=true;};}"
+V3["cielf"]=lambda n,ev:PRER(L_("cielf",(40,60),("252-22*T","70+3*T","318-20*T"),("10-4*T","118+3*T",-40),60,n,ev,js=FWON+PARTY+FWV),8)
 if __name__=="__main__":
   out=sys.argv[1]
   run([V3[a.split(':')[0]](int(a.split(':')[1]),int((a.split(':')+['1'])[2])) for a in sys.argv[2:]],out,w=int(os.environ.get("W",1920)),h=int(os.environ.get("H",1620)))

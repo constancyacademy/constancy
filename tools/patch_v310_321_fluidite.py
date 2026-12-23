@@ -4,8 +4,10 @@
 #   1. Couleur de l'image (saturate 1.18, contrast 1.07) : calculée dans la dernière passe du rendu à effets, avec les formules du filtre CSS.
 #      · halo en dernier  : halo et couleur en UNE passe plein écran (avant : copie de l'image, puis halo ajouté = 2 passes)
 #      · flou de vitesse en dernier : il porte la couleur · rêve et miroir (pas de halo) : une passe de couleur seule
-#      · là où le rendu à effets ne tourne pas (halo coupé par la qualité automatique, image noire réparée, carte 3D) et pendant un autre filtre CSS
-#        (réveil, jumelles de nuit, drone) : filtre CSS, exactement comme avant.
+#      · halo coupé (qualité automatique, palier des téléphones lents, ?nofx=1) : la couleur RESTE dans le rendu (passe de couleur seule), ordinateur
+#        et téléphone. Mesure du • Testeur sur l'iMac, 23.12 12h20 : halo coupé, le filtre CSS revenait et le jeu retombait à 53 i/s, 60 sans lui.
+#      · filtre CSS, exactement comme avant, seulement : après une image noire réparée, si le rendu à effets est en panne, sur la carte 3D
+#        (hors jeu, rendu réduit sur téléphone), et pendant un autre filtre CSS (réveil, jumelles de nuit, drone).
 #      Témoin : ?gr=0 (filtre CSS partout, comme la 320).
 #   2. Fonds floutés : en jeu et pendant le rêve, panneau fermé, plus aucun backdrop-filter (teintes et opacités inchangées).
 #      Menus, cartes, accueil, miroir et carte 3D gardent leur verre dépoli. Témoin : ?flou=1.
@@ -23,7 +25,7 @@ rep('#game.nograde{filter:none}',
 
 # 2. le code : couleur dans le rendu
 rep('function spdBlurPass() { if (!THREE.ShaderPass || /[?&]noblur=1/.test(location.search)) return null; return new THREE.ShaderPass({ uniforms: { tDiffuse: { value: null }, uK: { value: 0 }, uA: { value: 1.6 } },',
-    '''/* V310.321 · L0c · 60 i/s (mesure du • Testeur sur l'iMac, 23.12 10h35 : le filtre CSS de l'image 3D et les fonds floutés posés dessus obligeaient Chrome à recomposer tout l'écran, 21 à 25 i/s, 60 sans eux) : la couleur (saturate 1.18, contrast 1.07, formules du filtre CSS) se calcule dans la dernière passe du rendu à effets, là où il tourne déjà · ailleurs (halo coupé, image noire réparée, carte 3D) et pendant un autre filtre CSS (réveil, jumelles, drone) : filtre CSS comme avant · témoins ?gr=0 et ?flou=1 */
+    '''/* V310.321 · L0c · 60 i/s (mesure du • Testeur sur l'iMac, 23.12 10h35 : le filtre CSS de l'image 3D et les fonds floutés posés dessus obligeaient Chrome à recomposer tout l'écran, 21 à 25 i/s, 60 sans eux) : la couleur (saturate 1.18, contrast 1.07, formules du filtre CSS) se calcule dans la dernière passe du rendu à effets, halo allumé ou coupé (2e mesure, 12h20 : halo coupé par la qualité automatique, le filtre CSS revenait, 53 i/s contre 60) · filtre CSS comme avant seulement après une image noire réparée, rendu à effets en panne, carte 3D, et pendant un autre filtre CSS (réveil, jumelles, drone) · témoins ?gr=0 et ?flou=1 */
 const GR = { on: !/[?&]gr=0\\b/.test(location.search), flou: /[?&]flou=1\\b/.test(location.search), s: 1.18, c: 1.07, m: -1, fail: 0, ej: null, pass: null,
   F: "uniform vec2 uGr;\\nvec3 cGr(vec3 c) { c = clamp(mix(vec3(dot(c, vec3(0.213, 0.715, 0.072))), c, uGr.x), 0.0, 1.0); return clamp(c * uGr.y + (0.5 - 0.5 * uGr.y), 0.0, 1.0); }\\n" };
 try { if (GR.flou) document.documentElement.classList.add("flou"); } catch (e) {}
@@ -31,7 +33,7 @@ function grInit() { if (!GR.on || !FXR.comp || !FXR.bloom || !THREE.ShaderPass) 
   GR.copy0 = B.materialCopy; GR.basic0 = B.basic; GR.nul = new THREE.MeshBasicMaterial({ visible: false });
   GR.compo = new THREE.ShaderMaterial({ uniforms: { tDiffuse: B.copyUniforms.tDiffuse, opacity: B.copyUniforms.opacity, tS: { value: null }, uGr: u() }, vertexShader: V, fragmentShader: "uniform sampler2D tDiffuse; uniform sampler2D tS; uniform float opacity; varying vec2 vUv;\\n" + GR.F + "void main() { vec4 b = clamp(texture2D(tDiffuse, vUv) * opacity, 0.0, 1.0); gl_FragColor = vec4(cGr(clamp(texture2D(tS, vUv).rgb + b.rgb * b.a, 0.0, 1.0)), 1.0); }", depthTest: false, depthWrite: false });
   const P = new THREE.ShaderPass(new THREE.ShaderMaterial({ uniforms: { tDiffuse: { value: null }, uGr: u() }, vertexShader: V, fragmentShader: "uniform sampler2D tDiffuse; varying vec2 vUv;\\n" + GR.F + "void main() { gl_FragColor = vec4(cGr(texture2D(tDiffuse, vUv).rgb), 1.0); }", depthTest: false, depthWrite: false })); P.enabled = false; FXR.comp.addPass(P); GR.pass = P; }
-function grUse() { /* la couleur passe par le rendu : rendu à effets en marche, jamais après une image noire, et aucun autre filtre CSS à la place de la couleur de base */ if (!GR.pass || GR.fail || !FXR.on || FXR.fail || !FXR.comp || NOIR.fix) return false; const c = renderer.domElement; return !(c.classList.contains("nograde") || c.style.filter || /(?:^| )(?:waking|scope-nv|scope-pk)(?: |$)/.test(document.body.className)); }
+function grUse() { /* la couleur passe par le rendu partout où le rendu à effets existe, halo allumé ou coupé (qualité automatique, palier des téléphones lents) : jamais de retour au filtre CSS en jeu · exceptions : rendu à effets en panne (GR.fail), image noire réparée, carte 3D, et un autre filtre CSS à la place de la couleur de base */ if (!GR.pass || GR.fail || !FXR.comp || NOIR.fix || G.map3d) return false; const c = renderer.domElement; return !(c.classList.contains("nograde") || c.style.filter || /(?:^| )(?:waking|scope-nv|scope-pk)(?: |$)/.test(document.body.className)); }
 function grSet(m) { /* 0 : comme avant (filtre CSS) · 1 : halo et couleur en une passe · 2 : flou de vitesse en dernier, il porte la couleur · 3 : couleur seule (rêve, miroir) */ if (!GR.pass) return; const B = FXR.bloom;
   if (m !== GR.m) { GR.m = m; try { renderer.domElement.classList.toggle("ingr", m > 0); } catch (e) {} B.materialCopy = m === 1 ? GR.compo : GR.copy0; B.basic = m === 1 ? GR.nul : GR.basic0; B.enabled = m !== 3; GR.pass.enabled = m === 3; if (FXR.rb) FXR.rb.uniforms.uGr.value.set(m === 2 ? GR.s : 1, m === 2 ? GR.c : 1); }
   if (m === 1) GR.compo.uniforms.tS.value = FXR.comp.readBuffer.texture; else if (m === 3 && FXR.rb) FXR.rb.enabled = false; }
@@ -46,9 +48,9 @@ rep('fxSize(); FXR.on = !/[?&]nofx=1/.test(location.search);',
 rep('  if (FXR.on && FXR.comp && !MIR.on && !(DREAM && DREAM.on)) { const nk = typeof nightK === "number" && !G.inside ? nightK : 0;',
     '  let gu = false; try { grJeu(); gu = grUse(); } catch (e) { gu = false; } /* V310.321 (L0c) */\n  if (FXR.on && FXR.comp && !MIR.on && !(DREAM && DREAM.on)) { const nk = typeof nightK === "number" && !G.inside ? nightK : 0;')
 rep('    try { FXR.comp.render(); noirTest(); return; } catch (e) { if (renderHeal(e) && RHEAL.n < 3) return; FXR.on = false; FXR.fail = true; } }',
-    '    try { grSet(gu ? (FXR.rb && FXR.rb.enabled ? 2 : 1) : 0); FXR.comp.render(); noirTest(); return; } catch (e) { try { grSet(0); } catch (e2) {} if (renderHeal(e) && RHEAL.n < 3) return; FXR.on = false; FXR.fail = true; } }')
+    '    try { grSet(gu ? (FXR.rb && FXR.rb.enabled ? 2 : 1) : 0); FXR.comp.render(); noirTest(); return; } catch (e) { try { grSet(0); } catch (e2) {} if (renderHeal(e) && RHEAL.n < 3) return; FXR.on = false; FXR.fail = true; GR.fail = 1; /* rendu à effets en panne : filtre CSS comme avant */ } }')
 rep('SNOW.t0 = tn; } catch (e) {} renderer.render(scene, camera); noirTest(); } catch (e) { renderHeal(e); } }',
-    'SNOW.t0 = tn; } catch (e) {} if (gu && FXR.on && FXR.comp && !FXR.fail) { try { grSet(3); FXR.comp.render(); noirTest(); return; } catch (e) { GR.fail = 1; try { grSet(0); } catch (e2) {} if (renderer.getRenderTarget()) renderer.setRenderTarget(null); } } else grSet(0); /* V310.321 : rêve et miroir, couleur seule */ renderer.render(scene, camera); noirTest(); } catch (e) { renderHeal(e); } }')
+    'SNOW.t0 = tn; } catch (e) {} if (gu && !GR.fail && FXR.comp) { try { grSet(3); FXR.comp.render(); noirTest(); return; } catch (e) { GR.fail = 1; try { grSet(0); } catch (e2) {} if (renderer.getRenderTarget()) renderer.setRenderTarget(null); } } else grSet(0); /* V310.321 : rêve, miroir et halo coupé : couleur seule, dans le rendu */ renderer.render(scene, camera); noirTest(); } catch (e) { renderHeal(e); } }')
 
 # 4. compteur ?fps=1
 rep('filtre ${cv.classList.contains("nograde") ? "ôté" : "oui"} · halo ${typeof FXR !== "undefined" && FXR.on ? "oui" : "non"}',

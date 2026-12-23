@@ -36,7 +36,7 @@ rep("""(d < m && d > 0.001) { o.x = x + dx / d * m; o.z = z + dz / d * m; hit = 
 
 # --- à pied : les objets arrêtent aussi le joueur (jamais testés avant : la marche passait par le chemin « nage »)
 rep("if (!swim && collideProps(o, Math.min(rad, 1.2))) hit = true;",
-    "if (!swim) { if (collideProps(o, Math.min(rad, 1.2))) hit = true; } else if (OBST.on && o === G.me && !G.swimming && o.lvl == null && (o.jy || 0) < 1.6 && !(FAIR.boxes && PIER.x0 && Math.abs(o.z - PIER.z) < 70 && o.x < PIER.x0 + 4) && collideProps(o, 0.35)) hit = true;")
+    "if (!swim) { if (collideProps(o, Math.min(rad, 1.2))) hit = true; } else if (OBST.on && o === G.me && !G.swimming && o.lvl == null && (o.jy || 0) < 1.6 && !(FAIR.boxes && PIER.x0 && Math.abs(o.z - PIER.z) < 70 && o.x < PIER.x0 + 4 && o.x > Math.min(PIER.x0, PIER.x1) - 40) && collideProps(o, 0.35)) hit = true;")
 
 # --- voiture et moto
 rep("collideProps.metal = false; collideProps.brk = Math.abs(c.v) > 4 ? c : null; if (two) hitPosts(c, c.v, c.h, 0.8);",

@@ -35,7 +35,7 @@ rep('if (rh != null) return rh; } if (x < -560 && x > -2440', 'if (rh != null) r
 rep('try { buildInterchange(); } catch (e) { console.warn("échangeur", e); }', 'try { buildInterchange(); } catch (e) { console.warn("échangeur", e); } if (CRX.h0 != null) { try { crBuild(); } catch (e) { console.warn("cratère", e); } }')
 
 # 2 · ni arbre ni herbe dans le cratère
-rep('[-1042, -1771, 62],', '[-1042, -1771, 62], ...(CRX.on ? [[CRX.x, CRX.z, 74], [JG.cx + JG.rx * 1.18, JG.cz + JG.rz * 0.2, 34]] : []), /* le cratère, et la clairière où tombe la boule de feu (premier point de metSpot) : pas d'arbre debout dans un cratère, ni de tronc invisible */')
+rep('[-1042, -1771, 62],', '[-1042, -1771, 62], ...(CRX.on ? [[CRX.x, CRX.z, 74], [JG.cx + JG.rx * 1.18, JG.cz + JG.rz * 0.2, 34]] : []), /* le cratère, et la clairière où tombe la boule de feu (premier point de metSpot) : aucun arbre debout ni tronc invisible dans un cratère */')
 rep('function lilasHide(x, z) { ', 'function lilasHide(x, z) { if (crNear(x, z, 72) || (CRX.on && Math.abs(x - JG.cx - JG.rx * 1.18) < 26 && Math.abs(z - JG.cz - JG.rz * 0.2) < 26)) return true; ')
 
 # 3 · terre, débris et arbres en un dessin, fumée et braises en un autre

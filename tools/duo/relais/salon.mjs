@@ -3,7 +3,7 @@
    Essai sans compte ni mise en ligne : npx wrangler dev --local (voir LISEZMOI.txt). */
 import { DurableObject } from "cloudflare:workers";
 
-import { PROTO, CODE, JETON, MAX_ETAT, MAX_FICHE, GARDE, nb, etatValide, ficheNette } from "./regles.mjs";
+import { PROTO, CODE, JETON, MAX_ETAT, MAX_FICHE, GARDE, nb, etatValide, ficheNette, heureValide, courseValide } from "./regles.mjs";
 
 const DEBIT = 25, RESERVE = 50, FAUTES = 40;            // messages par seconde, rafale permise, messages refusés avant de couper
 
@@ -46,6 +46,8 @@ export class Salon extends DurableObject {
     const autre = this.places().find(p => p.a.j !== a.j);
     if (m[0] === "e") { if (brut.length > MAX_ETAT || !etatValide(m)) return faute(); if (autre) { try { autre.w.send(brut); } catch (e) {} } }
     else if (m[0] === "f") { const f = ficheNette(m[1]); if (!f) return faute(); this.fiches.set(a.j, f); if (autre) this.dire(autre.w, ["f", f]); }
+    else if (m[0] === "h") { if (a.n !== 0 || !heureValide(m)) return faute(); if (autre) this.dire(autre.w, m); }
+    else if (m[0] === "c") { if (!courseValide(m)) return faute(); if (autre) this.dire(autre.w, m); }
     else if (m[0] === "t" && nb(m[1], 1e13)) this.dire(ws, ["t", m[1]]);
     else if (m[0] === "x") { ws.serializeAttachment(null); this.fiches.delete(a.j); if (autre) this.dire(autre.w, ["a", 0]); try { ws.close(1000, "fin"); } catch (e) {} }
     else faute();

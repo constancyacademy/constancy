@@ -6162,6 +6162,7 @@ function initWeather() {
 function wxTarget() {
   if (window.__wx != null) return window.__wx;
   if (G.wxForce != null) return G.wxForce;
+  if (DUO && DUO.wx != null) return DUO.wx; /* jeu à deux */
   if (!P || !G.started || !G.playT0 || performance.now() - G.playT0 < 15 * 60000) return 0;
   const gh = (P.nightStart ? (P.day === 1 ? 21 : 32 + (P.day - 2) * 24) : 8 + (P.day - 1) * 24) + P.dayT / (DAY_SECONDS / 24), seg = Math.floor(gh / 3); if (P.day === 1 && hourNow() < 13) return 0;
   const r = mulberry(seg * 7919 + 13)(), r2 = mulberry(seg * 104729 + 7)();
@@ -11119,7 +11120,7 @@ function ldCard(a) { ldCardOff(); stat("course-ligne-vue"); const n = (P.ld && P
   d.querySelector("#ldNo").addEventListener("click", e => { e.stopPropagation(); ldCardOff(); stat("course-ligne-refusee"); P.ld = Object.assign(P.ld || {}, { day: P.day }); saveNow(); help("Il hausse les épaules. « Demain, alors. »", 3); }); }
 function ldCount(txt, big) { let el = document.getElementById("ldCd"); if (!txt) { if (el) el.remove(); return; } if (!el) { el = document.createElement("div"); el.id = "ldCd"; el.style.cssText = "position:fixed;left:0;right:0;top:34%;z-index:41;text-align:center;pointer-events:none;font:900 " + (big ? 96 : 64) + "px Inter,sans-serif;color:#fff;text-shadow:0 0 24px #ff3fa4,0 0 48px #34e0ff;letter-spacing:.04em"; document.body.appendChild(el); } el.style.fontSize = (big ? 96 : 64) + "px"; el.textContent = txt; }
 function updateRace(dt) {
-  const R = G.race;
+  const R = G.race; if (R && R.duo) return; /* jeu à deux */
   if (!R) {
     if (LD.el && (performance.now() - LD.t > 10000 || G.onFoot || G.mission || !LD.a || (LD.mv ? Math.hypot(LD.a.x - G.car.x, LD.a.z - G.car.z) > 30 : (LD.a.vEff == null ? LD.a.speed : LD.a.vEff) > 3))) ldCardOff();
     /* V310.58 (claude/constancy-fun-priorite-2.txt, point 1 : « une voiture de la circulation se cale à sa gauche et ralentit à sa vitesse ») : la ligne droite se propose aussi en roulant, quand une voiture roule à côté de toi dans le même sens, pas seulement arrêté au feu */
@@ -12301,7 +12302,7 @@ function creatorTeleport(x, z) { x = clamp(x, -2500, 1700); z = clamp(z, -3300, 
 }
 function creatorSetHour(hh) { if (!P) return; const off = 8 + (P.nightStart && P.day === 1 ? 13 : 0); let d = ((hh - off) % 24 + 24) % 24; if (P.nightStart && P.day === 1 && d > 10.9) d = 0; P.dayT = d * DAY_SECONDS / 24; }
 function dayLen() { return P && P.nightStart && P.day === 1 ? DAY_SECONDS * 11 / 24 : DAY_SECONDS; } // jour 1 : de 21 h à 8 h · ensuite de 8 h à 8 h
-function hourNow() { return (24 + 8 - (G.dawn || 0) + (P && P.nightStart && P.day === 1 ? 13 : 0) + (P ? P.dayT : 0) / (DAY_SECONDS / 24)) % 24; } /* V308.3 : G.dawn = lever du soleil en douceur au début d'une nouvelle journée */
+function hourNow() { return (24 + 8 + (DUO && DUO.dh || 0) + 24 - (G.dawn || 0) + (P && P.nightStart && P.day === 1 ? 13 : 0) + (P ? P.dayT : 0) / (DAY_SECONDS / 24)) % 24; } /* V308.3 : G.dawn = lever du soleil en douceur au début d'une nouvelle journée */
 let nightK = 0;
 function applySky(h) {
   lerpKeys(SKY_TOP, h, skyMat.uniforms.top.value); lerpKeys(SKY_BOT, h, skyMat.uniforms.bottom.value);
@@ -16834,6 +16835,7 @@ function openMenu() {
       ${(P.deliveries || 0) >= 1 || P.gadSeen ? `<button class="pm-t pk" id="shopM" type="button">${pmIcon("perso")}<span>${shT("Boutique", "Shop")} · ◆ ${fmt(P.neons || 0)}</span></button>` : ""}
       <button class="pm-t" id="boardM" type="button">${pmIcon("board")}<span>Classement</span></button>
       ${DOOR === "nomail" && !(PORTAL === "cg" && !CREATOR) ? "" : `<button class="pm-t pk" id="shareM" type="button">${pmIcon("share")}<span>Inviter un ami</span></button>`}
+      ${duoOffert() ? `<button class="pm-t pk" id="duoM" type="button" translate="no">${pmIcon("share")}<span>${duoNom()}</span></button>` : ""}
       <button class="pm-t" id="sndT" type="button">${pmIcon("son")}<span>${SND.on ? "Son activé" : "Son coupé"}</span></button>
       <button class="pm-t" id="guideT" type="button">${pmIcon("guide")}<span>Revoir le guide</span></button>
       ${DOOR === "nomail" ? "" : `<button class="pm-t" id="transf" type="button">${pmIcon("transf")}<span>Transférer</span></button>`}
@@ -16856,7 +16858,7 @@ function openMenu() {
     if (w) w.addEventListener("change", () => { if (w.value === "sun") { G.wxForce = 0; WX.rain = 0; } else if (w.value === "rain") G.wxForce = 0.85; resume(); });
     if (m) m.addEventListener("change", () => { const v = m.value; if (!v) return; if (M[v]) { try { CRH[v](); stat("createur-" + v); } catch (e) {} return; } resume(); G.mission = null; try { let ok = true; if (v === "tornade") ok = cyStart(true) !== false; else if (v === "seisme") ok = sqStart(true) !== false; else if (v === "meteore") ok = metStart(true) !== false; else if (v === "volcan") ok = volStart(true) !== false; else if (v === "rex") rexEscStart(); else if (v === "ovni") callUfo(); if (!ok) help("Pas de place pour cette mission ici. Téléporte-toi en ville.", 4); else stat("createur-" + v); } catch (e) { help("Mission impossible ici.", 3); } }); }
   on("crDay", () => { creatorSetHour(13); resume(); }); on("crNight", () => { creatorSetHour(22.5); resume(); }); on("crSun", () => { G.wxForce = 0; WX.rain = 0; resume(); }); on("crRain", () => { G.wxForce = 0.85; resume(); });
-  on("res", resume); on("stopG", stopMenu); on("shareS", shareStreak); on("shareM", () => { if (PORTAL === "cg") { openCrewCG(true); return; } openShare(true); if (INV_ON) shareGame(); }); on("boardM", openBoard);
+  on("duoM", duoPanneau); on("res", resume); on("stopG", stopMenu); on("shareS", shareStreak); on("shareM", () => { if (PORTAL === "cg") { openCrewCG(true); return; } openShare(true); if (INV_ON) shareGame(); }); on("boardM", openBoard);
   on("sndT", () => { $("soundBtn").click(); const b = $("sndT"); if (b) b.querySelector("span").textContent = SND.on ? "Son activé" : "Son coupé"; });
   on("guideT", () => { resume(); startGuide(true); });
   on("transf", () => openTransfer(false));
@@ -17242,10 +17244,22 @@ function envAdd(m, refl = 0.32) { if (!m || ENVR.mats.has(m) || !(m.isMeshPhongM
 function envCar(mesh) { mesh.traverse(o => { if (!o.isMesh || !o.material) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { const n = (m.name || "").toLowerCase(); if (n === "paint" || /paint|body|carpaint/.test(n)) envAdd(m, 0.34); else if (/glass|window|vitre/.test(n) || (m.transparent && m.opacity < 0.75)) envAdd(m, 0.55); }); }); }
 function envUpdate() { if (!ENVR.day) return; const want = (typeof nightK === "number" && nightK > 0.5) ? ENVR.night : ENVR.day; if (ENVR.cur === want) return; ENVR.cur = want;
   ENVR.mats.forEach(m => { m.envMap = want; m.combine = THREE.MixOperation; m.reflectivity = m.userData.refl || 0.3; m.needsUpdate = true; }); }
-/* JEU À DEUX (prototype) · ?duo=<code de 8 signes> · sans ce code : rien n'est téléchargé, un seul test par image */
-var DUO = { x: null, relais: "" /* adresse du relais en ligne : vide tant que Thomas n'a pas dit oui */ };
-try { const q = new URLSearchParams(location.search), code = q.get("duo") || "", ess = q.get("relais") || ""; if (/^wss?:\/\/(127\.0\.0\.1|localhost):\d+$/.test(ess)) DUO.relais = ess; /* un relais donné par l'adresse n'est accepté que sur la machine elle-même */
-  if (/^[A-HJ-NP-Z2-9]{8}$/.test(code) && DUO.relais) { const sc = document.createElement("script"); sc.src = "assets/duo.js"; sc.onload = () => { DUO.x = window.CST_DUO({ relais: DUO.relais, G, CARS, SKIN_TONES, sfx, makeCar, makeRide, makeHuman, lookOf, setClip, spinWheels, brakeLights, glowTexture, humains: HUMANS, get lang() { return LANG2 || LANG; }, get P() { return P; }, get scene() { return scene; }, get camera() { return camera; }, get carMesh() { return carMesh; }, get meMesh() { return meMesh; }, get nightK() { return nightK; }, get humainsPrets() { return !!HQ.ready; }, get reve() { return !!DREAM.on; } }, code); }; document.head.appendChild(sc); } } catch (e) { console.warn("duo", e); }
+/* JEU À DEUX · ?duo=<code de 8 signes> ou tuile « Jouer à deux » · sinon : rien n'est téléchargé, un seul test par image */
+var DUO = { x: null, dh: null, wx: null, local: "", relais: "" /* adresse du relais en ligne : vide tant que Thomas n'a pas dit oui, et la tuile n'existe pas */ };
+function duoOffert() { return !!(DUO && DUO.relais && (!PORTAL || DUO.local) && !CREATOR && P && !(typeof DREAM !== "undefined" && DREAM.on)); }
+function duoNom() { return ({ fr: "Jouer à deux", en: "Play together", de: "Zu zweit spielen", es: "Jugar a dos", pt: "Jogar a dois", ru: "Играть вдвоём" })[LANG2 || LANG] || "Play together"; }
+const DUO_A = { duo: DUO, get relais() { return DUO.relais; }, G, CARS, SKIN_TONES, sfx, makeCar, makeRide, makeHuman, lookOf, setClip, spinWheels, brakeLights, glowTexture, humains: HUMANS, NB, rc, show, resume, stat, menu: () => openMenu(), envoi: invSend,
+  get lang() { return LANG2 || LANG; }, get P() { return P; }, get scene() { return scene; }, get camera() { return camera; }, get carMesh() { return carMesh; }, get meMesh() { return meMesh; }, get nightK() { return nightK; }, get humainsPrets() { return !!HQ.ready; }, get reve() { return !!DREAM.on; }, get balise() { return destBeacon; },
+  heure: () => hourNow(), vitesseHeure: 24 / DAY_SECONDS, pluie: () => clamp(SNOW.k > 0.5 ? 0 : wxTarget(), 0, 1), occupe: () => !!((typeof TX !== "undefined" && TX.on) || actOn() || CINE.on || REXE.on || CY.on), vole: k => { const R = RIDES[k]; return !!(R && (R.plane || R.boat || !R.car && !/moto|scoot/.test(k))); }, compte: t => ldCount(t, true), gain: n => { addCash(n, true); try { saveNow(); } catch (e) {} },
+  lien: c => (DUO.local ? location.origin + location.pathname : GAME_URL) + "?duo=" + c + "&p=" + pid() + (DUO.local ? "&relais=" + encodeURIComponent(DUO.local) : ""),
+  nouveau: () => { const c = Array.from(crypto.getRandomValues(new Uint8Array(8)), v => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[v & 31]).join(""); duoLance(c); stat("duo-invite"); return c; },
+  arrete: () => { if (DUO.x) DUO.x.quitte(); DUO.x = null; duoAdresse(null); } };
+function duoAdresse(c) { try { const u = new URL(location.href); if (c) u.searchParams.set("duo", c); else u.searchParams.delete("duo"); history.replaceState(history.state, "", u); } catch (e) {} } /* la page rechargée retrouve la même partie à deux */
+function duoCharge(f) { if (window.CST_DUO) return f(); const sc = document.createElement("script"); sc.src = "assets/duo.js"; sc.onload = f; document.head.appendChild(sc); }
+function duoLance(c) { DUO.x = window.CST_DUO(DUO_A, c); duoAdresse(c); }
+function duoPanneau() { duoCharge(() => window.CST_DUO_PANNEAU(DUO_A)); }
+try { const q = new URLSearchParams(location.search), code = q.get("duo") || "", ess = q.get("relais") || ""; if (/^wss?:\/\/(127\.0\.0\.1|localhost):\d+$/.test(ess)) DUO.relais = DUO.local = ess; /* un relais donné par l'adresse n'est accepté que sur la machine elle-même */
+  if (/^[A-HJ-NP-Z2-9]{8}$/.test(code) && DUO.relais && (!PORTAL || DUO.local)) duoCharge(() => duoLance(code)); } catch (e) { console.warn("duo", e); }
 window.__W = () => ({ SHUT, WALKERS, updateShutters, openCodePanel, stopMenu, pwHashOf, PALMX, hourNow, creatorSetHour, BUEE, DBILL, DREAM, DEFER, SAFARI, SAVANE, FARMSHEEP, FARMHAY, FARMPIG, TEMPLE_ST, TRIPON, LATEL, APT_ROT, VISIT, startVisit, endVisit, visitNext, VEG, PALM_SPOTS, treeNear, statusTier, phoneAgence, openPhone, AGENCE, notify, resume, DK, DECK_DEFS, updateDecks, STADE, ARCH, MALLDOOR, PARK3D, UFO, satShot, roadH, GH, landH, SUDX, HALF, ARCH, openMap, applySky, satRender, m3OvBuild, SAT, M3, SUDC, SUDB, REX, bigRide, JAN, hqRebuildMe, DREAM, NFX, MIR, startDream, CINE, CINE_DR, CINE_L7, NCKf: () => NCK, DINOL, loadDinoModels, jetGear, FKID, collide0Terrain, isWater, PERI, RIV, POI, REGL, GRS, CARS, RDX, RGN, REG, regH, EXW, MARSH, mrH, deckH, makeCar, makeRide, modelInstance, JW, RPOOL, GOLF, MX, MXC, mxAt, CLUBI, enterClub, MODELS, ROOFP, AUR, FAIR, PIER, CLUB, BALC, BALP, WETR, WX, TOWER, RIB, BIGS, HELI, openMap3D, M3, NSKY, CTRAIL, spinWheels, get carMesh() { return carMesh; }, NAT, GANTRY, MT, setCarW: id => { P.car = id; setCar(id); }, leaveHome, WRIDE, startWheel, wheelDoor, BEACH, get renderer() { return renderer; }, JUNGLE, JG, JTRACK, jgH, landH, landH0, fillH, CONT, COUNTRY, LIFT, startLift, liftDown, liftDoor, TCAM, ANTENNA, BANNER, TOWER, STUNT, FAIR, PIER, traffic, PALM_SPOTS, PROPC, BLOCK_BOXES, FIRES, LM, life, GH, RAMPS, STUNT, SHOWROOM, GUING, BELL, bell, clink, get nightK() { return nightK; }, notify, setClip, startMamie, LM, startGym, endDay, openShop, storyCheck, storyStart, storyStep, applyMuscle, get P() { return P; }, dinos, playModelAnim, beacons, get ownMark() { return ownMark; }, get destBeacon() { return destBeacon; }, leaveGym: typeof leaveGym === "function" ? leaveGym : null, setCar: typeof setCar === "function" ? setCar : null, WILD, nearMRoad, toggleCar, nearestRide, AP, PAD, G, P, traffic, peds, rentals, GH, MT, HW, SHORE, HALF, scene, camera, get carMesh() { return carMesh; }, get meMesh() { return meMesh; }, mtnH, beachH, shoreEdge, shoreE, hourNow, enterGym: typeof enterGym === 'function' ? enterGym : null });
 window.__MAPB = () => ({ mapBase, drawMapBase, MAPW, MS, MO, DK, REX, buildInterchange, skyDeckH }); /* V308.3 : tests (carte, échangeur, Constancy Rex) */
 window.__F = () => ({ RES, BIGS, bigScreenDraw, thomasPortrait, nearJT, jgH, jgMask, JG, JW, JUNGLE, makeLodHuman, makeHumanLegacy, renderer, camera, lookHuman, faceFrame, AV, openCollection, COLL, costumeLook, CINE, ITV, TALKIE, makeHuman, modelInstance, setClip, pick, SKINS, HAIRS, PANTS, SHIRTS, HQ, cineIK, bodyVar, openEmailGate, openMenu, splashAt, PUD, placePuddles, addCurls, startPrologue, titleScreen, stat }); // V306 : fonctions pour les tests automatiques

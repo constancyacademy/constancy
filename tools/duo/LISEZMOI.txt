@@ -1,9 +1,13 @@
-JEU À DEUX · PROTOTYPE (23.12.2026) · Rien en ligne, aucun compte, aucun service payant.
-· assets/duo.js : Tout le côté joueur. Chargé seulement avec ?duo=<code de 8 signes>.
-· tools/patch_duo.py : Pose les 3 crochets dans un index.html (python3 tools/patch_duo.py index.html). Se rejoue sur la version suivante du jeu.
+JEU À DEUX (23.12.2026) · Rien en ligne, aucun compte, aucun service payant.
+· assets/duo.js : Tout le côté joueur (textes en 6 langues, lien, voiture de l'ami, heure et météo communes, course, convoi, panneau). Chargé seulement avec ?duo=<code de 8 signes> ou en touchant « Jouer à deux ».
+· tools/patch_duo.py : Pose les crochets dans un index.html (python3 tools/patch_duo.py index.html). C'est la référence : Se rejoue sur la version suivante du jeu.
+· index.html de cette branche : Version fb3d651 du jeu avec les crochets, pour essayer. Ne pas l'assembler, rejouer le script.
 · tools/duo/relais : Le relais (salon.mjs, regles.mjs). Essai : npx wrangler dev --local --port 8787 (sans compte). Mise en ligne : Jamais sans le oui de Thomas.
-· DUO.relais (dans index.html) est vide : Même avec ?duo=, rien ne se passe en ligne. ?relais=ws://127.0.0.1:8787 n'est accepté que sur la machine elle-même.
+· DUO.relais (dans index.html) est vide : La tuile « Jouer à deux » n'apparaît pas et, même avec ?duo=, rien ne se passe en ligne. ?relais=ws://127.0.0.1:8787 n'est accepté que sur la machine elle-même.
+MESSAGES EN PLUS DE LA POSITION
+· ["h", heure, pluie] : Envoyé par l'hôte seulement, toutes les 5 s.
+· ["c", acte, id, x, z, valeur] : Course et convoi (0 propose, 1 accepte, 2 refuse, 3 arrivé, 4 arrête, 5 départ).
 ESSAIS
 · Relais seul : NM=<dossier>/package.json node tools/duo/relais/essai_relais.mjs (paquet « ws »).
 · Lissage de la voiture de l'ami, 5 réseaux simulés : node tools/duo/essai_lissage.mjs.
-· Deux vrais navigateurs : tests/duo.js (page instrumentée « duo.html » servie sur le port 8765, relais sur le port 8787, accesseur window.__DUO = () => DUO).
+· Deux vrais navigateurs : tests/duo.js (se voir, rouler, choc, coupure) et tests/duo_course.js <v|o> (tuile, lien, heure, course, revanche, refus, convoi · v = deux téléphones, o = ordinateur et téléphone). PW=<playwright> et IMG=<dossier des images>. Page instrumentée « duo.html » servie sur le port 8765, relais sur le port 8787, accesseurs window.__DUO = () => DUO et window.__EXT.

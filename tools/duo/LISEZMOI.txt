@@ -6,7 +6,12 @@ JEU À DEUX (23.12.2026) · Rien en ligne, aucun compte, aucun service payant.
 · DUO.relais (dans index.html) est vide : La tuile « Jouer à deux » n'apparaît pas et, même avec ?duo=, rien ne se passe en ligne. ?relais=ws://127.0.0.1:8787 n'est accepté que sur la machine elle-même.
 MESSAGES EN PLUS DE LA POSITION
 · ["h", heure, pluie] : Envoyé par l'hôte seulement, toutes les 5 s.
-· ["c", acte, id, x, z, valeur] : Course et convoi (0 propose, 1 accepte, 2 refuse, 3 arrivé, 4 arrête, 5 départ).
+· ["c", acte, id, x, z, valeur] : Course et convoi (0 propose, 1 accepte, 2 refuse, 3 arrivé, 4 arrête, 5 départ, 6 tornade).
+FUITE DEVANT LA TORNADE (mode k = 2, k = 3 quand elle éclate toute seule)
+· Départ : Tuile « Fuite » du panneau, ou toute seule, une fois par salon, après 45 s à rouler ensemble en ville. Arrivée : Drapeau rouge au bas du mont (point 287 de la route), déclenchée par le lieu, jamais par un minuteur. Prime : 1 500 $ chacun. L'invité s'inscrit 7 s après, hors portails seulement (pas essayé hors portail).
+· Acte 6 du message ["c", …] : Position de la tornade, valeur 1 = arrivé.
+· Essai : PORT, IMG, DUREE puis node tests/duo_tornade.js <v|o>. VITE=1 pour les images seulement.
+· À poser aussi : tools/patch_multijoueur_montagne.py et tools/patch_multijoueur_pont.py, sinon rochers sur la route et pont absent en début de partie.
 FICHE DE L'AMI (["f", {...}], envoyée seulement quand elle change, contrôlée champ par champ par le relais)
 · n nom · auto voiture · engin (own, voiture, moto, bateau, avion…) · mod modèle exact ou « mien.<achat> » · col peinture · gv gadgets du véhicule · gm gadgets portés (« g01.2-g21.6 » : gadget et couleur) · siege place du conducteur · gr voiture garée · look personnage.
 · Les traînées, la fumée, le klaxon, le drone et l'aura ne sont pas envoyés.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # • Graphiste · LG6 façades vivantes [Avenue du départ : stores en relief et enseignes néon]
-# Pose le bloc tools/graphiste_lg6.js dans index.html. PROPOSITION COUPÉE PAR DÉFAUT : elle ne s'active qu'avec ?lg6=1.
-# Sans ce drapeau, rien n'est chargé, rien n'est créé, rien n'est parcouru (un test par image, rien d'autre).
+# Pose le bloc tools/graphiste_lg6.js dans index.html. ACCEPTÉ PAR THOMAS LE 23.12.2026 À 10h04 : actif par défaut sur ordinateur, ?lg6=0 pour le couper.
+# Coupé (ou sur téléphone), rien n'est chargé, rien n'est créé, rien n'est parcouru (un test par image, rien d'autre).
 #
 #   python3 tools/patch_graphiste_lg6.py index.html
 #

@@ -16647,19 +16647,19 @@ function gfxTick() { try { const on = GFX.on; GFX.stk.length = 0;
 /* GFX:fin */
 /* LG6:debut */
 /* ===== • Graphiste · LG6 façades vivantes [Avenue du départ : stores en relief et enseignes néon] =====
-   PROPOSITION COUPÉE PAR DÉFAUT : ?lg6=1 pour l'essayer. Sans ce drapeau, rien n'est chargé, rien n'est créé, rien n'est parcouru (un test par image).
+   ACCEPTÉ PAR THOMAS LE 23.12.2026 À 10h04 (« oui à tout », lettre B) : actif par défaut sur ordinateur, ?lg6=0 pour le couper. Coupé, rien n'est chargé, rien n'est créé, rien n'est parcouru (un test par image).
    Modèles dans assets/3d/ (lg6_store.glb, lg6_neon_flamant.glb, lg6_neon_palmier.glb, lg6_neon_glace.glb), chargés un par un après l'entrée en jeu, près du départ.
    Une série instanciée par modèle (les stores en deux couleurs) : aucun dessin en plus tant que rien n'est proche, aucune ombre, aucune collision
    (tout est accroché aux murs, à plus de 2,5 m du sol). Rien n'est modifié dans les bâtiments : les stores se posent sur les stores peints
    des vitrines (texture shopfront1), relevés dans la scène, et les enseignes entre les montants des tours.
    Zone : LG6.av (l'avenue du départ et ses deux premières rues). Pas sur téléphone dans cette 1re version. */
-const LG6 = { on: 0, rev: 4, p: 0, t0: 0, tp: 0, scans: 0, vide: 0, rows: [], seen: {}, mesh: {}, list: {}, drawn: 0, pas: 6,
+const LG6 = { on: 0, rev: 5, p: 0, t0: 0, tp: 0, scans: 0, vide: 0, rows: [], seen: {}, mesh: {}, list: {}, drawn: 0, pas: 6,
   av: { x: 0, z0: -132, z1: 124, rues: [0, 56], dx: 48 },   /* façades sur l'avenue (axe x) entre z0 et z1, et sur les rues d'axe z = rues, à moins de dx de l'avenue */
   def: { store: { f: "lg6_store", cap: 64, r: 170, box: [0.988, 0.778, 0.636] } },   /* store rayé · box = largeur, hauteur, profondeur du modèle */
   ens: [ { k: "neonA", f: "lg6_neon_flamant", cap: 12, r: 200, box: [0.863, 0.998, 0.128], s: 2.5, y: 5.5, em: 0.9, dos: 0.25 },
          { k: "neonB", f: "lg6_neon_palmier", cap: 12, r: 200, box: [0.778, 0.997, 0.151], s: 2.7, y: 5.5, em: 0.9, dos: 0.25 },
          { k: "neonC", f: "lg6_neon_glace", cap: 12, r: 200, box: [0.686, 0.998, 0.103], s: 2.7, y: 5.5, em: 0.9, dos: 0.25 } ] };   /* enseignes néon, figure sur la face +z du modèle : s = hauteur posée en m, y = bas de l'enseigne, em = lueur de nuit, dos = deux faces dos à dos, chacune avancée de cette part de l'épaisseur (0 = une seule face) */
-(function () { try { if (/[?&]lg6=1(&|$)/.test(location.search) && !(typeof PHONE !== "undefined" && PHONE)) LG6.on = 1; for (const d of LG6.ens) LG6.def[d.k] = d; } catch (e) {} })();
+(function () { try { if (!/[?&]lg6=0(&|$)/.test(location.search) && !(typeof PHONE !== "undefined" && PHONE)) LG6.on = 1; for (const d of LG6.ens) LG6.def[d.k] = d; } catch (e) {} })();
 /* relevé des vitrines : chaque boîte de vitrine (24 sommets) des morceaux fusionnés du jeu, lue une fois, tant que le jeu garde sa copie en mémoire */
 function lg6Scan() { if (typeof DM === "undefined" || !DM || !DM.shopRow) return 0; let add = 0; const v = new THREE.Vector3(), V = LG6.av;
   scene.traverse(o => { if (!o.isMesh || o.userData.lg6s) return; const m = o.material, t = m === DM.shopRow ? 1 : DM.shopRow2 && m === DM.shopRow2 ? 2 : 0; if (!t) return;

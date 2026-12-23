@@ -1,0 +1,7 @@
+• Graphiste · LR1 · Personnes des vitrines [Planche réaliste du 23.12.2026]
+
+La planche assets/lr1/passants.webp montre désormais 8 passants réalistes de LR3, à la place des personnages stylisés. Même nom, même grille (8 images de marche × 8 personnes) : Aucun script à rejouer, le fichier remplace l'ancien.
+Cases de 96 × 192 (64 × 128 avant), 768 × 1536, 176 Ko (144 Ko avant).
+Ordre : pf2, pm1, pf7, pm2, pf6, pm4, pf3, pm5 (assets/lr3).
+Refaire : node w10/atlas.js planche.png 8 96 192 Walk_Loop 15 <les 8 .glb> puis python3 atlas_fin.py planche.png passants.webp
+Essayé : Avenue du départ, de face et de biais, de jour et de nuit, ordinateur, rendu logiciel, 0 erreur de shader. Boutiques en relief toujours coupées sur téléphone.

@@ -637,6 +637,8 @@ html.flo #screen.siteboot::before,html.flo #screen:has(.panel.boot)::before,html
 html.flo #screen.siteboot,html.flo #screen:has(.panel.boot){overflow:hidden}html.flo .dveil{overflow:hidden}html.flo #plLoad{overflow:hidden}
 html.flo #screen.siteboot::after,html.flo #screen:has(.panel.boot)::after,html.flo .dveil::after{content:"";position:absolute;left:-12%;right:-12%;bottom:-5vh;height:13vh;pointer-events:none;z-index:-1;background:radial-gradient(ellipse 78% 100% at 24% 100%,#eef2fb 0 58%,transparent 60%),radial-gradient(ellipse 88% 84% at 78% 100%,#d9e0f2 0 58%,transparent 60%)}
 </style><script>try{(function(){var d=new Date(),m=d.getMonth(),j=d.getDate();if(((m===11&&j>=20)||(m===0&&j<=6))&&!/[?&](flocons|neige)=0/.test(location.search))document.documentElement.classList.add("flo");})()}catch(e){}</script>
+<style id="msglDh">/* V310.322 (Thomas, 23.12 15h27 : « les écritures, ça se met souvent devant la voiture ») : la consigne du rêve à gauche de la voiture, téléphone à l'horizontale */
+@media (orientation:landscape) and (max-height:540px){body.msgl #dreamUI .dh{left:max(16px,env(safe-area-inset-left,0px));right:auto;width:calc(50vw - 170px);text-align:left;line-height:1.5;letter-spacing:.14em}}</style>
 <div id="screen"></div>
 
 <div id="boot0" style="display:none;position:fixed;inset:0;z-index:2147482000;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,#2a0f4a 0%,#0b0418 70%);color:#fff;text-align:center;pointer-events:none"><div style="font:400 34px 'EB Garamond',Georgia,serif;letter-spacing:.06em">Constancy</div><div style="margin-top:18px;width:200px;height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;position:relative"><i style="position:absolute;top:0;left:0;width:34%;height:100%;background:linear-gradient(90deg,transparent,#ff2d95,transparent);animation:b0sh 1.2s linear infinite"></i></div><div style="margin-top:12px;font:600 12px Inter,system-ui,sans-serif;opacity:.7;letter-spacing:.14em">LOADING</div></div>
@@ -1639,6 +1641,19 @@ if (!/[?&]choc=0/.test(RSON.q)) {
   const uk = updateSound; updateSound = function () { uk(); const c = SND.ctx; if (c && !RSON.choc && G.started) { RSON.choc = [0, 1].map(() => { const d = chocBuild(c.sampleRate, Math.random), b = c.createBuffer(1, d.length, c.sampleRate); b.getChannelData(0).set(d); return b; }); }
     const J = RSON.j, n = performance.now(), dt = Math.min(0.1, (n - (RSON.n || n)) / 1000); RSON.n = n; if (!J) return; J.t += dt; const m = J.a.mesh, u = J.t; if (u >= 1.7 || J.a.gone) { m.rotation.z = J.z0; RSON.j = null; return; } if (u < 1.2) J.a.speed = 0; const e = Math.min(1, u / 0.09), r = u < 1 ? 1 : (1.7 - u) / 0.7, o = 0.42 * J.k * e * r * r * (3 - 2 * r); m.position.x += J.fx * o; m.position.z += J.fz * o; m.rotation.y += J.s * 0.16 * J.k * e * r; m.rotation.z = J.z0 + J.s * 0.075 * J.k * Math.cos(u * 17) * Math.exp(-u * 3.6); };
 }
+/* V310.322 · FWSON : même son des feux d'artifice (détonation, grondement, crépitement), 3 sources au lieu de 16 · le crépitement (14 éclats de 30 ms) est écrit une fois dans 3 tampons, deux détonations à moins de 0,2 s n'en font qu'une · témoin ?fwson=0 */
+const FWSON = { t: -9, v: 0, cr: null };
+function fwCrackle(c) { const n = Math.round(c.sampleRate * 1.2), l = Math.round(c.sampleRate * 0.03), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let q = 0; q < 14; q++) { const a = Math.floor(Math.random() * (n - l)), g = Math.random(); for (let i = 0; i < l; i++) d[a + i] += (Math.random() * 2 - 1) * g; } return b; }
+if (!/[?&]fwson=0/.test(RSON.q)) boomFW = function (vol, d) {
+  if (G.inside && !/[?&]dedans=0/.test(RSON.q)) { vol *= 0.12; d = Math.max(d, 460); }
+  const c = SND.ctx; if (!c || !SND.on || G.mode !== "play" || vol < 0.01) return; const t = c.currentTime + d / 343;
+  if (Math.abs(t - FWSON.t) < 0.2 && vol <= FWSON.v * 1.3) return; FWSON.t = t; FWSON.v = vol;
+  const s = c.createBufferSource(); s.buffer = SND.popB || (SND.popB = noiseBuf(1.6, k => Math.exp(-k * 7)));
+  const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 250 + 2600 * vol;
+  const g = c.createGain(); g.gain.value = vol * 0.8; s.connect(lp); lp.connect(g); g.connect(c.destination); s.start(t);
+  const o = c.createOscillator(), og = c.createGain(); o.type = "sine"; o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.5); og.gain.setValueAtTime(vol * 0.7, t); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.7); o.connect(og); og.connect(c.destination); o.start(t); o.stop(t + 0.8);
+  if (d < 450) { const K = FWSON.cr || (FWSON.cr = [0, 1, 2].map(() => fwCrackle(c))), r = c.createBufferSource(), hp = c.createBiquadFilter(), cg = c.createGain(); r.buffer = K[Math.floor(Math.random() * 3)]; r.playbackRate.value = 0.9 + Math.random() * 0.2; hp.type = "highpass"; hp.frequency.value = 2500; cg.gain.value = vol * 0.25; r.connect(hp); hp.connect(cg); cg.connect(c.destination); r.start(t + 0.35); }
+};
 function updateSound() {
   if (!SND.ctx) return;
   const t = SND.ctx.currentTime, playing = G.mode === "play" && SND.on;

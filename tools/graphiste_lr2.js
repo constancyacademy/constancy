@@ -3,22 +3,22 @@
    0 dessin en plus, 0 triangle en plus, 0 texture en plus : tout se passe dans le shader des matériaux de fenêtres (winMats, qui contient les tours de verre).
    Chaque fenêtre de la photo de façade devient l'ouverture d'une pièce : mur du fond, sol, plafond, murs de côté, un plan de meubles et un plan de personnes qui marchent,
    à des profondeurs différentes, vus selon l'angle de la caméra. De jour la pièce remplace la vitre peinte, de nuit elle remplace la pièce simple d'interiorMap dans les fenêtres allumées.
-   Actif par défaut (ordinateur et téléphone, WebGL2), ?lr2=0 pour le couper : rien n'est alors posé et les matériaux restent ceux du jeu.
-   lr2Add(matériau, réglages) pose le même crochet sur toute autre photo de façade (réglages : G colonnes, rangées, décalages · W vitre dans la cellule · S largeur, hauteur, profondeur en mètres, part visible · M masque par la clarté). */
+   Actif par défaut sur ordinateur (WebGL2). Coupé par défaut sur téléphone, ?lr2tel=1 pour l'y allumer. ?lr2=0 coupe tout : rien n'est alors posé et les matériaux restent ceux du jeu.
+   lr2Add(matériau, réglages) pose le même crochet sur toute autre photo de façade (réglages : G colonnes, rangées, décalages · W vitre dans la cellule · S largeur, hauteur, profondeur en mètres, part visible · M masque par la clarté · F 1 = cadre et montant central redessinés). */
 const LR2 = { on: 0, rev: 1, ok: 0, n: 0, ko: 0, t1: 0, t0: 0, far: [140, 200], T: { value: 0 }, K: { value: new THREE.Vector4(140, 200, 0, 0) }, C: { value: new THREE.Vector3() },
   def: {
-    fac_res2: { G: [6, 6, 0.5, 0.5104], W: [0.12, 0.13, 0.88, 0.87], S: [3.03, 3.03, 4.5, 0.85], M: [1, 0.36, 0.52] },
+    fac_res2: { G: [6, 6, 0.5, 0.5104], W: [0.12, 0.13, 0.88, 0.87], S: [3.03, 3.03, 4.5, 0.85], M: [1, 0.36, 0.52], F: 1 },
     fac_art1: { G: [4, 4, 0, 0.104], W: [0.15, 0.3, 0.85, 0.78], S: [3.25, 3.25, 4.5, 0.85], M: [1, 0.38, 0.58] },
     fac_wgold: { G: [4, 4, 0.875, 0.984], W: [0.17, 0.17, 0.83, 0.83], S: [3.25, 3.25, 4.5, 0.8], M: [1, 0.34, 0.5] },
     fac_coral: { G: [4, 4, 0.993, 0.034], W: [0.19, 0.2, 0.81, 0.79], S: [3.25, 3.25, 4.5, 0.85], M: [1, 0.33, 0.5] },
     fac_graphite: { G: [6, 6, 0, 0], W: [0.05, 0.05, 0.95, 0.95], S: [4.17, 4.17, 5, 0.6], M: [0, 0, 1] },
-    fac_glass2: { G: [4, 6, 0, 0], W: [0.03, 0.05, 0.97, 0.95], S: [6.25, 4.17, 6, 0.42], M: [1, 0.45, 0.8] },
-    fac_bronze: { G: [6, 6, 0, 0], W: [0.05, 0.05, 0.95, 0.95], S: [4.17, 4.17, 5, 0.36], M: [1, 0.5, 0.85] },
+    fac_glass2: { G: [4, 6, 0, 0], W: [0.03, 0.05, 0.97, 0.95], S: [6.25, 4.17, 6, 0.55], M: [1, 0.45, 0.8] },
+    fac_bronze: { G: [6, 6, 0, 0], W: [0.05, 0.05, 0.95, 0.95], S: [4.17, 4.17, 5, 0.44], M: [1, 0.5, 0.85] },
     fac_day1: { G: [8, 10, 0, 0], W: [0.02, 0.04, 0.98, 0.96], S: [3.125, 2.5, 5, 0.5], M: [0, 0, 1] },
     fac_day2: { G: [8, 10, 0, 0], W: [0.02, 0.04, 0.98, 0.96], S: [3.125, 2.5, 5, 0.6], M: [1, 0.35, 0.55] },
-    fac_day3: { G: [8, 8, 0, 0], W: [0.02, 0.04, 0.98, 0.96], S: [3.125, 3.125, 5, 0.5], M: [0, 0, 1] },
+    fac_day3: { G: [8, 8, 0, 0], W: [0.02, 0.04, 0.98, 0.96], S: [3.125, 3.125, 5, 0.62], M: [0, 0, 1] },
     gen: { G: [4, 4, 0, 0], W: [0.1875, 0, 1, 0.75], S: [2.5, 2.5, 4.5, 0.5], M: [0, 0, 1] } } };
-(function () { try { if (!/[?&]lr2=0(&|$)/.test(location.search)) LR2.on = 1; if (typeof PHONE !== "undefined" && PHONE) { LR2.far = [90, 130]; LR2.K.value.set(90, 130, 1, 0); } } catch (e) {} })();
+(function () { try { const q = location.search, tel = typeof PHONE !== "undefined" && PHONE; if (!/[?&]lr2=0(&|$)/.test(q) && (!tel || /[?&]lr2tel=1(&|$)/.test(q))) LR2.on = 1; if (tel) { LR2.far = [90, 130]; LR2.K.value.set(90, 130, 1, 0); } } catch (e) {} })();
 const LR2_VERT = `
 vec4 l2p = vec4(transformed, 1.0); vec3 l2n = objectNormal;
 #ifdef USE_INSTANCING
@@ -52,7 +52,7 @@ const LR2_FRAG_MAIN = `
       float ty = rd.y > 0.0 ? (1.0 - o.y) / rd.y : -o.y / min(rd.y, -0.00001);
       float tz = 1.0 / rd.z; float tt = min(min(tx, ty), tz); vec3 hp = o + rd * tt;
       vec2 blk = floor((vL2W.xz - l2N.xz * 2.0 + 392.0) / 56.0); float fc = floor(l2N.x * 1.2 + 0.5) + 3.0 * floor(l2N.z * 1.2 + 0.5);
-      vec2 sd = cell + vec2(17.0 * blk.x + 5.0 * fc, 29.0 * blk.y + 11.0 * fc) + uL2M.w;
+      vec2 sd = cell + vec2(17.0 * blk.x + 5.0 * fc, 29.0 * blk.y + 11.0 * fc) + floor(uL2M.w);
       float h1 = l2h(sd), h2 = l2h(sd + 7.3), h3 = l2h(sd.yx + 3.7);
       vec3 wallC = h1 < 0.4 ? vec3(0.86, 0.82, 0.74) : (h1 < 0.7 ? vec3(0.74, 0.79, 0.82) : (h1 < 0.88 ? vec3(0.82, 0.71, 0.62) : vec3(0.62, 0.72, 0.64)));
       vec3 col; vec2 S2 = uL2S.xy;
@@ -77,13 +77,19 @@ const LR2_FRAG_MAIN = `
       float wx = (c.x - uL2W.x) / max(uL2W.z - uL2W.x, 0.001), wy = (c.y - uL2W.y) / max(uL2W.w - uL2W.y, 0.001);
       vec3 cur = h1 < 0.5 ? vec3(0.9, 0.88, 0.82) : vec3(0.62, 0.5, 0.46);
       float cu = h3 > 0.84 ? 1.0 : (h3 > 0.5 ? step(0.86, abs(wx - 0.5) * 2.0) : 0.0);
-      col = mix(col, cur * (0.8 + 0.2 * sin(c.x * uL2S.x * 26.0)), cu);
+      col = mix(col, cur * (0.94 + 0.06 * sin(c.x * uL2S.x * 22.0)), cu);
       float bl = step(0.8, h2) * step(0.45 + 0.4 * h1, wy);
-      col = mix(col, vec3(0.86, 0.86, 0.84) * (0.78 + 0.22 * step(0.5, fract(wy * 16.0))), bl);
+      col = mix(col, vec3(0.86, 0.86, 0.84) * (0.9 + 0.1 * step(0.5, fract(wy * 12.0))), bl);
       l2L = h1 < 0.72 ? vec3(1.0, 0.84, 0.62) : vec3(0.8, 0.9, 1.0);
-      l2A = col; l2Q = mk * l2f;
+      col = mix(col, wallC * 0.55, 0.8 * smoothstep(70.0, 150.0, l2d));
+      float l2fr = 0.0;
+      if (fract(uL2M.w) > 0.1) { vec2 fq = fw / max(uL2W.zw - uL2W.xy, vec2(0.001));
+        l2fr = max(1.0 - smoothstep(0.02, 0.02 + fq.x, abs(wx - 0.5)), max(1.0 - smoothstep(0.03, 0.03 + fq.x, min(wx, 1.0 - wx)), 1.0 - smoothstep(0.035, 0.035 + fq.y, min(wy, 1.0 - wy)))); }
+      l2A = mix(col, vec3(0.03), l2fr); l2Q = mk * l2f;
       float see = uL2S.w * (1.0 - 0.7 * pow(1.0 - vn, 3.0));
-      diffuseColor.rgb = mix(diffuseColor.rgb, col * 0.62, l2Q * see);
+      vec3 l2tn = diffuseColor.rgb / max(max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)), 0.06);
+      vec3 l2sc = col * 0.62 * mix(vec3(1.0), l2tn, 0.75 * step(uL2S.w, 0.7));
+      diffuseColor.rgb = mix(diffuseColor.rgb, mix(l2sc, vec3(0.6, 0.62, 0.64), l2fr), l2Q * see);
     }
   }
 }
@@ -113,7 +119,7 @@ function lr2Obc(sh) { const u = this.userData.lr2; if (!u || !LR2.on) return; co
 function lr2Re() { LR2.rev++; try { winMats.forEach(m => { if (m && m.userData.lr2) m.needsUpdate = true; }); } catch (e) {} }
 function lr2Add(m, d) { try { if (!LR2.on || !m || !m.map || !d || m.userData.lr2) return false;
     const V4 = a => new THREE.Vector4(a[0], a[1], a[2], a[3]), M = d.M || [0, 0, 1];
-    m.userData.lr2 = { uL2G: { value: V4(d.G) }, uL2W: { value: V4(d.W) }, uL2S: { value: V4(d.S) }, uL2M: { value: new THREE.Vector4(M[0], M[1], M[2], (LR2.n * 13) % 97) }, uL2K: LR2.K, uL2T: LR2.T, uL2C: LR2.C };
+    m.userData.lr2 = { uL2G: { value: V4(d.G) }, uL2W: { value: V4(d.W) }, uL2S: { value: V4(d.S) }, uL2M: { value: new THREE.Vector4(M[0], M[1], M[2], (LR2.n * 13) % 97 + (d.F ? 0.25 : 0)) }, uL2K: LR2.K, uL2T: LR2.T, uL2C: LR2.C };
     const prev = typeof obcOwn === "function" ? obcOwn(m) : null, own = prev && typeof OBC0 !== "undefined" && prev !== OBC0 ? prev : null;
     m.onBeforeCompile = function (sh, r) { if (own) own.call(this, sh, r); lr2Obc.call(this, sh); };
     const k0 = Object.prototype.hasOwnProperty.call(m, "customProgramCacheKey") ? m.customProgramCacheKey : null, kp = THREE.Material.prototype.customProgramCacheKey;

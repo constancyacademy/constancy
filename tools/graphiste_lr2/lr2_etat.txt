@@ -1,30 +1,10 @@
-• Graphiste · LR2 fenêtres en relief · état à 18h16 le 23.12.2026 (fork B2, tranche 1)
+• Graphiste · LR2 fenêtres en relief · état à la remise du 23.12.2026 (18h31)
 
-CE QUI MARCHE (vu de mes yeux, session ordinateur 8791, page v322/g3222r.html = 322.2 + LR2)
-- tools/graphiste_lr2.js et tools/patch_graphiste_lr2.py (dépôt /home/user/constancy). Le script se pose sur le index.html de 4b1b7943 (/tmp/i3222.html), rejouable (« bloc remplacé »), page entière analysée sans erreur (node --check).
-- Le crochet est posé sur 22 des 23 winMats (clé lue sur le nom de l'image : fac_art1, fac_res2, fac_coral, fac_wgold, fac_graphite, fac_glass2, fac_bronze, fac_day1 à 3, « gen » pour les 4 textures générées). fac_res1 (winMats[5]) n'a pas encore de réglage : laissé tel quel.
-- 0 erreur de shader dans la console. Pièces visibles de jour : mur du fond, sol, plafond avec plafonnier, canapé, table, lampe, rideaux, stores, personnes (silhouettes qui marchent).
-- Alignement vu de près sur le banc pour fac_res2, fac_art1, fac_coral, fac_wgold : les pièces tombent dans les ouvertures (image /tmp/l2_zj2.jpg). Tours : /tmp/l2_bj.jpg (avant le correctif caméra) et /tmp/l2_bj2.jpg (après, PAS ENCORE REGARDÉE).
-- De nuit : le bloc d'interiorMap est bien remplacé dans le shader compilé (lu dans la source), rendu de nuit PAS ENCORE REGARDÉ.
-
-PIÈGES TROUVÉS
-- three ne fournit PAS cameraPosition aux MeshLambertMaterial (seulement Phong, Standard, Shader ou envMap) : les 12 façades Lambert voyaient la caméra à (0, 0, 0). Corrigé par mon propre uniform uL2C, mis à jour à chaque image dans lr2Tick (camera.getWorldPosition). Conséquence pour le jeu actuel : les pièces de nuit d'interiorMap sont fausses sur les façades Lambert (défaut ancien, à signaler, pas corrigé).
-- Les noms du jeu ne sont pas joignables par /eval : il faut les ajouter à window.__T dans la page (déjà fait dans g3222r.html : LR2, lr2Add, lr2Re, lr2Key, winMats, DM, PHONE, IMAP_T, LR1).
-- Les morceaux fusionnés d'un matériau couvrent toute la ville : impossible de viser « un immeuble de telle photo » par sa sphère. D'où le banc.
-- Propriétés d'un matériau dans ce three : currentProgram et programs (pas program).
-
-OUTILS (/home/user/t/w13)
-- banc.py PORT tag [nuit] [côté] : pose 12 panneaux de 14 × 14 m à y = 207 au-dessus de l'avenue (winMats 0, 1, 3, 9, 22, 19, 21, 16, 17, 18, 12, 5) et sort /tmp/l2_<tag>.jpg. zoomb.py PORT tag i,j,k dist côté : gros plans des panneaux i (indice dans la liste).
-- hot.py PORT [debug] : recharge à chaud le GLSL du fichier (T.LR2.fm, T.LR2.fh puis T.lr2Re()), sans refaire la page. Un nouvel uniform demande de refaire la page.
-- vue.py PORT tag '{"a": {"p": [...], "t": [...], "fov": 55}}' [nuit] : paires avant et après (LR2.on = 0 puis 1 + lr2Re) dans w13/s/.
-- cal.py, zoom.py, per.py : mesure des grilles et des rectangles de vitres sur les photos (table.json, /tmp/l2_cal.jpg, /tmp/l2_zoom.jpg).
-- Refaire la page : cp /tmp/i3222.html /tmp/i3222_lr2.html ; python3 tools/patch_graphiste_lr2.py /tmp/i3222_lr2.html ; sh mkg2.sh /tmp/i3222_lr2.html v322/g3222r.html ; rajouter les noms à window.__T (voir la commande de 18h13) ; sh ses.sh 8791 v322/g3222r.html "".
-
-RESTE À FAIRE, DANS L'ORDRE
-1. Regarder /tmp/l2_bj2.jpg, puis régler : rayures des rideaux trop marquées sur les grandes cellules, pièces un peu sombres côté ombre, montant central à redessiner sur fac_res2 (la vitre entière devient un trou, le cadre peint disparaît).
-2. Nuit : python3 w13/banc.py 8791 bn nuit, puis une vue de rue.
-3. Téléphone : MOB=1 W=844 H=390 DPR=1 sh ses.sh 8794 v322/g3222r.html "" : compilation, rendu, dessins identiques avec ?lr2=0 sur image figée.
-4. Réglage de fac_res1 (ou le laisser éteint et le dire).
-5. Vues de rue avant et après (avenue du départ, trajet de la 1re livraison), planche « • Jeu · Captures/• Graphiste · Fenêtres en relief [LR2 · Avant et après].jpg » et copie sur la branche.
-6. Commit, push, 5 lignes au • Développeur avant 18h45, commit de lr2Add au • Producteur.
-PORTS : 8791 ouvert (ordinateur, LR2 allumé, banc à reposer après un redémarrage de session). 8794 pas encore ouvert.
+COUVERT : 22 des 23 matériaux de fenêtres (winMats). Photos fac_res2, fac_art1, fac_wgold, fac_coral (immeubles), fac_graphite, fac_glass2, fac_bronze, fac_day1, fac_day2, fac_day3 (tours) et les 4 textures de tours générées. De jour (couleur de la façade) et de nuit (émission, à la place de la pièce simple d'interiorMap).
+PAS COUVERT : fac_res1 (winMats[5], façade de bureaux aux petites baies irrégulières), laissée telle quelle.
+TÉMOINS : ?lr2=0 coupe tout. Sur téléphone le lot est coupé par défaut, ?lr2tel=1 l'allume.
+MESURES (image figée, avenue du départ, rendu logiciel au cloud) : ordinateur de jour 542 à 544 dessins avec comme sans, de nuit 644 à 648 avec comme sans. Téléphone 844 × 390 avec ?lr2tel=1 : 1 055 à 1 073 avec comme sans (décor encore en construction). 0 erreur de shader.
+NON MESURÉ : images par seconde réelles, vrai iPhone, scintillement en mouvement.
+PIÈGE : three r128 ne donne pas cameraPosition aux matériaux Lambert : le lot porte son uniform uL2C. Dans le jeu sans le lot, les pièces de nuit d'interiorMap sont donc calculées depuis (0, 0, 0) sur les 12 façades d'immeubles (défaut ancien, signalé, pas corrigé).
+OUTILS : banc.py (12 panneaux au-dessus de l'avenue), vue.py (paires avant et après), hot.py (recharge le GLSL à chaud), cal.py, zoom.py, per.py (grilles des photos).
+RESTE : fac_res1, pièces plus variées (cuisine, bureau, chambre), allègement et mesure pour le téléphone, contrôle en mouvement.

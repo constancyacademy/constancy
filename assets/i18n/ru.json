@@ -2209,5 +2209,22 @@
  "the customer leaves a tip.": "клиент оставит чаевые.",
  "Tip +$#": "Чаевые +$#",
  "No tip": "Без чаевых",
- "Holiday collection": "Праздничная коллекция"
+ "Holiday collection": "Праздничная коллекция",
+ "Main goal reached": "Главная цель достигнута",
+ "Done.": "Готово.",
+ "Aim for +# $": "Следующая цель: +# $",
+ "Aim for # employees": "Следующая цель: # сотрудников",
+ "Aim to pay off your parents' loan": "Следующая цель: погасить кредит родителей",
+ "Aim to get your family a house": "Следующая цель: дом для семьи",
+ "Aim for +# cm on your arms": "Следующая цель: +# см на руках",
+ "Aim for +# cm on your chest": "Следующая цель: +# см на груди",
+ "Aim for +# cm on your thighs": "Следующая цель: +# см на бёдрах",
+ "Aim for +# cm on your glutes": "Следующая цель: +# см на ягодицах",
+ "Switch account?": "Сменить аккаунт?",
+ "The game on this device (day #) will be replaced by the one from the account you log in to.": "Игра на этом устройстве (день #) будет заменена игрой из аккаунта, в который ты войдёшь.",
+ "If it is saved online, you will get it back with its email address.": "Если она сохранена онлайн, ты вернёшь её по адресу почты.",
+ "Cancel": "Отмена",
+ "Log in": "Войти",
+ "Random": "Случайно",
+ "Family": "Семья"
 }

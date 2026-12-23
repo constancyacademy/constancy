@@ -14,10 +14,11 @@ rep("const IMAP_T = { value: 0 };", src + "\nconst IMAP_T = { value: 0 };")
 rep("for (const k in INT_M) INT_M[k].uniforms.nk.value = nightK;", "for (const k in INT_M) INT_M[k].uniforms.nk.value = nightK; RLF.u.uRn.value = nightK;")
 rep("try { lr1Tick(); } catch (e) {}", "RLF.u.uRt.value = performance.now() / 1000; try { lr1Tick(); } catch (e) {}")
 # maisons de ville
-rep("new THREE.MeshLambertMaterial({ color: 0x26303a })]; } return DM.hw; }", "new THREE.MeshLambertMaterial({ color: 0x26303a })]; DM.hw.forEach(m => rlfMat(m)); } return DM.hw; }")
+rep("new THREE.MeshLambertMaterial({ color: 0x26303a })]; } return DM.hw; }", "new THREE.MeshLambertMaterial({ color: 0x26303a })]; if (RLF.on) { DM.hw[2] = DM.hw[0]; DM.hw.forEach(m => rlfMat(m)); } /* aucune matière en plus, donc aucun dessin en plus */ } return DM.hw; }")
 rep("const g2 = geo.clone(); g2.translate(0, y, 0); addGeo(mat, g2,", "const g2 = rlfUv(new THREE.BoxGeometry(1.3, 1.25, 0.12)); g2.translate(0, y, 0); addGeo(mat, g2,", 2)
 rep("DM.glassShop = new THREE.MeshPhongMaterial({ color: 0x1d2c3c, shininess: 90, specular: 0x88aacc, emissive: 0x0b1420 });", "DM.glassShop = rlfMat(new THREE.MeshPhongMaterial({ color: 0x1d2c3c, shininess: 90, specular: 0x88aacc, emissive: 0x0b1420 }));")
-rep("addGeo(DM.glassShop, new THREE.BoxGeometry(w * 0.5, 1.6, 0.1),", "addGeo(DM.glassShop, rlfUv(new THREE.BoxGeometry(w * 0.5, 1.6, 0.1)),")
+rep("addGeo(DM.glassShop, new THREE.BoxGeometry(w * 0.5, 1.6, 0.1),", "addGeo(DM.glassShop, rlfUv(new THREE.BoxGeometry(w * 0.5 + (RLF.on ? 1.36 : 0), 1.6, 0.1)),")
+rep("hx, base + 1.6, hz + Math.sign(oz) * (d / 2 + 0.03));", "hx, base + 1.6, hz + Math.sign(oz) * (d / 2 + (RLF.on ? 0.07 : 0.03))); /* la baie couvre les deux petites fenêtres qu'elle coupait en deux */")
 # résidence, Lilas, villas : modèles à couleurs peintes
 for f in ("function dhHouse(v) {", "function luxVilla(v) {", "function villaLite(v) {"):
     i = s.index(f); a = 'if (g.attributes.uv) g.deleteAttribute("uv"); parts.push(g); }'; j = s.index(a, i); assert j - i < 900, f; s = s[:j] + "rlfPad(g); parts.push(g); }" + s[j + len(a):]

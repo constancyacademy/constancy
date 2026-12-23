@@ -1,0 +1,24 @@
+tower	3000	1024	0.4	0	40	0	0	Monde · Tour de contrôle
+gantry	1500	512	0.3	0	40	0	0	Monde · Portique aéroport
+doghat	1200	512	0.6	0	60	0	0	Monde · Bonnet pour chien
+aquarium	1000	512	0.2	0	40	0	0	Mission · Aquarium sans meuble
+cannon2	3000	512	0.4	0	40	0.5	1	Nouvel An · Canon à confettis bis
+glasses2	2500	512	0.6	0	40	0	0	Nouvel An · Lunettes 2027 bis
+barricade	1500	512	0.4	0	40	0	0	Mission · Barrière de barrage
+heli	6000	1024	0	0	40	0	0	Véhicule · Hélicoptère de police
+treadmill	2500	512	0.3	0	40	0	0	Salle · Tapis de course
+dumbbells	3500	512	0.4	0	40	0	0	Salle · Haltères et râtelier
+squat	3000	512	0.3	0	40	0	0	Salle · Rack à squat
+bench	3000	512	0.3	0	40	0	0	Salle · Banc de développé couché
+terrace	5000	1024	0.4	0	40	0	0	Mission · Toit-terrasse
+schoolbus	8000	1024	0	0	40	0	0	Véhicule · Bus scolaire
+leaftruck	8000	1024	0	0	40	0	0	Véhicule · Camion de feuilles
+egg	2500	512	0.5	0	60	0	0	Dinosaure · Œuf géant
+biplane	6000	1024	0	0	40	0	0	Véhicule · Avion ailier
+stand	6000	1024	0.4	0	40	0	0	Mission · Tribune pleine
+stuntbus	8000	1024	0	0	40	0	0	Véhicule · Bus de cascade
+ramp	1500	512	0.5	0	40	0	0	Mission · Tremplin
+firering	3000	512	0.3	0	40	0	0	Mission · Anneau de feu
+cashpile	1500	512	0.6	0	40	0	0	Mission · Tas de billets
+blimp	2500	512	0	0	80	0	0	Mission · Dirigeable rose
+volcano2	2500	1024	0.8	0	40	0	0	Décor · Volcan grand cône

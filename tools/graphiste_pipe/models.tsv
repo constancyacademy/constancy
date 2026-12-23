@@ -1,0 +1,23 @@
+bin	1500	512	0.7	4	40	0	1	Mobilier · Poubelle de rue
+news	1800	512	0.6	3	40	0	1	Mobilier · Distributeurs de journaux
+meter	900	512	0.6	3	40	0	1	Mobilier · Parcmètre
+dumpster	2000	512	0.7	4	40	0	1	Mobilier · Benne à ordures
+planter	2500	512	0.5	2	40	0	1	Mobilier · Jardinière
+ac	1200	512	0.8	4	40	0	1	Toit · Bloc de climatisation
+cooling	2000	512	0.7	4	40	0	1	Toit · Tour de refroidissement
+sedan	8000	1024	0	0	40	0	0	Véhicule · Berline grise
+taxi	8000	1024	0	0	40	0	0	Véhicule · Taxi jaune
+truck	8000	1024	0	0	40	0	0	Véhicule · Camion de livraison
+arch	8000	1024	0	0	80	0.85	1	Nouvel An · Arche de ballons
+balloons	3000	512	0	0	80	0.85	1	Nouvel An · Grappe de ballons
+disco	1200	512	0.5	6	40	0	1	Nouvel An · Boule à facettes
+n2027	5000	1024	0.5	0	40	0.3	1	Nouvel An · Chiffres 2027
+cannon	3000	512	0.5	0	40	0.5	1	Nouvel An · Canon à confettis
+garland	7000	1024	0.5	0	40	0	1	Nouvel An · Guirlande or
+glasses	2500	512	0.5	0	40	0.3	1	Nouvel An · Lunettes 2027
+tophat	2500	512	0.6	3	40	0	1	Nouvel An · Haut-de-forme pailleté
+horn	1500	512	0.4	0	40	0.5	1	Nouvel An · Trompette de fête
+conehat	1500	512	0.5	0	40	0.3	1	Nouvel An · Chapeau pointu
+clock	5000	1024	0.5	0	40	0.5	1	Fin d'année · Horloge géante
+stage	8000	1024	0.5	0	40	0.3	1	Fin d'année · Scène de la grande place
+trophy	4000	1024	0.3	0	40	0.7	1	Fin d'année · Trophée

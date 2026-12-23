@@ -1,0 +1,140 @@
+# clé	triangles	texture	relief	lissage	pli	lissage_reflets	métal	nom	qualité WebP	métal uniforme	rugosité uniforme	lot	arêtes vives (degrés)	projection (part de la diagonale, > 0 de dehors, < 0 au plus proche)	tour (tolérance du profil)	haut seul au tour (part de la hauteur, avec la colonne tour)
+bin	1500	512	0.7	4	40	0	1	Mobilier · Poubelle de rue	76	-1	-1	1	-60
+news	1800	512	0.6	3	40	0	1	Mobilier · Distributeurs de journaux	76	-1	-1	1	-60
+meter	900	512	0.6	3	40	0	1	Mobilier · Parcmètre	76	-1	-1	1	-60
+dumpster	2000	512	0.7	4	40	0	1	Mobilier · Benne à ordures	76	-1	-1	1	-60
+planter	2500	512	0.5	2	40	0	1	Mobilier · Jardinière	76	-1	-1	1
+ac	1200	512	0.8	4	40	0	1	Toit · Bloc de climatisation	76	-1	-1	1	-60
+cooling	700	512	0.6	0	40	0	1	Toit · Tour de refroidissement	76	-1	-1	1	35	0.02	0.006	-0.13
+sedan	8000	1024	0	0	40	0	0	Véhicule · Berline grise	76	-1	-1	1
+taxi	8000	1024	0	0	40	0	0	Véhicule · Taxi jaune	76	-1	-1	1
+truck	8000	1024	0	0	40	0	0	Véhicule · Camion de livraison	76	-1	-1	1
+arch	8000	1024	0	0	80	0.85	1	Nouvel An · Arche de ballons	70	0.6	0.3	2
+balloons	3000	512	0	0	80	0.85	1	Nouvel An · Grappe de ballons	76	0.6	0.3	2
+disco	480	512	0.5	0	40	0	1	Nouvel An · Boule à facettes	76	-1	-1	2	35	0.02	0.006
+n2027	5000	1024	0.5	0	40	0.3	1	Nouvel An · Chiffres 2027	76	-1	-1	2	-60
+cannon	3000	512	0.5	0	40	0.5	1	Nouvel An · Canon à confettis	76	-1	-1	2
+garland	4500	512	0.5	0	40	0	0	Nouvel An · Guirlande or	76	-1	-1	2
+glasses	2500	512	0.5	0	40	0.3	1	Nouvel An · Lunettes 2027	76	-1	-1	2
+tophat	3000	512	0	2	40	0	0	Nouvel An · Haut-de-forme pailleté	76	-1	-1	2
+horn	1500	512	0.4	0	40	0	0	Nouvel An · Trompette de fête	76	-1	-1	2
+conehat	1500	512	0.2	0	40	0	0	Nouvel An · Chapeau pointu	76	-1	-1	2
+clock	5000	1024	0.5	0	40	0.5	1	Fin d'année · Horloge géante	76	-1	-1	2	-60
+stage	7000	1024	0.5	0	40	0.3	1	Fin d'année · Scène de la grande place	62	-1	-1	2	-60
+trophy	4000	1024	0.3	0	40	0.7	1	Fin d'année · Trophée	76	-1	-1	2
+truck2	8000	1024	0	0	40	0	0	Véhicule · Camion de livraison blanc	76	-1	-1	3
+taxi2	8000	1024	0	0	40	0	0	Véhicule · Taxi sans emblème	76	-1	-1	3
+wagon	8000	1024	0	0	40	0	0	Véhicule · Break beige	76	-1	-1	3
+muscle	8000	1024	0	0	40	0	0	Véhicule · Coupé américain noir	76	-1	-1	3
+bus	8000	1024	0	0	40	0	0	Véhicule · Bus de ville	76	-1	-1	3
+police	8000	1024	0	0	40	0	0	Véhicule · Voiture de police	76	-1	-1	3
+coupe	8000	1024	0	0	40	0	0	Véhicule · Coupé sport orange	76	-1	-1	3
+minivan	8000	1024	0	0	40	0	0	Véhicule · Monospace gris	76	-1	-1	3
+hatch	8000	1024	0	0	40	0	0	Véhicule · Citadine verte	76	-1	-1	3
+pickup	8000	1024	0	0	40	0	0	Véhicule · Pick-up rouge	76	-1	-1	3
+suv	8000	1024	0	0	40	0	0	Véhicule · SUV bleu	76	-1	-1	3
+armored	8000	1024	0	0	40	0	0	Véhicule · Fourgon blindé	76	-1	-1	3
+tanker	8000	1024	0	0	40	0	0	Véhicule · Camion-citerne	76	-1	-1	3
+lightbar	1200	512	0.4	0	40	0.5	1	Mission · Gyrophare de toit	76	-1	-1	3	-60
+bundle	600	512	0.6	0	40	0	1	Mission · Liasse de billets	76	-1	-1	3	-60
+cashbag	2500	512	0.5	0	40	0	1	Mission · Sac de billets	76	-1	-1	3
+fragile	600	512	0.2	0	40	0	0	Mission · Carton fragile	76	-1	-1	3	-60
+plant	3000	512	0.3	0	40	0	1	Mission · Plante verte	76	-1	-1	3
+coolbag	800	512	0.5	0	40	0	1	Mission · Sac isotherme	76	-1	-1	3
+tvbox	600	512	0.2	0	40	0	0	Mission · Carton de télé géante	76	-1	-1	3	30
+bouquet	3500	512	0.5	0	40	0	1	Mission · Bouquet géant	76	-1	-1	3
+pizza	1200	512	0.3	0	40	0	0	Mission · Pile de boîtes à pizza	76	-1	-1	3	30
+cake	3000	512	0.5	0	40	0.5	1	Mission · Gâteau de mariage	76	-1	-1	3
+stretcher	4000	512	0.4	0	40	0.3	1	Mission · Brancard	76	-1	-1	3	-60
+lavarock	1500	512	0.8	2	40	0	1	Mission · Roche en feu	76	-1	-1	3
+meteor	1500	512	0.8	2	40	0	1	Mission · Fragment de météorite	76	-1	-1	3
+slab	2000	512	0.7	0	40	0	1	Mission · Dalle de route fissurée	76	-1	-1	3	-60
+cart	6000	512	0.3	0	40	0.3	1	Mission · Débris caddie	76	-1	-1	3
+sheet	1200	512	0.8	0	40	0.2	1	Mission · Débris tôle	76	-1	-1	3	-60
+bincrush	1500	512	0.6	0	40	0.2	1	Mission · Débris poubelle	76	-1	-1	3	-60
+sign	1500	512	0.4	0	40	0	1	Mission · Débris panneau	76	-1	-1	3	-60
+battery	2500	512	0.5	0	40	0	1	Mission · Câbles et batterie	76	-1	-1	3	-60
+volcano1	2500	1024	0.8	0	40	0	1	Décor · Volcan petit cône	76	-1	-1	3
+volcano2	2500	1024	0.8	0	40	0	0	Décor · Volcan grand cône	76	-1	-1	4
+tower	3000	1024	0.4	0	40	0	0	Monde · Tour de contrôle	76	-1	-1	4	-60
+gantry	1500	512	0.3	0	40	0	0	Monde · Portique aéroport	76	-1	-1	4	-60
+doghat	1200	512	0.5	0	60	0	0	Monde · Bonnet pour chien	76	-1	-1	4
+aquarium	1000	512	0.2	0	40	0	0	Mission · Aquarium sans meuble	76	-1	-1	4	-60
+cannon2	3000	512	0.4	0	40	0.5	1	Nouvel An · Canon à confettis bis	76	-1	-1	4	-60
+glasses2	2500	512	0.6	0	40	0	0	Nouvel An · Lunettes 2027 bis	76	-1	-1	4	-60
+barricade	1500	512	0.4	0	40	0	0	Mission · Barrière de barrage	76	-1	-1	4	-60
+heli	6000	1024	0	0	40	0	0	Véhicule · Hélicoptère de police	76	-1	-1	4
+treadmill	2500	512	0.3	0	40	0	0	Salle · Tapis de course	76	-1	-1	4	-60
+dumbbells	3500	512	0.4	0	40	0	0	Salle · Haltères et râtelier	76	-1	-1	4	-60
+squat	3000	512	0.3	0	40	0	0	Salle · Rack à squat	76	-1	-1	4	-60
+bench	3000	512	0.3	0	40	0	0	Salle · Banc de développé couché	76	-1	-1	4	-60
+terrace	5000	1024	0.4	0	40	0	0	Mission · Toit-terrasse	76	-1	-1	4
+schoolbus	8000	1024	0	0	40	0	0	Véhicule · Bus scolaire	76	-1	-1	4
+leaftruck	8000	1024	0	0	40	0	0	Véhicule · Camion de feuilles	76	-1	-1	4
+egg	2200	512	0.25	0	60	0	0	Dinosaure · Œuf géant	76	-1	-1	4	0	0.02	0.004	0.44
+biplane	6000	1024	0	0	40	0	0	Véhicule · Avion ailier	76	-1	-1	4
+stand	6000	1024	0.4	0	40	0	0	Mission · Tribune pleine	76	-1	-1	4	-60
+stuntbus	8000	1024	0	0	40	0	0	Véhicule · Bus de cascade	76	-1	-1	4
+ramp	1500	512	0.5	0	40	0	0	Mission · Tremplin	76	-1	-1	4	-60
+firering	3000	512	0.3	0	40	0	0	Mission · Anneau de feu	76	-1	-1	4
+cashpile	1500	512	0.6	0	40	0	0	Mission · Tas de billets	76	-1	-1	4	-60
+blimp	2500	512	0	0	80	0	0	Mission · Dirigeable rose	76	-1	-1	4
+coaster	5600	1024	0.4	0	40	0	0	Dinosaure · Montagnes russes	56	-1	-1	5
+carousel	6000	1024	0.4	0	40	0	0	Dinosaure · Manège de dinosaures	76	-1	-1	5
+gate	4500	1024	0.5	0	40	0	0	Dinosaure · Portail monumental	76	-1	-1	5
+chickens	1500	512	0.4	0	40	0	0	Campagne · Poules	76	-1	-1	5
+calf	1500	512	0.4	0	40	0	0	Campagne · Veau	76	-1	-1	5
+sheep	1500	512	0.5	0	40	0	0	Campagne · Mouton	76	-1	-1	5
+pig	1500	512	0.3	0	40	0	0	Campagne · Cochon	76	-1	-1	5
+fence	600	512	0.5	0	40	0	0	Campagne · Barrière en bois	76	-1	-1	5
+scarecrow	2000	512	0.5	0	40	0	0	Campagne · Épouvantail	76	-1	-1	5
+windmill	3000	512	0.4	0	40	0	0	Campagne · Éolienne en bois	76	-1	-1	5
+silo	384	512	0.5	0	40	0	0	Campagne · Silo	76	-1	-1	5	35	0.02	0.014
+barn	3000	512	0.5	0	40	0	0	Campagne · Grange	76	-1	-1	5	-60
+catbeanie	1500	512	0.3	2	60	0	0	Monde · Bonnet pour chat	76	-1	-1	5	0	0.02
+wreck	5000	1024	0.5	0	40	0	0	Monde · Épave carbonisée	76	-1	-1	5
+parachute	2500	512	0.3	0	40	0	0	Mission · Voile de parachute	76	-1	-1	5
+signair	600	512	0	0	20	0	0	Monde · Panneau de direction aéroport	76	-1	-1	5	30
+signgreen	600	512	0	0	20	0	0	Monde · Panneau de direction vert	76	-1	-1	5	30
+pedsignal	1200	512	0.4	0	40	0	0	Monde · Feu piéton	76	-1	-1	5	-60
+igloo	2500	512	0.5	0	40	0	0	Glace · Igloo	76	-1	-1	5
+iceboat	5000	1024	0.5	0	40	0	0	Glace · Bateau pris dans la glace	76	-1	-1	5
+iceramp	2500	512	0.4	0	40	0	0	Glace · Tremplin de glace	76	-1	-1	5	-60
+cones	2500	512	0.3	0	40	0	0	Glace · Plots et fanions	76	-1	-1	5
+startarch	2500	512	0.3	0	40	0	0	Glace · Arche de départ	76	-1	-1	5
+icehut	2500	512	0.5	0	40	0	0	Glace · Cabane de pêche	76	-1	-1	5	-60
+fwindow	1500	512	0.3	0	40	0	0	Façade · Fenêtre à volets	72	-1	-1	6	-60
+fac	1000	512	0.3	0	40	0	1	Façade · Climatiseur mural	72	-1	-1	6	-60
+fawning	500	512	0.3	2	40	0	0	Façade · Store rayé	72	-1	-1	6
+fneon	1000	512	0.4	0	40	0	1	Façade · Enseigne néon vierge	72	-1	-1	6
+fescape	6000	512	0.3	0	40	0	1	Façade · Escalier de secours	72	-1	-1	6	-60
+fbalcony	4500	512	0.3	0	40	0	1	Façade · Balcon en fer forgé	72	-1	-1	6
+fshop	2500	512	0.5	0	40	0	0	Façade · Devanture de boutique	74	-1	-1	6	-60
+rtank	2000	512	0.6	2	40	0	0	Toit · Réservoir d'eau	72	-1	-1	6
+rboard	2500	512	0.4	0	40	0	0	Toit · Panneau d'affichage vierge	72	-1	-1	6	30
+tophat2	3000	512	0.3	3	40	0.5	1	Nouvel An · Haut-de-forme pailleté bis	76	-1	-1	6
+fsignr	1200	512	0.4	0	40	0	0	Façade · Enseigne néon rectangulaire	72	-1	-1	7	-60
+fsignb	1500	512	0.4	0	40	0	0	Façade · Enseigne drapeau néon	72	-1	-1	7	-60
+rdish	2500	512	0.4	0	40	0	0	Toit · Antennes et paraboles	72	-1	-1	7
+rchimney	1800	512	0.5	0	40	0	0	Toit · Cheminée en briques	72	-1	-1	7	-60
+flamp	1200	512	0.4	0	40	0	0	Façade · Lampe murale	72	-1	-1	7
+fflower	2000	512	0.2	2	40	0	0	Façade · Jardinière de fenêtre	74	-1	-1	7	0	0.02
+fshutter	600	512	0.5	0	40	0	0	Façade · Rideau de fer	72	-1	-1	7	-60
+fscaff	6000	512	0.3	0	40	0	0	Façade · Échafaudage	72	-1	-1	7	-60
+phone	2000	512	0.4	0	40	0	0	Mobilier · Cabine téléphonique	74	-1	-1	7	-60
+mailbox	1000	512	0.4	2	40	0	0	Mobilier · Boîte aux lettres	72	-1	-1	7	-60
+bikes	5000	512	0.3	0	40	0	0	Mobilier · Range-vélos	74	-1	-1	7
+roadwork	2500	512	0.4	0	40	0	0	Mobilier · Barrières de chantier	74	-1	-1	7	-60
+cafe	4500	512	0.3	0	40	0	0	Mobilier · Terrasse de café	74	-1	-1	7
+rpergola	3500	512	0.4	0	40	0	0	Toit · Pergola de toit-terrasse	74	-1	-1	7	-60
+fneonf	1500	512	0.4	0	40	0	0	Façade · Enseigne néon flamant rose	72	-1	-1	7
+fneonp	1500	512	0.4	0	40	0	0	Façade · Enseigne néon palmier	72	-1	-1	7
+fneonc	1500	512	0.4	0	40	0	0	Façade · Enseigne néon cocktail	72	-1	-1	7
+fneoni	1500	512	0.4	0	40	0	0	Façade · Enseigne néon cornet de glace	72	-1	-1	7
+velo	6000	512	0.3	0	40	0	0	Deux-roues · Vélo de ville	74	-1	-1	8
+gbougies	3500	512	0.5	0	40	0.5	0	Mission · Gâteau aux bougies	76	-1	-1	8
+bbougies	3000	512	0.4	0	40	0	0	Mission · Boîte de bougies	76	-1	-1	8	-60
+bakery	5000	512	0.5	0	40	0	0	Vitrine · Boulangerie	76	-1	-1	9
+cafe	5000	512	0.5	0	40	0	0	Vitrine · Café	76	-1	-1	9
+florist	5000	512	0.5	0	40	0	0	Vitrine · Fleuriste	76	-1	-1	9
+pizzeria	5000	512	0.5	0	40	0	0	Vitrine · Pizzeria	76	-1	-1	9

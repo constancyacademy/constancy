@@ -2226,5 +2226,16 @@
  "Cancel": "Отмена",
  "Log in": "Войти",
  "Random": "Случайно",
- "Family": "Семья"
+ "Family": "Семья",
+ "Countdown to # · # days to go": "Обратный отсчёт # · Осталось # дн.",
+ "Countdown to # · # day to go": "Обратный отсчёт # · Остался # день",
+ "Countdown to # · Midnight": "Обратный отсчёт # · Полночь",
+ "Countdown to #": "Обратный отсчёт #",
+ "Dec #: a New Year item to keep": "# дек.: новогодний предмет навсегда",
+ "Today's gift: Mirror ball": "Подарок дня: Зеркальный шар",
+ "See you at midnight": "Увидимся в полночь",
+ "+ your # countdown box": "+ твоя ячейка обратного отсчёта #",
+ "Tomorrow: your # countdown box.": "Завтра: твоя ячейка обратного отсчёта #.",
+ "Mirror ball": "Зеркальный шар",
+ "Countdown to #: a mirror ball on your roof. It spins and sparkles at night. Never sold.": "Обратный отсчёт #: зеркальный шар на твоей крыше. Он вращается и сверкает ночью. Не продаётся."
 }

@@ -1759,6 +1759,74 @@ var UMW_SKIP = false; try { const OP = THREE.Object3D.prototype, umw0 = OP.updat
 const CHUNKS = [];
 function farFogShader(sh) { sh.fragmentShader = sh.fragmentShader.replace("#include <fog_fragment>", "#ifdef USE_FOG\n float fogFactor = smoothstep( fogNear, fogFar, fogDepth * FARK );\n gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );\n#endif"); }
 function farFog(m, k) { if (!m || m.userData.farK) return; m.userData.farK = k; m.defines = Object.assign(m.defines || {}, { FARK: k.toFixed(3) }); const prev = obcOwn(m); m.onBeforeCompile = prev && prev !== OBC0 ? function (sh, r) { prev.call(this, sh, r); farFogShader(sh); } : farFogShader; m.needsUpdate = true; } /* V310.309.3 */
+/* <relief> ===== • Producteur · Intérieurs en vrai relief [Maisons, villas, périphérie, hôpital] =====
+   Demande de Thomas du 23.12.2026 à 17h36 : « que l'intérieur des bâtiments soit réel, fait en relief, et que ça ne soit pas de simples images collées ».
+   Derrière chaque vitre, le jeu calcule une vraie pièce : sol, murs, plafond, meubles en volumes, lampe, parfois un habitant qui se déplace. Tout bouge en perspective quand on passe devant.
+   0 dessin et 0 triangle en plus : la pièce est calculée par le matériau de la vitre, jusqu'à RLF.far mètres, puis la vitre redevient unie en fondu. Coupure : ?relief=0.
+   Taille et numéro de la fenêtre voyagent dans uv : uv.x = numéro + position, uv.y = code (largeur × 4 + 128 × hauteur × 4) + position. uv.x négatif = pas une vitre (une vitre commence à 2). */
+const RLF = { on: !/[?&]relief=0(&|$)/.test(location.search), u: { uRn: { value: 0 }, uRt: { value: 0 }, uRf: { value: 90 } }, n: 0, mats: [] };
+try { if (typeof TOUCH_DEV === "function" && TOUCH_DEV()) RLF.u.uRf.value = 48; } catch (e) {}
+/* une boîte ou un plan devient une vitre : chaque face reçoit sa largeur, sa hauteur et le numéro de la fenêtre */
+function rlfUv(g, seed) { if (!RLF.on) return g; const p = g.parameters || {}, uv = g.attributes.uv; if (!uv) return g; const n = 2 + (seed === undefined ? RLF.n++ : seed) % 230, w = p.width || 1, h = p.height || 1, d = p.depth, code = v => Math.min(127, Math.max(1, Math.round(v * 4))) + 128 * Math.min(31, Math.max(1, Math.round(h * 4))), a = new Float32Array(uv.count * 2);
+  for (let i = 0; i < uv.count; i++) { a[i * 2] = n + 0.01 + 0.98 * uv.getX(i); a[i * 2 + 1] = code(d !== undefined && i < 8 ? d : w) + 0.01 + 0.98 * uv.getY(i); } g.setAttribute("uv", new THREE.BufferAttribute(a, 2)); return g; }
+/* les autres pièces d'un même modèle : uv = -1, elles gardent leur couleur */
+function rlfPad(g) { if (!RLF.on) { if (g.attributes.uv) g.deleteAttribute("uv"); return g; } const U = g.attributes.uv; if (U && U.count && (U.getX(0) < 0 || U.getX(0) >= 2)) return g; g.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2).fill(-1), 2)); return g; }
+/* même modèle de maison, pièces différentes */
+function rlfShift(g, i) { const U = RLF.on && g.attributes.uv; if (U) for (let k = 0; k < U.count; k++) { const x = U.getX(k); if (x >= 2) U.setX(k, 2 + (Math.floor(x) - 2 + i * 7) % 230 + x - Math.floor(x)); } return g; }
+const RLF_HEAD = `
+varying vec2 vRu; varying float vRs; varying vec3 vRp; varying vec3 vRn; uniform float uRn; uniform float uRt; uniform float uRf;
+float rlH(float n){ return fract(sin(n * 91.345 + 1.7) * 4745.5453); }
+void rlB(vec3 o, vec3 iv, vec3 c, vec3 h, vec3 col, float em, inout float t, inout vec4 k, inout vec3 nn){ vec3 m = (c - o) * iv, s = abs(h * iv), a = m - s, b = m + s; float n = max(max(a.x, a.y), a.z), f = min(min(b.x, b.y), b.z); if (n < f && n > 0.0 && n < t) { t = n; k = vec4(col, em); nn = -sign(iv) * step(a.yzx, a.xyz) * step(a.zxy, a.xyz); } }
+void rlE(vec3 o, vec3 d, vec3 c, vec3 r, vec3 col, inout float t, inout vec4 k, inout vec3 nn){ vec3 p = (o - c) / r, q = d / r; float a = dot(q, q), b = dot(p, q), e = dot(p, p) - 1.0, z = b * b - a * e; if (z < 0.0) return; float n = (-b - sqrt(z)) / a; if (n > 0.0 && n < t) { t = n; k = vec4(col, 0.0); nn = normalize((p + q * n) / r); } }
+vec3 rlRoom(vec2 p, vec3 d, vec3 S, float W, float sd, float ty){
+  float h1 = rlH(sd), h2 = rlH(sd + 11.0), h3 = rlH(sd + 23.0), h4 = rlH(sd + 37.0), lit = step(h4, 0.68); vec3 o = vec3(p, 0.0), iv = 1.0 / (d + vec3(1e-5)); float X = S.x * 0.5, Z = S.z;
+  float tx = ((d.x > 0.0 ? X : -X) - o.x) * iv.x, ty2 = ((d.y > 0.0 ? S.y : 0.0) - o.y) * iv.y, tz = Z * iv.z, t = min(min(tx, ty2), tz); vec3 q = o + d * t, nn; vec4 k;
+  vec3 wall = h1 < 0.2 ? vec3(0.93, 0.88, 0.78) : h1 < 0.4 ? vec3(0.72, 0.82, 0.80) : h1 < 0.6 ? vec3(0.90, 0.76, 0.66) : h1 < 0.8 ? vec3(0.80, 0.82, 0.90) : vec3(0.95, 0.94, 0.91); vec3 wood = mix(vec3(0.55, 0.36, 0.22), vec3(0.74, 0.57, 0.40), h2), tis = h3 < 0.25 ? vec3(0.18, 0.36, 0.45) : h3 < 0.5 ? vec3(0.70, 0.30, 0.22) : h3 < 0.75 ? vec3(0.38, 0.46, 0.30) : vec3(0.62, 0.60, 0.58);
+  if (ty > 3.5) { wall = vec3(0.90, 0.95, 0.97); wood = vec3(0.80, 0.86, 0.90); }
+  if (t == tz) { nn = vec3(0.0, 0.0, -1.0); k = vec4(wall, 0.0); if (q.y < 0.12) k.rgb = vec3(0.96); vec2 f = abs(q.xy - vec2((h2 - 0.5) * 0.7, 1.62)); if (ty < 3.0 && f.x < 0.48 && f.y < 0.33) { k.rgb = f.x > 0.43 || f.y > 0.28 ? vec3(0.12, 0.10, 0.09) : mix(tis * 1.3, vec3(0.95, 0.80, 0.52), step(0.02 + 0.10 * sin(q.x * 9.0 + h1 * 6.0), q.y - 1.62)); } }
+  else if (t == tx) { nn = vec3(-sign(d.x), 0.0, 0.0); k = vec4(wall * 0.94, 0.0); if (q.y < 0.12) k.rgb = vec3(0.92); if (d.x < 0.0 && ty > 0.5 && abs(q.z - Z * 0.62) < 0.46 && q.y < 2.06) k.rgb = abs(q.z - Z * 0.62) > 0.40 || q.y > 2.0 ? vec3(0.95) : wood * 1.05; }
+  else if (d.y > 0.0) { nn = vec3(0.0, -1.0, 0.0); k = vec4(0.95, 0.94, 0.92, 0.0); }
+  else { nn = vec3(0.0, 1.0, 0.0); float pl = floor(q.x * 6.0); k = vec4(wood * (0.86 + 0.22 * fract(sin(pl * 12.9) * 43.7)) * (0.82 + 0.18 * step(0.05, fract(q.x * 6.0))), 0.0); vec2 r = abs(q.xz - vec2(0.1, Z - 1.5)); if (ty < 2.5 && r.x < 1.05 && r.y < 0.8) k.rgb = mix(tis, vec3(0.94, 0.90, 0.82), step(0.12, min(1.05 - r.x, 0.8 - r.y)) * 0.75); }
+  vec3 lamp = vec3(1.0, 0.80, 0.50);
+  if (ty < 0.5) { rlB(o, iv, vec3(0.15, 0.24, Z - 0.62), vec3(0.95, 0.20, 0.42), tis, 0.0, t, k, nn); rlB(o, iv, vec3(0.15, 0.62, Z - 0.26), vec3(0.95, 0.32, 0.14), tis * 0.92, 0.0, t, k, nn); rlB(o, iv, vec3(-0.90, 0.42, Z - 0.62), vec3(0.12, 0.24, 0.42), tis * 0.85, 0.0, t, k, nn); rlB(o, iv, vec3(1.20, 0.42, Z - 0.62), vec3(0.12, 0.24, 0.42), tis * 0.85, 0.0, t, k, nn); rlB(o, iv, vec3(0.15, 0.38, Z - 1.62), vec3(0.50, 0.03, 0.28), wood * 0.8, 0.0, t, k, nn);
+    rlB(o, iv, vec3(-1.32, 0.76, Z - 0.42), vec3(0.018, 0.76, 0.018), vec3(0.15), 0.0, t, k, nn); rlB(o, iv, vec3(-1.32, 1.62, Z - 0.42), vec3(0.19, 0.15, 0.19), lamp, lit, t, k, nn); rlB(o, iv, vec3(X - 0.22, 0.30, Z * 0.45), vec3(0.20, 0.30, 0.75), wood * 0.7, 0.0, t, k, nn); rlB(o, iv, vec3(X - 0.10, 1.10, Z * 0.45), vec3(0.03, 0.36, 0.62), vec3(0.05, 0.06, 0.08) + vec3(0.25, 0.42, 0.75) * lit * uRn * (0.8 + 0.2 * sin(uRt * 3.0 + sd)), lit * uRn, t, k, nn); }
+  else if (ty < 1.5) { rlB(o, iv, vec3(0.0, 0.44, Z - 0.30), vec3(X - 0.08, 0.42, 0.29), mix(vec3(0.95), tis, step(0.5, h2)), 0.0, t, k, nn); rlB(o, iv, vec3(0.0, 0.89, Z - 0.31), vec3(X - 0.06, 0.03, 0.32), vec3(0.22, 0.22, 0.24), 0.0, t, k, nn); rlB(o, iv, vec3(-0.35, 1.85, Z - 0.17), vec3(0.95, 0.34, 0.16), mix(vec3(0.95), wood, h3), 0.0, t, k, nn); rlB(o, iv, vec3(X - 0.42, 0.95, Z - 0.38), vec3(0.34, 0.95, 0.35), vec3(0.80, 0.82, 0.85), 0.0, t, k, nn);
+    rlB(o, iv, vec3(0.0, 0.76, Z - 1.80), vec3(0.72, 0.03, 0.40), wood, 0.0, t, k, nn); rlB(o, iv, vec3(0.0, 0.37, Z - 1.80), vec3(0.52, 0.36, 0.07), wood * 0.7, 0.0, t, k, nn); rlB(o, iv, vec3(0.12, 0.84, Z - 1.80), vec3(0.15, 0.05, 0.12), vec3(0.95, 0.52, 0.16), 0.0, t, k, nn); rlB(o, iv, vec3(0.0, S.y - 0.42, Z - 1.80), vec3(0.008, 0.42, 0.008), vec3(0.1), 0.0, t, k, nn); rlB(o, iv, vec3(0.0, S.y - 0.86, Z - 1.80), vec3(0.17, 0.09, 0.17), lamp, lit, t, k, nn); }
+  else if (ty < 2.5) { rlB(o, iv, vec3(0.20, 0.28, Z - 1.10), vec3(0.88, 0.22, 1.02), mix(tis, vec3(0.95), 0.55), 0.0, t, k, nn); rlB(o, iv, vec3(0.20, 0.53, Z - 1.45), vec3(0.90, 0.04, 0.60), tis, 0.0, t, k, nn); rlB(o, iv, vec3(0.20, 0.66, Z - 0.06), vec3(0.98, 0.66, 0.05), wood * 0.85, 0.0, t, k, nn); rlB(o, iv, vec3(-0.22, 0.60, Z - 0.34), vec3(0.34, 0.10, 0.20), vec3(0.97), 0.0, t, k, nn); rlB(o, iv, vec3(0.62, 0.60, Z - 0.34), vec3(0.34, 0.10, 0.20), vec3(0.97), 0.0, t, k, nn);
+    rlB(o, iv, vec3(-1.05, 0.26, Z - 0.28), vec3(0.22, 0.26, 0.20), wood * 0.8, 0.0, t, k, nn); rlB(o, iv, vec3(-1.05, 0.72, Z - 0.28), vec3(0.13, 0.12, 0.13), lamp, lit, t, k, nn); rlB(o, iv, vec3(X - 0.32, 1.05, Z * 0.42), vec3(0.30, 1.05, 0.62), mix(vec3(0.93), wood, 0.5), 0.0, t, k, nn); }
+  else if (ty < 3.5) { rlB(o, iv, vec3(0.0, 1.08, Z - 0.17), vec3(1.42, 1.08, 0.16), wood * 0.75, 0.0, t, k, nn); if (nn.z < -0.5 && k.a == 0.0 && t < tz && abs(d.z * t - (Z - 0.33)) < 0.01) { vec3 e = o + d * t; vec2 g = vec2(e.x * 14.0, e.y / 0.43); float b = rlH(floor(g.x) + 17.0 * floor(g.y) + sd), y = fract(g.y); if (abs(e.x) < 1.36 && e.y > 0.1 && y > 0.10 && y < 0.62 + 0.26 * b) k.rgb = b < 0.25 ? vec3(0.66, 0.18, 0.16) : b < 0.5 ? vec3(0.16, 0.30, 0.44) : b < 0.75 ? vec3(0.90, 0.82, 0.62) : vec3(0.20, 0.38, 0.28); else k.rgb = y < 0.10 ? wood : wood * 0.32; }
+    rlB(o, iv, vec3(0.10, 0.74, Z - 1.50), vec3(0.72, 0.025, 0.34), wood * 1.1, 0.0, t, k, nn); rlB(o, iv, vec3(0.72, 0.36, Z - 1.50), vec3(0.06, 0.36, 0.30), wood * 0.8, 0.0, t, k, nn); rlB(o, iv, vec3(-0.52, 0.36, Z - 1.50), vec3(0.06, 0.36, 0.30), wood * 0.8, 0.0, t, k, nn); rlB(o, iv, vec3(0.10, 0.98, Z - 1.52), vec3(0.30, 0.18, 0.02), vec3(0.10, 0.11, 0.13), 0.0, t, k, nn); rlB(o, iv, vec3(0.10, 0.66, Z - 0.92), vec3(0.25, 0.42, 0.05), tis, 0.0, t, k, nn); rlB(o, iv, vec3(-0.45, 1.02, Z - 1.50), vec3(0.10, 0.08, 0.10), lamp, lit, t, k, nn); }
+  else { rlB(o, iv, vec3(0.10, 0.52, Z - 1.05), vec3(0.50, 0.12, 1.00), vec3(0.97), 0.0, t, k, nn); rlB(o, iv, vec3(0.10, 0.66, Z - 1.40), vec3(0.51, 0.03, 0.62), vec3(0.45, 0.72, 0.86), 0.0, t, k, nn); rlB(o, iv, vec3(0.10, 0.72, Z - 0.05), vec3(0.52, 0.40, 0.04), vec3(0.75, 0.80, 0.84), 0.0, t, k, nn); rlB(o, iv, vec3(0.10, 0.70, Z - 0.30), vec3(0.30, 0.07, 0.18), vec3(1.0), 0.0, t, k, nn); rlB(o, iv, vec3(0.92, 1.35, Z - 0.35), vec3(0.24, 0.18, 0.04), vec3(0.10, 0.75, 0.45), 1.0, t, k, nn); rlB(o, iv, vec3(0.92, 0.60, Z - 0.35), vec3(0.03, 0.60, 0.03), vec3(0.70), 0.0, t, k, nn); rlB(o, iv, vec3(-0.75, 1.30, Z - 1.10), vec3(0.03, 0.95, 0.85), vec3(0.55, 0.82, 0.82), 0.0, t, k, nn); rlB(o, iv, vec3(0.0, S.y - 0.03, Z * 0.5), vec3(0.55, 0.02, 0.18), vec3(1.0), lit, t, k, nn); lamp = vec3(0.92, 0.98, 1.0); }
+  if (h3 > 0.52) { float pz = Z * 0.46, px = (h1 - 0.5) * 0.7 + 0.45 * sin(uRt * (0.16 + 0.12 * h2) + sd); vec3 sk = mix(vec3(0.42, 0.27, 0.19), vec3(0.93, 0.74, 0.60), h4), sh = ty > 3.5 ? vec3(0.98) : h2 < 0.4 ? vec3(0.86, 0.26, 0.36) : h2 < 0.7 ? vec3(0.95, 0.90, 0.82) : vec3(0.22, 0.34, 0.60); rlE(o, d, vec3(px, 1.14, pz), vec3(0.21, 0.36, 0.13), sh, t, k, nn); rlE(o, d, vec3(px - 0.23, 1.10, pz - 0.02), vec3(0.055, 0.32, 0.06), sh * 0.9, t, k, nn); rlE(o, d, vec3(px + 0.23, 1.10, pz - 0.02), vec3(0.055, 0.32, 0.06), sh * 0.9, t, k, nn); rlE(o, d, vec3(px, 0.48, pz), vec3(0.16, 0.52, 0.12), vec3(0.16, 0.19, 0.27), t, k, nn); rlE(o, d, vec3(px, 1.60, pz), vec3(0.095, 0.125, 0.105), sk, t, k, nn); rlE(o, d, vec3(px, 1.655, pz + 0.025), vec3(0.108, 0.105, 0.112), mix(vec3(0.08, 0.06, 0.05), vec3(0.46, 0.30, 0.16), h2), t, k, nn); }
+  q = o + d * t; vec3 e = min(vec3(X - abs(q.x), min(q.y, S.y - q.y), Z - q.z), 0.5); float ao = 0.70 + 0.30 * smoothstep(0.0, 0.35, min(max(e.x, e.y), min(max(e.y, e.z), max(e.x, e.z))));
+  float jour = (0.34 + 0.72 * exp(-q.z * 0.36)) * (0.80 + 0.20 * max(-nn.z, 0.0) + 0.10 * nn.y); vec3 L = vec3(1.0, 0.98, 0.94) * jour * (1.0 - uRn) + lit * uRn * lamp * (0.62 + 0.34 * nn.y + 0.22 * max(-nn.z, 0.0) + 0.25 * smoothstep(0.4, 2.4, q.y)) * 1.12 + (1.0 - lit) * uRn * vec3(0.05, 0.06, 0.10);
+  vec3 c = k.rgb * L * ao; c = mix(c, k.rgb * mix(0.95, 1.25, uRn), k.a * max(uRn, 0.35));
+  float cx = p.x + d.x * iv.z * 0.10, bd = W * 0.5 - 0.14 - 0.10 * h2; if (ty < 3.5 && h1 > 0.25 && W < 2.4 && abs(cx) > bd) { float pli = 0.80 + 0.20 * sin(cx * 58.0); vec3 rd = mix(vec3(0.95, 0.92, 0.86), tis, step(0.6, h2)); c = rd * pli * (vec3(0.80) * (1.0 - uRn) + lit * uRn * lamp * 0.75 + 0.05); }
+  return c; }
+`;
+const RLF_MAIN = {
+  uv: `if (vRu.x >= 0.0) { float rsd = floor(vRu.x) + floor(vRs + 0.5), rc = floor(vRu.y), rh = floor(rc / 128.0), rW = (rc - rh * 128.0) * 0.25, rHh = rh * 0.25; vec2 rf2 = vec2(fract(vRu.x), fract(vRu.y)) * 1.0204 - 0.0102; float rty = floor(rlH(rsd + 51.0) * 4.0);
+      float rn = max(1.0, floor(rW / 4.4 + 0.5)); if (rW > 5.0) { float rx = rf2.x * rn, ri = min(floor(rx), rn - 1.0); rf2.x = rx - ri; rsd += ri * 7.0; rty = floor(rlH(rsd + 51.0) * 4.0); rW /= rn; } else rn = 0.0;
+      float sill = rHh > 2.0 ? 0.04 : 0.88; rS = vec3(rn > 0.0 ? rW : max(rW + 1.3, 3.3), max(2.65, sill + rHh + 0.12), 3.5 + rlH(rsd + 5.0)); rP = vec2((rf2.x - 0.5) * rW, sill + rf2.y * rHh); rWw = rn > 0.0 ? 9.0 : rW; rSd = rsd; rTy = rty; rM = 1.0; }`,
+  hosp: `{ vec2 rg = vUv * 4.0, rcl = floor(rg), rf2 = fract(rg); vec2 rl = (rf2 - vec2(0.156, 0.25)) / vec2(0.688, 0.531); if (rl.x > 0.0 && rl.x < 1.0 && rl.y > 0.0 && rl.y < 1.0) { rSd = mod(rcl.x * 7.0 + rcl.y * 13.0 + floor(vRn.x * 3.0) * 5.0 + 200.0, 240.0); rS = vec3(3.2, 2.7, 3.8); rP = vec2((rl.x - 0.5) * 1.9, 0.75 + rl.y * 1.45); rWw = 9.0; rTy = 4.0; rM = 1.0; } }`
+};
+function rlfMat(m, kind) { if (!RLF.on || !m || m.userData.rlf) return m; kind = kind || "uv"; m.userData.rlf = kind; m.userData.noVcol = 1; const prev = obcOwn(m);
+  const fn = sh => { Object.assign(sh.uniforms, RLF.u); if (sh.fragmentShader.indexOf("gl_FragColor = vec4( outgoingLight, diffuseColor.a );") < 0) return;
+    sh.vertexShader = "varying vec2 vRu; varying float vRs; varying vec3 vRp; varying vec3 vRn;\n" + sh.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
+      { vec4 rq = vec4(transformed, 1.0); vec3 rr = objectNormal; vRs = 0.0;
+      #ifdef USE_INSTANCING
+        rq = instanceMatrix * rq; rr = mat3(instanceMatrix) * rr; vRs = floor(mod(instanceMatrix[3].x * 0.37 + instanceMatrix[3].z * 0.61, 97.0));
+      #endif
+      vRu = uv; vRp = (modelMatrix * rq).xyz; vRn = mat3(modelMatrix) * rr; }`);
+    sh.fragmentShader = RLF_HEAD + sh.fragmentShader.replace("gl_FragColor = vec4( outgoingLight, diffuseColor.a );", `gl_FragColor = vec4( outgoingLight, diffuseColor.a );
+      { vec3 rV = vRp - cameraPosition; float rD = length(rV); vec3 rN = normalize(vRn); rV /= rD; float rI = -dot(rV, rN);
+      if (rD < uRf && abs(rN.y) < 0.3 && rI > 0.02) { vec3 rS; vec2 rP; float rWw, rSd, rTy, rM = 0.0;
+        ${RLF_MAIN[kind]}
+        if (rM > 0.5) { vec3 rT = normalize(cross(vec3(0.0, 1.0, 0.0), rN)); vec3 rc3 = rlRoom(rP, vec3(dot(rV, rT), rV.y, rI), rS, rWw, rSd, rTy); float fr = pow(1.0 - rI, 3.0); rc3 = mix(rc3, mix(vec3(0.74, 0.83, 0.93), vec3(0.05, 0.06, 0.13), uRn), 0.05 + 0.62 * fr);
+          gl_FragColor.rgb = mix(rc3, gl_FragColor.rgb, smoothstep(uRf * 0.7, uRf, rD)); } } }`); };
+  m.onBeforeCompile = prev && prev !== OBC0 ? function (sh, r) { prev.call(this, sh, r); fn(sh); } : fn;
+  m.customProgramCacheKey = () => "rlf" + kind + (m.userData.farK || 0); m.needsUpdate = true; RLF.mats.push(m); return m; }
+/* </relief> */
 const IMAP_T = { value: 0 };
 function interiorMap(m) { if (!m || m.userData.imap || !m.emissiveMap) return; m.userData.imap = 1;
   const fn = sh => { sh.uniforms.uT = IMAP_T;
@@ -5395,7 +5463,7 @@ function districtMats() {
   DM.path = new THREE.MeshLambertMaterial({ color: 0xd9cdb0 });
   DM.lot = new THREE.MeshLambertMaterial({ color: 0x3b3a40 });
   DM.white = new THREE.MeshBasicMaterial({ color: 0xdedbd2 });
-  DM.glassShop = new THREE.MeshPhongMaterial({ color: 0x1d2c3c, shininess: 90, specular: 0x88aacc, emissive: 0x0b1420 });
+  DM.glassShop = rlfMat(new THREE.MeshPhongMaterial({ color: 0x1d2c3c, shininess: 90, specular: 0x88aacc, emissive: 0x0b1420 }));
   { const TL = new THREE.TextureLoader(), ld = u => { const t = TL.load(u); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; }; // rez-de-chaussée : vraies vitrines de boutiques (ChatGPT), éclairées le soir
     DM.shopRow = new THREE.MeshPhongMaterial({ color: 0xffffff, map: ld("assets/shopfront1.jpg"), emissive: 0xffffff, emissiveMap: ld("assets/shopfront1_night.jpg"), emissiveIntensity: 0.1, shininess: 60, specular: 0x334455 });
     DM.shopRow2 = new THREE.MeshPhongMaterial({ color: 0xffffff, map: ld("assets/shopfront2.jpg"), emissive: 0xffffff, emissiveMap: ld("assets/shopfront2_night.jpg"), emissiveIntensity: 0.1, shininess: 70, specular: 0x554433 }); }
@@ -5838,7 +5906,7 @@ function buildHospital(i, j, cx, cz, F, base, D) {
   const M = HOSP_M, H = 22, w = 30, d = 19, bz = cz - 5.5, front = bz + d / 2;
   addGeo(D.lot, new THREE.BoxGeometry(F, 0.06, F), cx, base + 0.03, cz);
   const hx0 = cx - 0.4, hx1 = cx + 8.4, hd = 7.5, hy = 4.6, x0 = cx - w / 2, x1 = cx + w / 2, z0 = bz - d / 2;
-  const wm = (pw, ph) => { const m = M.wall.clone(); m.map = M.wall.map.clone(); m.map.repeat.set(4 * pw / w, 3 * ph / H); m.map.needsUpdate = true; m.emissiveMap = M.wall.emissiveMap.clone(); m.emissiveMap.repeat.copy(m.map.repeat); m.emissiveMap.needsUpdate = true; return m; };
+  const wm = (pw, ph) => { const m = M.wall.clone(); m.map = M.wall.map.clone(); m.map.repeat.set(4 * pw / w, 3 * ph / H); m.map.needsUpdate = true; m.emissiveMap = M.wall.emissiveMap.clone(); m.emissiveMap.repeat.copy(m.map.repeat); m.emissiveMap.needsUpdate = true; return rlfMat(m, "hosp"); };
   addGeo(wm(hx0 - x0, H), new THREE.BoxGeometry(hx0 - x0, H, d), (x0 + hx0) / 2, base + H / 2, bz);
   addGeo(wm(x1 - hx1, H), new THREE.BoxGeometry(x1 - hx1, H, d), (x1 + hx1) / 2, base + H / 2, bz);
   addGeo(wm(hx1 - hx0, H), new THREE.BoxGeometry(hx1 - hx0, H, d - hd), (hx0 + hx1) / 2, base + H / 2, z0 + (d - hd) / 2);
@@ -6067,7 +6135,7 @@ function buildDistrictBlock(i, j, cx, cz, F, dist, r, M) {
       addGeo(hm, new THREE.BoxGeometry(w, h, d), hx, base + h / 2, hz);
       const roof = new THREE.ConeGeometry(Math.max(w, d) * 0.78, 2.2, 4); roof.rotateY(Math.PI / 4);
       addGeo(D.roofTile, roof, hx, base + h + 1.1, hz, 0, w / Math.max(w, d), 1, d / Math.max(w, d));
-      addGeo(DM.glassShop, new THREE.BoxGeometry(w * 0.5, 1.6, 0.1), hx, base + 1.6, hz + Math.sign(oz) * (d / 2 + 0.03));
+      addGeo(DM.glassShop, rlfUv(new THREE.BoxGeometry(w * 0.5, 1.6, 0.1)), hx, base + 1.6, hz + Math.sign(oz) * (d / 2 + 0.03));
       houseWindows(hx, base, hz, w, d, h, 0, r);
       boxes.push([hx - w / 2, hz - d / 2, hx + w / 2, hz + d / 2]);
       if (r() < .6) { const px = x0 + Math.sign(ox) * 3.2, pz = z0 + Math.sign(oz) * 3.4; // vrai bassin : margelle en pierre, parois carrelées, eau en dessous du bord, échelle chromée ; on ne marche plus dedans
@@ -7239,13 +7307,13 @@ function bigSign(x, z, h, ry, top, title, sub) {
   grp.position.set(x, 0, z); grp.rotation.y = ry; scene.add(grp);
 }
 // fenêtres des maisons : sombres le jour, chaudes la nuit (une maison sur quatre reste éteinte)
-function houseWinMats() { if (!DM.hw) { DM.hw = [new THREE.MeshLambertMaterial({ color: 0x26303a, emissive: 0xffc477, emissiveIntensity: 0 }), new THREE.MeshLambertMaterial({ color: 0x26303a, emissive: 0xffd9a0, emissiveIntensity: 0 }), new THREE.MeshLambertMaterial({ color: 0x26303a })]; } return DM.hw; }
+function houseWinMats() { if (!DM.hw) { DM.hw = [new THREE.MeshLambertMaterial({ color: 0x26303a, emissive: 0xffc477, emissiveIntensity: 0 }), new THREE.MeshLambertMaterial({ color: 0x26303a, emissive: 0xffd9a0, emissiveIntensity: 0 }), new THREE.MeshLambertMaterial({ color: 0x26303a })]; DM.hw.forEach(m => rlfMat(m)); } return DM.hw; }
 function houseWindows(x, y0, z, w, d, hg, ry, r) {
   const M3 = houseWinMats(), mat = r() < 0.25 ? M3[2] : M3[r() < 0.5 ? 0 : 1], cs = Math.cos(ry), sn = Math.sin(ry), geo = new THREE.BoxGeometry(1.3, 1.25, 0.12), floors = hg > 6 ? 2 : 1;
   const put = (lx, lz, rot) => addGeo(mat, geo, x + lx * cs + lz * sn, 0, z - lx * sn + lz * cs, ry + rot);
   for (let f = 0; f < floors; f++) { const y = y0 + 1.7 + f * 3.1;
-    [-w / 4, w / 4].forEach(lx => { [-1, 1].forEach(s => { const g2 = geo.clone(); g2.translate(0, y, 0); addGeo(mat, g2, x + lx * cs + s * (d / 2 + 0.04) * sn, 0, z - lx * sn + s * (d / 2 + 0.04) * cs, ry); }); });
-    [-1, 1].forEach(s => { const g2 = geo.clone(); g2.translate(0, y, 0); addGeo(mat, g2, x + s * (w / 2 + 0.04) * cs, 0, z - s * (w / 2 + 0.04) * sn, ry + Math.PI / 2); }); }
+    [-w / 4, w / 4].forEach(lx => { [-1, 1].forEach(s => { const g2 = rlfUv(new THREE.BoxGeometry(1.3, 1.25, 0.12)); g2.translate(0, y, 0); addGeo(mat, g2, x + lx * cs + s * (d / 2 + 0.04) * sn, 0, z - lx * sn + s * (d / 2 + 0.04) * cs, ry); }); });
+    [-1, 1].forEach(s => { const g2 = rlfUv(new THREE.BoxGeometry(1.3, 1.25, 0.12)); g2.translate(0, y, 0); addGeo(mat, g2, x + s * (w / 2 + 0.04) * cs, 0, z - s * (w / 2 + 0.04) * sn, ry + Math.PI / 2); }); }
 }
 // la tour Constancy : gratte-ciel en Y à gradins, au cœur du centre-ville, visible depuis la campagne et la montagne
 function buildSupertall(cx, cz, F, mat, i, j) {
@@ -8266,7 +8334,7 @@ function periMats() { if (PERI.mats) return PERI.mats; const L = (c, o = {}) => 
   PERI.mats = {
     siding: ["#e8dcc4", "#f4f1ea", "#b9c6cc", "#c9cfb4", "#e2c9a6"].map(b => L(0xffffff, { map: T("siding", b, 1, 3) })),
     trim: L(0xf3f1ea), roof: ["#4a4a4e", "#5b4636", "#3d434a"].map(b => L(0xffffff, { map: T("shingle", b, 2, 2) })), gdoor: L(0xffffff, { map: T("door", "#ecebe6", 1, 1) }),
-    win: new THREE.MeshPhongMaterial({ map: T("window", "#2c3c48", 1, 1), specular: 0x9fb6c6, shininess: 80 }), conc: L(0xbdb8ae), wood: L(0x8a6a4a), dark: L(0x2a2a2e), grass: L(0x5f7a3a),
+    win: RLF.on ? rlfMat(new THREE.MeshPhongMaterial({ color: 0x2c3c48, specular: 0x9fb6c6, shininess: 80 })) : new THREE.MeshPhongMaterial({ map: T("window", "#2c3c48", 1, 1), specular: 0x9fb6c6, shininess: 80 }), conc: L(0xbdb8ae), wood: L(0x8a6a4a), dark: L(0x2a2a2e), grass: L(0x5f7a3a),
     corr: ["#c9ccce", "#e3dccb", "#9fb0bc", "#b8b2a6"].map(b => L(0xffffff, { map: T("corrug", b, 6, 1) })), metal: L(0x9aa0a6), rdoor: L(0xffffff, { map: T("door", "#d9dcdf", 1, 1) }),
     lot: L(0xffffff, { map: (() => { const t = periTex("lot", "#3a3a3e"); t.repeat.set(3, 3); return t; })() }), steel: L(0x6c737a), redM: L(0xc23b2e), cont: ["#b8442f", "#2f6db8", "#d1a12c", "#3c8a4f", "#e8e8e8", "#7a3d8f"].map(c => L(new THREE.Color(c), { map: T("corrug", "#ffffff", 4, 1) })),
     signs: ["CONSTANCY LOGISTIQUE", "ENTREPÔTS DU PORT", "TRANSPORTS RÉGULARITÉ", "MATÉRIAUX DE L'EST", "FROID CONSTANCY", "GARAGE DU BOULEVARD"].map((t, i) => L(0xffffff, { map: signTex(t, ["#1d3b6a", "#f3f1ea", "#8a1e2e", "#2f2f33", "#0f5a6a", "#e8b923"][i], ["#fff", "#1d3b6a", "#fff", "#ffd54a", "#fff", "#1a1a1a"][i]) })),
@@ -8285,14 +8353,14 @@ function periHouse(c, r) { const M = periMats(), W = 10 + r() * 3, D = 8 + r() *
   periPut(c, sd, BX(6, 2.8, 6.4), gl * (W / 2 + 3), 0.4 + 1.4, -1.8); periPut(c, rf, gableGeo(6.6, 7.2, 1.5), gl * (W / 2 + 3), 0.4 + 2.8, -1.8, Math.PI / 2 * 0); periPut(c, M.gdoor, BX(4.4, 2.3, 0.12), gl * (W / 2 + 3), 0.4 + 1.15, 1.45);
   periPut(c, M.conc, BX(5, 0.12, 8), gl * (W / 2 + 3), 0.06, 5.3); periPut(c, M.trim, BX(1.1, 2.2, 0.14), -gl * 1.2, 0.4 + 1.1, D / 2 - 0.95); periPut(c, M.wood, BX(4.6, 0.25, 2.2), -gl * 1.2, 0.5, D / 2);
   [-1, 1].forEach(k => periPut(c, M.trim, BX(0.18, 2.6, 0.18), -gl * 1.2 + k * 2.1, 0.4 + 1.3, D / 2 + 0.95)); periPut(c, rf, BX(5.2, 0.18, 2.6), -gl * 1.2, 0.4 + 2.75, D / 2 + 0.2);
-  [-1, 1].forEach(k => { periPut(c, M.win, BX(1.4, 1.3, 0.1), -gl * 1.2 + k * 3.1 - (k > 0 ? 0 : 0), 0.4 + 1.7, D / 2 - 0.95); periPut(c, M.win, BX(0.1, 1.3, 1.4), k * (W / 2 + 0.03), 0.4 + 1.7, -1 + 1.6); periPut(c, M.win, BX(1.4, 1.3, 0.1), k * 2.6, 0.4 + 1.7, -1 - D / 2 - 0.03); });
+  [-1, 1].forEach(k => { periPut(c, M.win, rlfUv(BX(1.4, 1.3, 0.1)), -gl * 1.2 + k * 3.1 - (k > 0 ? 0 : 0), 0.4 + 1.7, D / 2 - 0.95); periPut(c, M.win, rlfUv(BX(0.1, 1.3, 1.4)), k * (W / 2 + 0.03), 0.4 + 1.7, -1 + 1.6); periPut(c, M.win, rlfUv(BX(1.4, 1.3, 0.1)), k * 2.6, 0.4 + 1.7, -1 - D / 2 - 0.03); });
   periPut(c, M.trim, BX(0.12, 1.0, 8), -gl * (W / 2 + 3.5), 0.5, -D / 2 - 3.5 + 4, 0); periPut(c, M.trim, BX(W + 7, 1.0, 0.12), gl * 1.5, 0.5, -D / 2 - 4.5);
   periPut(c, M.dark, BX(0.12, 1.1, 0.12), -gl * (W / 2 - 1), 0.55, D / 2 + 5.2); periPut(c, M.trim, BX(0.5, 0.35, 0.3), -gl * (W / 2 - 1), 1.2, D / 2 + 5.2); }
 function periWarehouse(c, r, k) { const M = periMats(), L = 26 + r() * 14, D = 18 + r() * 6, H = 7.5 + r() * 2.5, cm = M.corr[Math.floor(r() * M.corr.length)];
   if (periModel("warehouse3", c, 0, 0.2, -4)) { periPut(c, M.lot, BX(48, 0.14, 46), 0, 0.07, 2); periPut(c, M.conc, BX(36, 1.6, 26), 0, -0.6, -4); periPut(c, M.signs[k % M.signs.length], BX(12, 2.2, 0.15), 0, 1.4, 19.5); [-5, 5].forEach(a => periPut(c, M.steel, BX(0.3, 2.4, 0.3), a, 1.2, 19.4)); return { L: 34, D: 24 }; }
   periPut(c, M.lot, BX(L + 14, 0.14, D + 24), 0, 0.07, 2); periPut(c, M.conc, BX(L, 1.6, D), 0, -0.5, -4); periPut(c, cm, BX(L, H, D), 0, 0.3 + H / 2, -4); periPut(c, M.metal, gableGeo(L + 0.6, D + 0.6, 1.4), 0, 0.3 + H, -4);
   const nd = Math.max(2, Math.floor(L / 9)); for (let i = 0; i < nd; i++) { const x = -L / 2 + (i + 0.7) * (L - 6) / nd + 1; periPut(c, M.rdoor, BX(4.2, 4.4, 0.14), x, 1.3 + 2.2, -4 + D / 2 + 0.05); periPut(c, M.dark, BX(4.8, 0.3, 1.0), x, 1.1, -4 + D / 2 + 0.55); }
-  periPut(c, M.conc, BX(L * 0.8, 1.1, 2.2), -L * 0.05, 0.55, -4 + D / 2 + 1.1); periPut(c, M.trim, BX(7, 3.6, 4.5), L / 2 - 3.5, 0.3 + 1.8, -4 + D / 2 + 2.25); periPut(c, M.win, BX(5.6, 1.6, 0.1), L / 2 - 3.5, 0.3 + 2.2, -4 + D / 2 + 4.53);
+  periPut(c, M.conc, BX(L * 0.8, 1.1, 2.2), -L * 0.05, 0.55, -4 + D / 2 + 1.1); periPut(c, M.trim, BX(7, 3.6, 4.5), L / 2 - 3.5, 0.3 + 1.8, -4 + D / 2 + 2.25); periPut(c, M.win, rlfUv(BX(5.6, 1.6, 0.1)), L / 2 - 3.5, 0.3 + 2.2, -4 + D / 2 + 4.53);
   periPut(c, M.signs[k % M.signs.length], BX(Math.min(16, L * 0.6), 2.4, 0.15), 0, 0.3 + H - 1.6, -4 + D / 2 + 0.1);
   for (let i = 0; i < 3; i++) periPut(c, M.metal, BX(2.2, 1.3, 1.6), -L / 3 + i * L / 3 + (r() - 0.5) * 3, 0.3 + H + 1.0, -4 + (r() - 0.5) * D * 0.4);
   return { L, D }; }
@@ -8304,7 +8372,7 @@ function periBillboard(c, k) { const M = periMats(); [-4, 4].forEach(a => periPu
 function periFree(x, z, rr) { for (const L of [PERI.placed, POI_EXCL]) for (let i = 0; i < L.length; i++) { const q = L[i], m = q[2] + rr; if (m > 0) { const dx = x - q[0], dz = z - q[1]; if (dx * dx + dz * dz < m * m) return false; } } return true; }
 /* V305.2 · Résidence de Constancy Sud : maisons à la Desperate Housewives (deux niveaux, pignons, véranda à colonnes blanches, boiseries blanches, bardage clair, porte colorée, garage), pelouses, haies, allées */
 const RESI = { chunks: [] };
-function dhHouse(v) { const parts = [], C = (g, col, x, y, z, ry = 0) => { g = g.index ? g.toNonIndexed() : g; if (ry) g.rotateY(ry); g.translate(x, y, z); const n = g.attributes.position.count, c = new THREE.Color(col), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute("color", new THREE.BufferAttribute(a, 3)); if (g.attributes.uv) g.deleteAttribute("uv"); parts.push(g); };
+function dhHouse(v) { const parts = [], C = (g, col, x, y, z, ry = 0) => { g = g.index ? g.toNonIndexed() : g; if (ry) g.rotateY(ry); g.translate(x, y, z); const n = g.attributes.position.count, c = new THREE.Color(col), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute("color", new THREE.BufferAttribute(a, 3)); rlfPad(g); parts.push(g); };
   const W = [11, 12.5, 10][v], D = 9, H1 = 3.1, H = 6.2, SID = 0xffffff, TR = 0xf7f5ef, RF = [0x5a5450, 0xb5603e, 0x6a6e74][v], WIN = 0x2c3a4a, DOOR = [0xc4472c, 0x2f4a6b, 0x7a3b2a][v];
   const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
   C(box(W, H, D), SID, 0, H / 2, -D / 2); C(box(W + 0.3, 0.25, D + 0.3), TR, 0, H1, -D / 2); // corps + bandeau blanc entre les étages
@@ -8317,7 +8385,7 @@ function dhHouse(v) { const parts = [], C = (g, col, x, y, z, ry = 0) => { g = g
   { const gw = W * 0.42, gx = -W * 0.22, rh = 2.2, g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute([-gw / 2 - 0.4, 0, 0.6, 0, rh, 0.6, 0, rh, -3, -gw / 2 - 0.4, 0, 0.6, 0, rh, -3, -gw / 2 - 0.4, 0, -3, gw / 2 + 0.4, 0, 0.6, gw / 2 + 0.4, 0, -3, 0, rh, -3, gw / 2 + 0.4, 0, 0.6, 0, rh, -3, 0, rh, 0.6], 3)); g.computeVertexNormals(); C(g, RF, gx, H, 0);
     const t = new THREE.BufferGeometry(); t.setAttribute("position", new THREE.Float32BufferAttribute([-gw / 2, 0, 0, gw / 2, 0, 0, 0, rh, 0], 3)); t.computeVertexNormals(); C(t, SID, gx, H, 0.42); C(box(0.9, 0.9, 0.08), TR, gx, H + 0.9, 0.46); C(box(0.6, 0.6, 0.1), WIN, gx, H + 0.9, 0.47); }
   // fenêtres à petits bois (cadre blanc, vitre sombre) en façade et sur les côtés
-  const win = (x, y, z, ry = 0) => { C(box(1.25, 1.55, 0.12), TR, x, y, z, ry); C(box(1.0, 1.3, 0.14), WIN, x, y, z, ry); C(box(0.06, 1.3, 0.16), TR, x, y, z, ry); };
+  const win = (x, y, z, ry = 0) => { C(box(1.25, 1.55, 0.12), TR, x, y, z, ry); C(rlfUv(box(1.0, 1.3, 0.14)), WIN, x, y, z, ry); C(box(0.06, 1.3, 0.16), TR, x, y, z, ry); };
   [[-W * 0.32, 4.7], [W * 0.05, 4.7], [W * 0.32, 4.7], [W * 0.32, 1.7]].forEach(([x, y]) => win(x, y, 0.02)); [-1, 1].forEach(sd => [1.7, 4.7].forEach(y => win(sd * (W / 2 + 0.02), y, -D / 2, Math.PI / 2)));
   // véranda : plancher, toit, colonnes et garde-corps blancs, marches, porte colorée
   { const pw = W * 0.62, px = -W * 0.12, pd = 2.4; C(box(pw, 0.5, pd), TR, px, 0.25, pd / 2); C(box(pw + 0.4, 0.22, pd + 0.4), RF, px, H1 - 0.15, pd / 2); C(box(pw + 0.4, 0.3, 0.12), TR, px, H1 - 0.4, pd + 0.2);
@@ -8597,7 +8665,7 @@ function buildSudLife() { const R = REG[4]; if (!R || !RDX.ready || typeof crowd
   let made = 0; for (let t = 0; t < N * 30 && made < N; t++) { const x = R.cx + (r() - 0.5) * R.rx * 2, z = 640 + r() * 820; if (regMask(R, x, z) > 0.9 || !free(x, z)) continue; const n = 2 + Math.floor(r() * 3), a0 = r() * 6.28, key = Math.floor(x / 300) + "," + Math.floor(z / 300); if (!cells.has(key)) cells.set(key, []); const L = cells.get(key);
     for (let k = 0; k < n; k++) { const a = a0 + k / n * 6.28, px = x + Math.cos(a) * 0.75, pz = z + Math.sin(a) * 0.75; L.push(crowdPerson(px, landH(px, pz) + 0.02, pz, Math.atan2(x - px, z - pz), r)); } made++; }
   cells.forEach(L => crowdGroup("stand", L, { amp: 0.03, speed: 1.4, far: 380 })); }
-function buildResidence() { const R = REG[4], RES = window.__RESRING; if (!RES || !RDX.ready) return; const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), G = [0, 1, 2].map(dhHouse);
+function buildResidence() { const R = REG[4], RES = window.__RESRING; if (!RES || !RDX.ready) return; const mat = rlfMat(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })), G = [0, 1, 2].map(dhHouse);
   const lawnM = new THREE.MeshLambertMaterial({ color: 0x46702f }), hedgeM = new THREE.MeshLambertMaterial({ color: 0x3d7434 }), driveM = new THREE.MeshLambertMaterial({ color: 0xc9c4b8 }), walkM = new THREE.MeshLambertMaterial({ color: 0xd8d4ca });
   const SIDING = [0xffffff, 0xfbf8f0, 0xf6f1e4, 0xffffff, 0xeef1ee, 0xfaf6ea, 0xe8eef3, 0xffffff] /* V305.2 : surtout du bois peint en blanc, quelques crèmes et pastels très clairs */, spots = [], cs = 260;
   const ok = (x, z) => { const h = landH(x, z); if (h < 1.2 || isWater(x, z) || onAirport(x, z) || (SUDX && (Math.hypot(x - SUDX.st[0], z - SUDX.st[1]) < 150 || (Math.abs(x - SUDX.mall[0]) < 170 && Math.abs(z - SUDX.mall[1]) < 125))) || (Math.abs(x) < HALF + 90 && Math.abs(z) < HALF + 90)) return false; return roadDist(x, z) > 9.5; };
@@ -8655,7 +8723,7 @@ function buildLilas() { if (LILAS.g || !RDX.ready || !RDX.list.some(q => q.D.id 
     drape((u, w) => { const lx = -12 + 24 * u, lz = -15 + (front(lx) - 0.05 + 15) * w; return wlc(lx, lz); }, 8, 10, 0x55913a, 0.1);
     // la maison au bardage pastel (les blancs du modèle prennent la couleur, les bandeaux restent blancs)
     { let y = 1e9; for (const [lx, lz] of [[-W / 2, -9], [xR - 1, -9], [-W / 2, 3], [xR - 1, 3], [0, -4.5]]) { const [x, z] = wl(lx, lz); y = Math.min(y, gh(x, z)); }
-      const g = H[v].clone(), C = g.attributes.color; col.setHex(PAST[i % PAST.length]); for (let q = 0; q < C.count; q++) if (C.getX(q) > 0.999 && C.getY(q) > 0.999 && C.getZ(q) > 0.999) C.setXYZ(q, col.r, col.g, col.b);
+      const g = rlfShift(H[v].clone(), i), C = g.attributes.color; col.setHex(PAST[i % PAST.length]); for (let q = 0; q < C.count; q++) if (C.getX(q) > 0.999 && C.getY(q) > 0.999 && C.getZ(q) > 0.999) C.setXYZ(q, col.r, col.g, col.b);
       g.rotateY(L.ry); g.translate(L.x, y - 0.06, L.z); parts.push(g);
       // fenêtres du soir (une sur trois éteinte)
       const win = (lx, ly, lz, ry) => { if (vhash(i * 7 + Math.round(lx * 3), Math.round(ly * 5)) < 0.3) return; const g2 = new THREE.PlaneGeometry(0.98, 1.28); if (ry) g2.rotateY(ry); g2.translate(lx, ly, lz); g2.rotateY(L.ry); g2.translate(L.x, y - 0.06, L.z); wparts.push(g2); };
@@ -8682,11 +8750,11 @@ function buildLilas() { if (LILAS.g || !RDX.ready || !RDX.list.some(q => q.D.id 
     // arroseur sur la pelouse de devant
     { const lx = -W / 2 + 1.3, lz = L.bulb ? 4.6 : 4.4, [x, z] = wl(lx, lz), y = gh(x, z); put([x, y + 0.12, z], new THREE.CylinderGeometry(0.05, 0.08, 0.24, 6), 0x2f3a33); LILAS.sp.push({ x, y: y + 0.26, z, b: L.ry + Math.PI / 2, ph: i * 0.83 }); /* balaie la pelouse de devant */ }
   });
-  const g = THREE.BufferGeometryUtils.mergeBufferGeometries(parts); const mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); /* comme la résidence : le modèle de maison a des faces dans les deux sens */ mesh.matrixAutoUpdate = false; mesh.updateMatrix(); scene.add(mesh); LILAS.g = mesh;
+  if (RLF.on) parts.forEach(rlfPad); const g = THREE.BufferGeometryUtils.mergeBufferGeometries(parts); const mesh = new THREE.Mesh(g, rlfMat(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }))); /* comme la résidence : le modèle de maison a des faces dans les deux sens */ mesh.matrixAutoUpdate = false; mesh.updateMatrix(); scene.add(mesh); LILAS.g = mesh;
   const wg = THREE.BufferGeometryUtils.mergeBufferGeometries(wparts), wm = new THREE.Mesh(wg, new THREE.MeshBasicMaterial({ color: 0xffc977 })); wm.matrixAutoUpdate = false; wm.updateMatrix(); wm.visible = false; scene.add(wm); LILAS.win = wm;
   const N = 30, pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.BufferAttribute(new Float32Array(LILAS.sp.length * N * 3), 3)); const pts = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xd9f0ff, size: 0.11, transparent: true, opacity: 0.85, depthWrite: false })); pts.frustumCulled = false; pts.visible = false; scene.add(pts); LILAS.pts = pts; LILAS.N = N;
   lilasClear(); }
-function updateLilas() { if (!LILAS.g) return; const c = camera.position, d = Math.hypot(c.x - 795, c.z + 105); LILAS.g.visible = d < 900; LILAS.win.visible = d < 900 && nightK > 0.35;
+function updateLilas() { if (!LILAS.g) return; const c = camera.position, d = Math.hypot(c.x - 795, c.z + 105); LILAS.g.visible = d < 900; LILAS.win.visible = d < 900 && nightK > 0.35 && (!RLF.on || d > RLF.u.uRf.value + 130); /* de près, la vraie pièce éclairée remplace le carré jaune */
   if (!LILAS.clr && typeof RGNL !== "undefined" && RGNL.done) { LILAS.clr = true; lilasClear(); }
   const on = d < 150 && nightK < 0.5; LILAS.pts.visible = on; if (!on) return; const t = performance.now() / 1000, A = LILAS.pts.geometry.attributes.position, N = LILAS.N; let k = 0;
   LILAS.sp.forEach(S => { for (let q = 0; q < N; q++) { const s = ((t * 0.9 + q / N + S.ph) % 1), t0 = t - s / 0.9, a = S.b + 1.2 * Math.sin(t0 * 0.7 + S.ph), r = s * 4.6; A.setXYZ(k++, S.x + Math.sin(a) * r, S.y + 4.8 * s * (1 - s), S.z + Math.cos(a) * r); } }); A.needsUpdate = true; }
@@ -8866,7 +8934,7 @@ async function buildRegions(r) { if (RGN.built) return; RGN.built = true; bwp(0.
 /* V310 · Archipel de Constancy : villas sur les palmes, tours le long du tronc, hôtel « La Couronne » au sommet du croissant, palmiers. Tout en instances (une poignée d'appels de dessin) */
 /* téléphone : villa simplifiée (corps, toit à 4 pans, fenêtres, porte) · 60 triangles au lieu de plus de 1 000 */
 /* V310.12 (Thomas : « l'archipel, c'est la zone des riches… des maisons ultra stylées, même vraiment les trucs abusés, quitte à en mettre un peu moins ») : villas d'architecte sur les palmes · porte-à-faux, grandes baies vitrées, toits-terrasses, liserés dorés, piscine à débordement côté mer · 3 modèles, deux fois moins de villas mais deux fois plus grandes */
-function luxVilla(v) { const parts = [], C = (g, col, x, y, z) => { g = g.index ? g.toNonIndexed() : g; g.translate(x, y, z); const n = g.attributes.position.count, c = new THREE.Color(col), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute("color", new THREE.BufferAttribute(a, 3)); if (g.attributes.uv) g.deleteAttribute("uv"); parts.push(g); }, B = (w, h, d, col, x, y, z) => C(new THREE.BoxGeometry(w, h, d), col, x, y + h / 2, z);
+function luxVilla(v) { const parts = [], C = (g, col, x, y, z) => { g = g.index ? g.toNonIndexed() : g; g.translate(x, y, z); const n = g.attributes.position.count, c = new THREE.Color(col), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute("color", new THREE.BufferAttribute(a, 3)); rlfPad(g); parts.push(g); }, B = (w, h, d, col, x, y, z) => C(col === GL && h !== 1.1 ? rlfUv(new THREE.BoxGeometry(w, h, d)) : new THREE.BoxGeometry(w, h, d), col, x, y + h / 2, z);
   const WH = 0xffffff, GL = 0x3d6688, DK = 0x24272c, GD = 0xe0b25a, WD = 0x9a6a44, PO = 0x3fd6e8, ST = 0xd9d2c4;
   B(24, 0.5, 17, ST, 0, 0, -7.5); // socle en pierre
   if (v === 0) { B(20, 3.6, 13, GL, -1, 0.5, -8); B(20.4, 0.35, 13.4, WH, -1, 4.1, -8); B(26, 3.6, 12, WH, 2, 4.45, -9); B(23, 1.6, 0.12, GL, 2, 5.4, -2.95); B(26.3, 0.3, 12.3, GD, 2, 8.05, -9); B(8, 2.4, 6, WH, -6, 8.35, -10); B(0.15, 1.1, 10, GL, 9, 8.35, -9); }
@@ -8875,9 +8943,9 @@ function luxVilla(v) { const parts = [], C = (g, col, x, y, z) => { g = g.index 
   B(20, 0.4, 6, ST, 0, 0.3, -18.5); B(17, 0.15, 4.4, PO, 0, 0.62, -18.8); B(17.4, 0.12, 0.25, GD, 0, 0.62, -21.2); for (let k = 0; k < 4; k++) B(0.8, 0.35, 2, WH, -6 + k * 4, 0.7, -16.2); // piscine à débordement et transats
   B(1.6, 2.6, 0.15, DK, 3, 0.5, -1.45); B(0.9, 0.08, 0.9, GD, -9.5, 0.55, 0.5); B(0.9, 0.08, 0.9, GD, 9.5, 0.55, 0.5);
   const m = THREE.BufferGeometryUtils.mergeBufferGeometries(parts); m.computeVertexNormals(); return m; }
-function villaLite(v) { const W = [11, 12.5, 10][v], D = 9, H = 6.2, RF = [0x5a5450, 0xb5603e, 0x6a6e74][v], parts = [], C = (g, col, x, y, z, ry = 0) => { g = g.index ? g.toNonIndexed() : g; if (ry) g.rotateY(ry); g.translate(x, y, z); const n = g.attributes.position.count, c = new THREE.Color(col), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute("color", new THREE.BufferAttribute(a, 3)); if (g.attributes.uv) g.deleteAttribute("uv"); parts.push(g); };
+function villaLite(v) { const W = [11, 12.5, 10][v], D = 9, H = 6.2, RF = [0x5a5450, 0xb5603e, 0x6a6e74][v], parts = [], C = (g, col, x, y, z, ry = 0) => { g = g.index ? g.toNonIndexed() : g; if (ry) g.rotateY(ry); g.translate(x, y, z); const n = g.attributes.position.count, c = new THREE.Color(col), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute("color", new THREE.BufferAttribute(a, 3)); rlfPad(g); parts.push(g); };
   C(new THREE.BoxGeometry(W, H, D), 0xffffff, 0, H / 2, -D / 2); const rf = new THREE.ConeGeometry(Math.hypot(W, D) / 2 + 0.6, 3, 4, 1); rf.rotateY(Math.PI / 4); rf.scale(1, 1, (D + 1) / (W + 1)); C(rf, RF, 0, H + 1.5, -D / 2);
-  C(new THREE.BoxGeometry(W - 2, 1.3, 0.1), 0x2c3a4a, 0, H * 0.72, 0.03); C(new THREE.BoxGeometry(W - 4, 1.3, 0.1), 0x2c3a4a, 0, H * 0.3, 0.03); C(new THREE.BoxGeometry(1.2, 2.2, 0.12), [0xc4472c, 0x2f4a6b, 0x7a3b2a][v], W / 2 - 2, 1.1, 0.05);
+  C(rlfUv(new THREE.BoxGeometry(W - 2, 1.3, 0.1)), 0x2c3a4a, 0, H * 0.72, 0.03); C(rlfUv(new THREE.BoxGeometry(W - 4, 1.3, 0.1)), 0x2c3a4a, 0, H * 0.3, 0.03); C(new THREE.BoxGeometry(1.2, 2.2, 0.12), [0xc4472c, 0x2f4a6b, 0x7a3b2a][v], W / 2 - 2, 1.1, 0.05);
   const m = THREE.BufferGeometryUtils.mergeBufferGeometries(parts); m.computeVertexNormals(); return m; }
 /* V310.12 (Thomas : « ces immeubles-là changeaient de couleur de temps en temps, comme un tube RGB néon LED… le haut un peu vert, un peu rose, et il descend progressivement vers un ton plus jaune ») : vitrages des tours de l'archipel en dégradé de couleur qui glisse lentement du haut vers le bas, discret le jour, éclatant la nuit */
 const ARGB = { uT: { value: 0 }, uN: { value: 0 } };
@@ -8895,7 +8963,7 @@ function archTripo(V, G) { const L = V.filter(q => q.lux), M = MODELS.villa_lux;
 function buildArchipel() { const R = REG[5]; if (!R) return; const r = mulberry(5150), G = new THREE.Group(); G.name = "archipel"; scene.add(G);
   const box = new THREE.BoxGeometry(1, 1, 1); box.translate(0, 0.5, 0);
   const poolM = new THREE.MeshBasicMaterial({ color: 0x3fd6e8 }), winM = new THREE.MeshBasicMaterial({ color: 0xffd9a0 }), hm = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), HG = [0, 1, 2].map(v => TOUCH_DEV() ? villaLite(v) : dhHouse(v)), HW = [11, 12.5, 10];
-  farFog(hm, 0.4);
+  farFog(hm, 0.4); rlfMat(hm);
   const V = [], P = [], T = [], SID = [0xffffff, 0xfbf6ec, 0xf3efe6, 0xffffff, 0xeaf3f4, 0xfff4ea]; [0, 1, 2].forEach(v => HG.push(luxVilla(v))); HW.push(24, 22, 16);
   // villas des palmes : face à l'allée centrale, piscine devant
   ARCH.fr.forEach(f => { const dx = f[2] - f[0], dz = f[3] - f[1], L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, nx = -uz, nz = ux;
@@ -9666,9 +9734,9 @@ function buildResort() { if (RES.grp) return; let hmax = -1e9; for (let a = 0; a
       G.add(c); RES.train.push(c); } }
   // promenade de boutiques et restaurants, auvents rayés, guirlandes
   { const cols = ["#ff6fb5", "#34e0ff", "#ffffff", "#f6c945", "#5ef0a0", "#ff9f1a", "#9b5cff", "#ff2d55"], awnC = new Map(), awn = c => { if (awnC.has(c)) return awnC.get(c); const cc = document.createElement("canvas"); cc.width = 64; cc.height = 16; const g = cc.getContext("2d"); for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? "#ffffff" : c; g.fillRect(i * 8, 0, 8, 16); } const t = new THREE.CanvasTexture(cc); const mm = new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide }); awnC.set(c, mm); return mm; };
-    const wallM = [0xfff4f8, 0xf1ebe0, 0xe9f6f7, 0xfff1d6].map(c => Lm(c)), winM = new THREE.MeshPhongMaterial({ color: 0xbfe6ff, shininess: 150, emissive: 0x2a3440 });
+    const wallM = [0xfff4f8, 0xf1ebe0, 0xe9f6f7, 0xfff1d6].map(c => Lm(c)), winM = rlfMat(new THREE.MeshPhongMaterial({ color: 0xbfe6ff, shininess: 150, emissive: 0x2a3440 }));
     for (let k = 0; k < 12; k++) { const a = Math.PI * 0.18 + k / 11 * Math.PI * 0.64, r = 74, x = Math.cos(a) * r, z = Math.sin(a) * r, ry = Math.atan2(-x, -z), sg = new THREE.Group(); sg.position.set(x, 0, z); sg.rotation.y = ry; st.add(sg);
-      const w = 9 + (k % 3), h = 5 + (k % 2) * 1.5, b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 7), wallM[k % 4]); b.position.y = h / 2; sg.add(b); const wn = new THREE.Mesh(new THREE.BoxGeometry(w - 2, 2.4, 0.2), winM); wn.position.set(0, 1.7, 3.55); sg.add(wn);
+      const w = 9 + (k % 3), h = 5 + (k % 2) * 1.5, b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 7), wallM[k % 4]); b.position.y = h / 2; sg.add(b); const wn = new THREE.Mesh(rlfUv(new THREE.BoxGeometry(w - 2, 2.4, 0.2)), winM); wn.position.set(0, 1.7, 3.55); sg.add(wn);
       const aw = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.6, 3, 1, 1), awn(cols[k % 8])); aw.position.set(0, h - 1.3, 4.6); aw.rotation.x = -0.55; sg.add(aw); const sn = new THREE.Mesh(new THREE.BoxGeometry(w * 0.6, 0.7, 0.15), k % 2 ? neonP : neonC); sn.position.set(0, h - 0.2, 3.62); sg.add(sn);
       if (k % 2 === 0) for (let q = 0; q < 3; q++) { const tb = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.08, 14), P(0xffffff)); tb.position.set(-w / 3 + q * w / 3, 1.0, 7.5); sg.add(tb); const pa = new THREE.Mesh(new THREE.ConeGeometry(1.6, 0.8, 12), awn(cols[(k + q) % 8])); pa.position.set(-w / 3 + q * w / 3, 2.7, 7.5); sg.add(pa); const ps = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.6, 6), P(0xdddddd)); ps.position.set(-w / 3 + q * w / 3, 1.3, 7.5); sg.add(ps); } } }
   // arche d'entrée face au parc
@@ -12316,7 +12384,7 @@ function applySky(h) {
   nightK = 1 - clamp(day * 1.8, 0, 1); sun.color.lerp(new THREE.Color(0.62, 0.7, 1.0), nightK * 0.85); // clair de lune bleuté
   // Vice City : la nuit, la lumière d'ambiance vire au rose-violet (néons), sans délaver l'image
   hemi.color.setRGB(1, 0.97 - nightK * 0.36, 0.95 - nightK * 0.03); hemi.groundColor.setRGB(0.23 + nightK * 0.27, 0.16 + nightK * 0.09, 0.23 + nightK * 0.32); if (G.map3d && nightK > 0.2) { /* V310.106 (Thomas, 27/11 17h00 : « de nuit, sur ordinateur, la carte réapparaît en jour ») : dans le jeu, la nuit vient surtout du brouillard violet, que la carte repousse au loin · sur la carte, la lumière elle-même passe en nuit bleue, la ville et ses lumières restent allumées */ const q = clamp((nightK - 0.2) / 0.5, 0, 1); hemi.intensity *= 1 - 0.5 * q; sun.intensity *= 1 - 0.55 * q; hemi.color.lerp(M3NC || (M3NC = new THREE.Color(0.5, 0.56, 1)), 0.55 * q); }
-  winMats.forEach(m => m.emissiveIntensity = 0.06 + nightK * (FXR.on ? 0.78 : 1.05)); if (DM.shopRow) DM.shopRow.emissiveIntensity = 0.12 + nightK * (FXR.on ? 0.55 : 0.8); if (DM.shopRow2) DM.shopRow2.emissiveIntensity = 0.12 + nightK * (FXR.on ? 0.55 : 0.8); if (CAFE_M) CAFE_M.emissiveIntensity = 0.1 + nightK * 0.85; for (const k in INT_M) INT_M[k].uniforms.nk.value = nightK;
+  winMats.forEach(m => m.emissiveIntensity = 0.06 + nightK * (FXR.on ? 0.78 : 1.05)); if (DM.shopRow) DM.shopRow.emissiveIntensity = 0.12 + nightK * (FXR.on ? 0.55 : 0.8); if (DM.shopRow2) DM.shopRow2.emissiveIntensity = 0.12 + nightK * (FXR.on ? 0.55 : 0.8); if (CAFE_M) CAFE_M.emissiveIntensity = 0.1 + nightK * 0.85; for (const k in INT_M) INT_M[k].uniforms.nk.value = nightK; RLF.u.uRn.value = nightK;
   if (DM.hw) { DM.hw[0].emissiveIntensity = nightK * 1.3; DM.hw[1].emissiveIntensity = nightK * 1.1; }
   if (FX.towerLed) FX.towerLed.emissiveIntensity = 0.05 + nightK * 2.1;
   NEON.mats.forEach(m => m.color.copy(m.userData.base).multiplyScalar(0.06 + nightK * 1.0));
@@ -17202,7 +17270,7 @@ function renderFrame0x() { if (window.__norender) return; if (PORTAL && G.mode =
   try { ecranGarde(); } catch (e) {} /* V310.239f */
   if (window.__hideMe && meMesh) meMesh.visible = false; try { pedsOffCar(); } catch (e) {} titleOnlyNacre(); try { nacreFX(); } catch (e) { if (!NFX.err) { NFX.err = 1; console.warn("nacreFX", e); } }
   /* V310.49 (Thomas, 24/11 17h35, ordinateur : miroir tout blanc) : la lueur de nuit (seuil abaissé à 0,64) faisait déborder la pièce claire du miroir jusqu'au blanc · plus de lueur pendant le rêve et le miroir, et dans les intérieurs elle garde ses réglages de jour */
-  camShield(); /* V310.249b */ try { lr1Tick(); } catch (e) {} try { lg6Tick(); } catch (e) {} try { gfxTick(); } catch (e) {} try { sunShadowTick(); } catch (e) {} try { cenvScan(); cenvTick(); } catch (e) {} try { offHide(); } catch (e) { offShow(); } try { tlodHide(); } catch (e) { tlodShow(); } /* V310.309.4 */ try { telHide(); } catch (e) { telShow(); } /* V310.322 */
+  camShield(); /* V310.249b */ RLF.u.uRt.value = performance.now() / 1000; try { lr1Tick(); } catch (e) {} try { lg6Tick(); } catch (e) {} try { gfxTick(); } catch (e) {} try { sunShadowTick(); } catch (e) {} try { cenvScan(); cenvTick(); } catch (e) {} try { offHide(); } catch (e) { offShow(); } try { tlodHide(); } catch (e) { tlodShow(); } /* V310.309.4 */ try { telHide(); } catch (e) { telShow(); } /* V310.322 */
   let gu = false; try { grJeu(); gu = grUse(); } catch (e) { gu = false; } /* V310.321 (L0c) */
   if (FXR.on && FXR.comp && !MIR.on && !(DREAM && DREAM.on)) { const nk = typeof nightK === "number" && !G.inside ? nightK : 0; FXR.bloom.strength = 0.22 + nk * 0.26; FXR.bloom.threshold = 0.86 - nk * 0.04; FXR.bloom.radius = 0.35 + nk * 0.15; /* V310.251a : plus d'éblouissement la nuit */ if (FXR.rb) { const k = SPD.k; FXR.rb.enabled = k > 0.01; FXR.rb.uniforms.uK.value = k; FXR.rb.uniforms.uA.value = innerWidth / Math.max(1, innerHeight); }
     try { grSet(gu ? (FXR.rb && FXR.rb.enabled ? 2 : 1) : 0); FXR.comp.render(); mmglDraw(); noirTest(); return; } catch (e) { try { grSet(0); } catch (e2) {} if (renderHeal(e) && RHEAL.n < 3) return; FXR.on = false; FXR.fail = true; GR.fail = 1; /* rendu à effets en panne : filtre CSS comme avant */ } }

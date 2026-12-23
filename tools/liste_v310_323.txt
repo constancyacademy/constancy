@@ -60,3 +60,12 @@ patch_physique_murs.py
 patch_v310_323_parking.py
 patch_v310_323_givre.py
 patch_monde_routes_degagees.py
+patch_v310_323_apparitions.py
+patch_physique_herbe.py
+patch_physique_apparitions.py
+patch_realisateur_vertical.py
+patch_missions_pr18.py
+patch_missions_pr14.py assets/i18n
+patch_missions_pr13.py
+patch_graphiste_m3d_lp1.py
+patch_graphiste_m3d_lt1.py

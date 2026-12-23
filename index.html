@@ -1644,6 +1644,15 @@ if (!/[?&]choc=0/.test(RSON.q)) {
   const uk = updateSound; updateSound = function () { uk(); const c = SND.ctx; if (c && !RSON.choc && G.started) { RSON.choc = [0, 1].map(() => { const d = chocBuild(c.sampleRate, Math.random), b = c.createBuffer(1, d.length, c.sampleRate); b.getChannelData(0).set(d); return b; }); }
     const J = RSON.j, n = performance.now(), dt = Math.min(0.1, (n - (RSON.n || n)) / 1000); RSON.n = n; if (!J) return; J.t += dt; const m = J.a.mesh, u = J.t; if (u >= 1.7 || J.a.gone) { m.rotation.z = J.z0; RSON.j = null; return; } if (u < 1.2) J.a.speed = 0; const e = Math.min(1, u / 0.09), r = u < 1 ? 1 : (1.7 - u) / 0.7, o = 0.42 * J.k * e * r * r * (3 - 2 * r); m.position.x += J.fx * o; m.position.z += J.fz * o; m.rotation.y += J.s * 0.16 * J.k * e * r; m.rotation.z = J.z0 + J.s * 0.075 * J.k * Math.cos(u * 17) * Math.exp(-u * 3.6); };
 }
+/* V310.323 · SUI : destination choisie en pleine mission suivie par le GPS, motos hors de l'axe des tremplins, animaux jamais dans la caméra · aucun dessin en plus · témoin ?suite=0 */
+const SUI = { on: !/[?&]suite=0\b/.test(location.search), d: null, p: null, m: null };
+if (SUI.on) {
+  const cible0 = gpsTarget; gpsTarget = function () { const m = G.mission || J1S.cur || null, d = G.gpsUser ? G.gpsDest : null;
+    if (d !== SUI.d || (d === "pin" && G.pin !== SUI.p)) { SUI.d = d; SUI.p = G.pin; SUI.m = d ? m : null; } /* choisie pendant cette mission, pas avant */
+    if (d && m && SUI.m === m) { const q = gpsDestPoint(d); if (q) return q; } return cible0(); };
+  const ecran0 = camShield; camShield = function () { ecran0(); try { if (!camera || G.inside || !COUNTRY.cows) return; const cp = camera.position; for (const c of COUNTRY.cows) { const m = c.g; if (!m || !m.visible || Math.abs(cp.x - m.position.x) > 4 || Math.abs(cp.z - m.position.z) > 4) continue;
+    m.updateMatrixWorld(); const v = m.worldToLocal(CSH.v.copy(cp)), b = camBox(m), e = 0.7; if (v.x > b.min.x - e && v.x < b.max.x + e && v.y > b.min.y - e && v.y < b.max.y + e && v.z > b.min.z - e && v.z < b.max.z + e) { m.visible = false; CSH.hid.push(m); } } } catch (e) {} };
+}
 /* V310.322 · FWSON : même son des feux d'artifice (détonation, grondement, crépitement), 3 sources au lieu de 16 · le crépitement (14 éclats de 30 ms) est écrit une fois dans 3 tampons, deux détonations à moins de 0,2 s n'en font qu'une · témoin ?fwson=0 */
 const FWSON = { t: -9, v: 0, cr: null };
 function fwCrackle(c) { const n = Math.round(c.sampleRate * 1.2), l = Math.round(c.sampleRate * 0.03), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let q = 0; q < 14; q++) { const a = Math.floor(Math.random() * (n - l)), g = Math.random(); for (let i = 0; i < l; i++) d[a + i] += (Math.random() * 2 - 1) * g; } return b; }
@@ -2980,7 +2989,7 @@ function buildStuntPark() {
   for (let a = -70; a <= 70; a += 14) [-1, 1].forEach(sd => { const [x, z] = at(a, sd * 22); addGeo(white, new THREE.CylinderGeometry(0.06, 0.06, 2.4, 5), x, GH(x, z) + 1.2, z); addGeo(a / 14 % 2 ? stripe : white, new THREE.BoxGeometry(0.05, 0.6, 0.9), x, GH(x, z) + 2.1, z + 0.45, ph); });
   const sg = label("Stunt Park · Tremplins", "#ff4fa3"), [lx, lz] = at(-74, 0); sg.position.set(lx, base + 6, lz); sg.scale.set(12, 3, 1); scene.add(sg);
   // motos de cross à louer au départ de la piste
-  [-6, -3, 0, 3].forEach((b, k) => { const [x, z] = at(-70, b), mesh = makeCross(); mesh.position.set(x, GH(x, z) + 0.25, z); mesh.rotation.y = ph; scene.add(mesh); rentals.push({ kind: "moto", mesh, x, z, h: ph }); });
+  (SUI.on ? [-9, -6, 6, 9] : [-6, -3, 0, 3]).forEach((b, k) => { const [x, z] = at(-70, b), mesh = makeCross(); mesh.position.set(x, GH(x, z) + 0.25, z); mesh.rotation.y = ph; scene.add(mesh); rentals.push({ kind: "moto", mesh, x, z, h: ph }); });
 }
 function landJump(dist, t) {
   const best = P.bestJump || 0, rec = dist > best + 0.2 && dist > 6; G.dmgSkip = 1; sfx.bump && sfx.bump(); G.dmgSkip = 0; if (typeof thump === "function") thump(0.35);

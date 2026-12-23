@@ -14,7 +14,9 @@ Changes made to all of them: compressed, resized and re-oriented for the game.
 - Sky and textures: Poly Haven
 - Sound effects: Freesound contributors
 
-3. ANIMATIONS
+3. VOICE, ANIMATIONS
+- Wake-up and intro voice: Kokoro-82M by hexgrad (Apache License 2.0) · https://huggingface.co/hexgrad/Kokoro-82M
+  Voice "ff_siwis", trained on the SIWIS French Speech Synthesis Database by Junichi Yamagishi, Pierre-Edouard Honnet, Philip Garner and Alexandros Lazaridis (CC BY 4.0) · https://datashare.ed.ac.uk/handle/10283/2353 · reverb and mixing added
 - Some character animations: Mixamo (Adobe), royalty free
 
 4. FONTS (SIL Open Font License 1.1, https://openfontlicense.org)

@@ -34,3 +34,4 @@ patch_v310_322_pilote.py
 patch_v310_322_2_mesure.py
 patch_graphiste_lr3.py
 patch_realisateur_descente.py
+patch_producteur_carte.py

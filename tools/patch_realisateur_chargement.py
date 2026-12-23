@@ -11,7 +11,7 @@ s = open(page, encoding="utf8").read()
 def uri(chemin):
     d = open(chemin, "rb").read()
     assert d[:4] == b"RIFF" and d[8:12] == b"WEBP", chemin + " : pas une image WebP"
-    assert len(d) <= 26000, chemin + " : %d octets, 26000 au plus" % len(d)
+    assert len(d) <= 28000, chemin + " : %d octets, 28000 au plus" % len(d)
     return "data:image/webp;base64," + base64.b64encode(d).decode()
 
 

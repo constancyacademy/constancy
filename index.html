@@ -1817,9 +1817,9 @@ function rlfMat(m, kind) { if (!RLF.on || !m || m.userData.rlf) return m; kind =
       #ifdef USE_INSTANCING
         rq = instanceMatrix * rq; rr = mat3(instanceMatrix) * rr; vRs = floor(mod(instanceMatrix[3].x * 0.37 + instanceMatrix[3].z * 0.61, 97.0));
       #endif
-      vRu = uv; vRp = (modelMatrix * rq).xyz; vRn = mat3(modelMatrix) * rr; }`);
+      vRu = uv; vRp = (modelMatrix * rq).xyz + viewMatrix[3].xyz * mat3(viewMatrix); /* rayon depuis la caméra : three r128 n’envoie pas cameraPosition aux matériaux Lambert */ vRn = mat3(modelMatrix) * rr; }`);
     sh.fragmentShader = RLF_HEAD + sh.fragmentShader.replace("gl_FragColor = vec4( outgoingLight, diffuseColor.a );", `gl_FragColor = vec4( outgoingLight, diffuseColor.a );
-      { vec3 rV = vRp - cameraPosition; float rD = length(rV); vec3 rN = normalize(vRn); rV /= rD; float rI = -dot(rV, rN);
+      { vec3 rV = vRp; float rD = length(rV); vec3 rN = normalize(vRn); rV /= rD; float rI = -dot(rV, rN);
       if (rD < uRf && abs(rN.y) < 0.3 && rI > 0.02) { vec3 rS; vec2 rP; float rWw, rSd, rTy, rM = 0.0;
         ${RLF_MAIN[kind]}
         if (rM > 0.5) { vec3 rT = normalize(cross(vec3(0.0, 1.0, 0.0), rN)); vec3 rc3 = rlRoom(rP, vec3(dot(rV, rT), rV.y, rI), rS, rWw, rSd, rTy); float fr = pow(1.0 - rI, 3.0); rc3 = mix(rc3, mix(vec3(0.74, 0.83, 0.93), vec3(0.05, 0.06, 0.13), uRn), 0.05 + 0.62 * fr);

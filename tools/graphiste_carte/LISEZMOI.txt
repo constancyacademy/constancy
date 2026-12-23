@@ -1,4 +1,4 @@
-• GRAPHISTE · CARTE D'APPEL DU COLIS SANS ADRESSE [LM9], MÉDAILLES ET TROPHÉES [LM2]
+• GRAPHISTE · CARTE D'APPEL DU COLIS SANS ADRESSE [LM9], MÉDAILLES ET TROPHÉES [LM2], PICTOS ET TROPHÉES [LM1, LM4, LV2, LV3]
 Proposition du fil • Graphiste (23.12.2026). Rien n'est branché dans index.html : À poser par le • Développeur, avec le oui de Thomas.
 
 PORTRAITS (WebP, carré de 384 px, buste de face sur fond uni, la tête tient dans le cercle inscrit)
@@ -17,6 +17,14 @@ MÉDAILLES ET TROPHÉES DES MISSIONS [LM2] (SVG en traits simples, même style q
 · trophee_heros_banque.svg (Le fourgon blindé) · trophee_croix_verte.svg (Code rouge) · trophee_neon_crew.svg (Le défi du crew) · trophee_eclair.svg (La panne) · trophee_plaque_star.svg (Les paparazzis)
 · La croix verte et l'éclair reprennent le signe des timbres, sans la dentelure : Les 5 trophées forment une seule famille sur la page « Trophées ».
 · Un trophée pas encore gagné : Le même dessin à 25 % d'opacité.
+
+PICTOS ET TROPHÉES [LM1, LM4, LV2, LV3] (16 SVG en traits simples, sans aucun texte, même style que les timbres, carré de 32, de 317 à 536 octets, 6 893 octets en tout)
+· Jauge du colis [LM1] : jauge_fragile.svg (verre fêlé) · jauge_chaud.svg (flamme) · jauge_froid.svg (flocon) · jauge_tangue.svg (carton qui penche)
+· Trophées des événements [LM4] : trophee_heros_quartier.svg (Au feu !) · trophee_griffes.svg (Le Rex s'échappe) · trophee_tornade.svg (Le cyclone) · trophee_sang_froid.svg (Le séisme) · trophee_meteorite.svg (Le météore) · trophee_photo_volcan.svg (Le volcan)
+· Police [LV2] : police_etoile.svg (étoile à 7 branches, éteinte = le même dessin à 25 %) · police_contravention.svg · trophee_insaisissable.svg (menottes restées ouvertes, pour 3 étoiles semées)
+· Radios [LV3] : radio_lofi.svg (cassette) · radio_drive.svg (volant et ondes) · radio_nuit.svg (lune et néon)
+· Couleurs : Celles de l'interface (#f6f3ee, #ff2d55, #ff9f1a, #3fd16b, #34e0ff, #3d8bff) et des timbres (#c77dff, #ff6fb5, #ffc83d, #cfd6e4).
+· Pour changer un trait ou une couleur : python3 tools/graphiste_pictos.py dossier_de_sortie (les fichiers sortent avec leur nom à la syntaxe).
 
 À SAVOIR
 · Prendre ces fichiers ici, pas dans le Contexte du projet : Le stockage du Contexte ajoute une étiquette de provenance à chaque image (environ 6 Ko), qui ferait dépasser les poids demandés.

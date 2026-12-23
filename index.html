@@ -2958,7 +2958,11 @@ function makeRide(kind) {
   addBlob(g, 0.9, 1.8); return g;
 }
 const RAMPS = [], STUNT = { x: -470, z: -975, h: 0, hint: false };
-function rampH(x, z) { let m = 0; for (let i = 0; i < RAMPS.length; i++) { const R = RAMPS[i], dx = x - R.x, dz = z - R.z; if (dx * dx + dz * dz > 900) continue; const sn = Math.sin(R.h), cs = Math.cos(R.h), u = dx * sn + dz * cs, v = dx * cs - dz * sn; if (Math.abs(v) < R.W / 2 && u > 0 && u < R.L) m = Math.max(m, R.H * u / R.L); } return m; }
+function mxTop(x, z) { if (typeof MX === "undefined" || !MX.ok || !MX.S || !BUTTE.on || Math.abs(x - MXC.cx) > 95 || Math.abs(z - MXC.cz) > 95) return 0; const S = MX.S, n = S.n; let b = 1e9, j = 0;
+  for (let i = 0; i < n; i++) { const dx = x - S.x[i], dz = z - S.z[i], d = dx * dx + dz * dz; if (d < b) { b = d; j = i; } } if (b > 36) return 0;
+  const lat = (x - S.x[j]) * S.nx[j] + (z - S.z[j]) * S.nz[j], al = Math.abs(lat), u = ((x - S.x[j]) * S.nz[j] - (z - S.z[j]) * S.nx[j]) / MX.step, q = (j + (u > 0 ? 1 : -1) + n) % n, t = Math.min(1, Math.abs(u)), h = S.hp[j] * (1 - t) + S.hp[q] * t, bank = Math.sign(S.k[j]) === Math.sign(lat) ? Math.min(1.5, Math.abs(S.k[j]) * 26) * Math.min(1, al / 4) : 0;
+  return (h + bank + 0.12) * (al < 4 ? 1 : Math.max(0, 1 - (al - 4) / 1.8)); } /* hauteur de la piste de motocross */
+function rampH(x, z) { let m = z < -1300 ? mxTop(x, z) : 0; for (let i = 0; i < RAMPS.length; i++) { const R = RAMPS[i], dx = x - R.x, dz = z - R.z; if (dx * dx + dz * dz > 900) continue; const sn = Math.sin(R.h), cs = Math.cos(R.h), u = dx * sn + dz * cs, v = dx * cs - dz * sn; if (Math.abs(v) < R.W / 2 && u > 0 && u < R.L) m = Math.max(m, R.H * u / R.L); } return m; }
 function buildStuntPark() {
   const { x: px, z: pz, h: ph } = STUNT, fx = Math.sin(ph), fz = Math.cos(ph), at = (a, b) => [px + fx * a + fz * b, pz + fz * a - fx * b];
   const dirt = new THREE.MeshLambertMaterial({ color: 0x8a6646 }), wood = new THREE.MeshLambertMaterial({ color: 0xb98a5a }), stripe = new THREE.MeshBasicMaterial({ color: 0xff4fa3 }), white = new THREE.MeshLambertMaterial({ color: 0xf2f0ec });
@@ -13464,14 +13468,16 @@ function updateCar(dt) {
   const inTownC = Math.abs(c.x) < HALF + 2 && Math.abs(c.z) < HALF + 2, onRoadC = inTownC || onHighway(c.x, c.z) || onAirport(c.x, c.z) || (c.z < -470 && (nearNat(c.x, c.z) < 8 || nearMRoad(c.x, c.z) < 7 || padMask(c.x, c.z) > 0.5 || (c.z < -1500 && nearJT(c.x, c.z) < 6.5)));
   const offRoad = !onRoadC; c.offRoad = offRoad; const ok4 = OFFROAD[G.ride.kind === "own" ? P.car : G.ride.kind] || G.ride.offroad;
   // pente : sans 4x4 ni moto, les voitures ne grimpent pas hors des routes
-  if (offRoad && c.z < -470 && !ok4 && c.v > 0) { const gh0 = GH(c.x, c.z), gh1 = GH(c.x + Math.sin(c.h) * 3, c.z + Math.cos(c.h) * 3); if ((gh1 - gh0) / 3 > 0.2) { c.v = Math.min(c.v, 2.5); if (!G.slopeHint || performance.now() - G.slopeHint > 15000) { G.slopeHint = performance.now(); help("Trop raide pour cette voiture. Le sommet se gagne en <b>4×4 (SUV)</b> ou en <b>moto-cross</b> : il y en a au pied de la montagne.", 6); } } }
+  if (BUTTE.on && offRoad && c.z < -470 && !ok4 && c.v > 0) { const sx = Math.sin(c.h), sz = Math.cos(c.h), sl = (GH(c.x + sx * 11, c.z + sz * 11) - GH(c.x - sx * 3, c.z - sz * 3)) / 14;
+    if (sl > 0.24 && !(c.air > 0)) { const vm = Math.max(2.5, def.max * 0.6 * (1 - (sl - 0.24) / 0.3)); if (c.v > vm) c.v = Math.max(vm, c.v - (6 + 26 * (sl - 0.24)) * dt); if (c.v < 4 && (!G.slopeHint || performance.now() - G.slopeHint > 15000)) { G.slopeHint = performance.now(); help("Trop raide pour cette voiture. Le sommet se gagne en <b>4×4 (SUV)</b> ou en <b>moto-cross</b> : il y en a au pied de la montagne.", 6); } } }
+  else if (!BUTTE.on && offRoad && c.z < -470 && !ok4 && c.v > 0) { const gh0 = GH(c.x, c.z), gh1 = GH(c.x + Math.sin(c.h) * 3, c.z + Math.cos(c.h) * 3); if ((gh1 - gh0) / 3 > 0.2) { c.v = Math.min(c.v, 2.5); if (!G.slopeHint || performance.now() - G.slopeHint > 15000) { G.slopeHint = performance.now(); help("Trop raide pour cette voiture. Le sommet se gagne en <b>4×4 (SUV)</b> ou en <b>moto-cross</b> : il y en a au pied de la montagne.", 6); } } }
   if (G.nitro == null) G.nitro = 100;
   const tb = G.turbo && G.nitro > 1 && inp.fwd >= 0; G.nitro = clamp(G.nitro + (tb ? -22 : 9) * dt, 0, 100); G.tbOn = tb;
   const vmax = def.max * (offRoad ? (ok4 ? 0.85 : 0.6) : 1) * (tb ? 1.6 : 1) * (tb ? 1 : inp.fwd > 0 ? Math.max(0.35, inp.fwd) : 1);
   const accel = (3.6 + def.max * 0.075) * (tb ? 2.4 : 1) * (def.id === "nacre" ? 1.3 : 1) * (tb ? 1 : 1 - 0.35 * clamp(c.v / Math.max(1, vmax), 0, 1)); /* V310.12 b (test : 0 à 100 km/h en 1,3 s puis 2,5 s, encore trop vif) : 0 à 100 km/h en 3,5 s environ pour une voiture normale, la poussée faiblit en prenant de la vitesse */ /* V310.12 (Thomas : « on accélère beaucoup trop vite et on a à peine le temps de tourner ») : environ 35 % d'accélération en moins, et la voiture tourne mieux à haute vitesse */
   const snb = SNOW.k > 0.02 && !G.inside ? SNOW.k : 0; /* V310.309 : sur la neige, freinage plus long */
   if (inp.brake) c.v *= Math.pow(0.06 + 0.2 * snb, dt);
-  else if (inp.fwd > 0 || tb) { if (c.v < 0) c.v += 30 * dt; else if (c.v < vmax) c.v = Math.min(vmax, c.v + accel * (tb ? 1 : inp.fwd) * dt); else c.v += (vmax - c.v) * Math.min(1, dt * 1.5); }
+  else if (inp.fwd > 0 || tb) { if (c.v < 0) c.v += 30 * dt; else if (c.v < vmax) c.v = Math.min(vmax, c.v + accel * (tb ? 1 : inp.fwd) * dt); else c.v += (vmax - c.v) * Math.min(1, dt * (BUTTE.on && offRoad && c.z < -470 ? 0.5 : 1.5)); }
   else if (inp.fwd < 0) { if (c.v > 0.5) c.v -= 34 * (1 - 0.5 * snb) * -inp.fwd * dt; else c.v = Math.max(-11, c.v - 10 * -inp.fwd * dt); }
   else c.v *= Math.pow(0.45, dt);
   if (Math.abs(c.v) < 0.05 && !inp.fwd) c.v = 0;
@@ -13487,13 +13493,16 @@ function updateCar(dt) {
   const two = RIDES[G.ride.kind] && !RIDES[G.ride.kind].car;
   if (!two) updateSkid(dt, c, inp, sp, c.s * grip * clamp(c.v / 7, -1, 1), tb, onRoadC); else skidSound(0);
   collideProps.metal = false; collideProps.brk = Math.abs(c.v) > 4 ? c : null; if (two) hitPosts(c, c.v, c.h, 0.8); const _hit = two ? collide(c, def.rad || 1.2) : collideCar(c, def.rad || 2.1); collideProps.brk = null; if (_hit) { if (collideProps.metal && Math.abs(c.v) > 3) clang(Math.abs(c.v) / 22); if (Math.abs(c.v) > 10) sfx.bump(); c.v *= Math.pow(0.02, dt); }
+  if (two && _hit && sp > 14 && ((c.x - wx0) * Math.sin(c.vh) + (c.z - wz0) * Math.cos(c.vh)) * Math.sign(c.v || 1) < sp * dt * 0.35 && chuteGo(sp)) return; /* choc de face en deux-roues */
   DK.onDeck = DK.ready && c.jy != null && c.jy > 0.45 && skyDeckH(c.x, c.z, c.jy, 0.6, 0.7) != null; /* V310.36 (Thomas, 23/11 20h07 : « on passe à travers les voitures » dans la nouvelle zone) : « sur un pont » veut dire posé sur le tablier (à 0,7 m près), plus « à moins de 3,6 m » · avant, au sol de Constancy Sud (3 m) près d'un pont, le jeu croyait la voiture sur le pont et coupait toutes les collisions (voitures, immeubles) */ /* V310.10 : le bas des bretelles passe au-dessus du sable et de l'eau (avant : bloqué à l'entrée de l'A10) */ DK.y = c.jy == null ? null : c.jy; const gh = GH(c.x, c.z), ghF = GH(c.x + Math.sin(c.h) * 2.2, c.z + Math.cos(c.h) * 2.2), ghB = GH(c.x - Math.sin(c.h) * 2.2, c.z - Math.cos(c.h) * 2.2); DK.y = null; /* V308.5 : sur un échangeur, la voiture suit le tablier où elle roule */
   const rh = RAMPS.length ? rampH(c.x, c.z) : 0, gnd = gh + rh; let pitch = -Math.atan2(ghF - ghB, 4.4);
   if (c.jy == null || Math.abs(c.jy - gnd) > 40) { c.jy = gnd; c.jv = 0; c.air = 0; }
   if (c.jy > gnd + (rh > 0 || c.air > 0 ? 0.04 : 0.35)) { // en l'air (sur le relief, il faut une vraie bosse pour décoller)
     if (!c.air0) c.air0 = { x: c.x, z: c.z }; c.air = (c.air || 0) + dt; c.jv -= 23 * dt; c.jy += c.jv * dt; pitch = -clamp(Math.atan2(c.jv, Math.max(5, Math.abs(c.v))), -0.55, 0.5);
-    if (c.jy <= gnd) { const d = Math.hypot(c.x - c.air0.x, c.z - c.air0.z); if (PILO.on && c.air > 0.25) { PILO.b = Math.min(1, -c.jv / 14); if (two) gstDust(c.x, c.z, PHONE ? 4 : 9); } if (c.air > 0.4) landJump(d, c.air); c.jy = gnd; c.jv = PILO.on && c.pg != null ? clamp((gnd - c.pg) / Math.max(dt, 0.004), -14, 0) : 0; c.air = 0; c.air0 = null; }
-  } else { const fx = Math.sin(c.h), fz = Math.cos(c.h), sl = rh > 0 ? (rampH(c.x + fx * 0.7, c.z + fz * 0.7) - rampH(c.x - fx * 0.7, c.z - fz * 0.7)) / 1.4 : 0; c.jv = rh > 0 ? sl * c.v * 1.05 : clamp((gnd - (c.pg == null ? gnd : c.pg)) / Math.max(dt, 0.004), -14, 14); c.jy = gnd; c.air = 0; c.air0 = null; if (rh > 0) pitch = -Math.atan(sl); }
+    if (c.jy <= gnd) { const d = Math.hypot(c.x - c.air0.x, c.z - c.air0.z); if (PILO.on && c.air > 0.25) { PILO.b = Math.min(1, -c.jv / 14); if (two) gstDust(c.x, c.z, PHONE ? 4 : 9); } if (c.air > (c.butte ? 0.8 : 0.4)) landJump(d, c.air); else if (c.butte && c.air > 0.3 && typeof thump === "function") thump(0.18); c.butte = 0; BUTTE.y = null; if (!(BUTTE.on && rh > 0 && gnd - c.jy > 0.6)) c.jy = gnd; c.jv = PILO.on && c.pg != null ? clamp((gnd - c.pg) / Math.max(dt, 0.004), -14, 0) : 0; c.air = 0; c.air0 = null; }
+  } else { const fx = Math.sin(c.h), fz = Math.cos(c.h); let sl = rh > 0 ? (rampH(c.x + fx * 0.7, c.z + fz * 0.7) - rampH(c.x - fx * 0.7, c.z - fz * 0.7)) / 1.4 : 0, face = BUTTE.on && rh > 0 && gnd - c.jy > 0.6; if (BUTTE.on && rh > 0) { const rf = rampH(c.x + fx * 0.7, c.z + fz * 0.7); if (rf < rh - 0.5) sl = (rh - rampH(c.x - fx * 0.7, c.z - fz * 0.7)) / 0.7; sl = face ? 0.15 : clamp(sl, -0.8, 0.62); } c.jv = rh > 0 ? sl * c.v * 1.05 : clamp((gnd - (c.pg == null ? gnd : c.pg)) / Math.max(dt, 0.004), -14, 14); c.jy = face ? Math.min(gnd, c.jy + Math.max(3, c.v) * dt) : gnd; c.air = 0; c.air0 = null; if (rh > 0) pitch = -Math.atan(sl);
+    if (BUTTE.on && offRoad && !rh && c.z < -470 && !DK.onDeck && !(DREAM && DREAM.on) && c.v > 7) { const vs = clamp((ghF - ghB) / 4.4 * c.v * Math.cos(c.vh - c.h), -40, 14); if (BUTTE.y != null && Math.abs(BUTTE.y - gnd) > 4) BUTTE.y = null; if (BUTTE.y != null) { BUTTE.v -= 23 * dt; BUTTE.y += BUTTE.v * dt; }
+      if (BUTTE.y == null || BUTTE.y <= gnd) { BUTTE.y = gnd; BUTTE.v = vs; } else { c.jy = Math.min(BUTTE.y, gnd + 0.34); if (BUTTE.y > gnd + 0.12) { c.jy = BUTTE.y; c.jv = BUTTE.v; c.air = dt; c.air0 = { x: c.x, z: c.z }; c.butte = 1; BUTTE.y = null; } } } else BUTTE.y = null; }
   c.pg = gnd; if (PILO.on) { const fly = c.air > 0.12 ? 1 : 0; PILO.k += (fly - PILO.k) * Math.min(1, dt * 7); PILO.b = Math.max(0, PILO.b - dt * 3.2); PILO.c += ((c.air > 0 || rh > 0 ? c.jy - gh : 0) - PILO.c) * Math.min(1, dt * 10); if (two) { PILO.p += (pitch - PILO.p) * Math.min(1, dt * 12); pitch = PILO.p; } }
   const wd = carWade(c, dt, two);
   carMesh.rotation.order = "YXZ"; carMesh.position.set(c.x, (two ? 0.05 : 0) + c.jy - wd * 0.8, c.z); carMesh.rotation.y = c.h; carMesh.rotation.x = pitch;
@@ -14343,6 +14352,8 @@ function gstPeds(dt) {
     /* garantie : jamais dans la carrosserie, même si on braque sur lui au dernier moment */
     if (drive) { const fx = Math.sin(c.h), fz = Math.cos(c.h), [hw, hl] = carHalf(carMesh), dx = R.x - c.x, dz = R.z - c.z, lo = dx * fx + dz * fz, la = dx * fz - dz * fx, W = hw + 0.5; if (Math.abs(lo) < hl + 0.4 && Math.abs(la) < W) { const p = (W - Math.abs(la)) * (la >= 0 ? 1 : -1); R.x += fz * p; R.z -= fx * p; } }
     h.position.set(R.x, R.y, R.z); h.rotation.y = R.a; R.wx = R.x; R.wz = R.z; if (u.baby) u.baby.visible = h.visible; } }
+/* buttes et pentes de la montagne (?butte=0) · y, v : hauteur et élan vertical du véhicule posé sur le relief */
+const BUTTE = { on: !/[?&]butte=0/.test(location.search), y: null, v: 0 };
 /* pilote et véhicule ensemble dans les sauts (?pilote=0) · PILO.k : 0 posé, 1 en l'air · PILO.b : jambes qui plient à la réception · PILO.c : la caméra suit le saut */
 const PILO = { on: !/[?&]pilote=0/.test(location.search), k: 0, b: 0, c: 0, p: 0 };
 /* ---- 2. Le joueur saute de la voiture en marche ---- */
@@ -14352,6 +14363,16 @@ function gstJump() { const c = G.car, v = Math.min(12.5, c.v), h = c.h, own = G.
   const o = { x: x + Math.cos(h) * 2.05, z: z - Math.sin(h) * 2.05, _lx: x, _lz: z }; collide(o, 0.4, true); me.x = me._lx = o.x; me.z = me._lz = o.z; me.h = h; me.v = 0; me.jy = 0; me.vy = 0;
   if (r) GST.co = { r, v, y: mesh.position.y, g: GH(x, z), o: { x, z, _lx: x, _lz: z } };
   const n = v < 7.5 ? 1 : v < 10.5 ? 2 : 3; G.saut = { t: 0, v, h, n, k: 1, st: "roule", a: h, x: me.x, z: me.z, ts: 1.12 + v * 0.03 }; meMesh.visible = true; const a = gstOne(meMesh, G.saut.ts, 0.05); if (a) a.time = 0.1; try { stat("saut-voiture"); } catch (e) {} }
+/* chute en deux-roues sur un choc de face (?chute=0) : le pilote roule de côté, la machine se couche et glisse */
+const CHUTE = { on: !/[?&]chute=0/.test(location.search), r: null, t: 0, sd: 1 };
+function chuteGo(sp) { const c = G.car, h = c.h, mesh = carMesh, x = c.x, z = c.z; if (!CHUTE.on || !GST.saut || !gstCan(meMesh) || G.onFoot || G.mode !== "play" || G.entering || G.saut || G.inside || DK.onDeck || (DREAM && DREAM.on) || isWater(x, z) || c.air > 0.3) return false;
+  G.wantExit = false; c.v = 0; c.air = 0; c.air0 = null; if (c.jy != null) c.jy = GH(x, z); toggleCar(); if (!G.onFoot) return false; const me = G.me, r = rentals.find(q => q.mesh === mesh), sd = Math.random() < 0.5 ? 1 : -1, v = Math.min(9.5, sp * 0.45);
+  const o = { x: x - Math.sin(h) * 0.6 + Math.cos(h) * 1.1 * sd, z: z - Math.cos(h) * 0.6 - Math.sin(h) * 1.1 * sd, _lx: x, _lz: z }; collide(o, 0.4, true); me.x = me._lx = o.x; me.z = me._lz = o.z; me.v = 0; me.jy = 0; me.vy = 0;
+  const a0 = h + 0.85 * sd; me.h = a0; const n = v < 7.5 ? 1 : 2; G.saut = { t: 0, v, h: a0 - 0.5, n, k: 1, st: "roule", a: a0, x: me.x, z: me.z, ts: 1.12 + v * 0.03 }; meMesh.visible = true; const a = gstOne(meMesh, G.saut.ts, 0.05); if (a) a.time = 0.1;
+  if (r) { CHUTE.r = r; CHUTE.t = 0; CHUTE.sd = -sd; CHUTE.v = Math.min(5, sp * 0.2); CHUTE.a = h - 0.7 * sd; CHUTE.y = mesh.position.y - GH(x, z); } gstDust(x, z, PHONE ? 5 : 12); try { crash(0.45); } catch (e) {} try { shakeAdd(0.35); } catch (e) {} try { navigator.vibrate && navigator.vibrate([25, 30, 40]); } catch (e) {} try { stat("chute-deux-roues"); } catch (e) {} return true; }
+function chuteTick(dt) { const r = CHUTE.r, m = r.mesh; if (!m || m === carMesh || !rentals.includes(r)) { CHUTE.r = null; return; } CHUTE.t += dt; const u = Math.min(1, CHUTE.t / 0.42), e = u * u, b = CHUTE.t > 0.42 ? Math.max(0, 1 - (CHUTE.t - 0.42) / 0.3) : 0;
+  if (CHUTE.v > 0) { CHUTE.v = Math.max(0, CHUTE.v - 7 * dt); const o = CHUTE.o || (CHUTE.o = {}); o.x = r.x + Math.sin(CHUTE.a) * CHUTE.v * dt; o.z = r.z + Math.cos(CHUTE.a) * CHUTE.v * dt; o._lx = r.x; o._lz = r.z; collide(o, 0.8, true); if (!isWater(o.x, o.z)) { r.x = o.x; r.z = o.z; } r.h += CHUTE.sd * CHUTE.v * 0.22 * dt; }
+  m.rotation.order = "YXZ"; m.rotation.set(0, r.h, CHUTE.sd * (1.38 * e - 0.1 * Math.sin(b * Math.PI) * b)); m.position.set(r.x, GH(r.x, r.z) + CHUTE.y * (1 - e) + 0.2 * e, r.z); if (CHUTE.t > 1.2 && CHUTE.v <= 0) CHUTE.r = null; }
 function gstDust(x, z, n) { if (!FX.mat) return; for (let q = 0; q < n; q++) { const a = Math.random() * 6.28, sp = 0.6 + Math.random() * 1.6; emitDust(x + Math.cos(a) * 0.3, 0.3 + GH(x, z), z + Math.sin(a) * 0.3, Math.cos(a) * sp, Math.sin(a) * sp, 0.5); } }
 function gstMe(dt) { const S = G.saut, me = G.me, u = meMesh.userData; if (Math.hypot(me.x - S.x, me.z - S.z) > 0.6 || G.inside || !gstCan(meMesh) || isWater(me.x, me.z)) { gstMeEnd(); return false; }
   S.t += dt; S.tt = (S.tt || 0) + dt; me.speed = 0; me.v = 0; const a = u.act; if (S.st === "roule" && (S.tt > 1 + S.n * 0.9 || !a || a.paused || u.clip !== "Roll")) { gstMeEnd(); return false; } /* geste en trop : le joueur reprend la main */
@@ -14371,7 +14392,7 @@ function gstCoast(dt) { const C = GST.co; if (!C) return; const r = C.r, m = r.m
   C.v = Math.max(0, C.v - (stop ? 26 : 3.6 + C.v * 0.12) * dt); const o = C.o; o.x = r.x + fx * (C.v * dt + hl - 0.6); o.z = r.z + fz * (C.v * dt + hl - 0.6); o._lx = r.x; o._lz = r.z; const x0 = o.x, z0 = o.z; collide(o, 1, true); if (Math.hypot(o.x - x0, o.z - z0) > 0.05) C.v = 0;
   if (C.v < 0.15) { gstCoastEnd(); return; } r.x += fx * C.v * dt; r.z += fz * C.v * dt; m.position.x = r.x; m.position.z = r.z; m.position.y = C.y + GH(r.x, r.z) - C.g; try { spinWheels(m, C.v, 0, dt); } catch (e) {} }
 function gstCoastEnd() { GST.co = null; if (G.doorClose && G.doorClose.t < -0.2) G.doorClose.t = -0.2; }
-function gstTick(dt) { if (!G.started) return; if (GST.D.length) gdTick(dt); else if (GST.porte) gdPrep(dt); if (GST.ani) gaTick(dt); if (GST.ok < 2) { gstLoad(); return; } gstCoast(dt); if (GST.ped || GST.L.length) gstPeds(dt); }
+function gstTick(dt) { if (!G.started) return; if (GST.D.length) gdTick(dt); else if (GST.porte) gdPrep(dt); if (GST.ani) gaTick(dt); if (GST.ok < 2) { gstLoad(); return; } gstCoast(dt); if (CHUTE.r) chuteTick(dt); if (GST.ped || GST.L.length) gstPeds(dt); }
 /* ---- 3. Les portières (?portiere=0) ----
    Aucun modèle n'a de portière séparée : on découpe la vraie carrosserie le long de sa propre ligne de portière, voiture par voiture (contour u, v : u de l'arrière à l'avant, v du sol au toit).
    Même matière, même couleur, donc juste sur une voiture repeinte. 2 dessins en plus (3 sur la Minuit et l'Éclipse), seulement pendant l'ouverture. Portière levée sur l'Hyper, la Minuit et l'Éclipse. */
@@ -17997,7 +18018,7 @@ const LR1 = { on: 0, rev: 2, p: 0, ok: 0, t0: 0, z0: 1.6, zmax: 1.6, far: [55, 8
   /* par bande : G = hauteur d'œil de la peinture, sol, plafond (v, 0 en bas), nombre de boutiques · S = par boutique : mur gauche, mur droit, centre de la vitre (u du motif), profondeur de la pièce */
   def: { shopRow: { f: "vitrine1", G: [0.4531, 0.0234, 0.7695, 3], S: [[0, 0.3262, 0.1514, 0.8], [0.3262, 0.6782, 0.5024, 0.8], [0.6782, 1, 0.8506, 0.75], [2, 2, 0, 1]] },
          shopRow2: { f: "vitrine2", G: [0.4336, 0.0625, 0.7656, 4], S: [[0.04, 0.2363, 0.1382, 0.75], [0.2871, 0.4795, 0.3833, 0.45], [0.5293, 0.7217, 0.6255, 0.4], [0.7715, 0.96, 0.8657, 0.45]] } } };
-(function () { try { if (!/[?&]lr1=0(&|$)/.test(location.search) && !(typeof PHONE !== "undefined" && PHONE)) LR1.on = 1; } catch (e) {} })();
+(function () { try { if (!/[?&]lr1=0(&|$)/.test(location.search) && !(typeof PHONE !== "undefined" && PHONE && /[?&]lr1tel=0(&|$)/.test(location.search))) LR1.on = 1; } catch (e) {} })(); /* LR1TEL : boutiques en relief aussi sur téléphone, ?lr1tel=0 remet la photo plate sur téléphone */
 const LR1_FRAG_HEAD = `
 uniform sampler2D uLrR; uniform sampler2D uLrF; uniform sampler2D uLrP;
 uniform vec4 uLrS[4]; uniform vec4 uLrG; uniform vec4 uLrK; uniform vec4 uLrA; uniform float uLrT;

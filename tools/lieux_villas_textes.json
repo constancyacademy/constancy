@@ -1,0 +1,254 @@
+{
+ "Cabane des Rizières": {
+  "en": "Rice Field Hut",
+  "de": "Hütte in den Reisfeldern",
+  "es": "Cabaña de los Arrozales",
+  "pt": "Cabana dos Arrozais",
+  "ru": "Хижина на рисовых полях"
+ },
+ "Maison en bois du Parc": {
+  "en": "Log House by the Park",
+  "de": "Holzhaus am Park",
+  "es": "Casa de madera del Parque",
+  "pt": "Casa de madeira do Parque",
+  "ru": "Деревянный дом у парка"
+ },
+ "Pavillon des Temples": {
+  "en": "Temple Pavilion",
+  "de": "Tempelpavillon",
+  "es": "Pabellón de los Templos",
+  "pt": "Pavilhão dos Templos",
+  "ru": "Храмовый павильон"
+ },
+ "Villa Bambou": {
+  "en": "Bamboo Villa",
+  "de": "Bambusvilla",
+  "es": "Villa Bambú",
+  "pt": "Villa Bambu",
+  "ru": "Бамбуковая вилла"
+ },
+ "Villa des Cascades": {
+  "en": "Waterfall Villa",
+  "de": "Wasserfallvilla",
+  "es": "Villa de las Cascadas",
+  "pt": "Villa das Cascatas",
+  "ru": "Вилла у водопада"
+ },
+ "Domaine des Nénuphars": {
+  "en": "Water Lily Estate",
+  "de": "Seerosen-Anwesen",
+  "es": "Finca de los Nenúfares",
+  "pt": "Quinta dos Nenúfares",
+  "ru": "Усадьба кувшинок"
+ },
+ "Sur pilotis au milieu des rizières, hamac et moustiquaire": {
+  "en": "On stilts among the rice fields, hammock and mosquito net",
+  "de": "Auf Stelzen zwischen Reisfeldern, Hängematte und Moskitonetz",
+  "es": "Sobre pilotes entre arrozales, hamaca y mosquitera",
+  "pt": "Sobre estacas entre arrozais, rede e mosquiteiro",
+  "ru": "На сваях среди рисовых полей, гамак и москитная сетка"
+ },
+ "Rondins, poêle et terrasse, les dinosaures pour voisins": {
+  "en": "Logs, a stove and a porch, with dinosaurs next door",
+  "de": "Baumstämme, Ofen und Terrasse, nebenan wohnen Dinosaurier",
+  "es": "Troncos, estufa y terraza, con dinosaurios de vecinos",
+  "pt": "Troncos, fogão a lenha e varanda, com dinossauros por vizinhos",
+  "ru": "Брёвна, печь и терраса, а по соседству динозавры"
+ },
+ "Cour fermée, bassin et lanternes, à deux pas des temples": {
+  "en": "Walled courtyard, pool and lanterns, a short walk from the temples",
+  "de": "Innenhof, Becken und Laternen, ganz nah an den Tempeln",
+  "es": "Patio cerrado, estanque y faroles, a un paso de los templos",
+  "pt": "Pátio fechado, lago e lanternas, a dois passos dos templos",
+  "ru": "Закрытый двор, пруд и фонари, в двух шагах от храмов"
+ },
+ "Une arche de bambou ouverte sur la jungle, bassin intérieur": {
+  "en": "A bamboo arch open to the jungle, with an indoor pool",
+  "de": "Ein Bambusbogen zum Dschungel hin offen, mit Innenbecken",
+  "es": "Un arco de bambú abierto a la selva, con estanque interior",
+  "pt": "Um arco de bambu aberto para a selva, com lago interior",
+  "ru": "Бамбуковая арка, открытая в джунгли, с внутренним бассейном"
+ },
+ "Accrochée à la falaise, la piscine se jette dans le lac": {
+  "en": "Clinging to the cliff, its pool spills into the lake",
+  "de": "An der Klippe, der Pool stürzt in den See",
+  "es": "Colgada del acantilado, la piscina cae al lago",
+  "pt": "Presa à falésia, a piscina cai no lago",
+  "ru": "На краю скалы, бассейн падает прямо в озеро"
+ },
+ "Trois pavillons sur l'eau, toute la ville en face": {
+  "en": "Three pavilions on the water, facing the whole city",
+  "de": "Drei Pavillons auf dem Wasser, gegenüber die ganze Stadt",
+  "es": "Tres pabellones sobre el agua, con toda la ciudad enfrente",
+  "pt": "Três pavilhões sobre a água, com a cidade inteira em frente",
+  "ru": "Три павильона на воде, напротив весь город"
+ },
+ "Une pièce ouverte sur les rizières, un hamac, la mer au bout.": {
+  "en": "One room open to the rice fields, a hammock, the sea beyond.",
+  "de": "Ein Raum, offen zu den Reisfeldern, eine Hängematte, dahinter das Meer.",
+  "es": "Una habitación abierta a los arrozales, una hamaca, el mar al fondo.",
+  "pt": "Um quarto aberto para os arrozais, uma rede, o mar ao fundo.",
+  "ru": "Комната с видом на рисовые поля, гамак, а дальше море."
+ },
+ "Un poêle qui ronfle, des rondins, et parfois un cri derrière la clôture.": {
+  "en": "A humming stove, solid logs, and sometimes a roar behind the fence.",
+  "de": "Ein bullernder Ofen, dicke Stämme und manchmal ein Schrei hinter dem Zaun.",
+  "es": "Una estufa que ronronea, troncos y a veces un rugido tras la valla.",
+  "pt": "Um fogão que ronrona, troncos e às vezes um rugido atrás da cerca.",
+  "ru": "Гудит печь, пахнет брёвнами, а за забором порой слышен рёв."
+ },
+ "Une cour, un bassin, des lanternes.": {
+  "en": "A courtyard, a pool, lanterns.",
+  "de": "Ein Hof, ein Becken, Laternen.",
+  "es": "Un patio, un estanque, faroles.",
+  "pt": "Um pátio, um lago, lanternas.",
+  "ru": "Двор, пруд, фонари."
+ },
+ "Personne ne parle fort ici.": {
+  "en": "Nobody speaks loudly here.",
+  "de": "Hier spricht niemand laut.",
+  "es": "Aquí nadie habla fuerte.",
+  "pt": "Aqui ninguém fala alto.",
+  "ru": "Здесь никто не говорит громко."
+ },
+ "Une seule grande arche de bambou, et la jungle qui entre.": {
+  "en": "One great bamboo arch, and the jungle coming in.",
+  "de": "Ein einziger großer Bambusbogen, und der Dschungel kommt herein.",
+  "es": "Un solo gran arco de bambú, y la selva que entra.",
+  "pt": "Um só grande arco de bambu, e a selva a entrar.",
+  "ru": "Одна большая бамбуковая арка, и джунгли входят внутрь."
+ },
+ "La piscine n'a pas de bord.": {
+  "en": "The pool has no edge.",
+  "de": "Der Pool hat keinen Rand.",
+  "es": "La piscina no tiene borde.",
+  "pt": "A piscina não tem borda.",
+  "ru": "У бассейна нет края."
+ },
+ "L'eau tombe droit dans le lac.": {
+  "en": "The water falls straight into the lake.",
+  "de": "Das Wasser fällt direkt in den See.",
+  "es": "El agua cae directa al lago.",
+  "pt": "A água cai direto no lago.",
+  "ru": "Вода падает прямо в озеро."
+ },
+ "Trois pavillons, des passerelles, des nénuphars, et la ville qui brille en face.": {
+  "en": "Three pavilions, footbridges, water lilies, and the city shining across the water.",
+  "de": "Drei Pavillons, Stege, Seerosen und gegenüber die leuchtende Stadt.",
+  "es": "Tres pabellones, pasarelas, nenúfares y la ciudad brillando enfrente.",
+  "pt": "Três pavilhões, passadiços, nenúfares e a cidade a brilhar em frente.",
+  "ru": "Три павильона, мостки, кувшинки и сияющий город напротив."
+ },
+ "Construis la tienne": {
+  "en": "Build your own",
+  "de": "Bau dein eigenes",
+  "es": "Construye la tuya",
+  "pt": "Constrói a tua",
+  "ru": "Построй свой дом"
+ },
+ "Étape": {
+  "en": "Step",
+  "de": "Schritt",
+  "es": "Etapa",
+  "pt": "Etapa",
+  "ru": "Этап"
+ },
+ "Terrain": {
+  "en": "Land",
+  "de": "Grundstück",
+  "es": "Terreno",
+  "pt": "Terreno",
+  "ru": "Участок"
+ },
+ "Murs": {
+  "en": "Walls",
+  "de": "Wände",
+  "es": "Paredes",
+  "pt": "Paredes",
+  "ru": "Стены"
+ },
+ "Toit et jardin": {
+  "en": "Roof and garden",
+  "de": "Dach und Garten",
+  "es": "Tejado y jardín",
+  "pt": "Telhado e jardim",
+  "ru": "Крыша и сад"
+ },
+ "Garage et lumières": {
+  "en": "Garage and lights",
+  "de": "Garage und Lichter",
+  "es": "Garaje y luces",
+  "pt": "Garagem e luzes",
+  "ru": "Гараж и свет"
+ },
+ "Construire": {
+  "en": "Build",
+  "de": "Bauen",
+  "es": "Construir",
+  "pt": "Construir",
+  "ru": "Построить"
+ },
+ "Le terrain est à toi.": {
+  "en": "The land is yours.",
+  "de": "Das Grundstück gehört dir.",
+  "es": "El terreno es tuyo.",
+  "pt": "O terreno é teu.",
+  "ru": "Участок твой."
+ },
+ "Reviens pour monter les murs.": {
+  "en": "Come back to put up the walls.",
+  "de": "Komm wieder, um die Wände zu bauen.",
+  "es": "Vuelve para levantar las paredes.",
+  "pt": "Volta para erguer as paredes.",
+  "ru": "Возвращайся, чтобы поставить стены."
+ },
+ "Les murs sont debout.": {
+  "en": "The walls are up.",
+  "de": "Die Wände stehen.",
+  "es": "Las paredes están en pie.",
+  "pt": "As paredes estão de pé.",
+  "ru": "Стены стоят."
+ },
+ "Il manque le toit et le jardin.": {
+  "en": "The roof and the garden are still missing.",
+  "de": "Es fehlen noch Dach und Garten.",
+  "es": "Faltan el tejado y el jardín.",
+  "pt": "Faltam o telhado e o jardim.",
+  "ru": "Не хватает крыши и сада."
+ },
+ "Tu as un toit.": {
+  "en": "You have a roof.",
+  "de": "Du hast ein Dach.",
+  "es": "Ya tienes techo.",
+  "pt": "Já tens um teto.",
+  "ru": "У тебя есть крыша."
+ },
+ "Pousse le portail, c'est déjà chez toi.": {
+  "en": "Push the gate, it is already home.",
+  "de": "Öffne das Tor, du bist schon zu Hause.",
+  "es": "Empuja el portón, ya es tu casa.",
+  "pt": "Empurra o portão, já é a tua casa.",
+  "ru": "Толкни ворота, это уже твой дом."
+ },
+ "Me réveiller ici": {
+  "en": "Wake up here",
+  "de": "Hier aufwachen",
+  "es": "Despertar aquí",
+  "pt": "Acordar aqui",
+  "ru": "Просыпаться здесь"
+ },
+ "✓ Tu te réveilles ici": {
+  "en": "✓ You wake up here",
+  "de": "✓ Du wachst hier auf",
+  "es": "✓ Te despiertas aquí",
+  "pt": "✓ Acordas aqui",
+  "ru": "✓ Ты просыпаешься здесь"
+ },
+ "il te manque": {
+  "en": "you still need",
+  "de": "dir fehlen noch",
+  "es": "te faltan",
+  "pt": "faltam-te",
+  "ru": "не хватает"
+ }
+}

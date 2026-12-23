@@ -1,0 +1,216 @@
+# V310.321 (lot LM1 de la file : les livraisons) · base V310.320 (main-320 3c508b8), GAME_V inchangé
+#   Chaque commande a un colis qu'on voit (siège passager ou toit), un client à elle et une phrase.
+#   À partir de la 4e livraison : une petite jauge propre au colis (fragile, chaud ou froid, qui tangue) fait le pourboire (0 à 150 $) et la note sur 5 étoiles.
+#   À l'arrivée : le colis part de la voiture vers le client, qui le prend puis réagit selon la jauge (saut de joie ou danse, grand signe, dépit). La paie de base ne change jamais.
+#   Les 3 premières commandes du Jour 1 gardent leur ordre, leur distance, leur paie et leurs textes (validés) : le colis et le client se voient, sans jauge.
+#   Poids et dessins : un seul colis chargé à la fois, à la commande (1 dessin de plus pendant le trajet) · 4 nouveaux clients légers chargés à la demande.
+#   Témoin : ?lm1=0 retire tout le lot.
+# usage : python3 tools/patch_v310_321_livraisons.py index.html   (assets/i18n/*.json à côté de index.html, clés ajoutées sans en écraser aucune)
+import sys, os, json
+p = sys.argv[1]; s = open(p, encoding="utf-8").read()
+def rep(a, b, n=1):
+    global s
+    c = s.count(a); assert c == n, (c, a[:90]); s = s.replace(a, b)
+
+# ---------- 1 · les clients gardent leur nom et tous leurs gestes ----------
+rep('CLW.src.push({ sc, clip, s: 1.75 / h, y0: bb.min.y });',
+    'CLW.src.push({ sc, clip, s: 1.75 / h, y0: bb.min.y, k, an: g.animations || [] }); /* V310.321 (LM1) : nom et gestes gardés */')
+# le client de la commande (chargé à la demande) plutôt que le suivant de la liste
+rep('if (key !== CLW.key) { clwDrop(); CLW.key = key; const S = CLW.src[(CLW.n++) % CLW.src.length];',
+    'if (key !== CLW.key) { clwDrop(); const S0 = cmdCli(M); if (S0 === 0) return; /* V310.321 (LM1) : le client de cette commande arrive, chargé à la demande */ CLW.key = key; const S = S0 || CLW.src[(CLW.n++) % CLW.src.length]; M.cli = S.k;')
+
+# ---------- 2 · les 3 premières commandes du Jour 1 : le vrai colis remplace la boîte dans les mains du client ----------
+rep('J.box = new THREE.Mesh(L0B.bg, L0B.bm); scene.add(J.box); }',
+    'J.box = cmdBox() || new THREE.Mesh(L0B.bg, L0B.bm); /* V310.321 (LM1) : le vrai colis quand il est chargé */ scene.add(J.box); }')
+rep('if (J.box) J.box.scale.setScalar(sc); } }',
+    'if (J.box) J.box.scale.setScalar(sc * (J.box.userData.k || 1)); } }')
+rep('function l0bJoyEnd() { const J = L0B.joy; if (!J) return; try { scene.remove(J.w); if (J.box) scene.remove(J.box); } catch (e) {} L0B.joy = null; }',
+    'function l0bJoyEnd() { const J = L0B.joy; if (!J) return; try { scene.remove(J.w); if (J.box) scene.remove(J.box); } catch (e) {} L0B.joy = null; try { cmdBoxEnd(); } catch (e) {} }')
+
+# ---------- 3 · le module ----------
+rep('/* PR4b : le faisceau au-dessus des toits (260 m', r'''/* V310.321 · LOT LM1 (file du jeu) : LES LIVRAISONS · chaque commande a un colis qu'on voit dans la voiture ou sur le toit, un client à elle et, à partir de la 4e livraison, une petite jauge (fragile, chaud ou froid, qui tangue) qui fait le pourboire et la note du client · les 3 premières commandes du Jour 1 gardent leur ordre, leur distance, leur paie et leurs textes (validés) : le colis et le client se voient, sans jauge · un seul colis chargé à la fois, à la commande (1 dessin de plus pendant le trajet) · la paie de base ne change jamais · ?lm1=0 pour tout retirer */
+const CMD = { off: /[?&]lm1=0\b/.test(location.search), src: {}, pk: null, n: -1, joy: null, tag: null, pv: 0, ph: null, wk: null, cw: {}, L: new THREE.Matrix4(), F: new THREE.Matrix4(), m1: new THREE.Matrix4(), v1: new THREE.Vector3(), v2: new THREE.Vector3(), q1: new THREE.Quaternion(), e1: new THREE.Euler() };
+/* [colis, client, phrase, jauge, place, taille] · 0 = le kebab de la 1re commande (sac isotherme, texte validé inchangé) · ry : la belle face du modèle tournée vers la caméra du jeu · sk : modèle aminci (carton de télé) · tx : penché vers la caméra */
+const CMD_T = [
+  { k: "sac", cli: null, txt: "", jg: "", at: "seat", sz: 0.62 },
+  { k: "gateau", cli: "client_mariee", txt: "Gâteau de mariage : Pas un choc", jg: "frag", at: "seat", sz: 0.7 },
+  { k: "aquarium", cli: "client_grandpere", txt: "Aquarium : Freine doux", jg: "tang", at: "seat", sz: 0.64, br: 1.5, tu: 0.6, ry: 1 },
+  { k: "pizzas", cli: "client2", txt: "Pizzas brûlantes : 60 s", jg: "chaud", at: "seat", sz: 0.76 },
+  { k: "bouquet", cli: "client3", txt: "Bouquet géant : Pas trop vite", jg: "tang", at: "roof", sz: 1.3, br: 0.7, tu: 0.8, vmax: 0.8, ry: 1, tx: -0.16 },
+  { k: "tele", cli: "client4", txt: "Télé géante : Évite les trottoirs", jg: "frag", at: "roof", sz: 1.62, walk: 1, sk: [1, 0.75, 0.36], pic: 1 },
+  { k: "plante", cli: "client1", txt: "Plante verte : Doucement dans les virages", jg: "tang", at: "seat", sz: 0.78, br: 0.6, tu: 1.5 },
+  { k: "carton", cli: "client_touriste", txt: "Colis fragile : Personne ne sait ce que c'est", jg: "frag", at: "seat", sz: 0.62 },
+  { k: "sac", cli: "client_chef", txt: "Glaces : Elles fondent", jg: "froid", at: "seat", sz: 0.62 } ];
+/* quelle commande pour cette mission ? choisie une fois · null : pas une commande du lot (courses de Mamie, kebab de l'histoire) */
+function cmdOf(M) { if (CMD.off || !M || M.type !== "livraison" || M.kebab || M.courses || M.txg) return null; if (M.cmd != null) return M.cmd; let i;
+  if (l0bM(M)) i = M.chain ? -1 : 0; /* Jour 1 : le kebab d'abord, puis le colis du client qu'on voit */ else if (M.eclair) i = 3; else { const R = [1, 2, 4, 5, 6, 7, 8]; CMD.n = (CMD.n + 1) % R.length; i = R[CMD.n]; } /* jamais deux fois le même colis de suite : 7 commandes, 7 colis */
+  M.cmd = i; M.jg = 1; if (i > 0) { try { stat("colis-" + (i === 8 ? "glaces" : CMD_T[i].k)); } catch (e) {} } return i; }
+function cmdGauge(M) { return !!(M && M.cmd > 0 && CMD_T[M.cmd].jg && !l0bM(M)); }
+function cmdTxt(M) { try { return !CMD.off && M && M.cmd > 0 && !l0bM(M) ? CMD_T[M.cmd].txt : ""; } catch (e) { return ""; } }
+function cmdBar(M) { try { if (CMD.off || !cmdGauge(M)) return ""; const g = clamp(M.jg == null ? 1 : M.jg, 0, 1); return '<div class="catch"><i style="width:' + Math.round(g * 100) + "%;background:" + (g > 0.6 ? "var(--env)" : g > 0.3 ? "var(--gold)" : "var(--danger)") + '"></i></div>'; } catch (e) { return ""; } }
+function cmdKey(M) { try { return !CMD.off && M && M.cmd != null ? "|j" + M.cmd + ":" + Math.round(clamp(M.jg == null ? 1 : M.jg, 0, 1) * 25) : ""; } catch (e) { return ""; } }
+/* le client d'une commande : chargé à la demande (4 modèles légers) · rend 0 tant qu'il charge, null si la commande n'a pas de client à elle */
+function cmdCliWant(k) { if (CMD.cw[k] || CLW.src.some(q => q.k === k) || !THREE.GLTFLoader || !THREE.SkeletonUtils) return; CMD.cw[k] = 1;
+  try { new THREE.GLTFLoader().load("assets/3d/" + k + ".glb", g => { try { const sc = g.scene; sc.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(sc), h = bb.max.y - bb.min.y, clip = (g.animations || []).find(a => /greet/i.test(a.name)) || (g.animations || [])[0];
+      if (h > 0.01 && clip) { sc.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = false; } }); CLW.src.push({ sc, clip, s: 1.75 / h, y0: bb.min.y, k, an: g.animations || [] }); CMD.cw[k] = 2; } else CMD.cw[k] = 3; } catch (e) { CMD.cw[k] = 3; } }, undefined, () => { CMD.cw[k] = 3; }); } catch (e) { CMD.cw[k] = 3; } }
+function cmdCli(M) { try { const i = cmdOf(M); if (i == null || i <= 0 || l0bM(M)) return null; const k = CMD_T[i].cli; if (!k) return null; const S = CLW.src.find(q => q.k === k); if (S) return S; if (/^client\d$/.test(k)) return CLW.p ? null : 0; /* un des 4 clients du jeu : la liste arrive */ cmdCliWant(k); return CMD.cw[k] === 3 ? null : 0; /* fichier absent : un client de la liste */ } catch (e) { return null; } }
+/* un geste pour ce client : le sien, ou celui d'un client léger reporté sur ses os (mêmes 65 os, hanches remises à sa hauteur) */
+function cmdGest(tk, name) { const S = CLW.src.find(q => q.k === tk); if (!S) return null; S.gc = S.gc || {}; if (S.gc[name]) return S.gc[name]; let clip = (S.an || []).find(a => a.name === name) || null;
+  if (!clip) { const D = CLW.src.find(q => q.an && q.an.some(a => a.name === name)); if (!D) return null; const src = D.an.find(a => a.name === name), hy = c => { const tr = c && c.tracks.find(x => /Hips\.position$/.test(x.name)); return tr ? tr.values[1] : 0; }, a = hy(S.clip), b = hy(D.an.find(q => /greet/i.test(q.name)) || src), kk = a > 0.05 && b > 0.05 ? a / b : 1;
+    clip = new THREE.AnimationClip(name + "@" + tk, src.duration, src.tracks.map(t => { const t2 = t.clone(); if (/\.position$/.test(t2.name)) for (let q = 0; q < t2.values.length; q++) t2.values[q] *= kk; return t2; })); }
+  S.gc[name] = clip; return clip; }
+/* le colis : un modèle d'une pièce, chargé à la commande, posé sur la voiture par sa matrice (il n'entre pas dans la voiture : ni ses mesures ni ses chocs ne le voient) */
+function cmdPkLoad(k) { const S = CMD.src[k] = { p: 1, mesh: null }; if (!THREE.GLTFLoader) return S;
+  try { new THREE.GLTFLoader().load("assets/3d/colis_" + k + ".glb", gl => { try { let me = null; gl.scene.updateMatrixWorld(true); gl.scene.traverse(o => { if (!me && o.isMesh) me = o; }); if (!me) return; const geo = me.geometry, T = CMD_T.find(q => q.k === k) || {}; dqGeo(geo); /* positions compressées en entiers : remises en vraies longueurs */ geo.applyMatrix4(me.matrixWorld); if (T.ry) geo.rotateY(Math.PI); if (T.sk) geo.scale(T.sk[0], T.sk[1], T.sk[2]); geo.computeBoundingBox(); const bb = geo.boundingBox, sz = bb.getSize(new THREE.Vector3()), m = Math.max(sz.x, sz.y, sz.z); if (!(m > 0.001)) return;
+      geo.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2); let map = me.material.map || null; if (T.pic && map) { try { map = cmdTvPrint(geo, map, sz) || map; } catch (e) {} } geo.computeBoundingBox(); geo.computeBoundingSphere(); const mt = new THREE.MeshLambertMaterial({ map, color: map ? 0xffffff : me.material.color }); mt.userData.noSnow = true;
+      const o = new THREE.Mesh(geo, mt); o.name = "colis_" + k; o.matrixAutoUpdate = false; o.frustumCulled = false; o.castShadow = false; o.userData.keepCPU = true; o.visible = false; o.onBeforeRender = function () { const K = CMD.pk; if (!K || K.mesh !== this) return; if (K.mode === "car" && K.cm) this.matrixWorld.multiplyMatrices(K.cm.matrixWorld, CMD.L); else this.matrixWorld.copy(CMD.F); };
+      S.mesh = o; S.m = m; S.h = sz.y; S.w = sz.x; S.d = sz.z; S.p = 2; } catch (e) { S.p = 3; } }, undefined, () => { S.p = 3; }); } catch (e) { S.p = 3; } return S; }
+/* la télé : un écran imprimé sur les 2 grandes faces du carton · l'image du modèle et l'imprimé partagent une seule texture, le colis reste 1 dessin */
+function cmdTvPrint(geo, map, sz) { const img = map.image, uv0 = geo.attributes.uv; if (!img || !uv0 || !geo.index) return null; const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 512; const x = cv.getContext("2d"); x.drawImage(img, 0, 0, 512, 512);
+  let cr = 192, cg = 138, cb = 85; try { const d = x.getImageData(0, 0, 512, 512).data; let r = 0, g = 0, b = 0, n = 0; for (let i = 0; i < d.length; i += 4 * 97) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; } cr = r / n; cg = g / n; cb = b / n; } catch (e) {}
+  const ink = "rgb(" + Math.round(cr * 0.24) + "," + Math.round(cg * 0.2) + "," + Math.round(cb * 0.16) + ")", fw = sz.x * 0.86, fh = sz.y * 0.8, A = fw / fh; /* l'imprimé couvre 86 % × 80 % de la face */
+  x.save(); x.translate(512, 0); x.fillStyle = "rgb(" + Math.round(cr) + "," + Math.round(cg) + "," + Math.round(cb) + ")"; x.fillRect(0, 0, 512, 512); x.scale(1 / A, 1); const VW = 512 * A; /* repère sans déformation : VW × 512 */
+  const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.lineTo(X + w - r, Y); x.quadraticCurveTo(X + w, Y, X + w, Y + r); x.lineTo(X + w, Y + h - r); x.quadraticCurveTo(X + w, Y + h, X + w - r, Y + h); x.lineTo(X + r, Y + h); x.quadraticCurveTo(X, Y + h, X, Y + h - r); x.lineTo(X, Y + r); x.quadraticCurveTo(X, Y, X + r, Y); x.closePath(); };
+  const tw = Math.min(VW * 0.6, 600), th = tw * 0.58, tx = 44, ty = 70; x.fillStyle = ink; rr(tx, ty, tw, th, 16); x.fill(); x.fillRect(tx + tw / 2 - 16, ty + th, 32, 34); rr(tx + tw / 2 - tw * 0.2, ty + th + 30, tw * 0.4, 16, 8); x.fill();
+  const g = x.createLinearGradient(tx, ty, tx + tw, ty + th); g.addColorStop(0, "#24d2ff"); g.addColorStop(0.55, "#7b5cff"); g.addColorStop(1, "#ff3fa4"); x.fillStyle = g; rr(tx + 14, ty + 14, tw - 28, th - 28, 8); x.fill();
+  x.save(); rr(tx + 14, ty + 14, tw - 28, th - 28, 8); x.clip(); x.fillStyle = "rgba(255,255,255,0.3)"; x.beginPath(); x.moveTo(tx + tw * 0.16, ty); x.lineTo(tx + tw * 0.36, ty); x.lineTo(tx + tw * 0.1, ty + th); x.lineTo(tx - tw * 0.1, ty + th); x.closePath(); x.fill(); x.restore();
+  x.fillStyle = ink; x.textAlign = "center"; x.textBaseline = "middle"; const cx = tx + tw + (VW - tx - tw) / 2; x.font = "900 " + Math.round(Math.min(150, (VW - tx - tw) * 0.5)) + "px Arial, Helvetica, sans-serif"; x.fillText("85\u2033", cx, 170);
+  x.lineWidth = 9; x.strokeStyle = ink; rr(cx - 78, 268, 156, 92, 16); x.stroke(); x.font = "900 66px Arial, Helvetica, sans-serif"; x.fillText("8K", cx, 318);
+  for (const ax of [cx - 44, cx + 44]) { x.beginPath(); x.moveTo(ax, 392); x.lineTo(ax + 30, 430); x.lineTo(ax + 11, 430); x.lineTo(ax + 11, 474); x.lineTo(ax - 11, 474); x.lineTo(ax - 11, 430); x.lineTo(ax - 30, 430); x.closePath(); x.fill(); } /* « haut » */
+  x.lineWidth = 7; x.strokeRect(12 * A, 12, VW - 24 * A, 488); x.restore();
+  const nv = geo.attributes.position.count, hw = fw / 2, y0 = sz.y * 0.1, y1 = sz.y * 0.9, zf = sz.z / 2 + 0.004, PZ = [hw, y0, -zf, -hw, y0, -zf, -hw, y1, -zf, hw, y1, -zf, -hw, y0, zf, hw, y0, zf, hw, y1, zf, -hw, y1, zf], UV = [0.5, 1, 1, 1, 1, 0, 0.5, 0];
+  for (let i = 0; i < uv0.count; i++) uv0.setX(i, uv0.getX(i) * 0.5); /* l'image du modèle tient dans la moitié gauche */
+  Object.keys(geo.attributes).forEach(n => { const a = geo.attributes[n], F = new a.array.constructor((nv + 8) * a.itemSize); F.set(a.array); const o = nv * a.itemSize; if (n === "position") F.set(PZ, o); else if (n === "normal") { for (let q = 0; q < 8; q++) F[o + q * 3 + 2] = q < 4 ? -1 : 1; } else if (n === "uv") { F.set(UV, o); F.set(UV, o + 8); } const b = new THREE.BufferAttribute(F, a.itemSize, a.normalized); geo.setAttribute(n, b); });
+  const I = geo.index.array, I2 = new (nv + 8 > 65535 ? Uint32Array : Uint16Array)(I.length + 12); I2.set(I); I2.set([nv, nv + 1, nv + 2, nv, nv + 2, nv + 3, nv + 4, nv + 5, nv + 6, nv + 4, nv + 6, nv + 7], I.length); geo.setIndex(new THREE.BufferAttribute(I2, 1));
+  const t = new THREE.CanvasTexture(cv); t.flipY = false; t.encoding = map.encoding; t.anisotropy = 4; try { map.dispose(); } catch (e) {} return t; }
+function cmdPkHide() { const K = CMD.pk; if (!K) return; try { if (K.mesh) { K.mesh.visible = false; scene.remove(K.mesh); } } catch (e) {} CMD.pk = null; }
+/* où poser le colis sur cette voiture : siège passager (à côté du conducteur, visible par les vitres) ou toit · mesuré une fois par voiture */
+function cmdCarFit(cm) { const f = {}, u = cm.userData, low = u.wheelR === 0.37 || !!u.lowCar; let hgt = low ? 1.24 : 1.6; cm.traverse(o => { if (o.userData && o.userData.key && MODELS[o.userData.key] && MODELS[o.userData.key].size) hgt = MODELS[o.userData.key].size.y; }); f.low = low; f.roof = null;
+  try { const rc = new THREE.Raycaster(), parts = [], dn = new THREE.Vector3(0, -1, 0), pr = carParts(cm), zc = (low ? -0.15 : -0.1) + (pr.seatDz || 0) + (pr.seatFw || 0) - 0.3; rc.camera = camera; cm.updateMatrixWorld(true); cm.traverse(o => { if (o.isMesh && !o.isSkinnedMesh && o.visible) parts.push(o); });
+    for (const dz of [0, -0.3, 0.3]) { rc.set(new THREE.Vector3(0, 6, zc + dz).applyMatrix4(cm.matrixWorld), dn); const H = rc.intersectObjects(parts, false); if (H.length) { const y = H[0].point.y - cm.position.y; if (y > 0.7 && y < 3.4 && (f.roof == null || y > f.roof)) f.roof = y; } } f.zc = zc;
+    /* le haut du dossier du siège passager : seul ce qui dépasse au-dessus se voit par la lunette arrière */
+    if (f.roof != null) { const sx = -(low ? 0.36 : 0.44), zs = zc + 0.3; let hb = null; for (const dz of [-0.1, -0.24, -0.38, -0.52]) { rc.set(new THREE.Vector3(sx, f.roof - 0.2, zs + dz).applyMatrix4(cm.matrixWorld), dn); const H = rc.intersectObjects(parts, false); if (H.length) { const y = H[0].point.y - cm.position.y; if (y > 0.3 && y < f.roof - 0.25 && (hb == null || y > hb)) hb = y; } } f.hb = hb; } } catch (e) {}
+  if (f.roof == null) f.roof = Math.min(hgt, low ? 1.2 : 1.5); /* voiture sans pièces lisibles : sa hauteur de fiche */ return f; }
+function cmdPkPlace(K) { const cm = carMesh, me = K.mesh, T = K.T, S = K.S; if (!cm || G.onFoot || !cm.visible) { me.visible = false; return; } const R = G.ride && RIDES[G.ride.kind]; if (R && (R.plane || R.boat || R.gyro)) { me.visible = false; return; }
+  const pr = carParts(cm), two = !!(R && !R.car); if (!two && pr.seatY == null) { me.visible = false; return; } /* le siège du conducteur n'est pas encore mesuré */ if (K.cm !== cm || !K.f || (K.fn < 2 && (K.ft += 1) > 40)) { K.f = cmdCarFit(cm); K.cm = cm; K.fn = (K.fn || 0) + 1; K.ft = 0; } /* mesuré à la commande, et une 2e fois quand le siège est réglé */ const f = K.f; let x, y, z, k = T.sz / S.m;
+  if (two) { k = Math.min(k, 0.62 / S.m); x = 0; y = 0.95; z = -0.82; } /* deux-roues : sur le porte-bagages */
+  else if (T.at === "roof") { k = Math.min(k, 1.9 / Math.max(S.w, 0.01)); x = 0; y = f.roof - 0.02; z = f.zc != null ? f.zc : -0.4; }
+  else { const hb = clamp(f.hb != null ? f.hb : pr.seatY + SEATK.head - 0.42, pr.seatY + SEATK.pel, f.roof - 0.2), room = f.roof - 0.12 - hb; x = -(f.low ? 0.36 : 0.44); z = (f.low ? -0.15 : -0.1) + (pr.seatDz || 0) + (pr.seatFw || 0) + 0.04;
+    if (room < 0.3) { k = Math.min(k, 0.9 / Math.max(S.w, 0.01)); x = 0; y = f.roof - 0.02; z = f.zc != null ? f.zc : -0.4; } /* dossier jusqu'au plafond : on ne verrait rien, le colis voyage sur le toit */
+    else { k = Math.min(k, 0.64 / Math.max(S.w, 0.01), 0.74 / Math.max(S.d, 0.01), room / (0.82 * Math.max(S.h, 0.01))); y = hb - 0.18 * S.h * k; } } /* à la place du passager : son pied reste caché derrière le dossier, le reste se voit par la lunette arrière */
+  K.k = k; me.userData.k = k; const wob = K.hit > 0 ? Math.sin(performance.now() / 38) * 0.09 * Math.min(1, K.hit) : 0; /* il tremble après un choc */
+  CMD.L.compose(CMD.v1.set(x, y, z), CMD.q1.setFromEuler(CMD.e1.set((two ? 0 : T.tx || 0) + K.sx + wob * 0.6, 0, K.sz + wob)), CMD.v2.set(k, k, k)); K.mode = "car"; me.visible = true; }
+/* le colis penche : en avant au freinage, vers l'extérieur du virage (ressort amorti) */
+function cmdSway(K, T, dt, v) { const h = G.car.h || 0; dt = Math.min(dt, 0.05); if (!(dt > 0)) return; let dh = K.h0 == null ? 0 : h - K.h0; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); K.h0 = h; const a = clamp((v - (K.v0 == null ? v : K.v0)) / dt, -90, 90); K.v0 = v; const lat = clamp(v * dh / dt, -70, 70), amp = (T.at === "roof" ? 1 : 0.45) * (T.jg === "tang" ? 1 : 0.4);
+  const tx = clamp(-a / CMD_SA, -0.3, 0.3) * amp, tz = clamp(lat / CMD_SL, -0.32, 0.32) * amp; K.vx += ((tx - K.sx) * 70 - K.vx * 9) * dt; K.vz += ((tz - K.sz) * 70 - K.vz * 9) * dt; K.sx = clamp(K.sx + K.vx * dt, -0.4, 0.4); K.sz = clamp(K.sz + K.vz * dt, -0.4, 0.4); }
+function cmdPkShow(T) { let K = CMD.pk; if (K && K.T !== T) { cmdPkHide(); K = null; } const S = CMD.src[T.k] || cmdPkLoad(T.k); if (S.p !== 2) return; if (!K) { K = CMD.pk = { T, S, mesh: S.mesh, mode: "car", cm: null, f: null, fn: 0, ft: 0, k: 1, hit: 0, sx: 0, sz: 0, vx: 0, vz: 0, h0: null, v0: null }; S.mesh.scale.setScalar(1); scene.add(S.mesh); } if (K.mode === "car") cmdPkPlace(K); }
+/* le colis quitte la voiture : rendu à la joie des 3 premières commandes (elle le fait voler vers le client) */
+function cmdBox() { const K = CMD.pk; if (!K || !K.mesh || K.mode !== "car") return null; const me = K.mesh; K.mode = "l0b"; me.onBeforeRender = function () {}; me.matrixAutoUpdate = true; me.frustumCulled = false; me.visible = true; me.userData.k = Math.min(K.k, 0.95 / K.S.m); me.scale.setScalar(me.userData.k); try { scene.remove(me); } catch (e) {} K.S.p = 0; delete CMD.src[K.T.k]; /* ce modèle part avec le client : il sera rechargé (cache du navigateur) à la prochaine commande du même colis */ CMD.pk = null; return me; }
+function cmdBoxEnd() {}
+/* trottoir : hors des deux bandes de chaussée, en ville */
+function cmdWalk(x, z) { if (Math.abs(x) > HALF - 2 || Math.abs(z) > HALF - 2) return false; const a = (x + HALF) - Math.floor((x + HALF) / STEP) * STEP, b = (z + HALF) - Math.floor((z + HALF) / STEP) * STEP; return a > ROAD + 0.4 && b > ROAD + 0.4; }
+function cmdHit(M, d, K) { M.jg = clamp((M.jg == null ? 1 : M.jg) - d, 0, 1); if (K) K.hit = 1; try { navigator.vibrate && navigator.vibrate(18); } catch (e) {} }
+function cmdTick(dt) { try { cmdJoyTick(dt); } catch (e) {} if (CMD.off) return; const M = G.mission, play = G.mode === "play" && !CINE.on; let i = play ? cmdOf(M) : null;
+  if (i === -1) { if (M.cli) i = M.cmd = ({ client1: 6, client2: 3, client3: 4, client4: 5 })[M.cli] || 7; } /* 2e et 3e commandes du Jour 1 : le colis du client qu'on voit */
+  if (i == null || i < 0) { if (CMD.pk && CMD.pk.mode === "car") cmdPkHide(); CMD.ph = null; return; }
+  const T = CMD_T[i], c = G.car, v = G.onFoot ? 0 : (c.v || 0); cmdPkShow(T); const K = CMD.pk; if (K && K.hit > 0) K.hit = Math.max(0, K.hit - dt * 2.2); if (K && K.mode === "car" && !G.onFoot) cmdSway(K, T, dt, v);
+  if (!cmdGauge(M)) { CMD.pv = v; CMD.ph = null; return; }
+  if (/^client\d$/.test(T.cli || "")) cmdCliWant("client_chef"); /* ses gestes de fin viennent d'un client léger */
+  if (!P.cmdSeen && !M.jSay && (M.jt0 = (M.jt0 || 0) + dt) > 2.6 && !(G.helpTimer > 0)) { M.jSay = 1; P.cmdSeen = 1; help("<b>Garde la jauge pleine :</b> le client laisse un pourboire.", 5); }
+  if (T.jg === "chaud") { M.jg = clamp((M.eclair ? M.eclair.t : 0) / 30, 0, 1); }
+  if (T.jg === "chaud" || T.jg === "froid") { try { cmdWatch(M, dt); } catch (e) {} }
+  else if (T.jg === "froid") { if (M.jT == null) { const o = target(); M.jT = 9 + Math.hypot(o.x - M.dx, o.z - M.dz) / 13; M.jt = 0; } M.jt += dt; M.jg = clamp(1 - (M.jt - M.jT) / (M.jT * 1.3 + 10), 0, 1); }
+  else if (!G.onFoot && dt > 0) { const nb = G.bumps || 0; if (M.jb == null) M.jb = nb;
+    if (nb > M.jb) { M.jb = nb; const sv = clamp(Math.abs(CMD.pv) / 26, 0.2, 1); cmdHit(M, T.jg === "frag" ? 0.16 + 0.3 * sv : 0.1 * sv, K); }
+    if (T.walk) { const w = cmdWalk(c.x, c.z); if (CMD.wk === false && w && Math.abs(v) > 4) cmdHit(M, 0.22, K); CMD.wk = w; }
+    if (T.jg === "tang") { const a = clamp((v - CMD.pv) / dt, -80, 80), h = c.h || 0; let dh = CMD.ph == null ? 0 : h - CMD.ph; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); const lat = Math.abs(v) * Math.abs(dh) / dt; M.ja = (M.ja || 0) + (a - (M.ja || 0)) * Math.min(1, dt * 6); M.jl = (M.jl || 0) + (lat - (M.jl || 0)) * Math.min(1, dt * 6);
+      let d = 0; if (M.ja < -CMD_A0) d += (T.br || 1) * (-M.ja - CMD_A0) / CMD_A1; if (M.jl > CMD_L0) d += (T.tu || 1) * (M.jl - CMD_L0) / CMD_L1; if (T.vmax) { const R = G.ride && RIDES[G.ride.kind], vm = (R && R.max) || (c.max || 40); if (Math.abs(v) > vm * T.vmax) d += 0.09; }
+      if (d > 0) { M.jg = clamp((M.jg == null ? 1 : M.jg) - d * dt, 0, 1); if (K && d > 0.25) K.hit = Math.max(K.hit, 0.6); } CMD.ph = h; } }
+  CMD.pv = v; }
+/* pizzas et glaces : quand le chrono presse (jauge sous la moitié), le client qui attend regarde sa montre entre deux signes */
+function cmdWatch(M, dt) { const w = CLW.obj, mx = CLW.mix; if (!w || !mx || !w.visible || !(M.jg < 0.5)) return; const u = w.userData; u.wq = (u.wq == null ? 0.4 : u.wq) - dt; if (u.wq > 0) return; const S = CLW.src.find(q => q.k === M.cli), cw = cmdGest(M.cli, "watch"); if (!S || !cw) { u.wq = 1; return; }
+  mx.stopAllAction(); if (!u.won) { u.won = 1; u.wq = cw.duration / 1.25; const a = mx.clipAction(cw); a.reset(); a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; a.timeScale = 1.25; a.play(); } else { u.won = 0; u.wq = 2.4; const a = mx.clipAction(S.clip); a.reset(); a.setLoop(THREE.LoopRepeat, Infinity); a.play(); } }
+const CMD_A0 = 22, CMD_A1 = 30, CMD_L0 = 24, CMD_L1 = 26, CMD_SA = 110, CMD_SL = 90; /* seuils du colis qui tangue : freinage (unités/s²) et virage (vitesse × rotation) au-delà desquels la jauge baisse */
+/* l'arrivée : note, pourboire, et le client prend son colis puis réagit (3,4 s, le joueur garde la main) */
+function cmdPaid(M) { if (CMD.off || !M || M.cmd == null || M.cmd < 0) return; const T = CMD_T[M.cmd]; if (l0bM(M) || M.cmd === 0) return; /* les 3 premières commandes du Jour 1 : la joie de la 316, avec le vrai colis */
+  const jg = !!T.jg, g = clamp(M.jg == null ? 1 : M.jg, 0, 1), stars = !jg ? 0 : g >= 0.9 ? 5 : g >= 0.7 ? 4 : g >= 0.45 ? 3 : g >= 0.2 ? 2 : 1, tip = !jg ? 0 : stars === 5 ? 150 : Math.round(150 * g / 10) * 10;
+  if (jg) { try { stat("colis-etoiles-" + stars); } catch (e) {} if (tip > 0) setTimeout(() => { try { if (G.started) addCash(tip, true); } catch (e) {} }, 1700); }
+  cmdJoyEnd(); const w = CLW.obj, K = CMD.pk; let J = null;
+  if (w && w.visible) { const o = target(); let run = null; try { const sp = G.onFoot ? 0 : Math.abs(G.car.v || 0); if (sp < 9) { let tx, tz; if (G.onFoot) { const ex = w.position.x - o.x, ez = w.position.z - o.z, el = Math.hypot(ex, ez) || 1; tx = o.x + ex / el * 2.4; tz = o.z + ez / el * 2.4; } else { const h = G.car.h || 0, fx = Math.sin(h), fz = Math.cos(h), sd = ((w.position.x - o.x) * -fz + (w.position.z - o.z) * fx) >= 0 ? 1 : -1; tx = o.x + fx * (5 + sp * 0.5) - fz * 3 * sd; tz = o.z + fz * (5 + sp * 0.5) + fx * 3 * sd; } if (Math.hypot(tx - w.position.x, tz - w.position.z) > 1.5 && !collide({ x: tx, z: tz }, 0.45)) run = [w.position.x, w.position.z, tx, tz]; } } catch (e) {}
+    let inner = w.children[0] || null, hb = null; if (inner) inner.traverse(q => { if (!hb && q.isBone && /Hips/i.test(q.name)) hb = q; });
+    J = CMD.joy = { w, mix: CLW.mix, inner, hb, t: 0, T: 3.4, run, k0: w.scale.x || 1, y0: w.userData.y0 != null ? w.userData.y0 : w.position.y, g, jg, n: (CMD.jn = (CMD.jn || 0) + 1), cli: M.cli, ph: 0, pk: null };
+    CLW.obj = null; CLW.mix = null; CLW.key = ""; }
+  if (K && K.mesh && K.mode === "car" && K.S.p === 2) { const me = K.mesh; if (J && me.visible) { me.matrixWorld.multiplyMatrices(K.cm ? K.cm.matrixWorld : CMD.m1.identity(), CMD.L); J.pk = { K, from: new THREE.Vector3().setFromMatrixPosition(me.matrixWorld), k: K.k, kh: Math.min(K.k, 1.0 / K.S.m) }; K.mode = "fly"; CMD.F.copy(me.matrixWorld); } else cmdPkHide(); }
+  if (jg) cmdTagShow(stars, tip, J); }
+function cmdJoyEnd() { const J = CMD.joy; if (J) { try { scene.remove(J.w); } catch (e) {} CMD.joy = null; } if (CMD.pk && CMD.pk.mode === "fly") cmdPkHide(); }
+function cmdPlay(J, name, speed, once) { try { const clip = cmdGest(J.cli, name); if (!clip || !J.mix) return false; J.mix.stopAllAction(); const ac = J.mix.clipAction(clip); ac.reset(); ac.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); ac.clampWhenFinished = true; ac.timeScale = speed || 1; ac.play(); J.cur = name; return true; } catch (e) { return false; } }
+function cmdJoyTick(dt) { if (CMD.tag) cmdTagTick(dt); const J = CMD.joy; if (!J) return; J.t += dt; const w = J.w, t = J.t; if (t > J.T || !G.started) { cmdJoyEnd(); return; }
+  const o = target(), want = Math.atan2(o.x - w.position.x, o.z - w.position.z); let dh = want - w.rotation.y; while (dh > Math.PI) dh -= 2 * Math.PI; while (dh < -Math.PI) dh += 2 * Math.PI; w.rotation.y += dh * Math.min(1, dt * 6);
+  if (J.run) { const k = Math.min(1, t / 0.6), e = k * (2 - k); w.position.x = J.run[0] + (J.run[2] - J.run[0]) * e; w.position.z = J.run[1] + (J.run[3] - J.run[1]) * e; J.y0 = l0bGY(w.position.x, w.position.z); }
+  /* les gestes : il prend le colis (1 s), puis réagit selon la jauge · sans jauge : toujours la joie */
+  const hi = !J.jg || J.g >= 0.7, lo = J.jg && J.g < 0.45; if (J.ph === 0) { J.ph = 1; J.ok = cmdPlay(J, "take_box", 1.6, true); }
+  if (J.ph === 1 && t > 1.0) { J.ph = 2; J.ok = hi ? cmdPlay(J, J.n % 2 ? "jump" : "dance", 1, false) : lo ? cmdPlay(J, "defeat", 1.6, true) : (cmdPlay(J, "thumb", 1.45, true) || cmdPlay(J, "greet_big", 1.3, false)); }
+  w.position.y = J.y0 + (!J.ok && !lo && t > 0.9 && t < 2.6 ? Math.abs(Math.sin((t - 0.9) / 0.55 * Math.PI)) * (hi ? 0.5 : 0.2) : 0); /* gestes pas encore chargés : il sautille */
+  if (J.mix) { J.mix.update(dt); if (w.userData.hb) { w.userData.hb.position.x = 0; w.userData.hb.position.z = 0; } }
+  const sc = t > J.T - 0.4 ? Math.max(0.01, (J.T - t) / 0.4) : 1; w.scale.setScalar(sc * J.k0);
+  const B = J.pk; if (B) { const K = B.K, me = K.mesh, k = Math.min(1, Math.max(0, (t - 0.12) / 0.5)), e = k * k * (3 - 2 * k); w.updateMatrixWorld(true); const hp = CMD.v1; if (J.hb) J.hb.getWorldPosition(hp); else hp.set(w.position.x, w.position.y + 1.0 * J.k0, w.position.z);
+    const hx = hp.x + Math.sin(w.rotation.y) * 0.42 * J.k0, hz = hp.z + Math.cos(w.rotation.y) * 0.42 * J.k0, hy = hp.y + 0.02, s = (B.k + (B.kh - B.k) * e) * sc;
+    CMD.F.compose(CMD.v2.set(B.from.x + (hx - B.from.x) * e, B.from.y + (hy - B.from.y) * e + Math.sin(e * Math.PI) * 0.9, B.from.z + (hz - B.from.z) * e), CMD.q1.setFromEuler(new THREE.Euler(0, w.rotation.y + (1 - e) * 4, 0)), new THREE.Vector3(s, s, s)); me.visible = true; } }
+/* la note et le pourboire, au-dessus du client (ou en haut de l'écran s'il n'est pas dans l'image) */
+function cmdTagShow(stars, tip, J) { let d = document.getElementById("cmdTag"); if (!d) { d = document.createElement("div"); d.id = "cmdTag"; document.body.appendChild(d); const st = document.createElement("style"); st.textContent = "#cmdTag{position:fixed;left:50%;top:26%;transform:translate(-50%,-50%);z-index:60;pointer-events:none;white-space:nowrap;padding:5px 14px 6px;border-radius:999px;background:rgba(12,10,18,.8);border:1px solid rgba(255,214,120,.55);box-shadow:0 0 18px rgba(255,200,90,.35);font:800 clamp(14px,2.7vw,20px)/1.2 Inter,system-ui,sans-serif;color:#fff;opacity:0;transition:opacity .25s}#cmdTag.on{opacity:1}#cmdTag .st{color:var(--gold);letter-spacing:2px;margin-right:9px}#cmdTag .st i{font-style:normal;color:rgba(255,255,255,.28)}#cmdTag .tp{color:var(--cash)}body.inmenu #cmdTag,body.ufoon #cmdTag,body:has(#guide) #cmdTag{visibility:hidden!important}"; document.head.appendChild(st); }
+  d.innerHTML = '<span class="st">' + "★".repeat(stars) + "<i>" + "★".repeat(5 - stars) + '</i></span><span class="tp">' + (tip > 0 ? "Pourboire +" + fmtSp(tip) + " $" : "Pas de pourboire") + "</span>"; void d.offsetWidth; d.classList.add("on"); CMD.tag = { d, t: 0, J }; cmdTagTick(0); }
+function cmdTagTick(dt) { const A = CMD.tag; if (!A) return; A.t += dt; if (A.t > 3 || !G.started || G.mode !== "play") { A.d.classList.remove("on"); CMD.tag = null; return; } if (A.t > 2.6) A.d.classList.remove("on");
+  let x = innerWidth / 2, y = innerHeight * 0.26; try { const J = A.J; if (J && CMD.joy === J && J.w) { const v = CMD.v1.set(J.w.position.x, J.w.position.y + 2.25 * J.k0, J.w.position.z).project(camera); if (v.z < 1 && Math.abs(v.x) < 0.86 && v.y < 0.8 && v.y > -0.5) { x = (v.x * 0.5 + 0.5) * innerWidth; y = Math.max(96, (-v.y * 0.5 + 0.5) * innerHeight); } } } catch (e) {}
+  A.d.style.left = Math.round(x) + "px"; A.d.style.top = Math.round(y) + "px"; }
+/* PR4b : le faisceau au-dessus des toits (260 m''')
+
+# ---------- 4 · branchements ----------
+rep('try { l0bTick(dt); } catch (e) { if (!L0B.err) { L0B.err = 1; console.warn("l0b", e); } } /* V310.316 */',
+    'try { l0bTick(dt); } catch (e) { if (!L0B.err) { L0B.err = 1; console.warn("l0b", e); } } /* V310.316 */ try { cmdTick(dt); } catch (e) { if (!CMD.err) { CMD.err = 1; console.warn("colis", e); } } /* V310.321 (LM1) */')
+rep(' + (M.done || 0) + (M.carry ? "c" : "");',
+    ' + (M.done || 0) + (M.carry ? "c" : "") + cmdKey(M); /* V310.321 (LM1) : la jauge du colis */')
+rep('<div class="s">${M.courses ? "Mamie t\'attend · Suis le point violet" : M.r3 ? (l0bArrow(M) ? "Un client t\'attend · Suis la flèche violette" /* V310.316 (PR4d) */ : "Un client t\'attend · Suis le point violet") : "Livre le colis au point violet"}</div>`',
+    '<div class="s">${cmdTxt(M) /* V310.321 (LM1) : le colis en une ligne */ || (M.courses ? "Mamie t\'attend · Suis le point violet" : M.r3 ? (l0bArrow(M) ? "Un client t\'attend · Suis la flèche violette" /* V310.316 (PR4d) */ : "Un client t\'attend · Suis le point violet") : "Livre le colis au point violet")}</div>${cmdBar(M)}`')
+rep('if (M.type === "livraison" && M.r3 && ok) { try { l0bPaid(M); } catch (e) {} /* V310.316 (LM1a) */',
+    'if (M.type === "livraison" && M.r3 && ok) { try { l0bPaid(M); } catch (e) {} /* V310.316 (LM1a) */ try { cmdPaid(M); } catch (e) {} /* V310.321 (LM1) */')
+rep('  if (M.type === "livraison") {\n    destBeacon.visible = false;\n    if (ok) { const gain',
+    '  if (M.type === "livraison") {\n    destBeacon.visible = false; if (ok) { try { cmdPaid(M); } catch (e) {} } /* V310.321 (LM1) */\n    if (ok) { const gain')
+
+open(p, "w", encoding="utf-8").write(s)
+
+# ---------- 5 · dictionnaires (clés ajoutées, aucune écrasée) ----------
+EN = {
+ "Gâteau de mariage : Pas un choc": "Wedding cake: not a single bump",
+ "Aquarium : Freine doux": "Fish tank: brake gently",
+ "Pizzas brûlantes : # s": "Piping hot pizzas: # s",
+ "Bouquet géant : Pas trop vite": "Giant bouquet: not too fast",
+ "Télé géante : Évite les trottoirs": "Giant TV: stay off the sidewalks",
+ "Plante verte : Doucement dans les virages": "Houseplant: easy in the corners",
+ "Colis fragile : Personne ne sait ce que c'est": "Fragile parcel: nobody knows what's inside",
+ "Glaces : Elles fondent": "Ice cream: it's melting",
+ "Garde la jauge pleine :": "Keep the gauge full:",
+ "le client laisse un pourboire.": "the customer leaves a tip.",
+ "Pourboire +# $": "Tip +$#",
+ "Pas de pourboire": "No tip",
+}
+X = {
+ "de": {"Wedding cake: not a single bump": "Hochzeitstorte: kein einziger Stoß", "Fish tank: brake gently": "Aquarium: sanft bremsen", "Piping hot pizzas: # s": "Heiße Pizzen: # s", "Giant bouquet: not too fast": "Riesenstrauß: nicht zu schnell", "Giant TV: stay off the sidewalks": "Riesenfernseher: weg von den Bordsteinen", "Houseplant: easy in the corners": "Zimmerpflanze: sanft durch die Kurven", "Fragile parcel: nobody knows what's inside": "Zerbrechliches Paket: Niemand weiß, was drin ist", "Ice cream: it's melting": "Eis: es schmilzt", "Keep the gauge full:": "Halte die Anzeige voll:", "the customer leaves a tip.": "der Kunde gibt Trinkgeld.", "Tip +$#": "Trinkgeld +# $", "No tip": "Kein Trinkgeld"},
+ "es": {"Wedding cake: not a single bump": "Tarta de boda: ni un golpe", "Fish tank: brake gently": "Acuario: frena suave", "Piping hot pizzas: # s": "Pizzas ardiendo: # s", "Giant bouquet: not too fast": "Ramo gigante: no tan rápido", "Giant TV: stay off the sidewalks": "Tele gigante: evita las aceras", "Houseplant: easy in the corners": "Planta: suave en las curvas", "Fragile parcel: nobody knows what's inside": "Paquete frágil: nadie sabe qué es", "Ice cream: it's melting": "Helados: se derriten", "Keep the gauge full:": "Mantén la barra llena:", "the customer leaves a tip.": "el cliente deja propina.", "Tip +$#": "Propina +# $", "No tip": "Sin propina"},
+ "pt": {"Wedding cake: not a single bump": "Bolo de casamento: nem um solavanco", "Fish tank: brake gently": "Aquário: freie com calma", "Piping hot pizzas: # s": "Pizzas pelando: # s", "Giant bouquet: not too fast": "Buquê gigante: não tão rápido", "Giant TV: stay off the sidewalks": "TV gigante: evite as calçadas", "Houseplant: easy in the corners": "Planta: devagar nas curvas", "Fragile parcel: nobody knows what's inside": "Pacote frágil: ninguém sabe o que é", "Ice cream: it's melting": "Sorvetes: estão derretendo", "Keep the gauge full:": "Mantenha a barra cheia:", "the customer leaves a tip.": "o cliente deixa gorjeta.", "Tip +$#": "Gorjeta +$#", "No tip": "Sem gorjeta"},
+ "ru": {"Wedding cake: not a single bump": "Свадебный торт: ни одного удара", "Fish tank: brake gently": "Аквариум: тормози плавно", "Piping hot pizzas: # s": "Горячая пицца: # с", "Giant bouquet: not too fast": "Огромный букет: не гони", "Giant TV: stay off the sidewalks": "Огромный телевизор: не заезжай на тротуары", "Houseplant: easy in the corners": "Комнатное растение: плавнее в поворотах", "Fragile parcel: nobody knows what's inside": "Хрупкая посылка: никто не знает, что внутри", "Ice cream: it's melting": "Мороженое: оно тает", "Keep the gauge full:": "Держи шкалу полной:", "the customer leaves a tip.": "клиент оставит чаевые.", "Tip +$#": "Чаевые +$#", "No tip": "Без чаевых"},
+}
+d = os.path.join(os.path.dirname(os.path.abspath(p)), "assets", "i18n")
+def add(name, kv):
+    f = os.path.join(d, name + ".json")
+    if not os.path.exists(f): return
+    raw = open(f, encoding="utf-8").read(); j = json.loads(raw); new = {k: v for k, v in kv.items() if k not in j}
+    if not new: return
+    body = raw.rstrip(); assert body.endswith("}")
+    multi = "\n" in body.strip()[1:-1]
+    extra = ("," + ("\n " if multi else " ")).join(json.dumps(k, ensure_ascii=False) + ": " + json.dumps(v, ensure_ascii=False) for k, v in new.items())
+    body = body[:-1].rstrip() + ("," + ("\n " if multi else " ")) + extra + ("\n}" if multi else "}")
+    json.loads(body); open(f, "w", encoding="utf-8").write(body)
+if os.path.isdir(d):
+    add("en", EN)
+    for l, kv in X.items(): add(l, kv)
+print("ok")

@@ -1,0 +1,1 @@
+for p in 7001 7002; do echo -n fin | sh r.sh $p; done; rm -f s1.log s2.log; (setsid nohup node srv.js ${1:-/home/user/constancy/zz_b.html} desk 7001 $2 > s1.log 2>&1 < /dev/null &) ; (setsid nohup node srv.js ${1:-/home/user/constancy/zz_b.html} tel 7002 $3 > s2.log 2>&1 < /dev/null &)

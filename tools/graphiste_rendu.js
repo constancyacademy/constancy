@@ -80,7 +80,7 @@ function gfxCam(r, sc, cam, rt) { const fog = sc && sc.fog, on = GFX.on; GFX.cal
   GFX.K.value = w > 0 && !GFX.ng && GFX.grade ? 1 : 0; GFX.R.value.y = GFX.road * w * GFX.rk;
   if (on.lg5 && fog && cam) { const far = Math.max(50, fog.far || 0), n0 = Math.max(0, Math.min(fog.near || 0, far - 1)), i0 = 1 / (far - n0), D = GFX.D.value, F = GFX.F.value, U = GFX.U.value;
     GFX.D0.value.set(i0, -n0 * i0);
-    const w5 = w * GFX.haze, C = GFX.C.value; if (!(w5 > 0)) { D.set(i0, -n0 * i0); F.set(0, 3, -2); U.set(0, 0, 0); C.w = 0; return; }   /* brouillard d'origine, à l'identique */
+    const w5 = w * GFX.haze, C = GFX.C.value; if (!(w5 > 0)) { D.set(i0, -n0 * i0); F.set(0, 3, -2); U.set(0, 0, 0); C.set(0, 0, 0, 0); return; }   /* brouillard d'origine, à l'identique */
     const n = Math.max(0, Math.min((fog.near || 0) - 450, far - 50)), ix = 1 / (far - n), tr = Math.min(0.6, Math.max(0.05, 600 * ix)), h = GFX.air + (GFX.airN - GFX.air) * GFX.nk;
     const k = 0.65 + (Math.min(2, Math.max(0.65, (h / tr - tr) / (1 - tr))) - 0.65) * Math.max(0, 1 - n / 1500);   /* brouillard reculé par le jeu (drone, hauteur) : le voile recule avec lui */
     D.set(i0 + (ix - i0) * w5, (n0 * i0 - n * ix) * w5 - n0 * i0); F.set(k * w5, 3 + (-2 - k) * w5, 2 * w5 - 2);

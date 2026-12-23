@@ -60,3 +60,5 @@ patch_physique_murs.py
 patch_v310_323_parking.py
 patch_v310_323_givre.py
 patch_monde_routes_degagees.py
+patch_v310_323_reprise.py assets/i18n
+patch_v310_323_lr2tel.py

@@ -77,4 +77,4 @@ rep("const sc = typeof SNOW !== \"undefined\" && SNOW && SNOW.c && SNOW.c.value,
     "GFX.L[0] = lr; GFX.L[1] = lg; GFX.L[2] = lb; const sc = gfxNeige(GFX.w), R = GFX.R.value, cap = 0.94 + (GFX.snow ? GFX.snR * Math.min(1, nk * GFX.snK) : 0), f = (l, c) => Math.min(cap, 1 / Math.max(0.001, l * c));")
 
 open(path, "w", encoding="utf-8").write(s)
-print("neige de nuit : posée (%s par défaut) · ?neigenuit=0 pour couper" % ("active" if on else "coupée"))
+print("neige de nuit : posée, active par défaut · ?neigenuit=0 pour couper" if on else "neige de nuit : posée, coupée par défaut · ?neigenuit=1 pour l'activer")

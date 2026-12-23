@@ -134,7 +134,7 @@ rep('${g.xmas || g.noel ? `<small class="gxm">', '${g.xmas || g.noel || g.ny ? `
 rep('(g.xmas ? shT("Le récupérer · gratuit", "Claim it · free")', '(g.xmas || g.ny ? shT("Le récupérer · gratuit", "Claim it · free")')
 rep('newKids(h, () => addHat(h, o)).forEach(k => tag(k)); } /* V310.308 */',
     'newKids(h, () => addHat(h, o)).forEach(k => tag(k)); } /* V310.308 */\n'
-    '  if (id === "g29") { const lk = (P && P.look) || look, o = Object.assign({}, lookHuman(lk), { hat: 9 }); newKids(h, () => addHat(h, o)).forEach(k => nyHeadFix(h, tag(k))); } /* V310.317 (N2) */\n'
+    '  if (id === "g29") { const lk = (P && P.look) || look, o = Object.assign({}, lookHuman(lk), { hat: 9 }); newKids(h, () => addHat(h, o)).forEach(k => nyHeadFix(h, tag(k))); if (ctx && ctx.live && !G.onFoot && carMesh) { try { carParts(carMesh).seatY = null; } catch (e) {} } /* V310.320 : reçu au volant, le siège est remesuré avec le chapeau (sinon il traverse le toit tant que la voiture ne change pas) */ } /* V310.317 (N2) */\n'
     '  if (id === "g30") { const gl = addGlasses(h, 5); if (gl) nyHeadFix(h, tag(gl)); }\n'
     '  if (id === "g31") { const hn = headAcc(h, nyHorn()); if (hn) { nyHeadFix(h, tag(hn)); const co = hn.userData.coil; tk.push(t => { const u = (t % 3.2) / 3.2, k = u < 0.14 ? u / 0.14 : u < 0.4 ? 1 : Math.max(0, 1 - (u - 0.4) / 0.2); co.scale.set(2.1, 1 + k * 0.35, 1 + k * 1.6); }); } const st = nyStreamers(h, { female: ((P && P.look) || look).gender === "femme" }); if (st) tag(st); } /* la langue de belle-mère se déroule toutes les 3 s */')
 
@@ -222,6 +222,14 @@ rep('own ? (on ? shT("Équipé", "Equipped") : shT("À toi", "Owned")) : g.xmas 
     'own ? (on ? shT("Équipé", "Equipped") : shT("À toi", "Owned")) : g.xmas ? shT("Offert · Noël", "Free · Christmas") : g.ny ? shT("Offert · Nouvel An", "Free · New Year") /* V310.320 */ : "◆ " + g.p + gEur(g.p)}</span></button>`; }')
 rep('if (obj.userData.kind === "me" && /g11|g13|g14|g24/.test(g.id)) { const F = (() => { let h = null; obj.traverse(q => { if (!h && q.userData && q.userData.rig) h = q; }); return h && faceFrame(h); })(); if (F) { c = F.c.clone(); c.y -= g.id === "g14" ? 0.28 : 0; r = g.id === "g14" ? 0.85 : 0.6;',
     'if (obj.userData.kind === "me" && /g11|g13|g14|g24|g29|g30|g31/.test(g.id)) { const F = (() => { let h = null; obj.traverse(q => { if (!h && q.userData && q.userData.rig) h = q; }); return h && faceFrame(h); })(); if (F) { c = F.c.clone(); c.y -= g.id === "g14" ? 0.28 : g.id === "g29" ? -0.1 : g.id === "g31" ? 0.1 : 0; r = g.id === "g14" ? 0.85 : g.id === "g29" ? 0.95 : g.id === "g31" ? 1.0 : 0.6; /* V310.320 : haut-de-forme, lunettes 2027 et cotillons en gros plan */')
+
+
+# ---------- cadeaux du pied du sapin : boîtes et rubans en une seule pièce ----------
+cut("  { const pc = [0xe6ecf4, 0x15151b, 0xd9b44a, 0xffffff, 0xaab3bf, 0x1d2340], bx = new THREE.InstancedMesh(",
+    "if (bx.instanceColor) bx.instanceColor.needsUpdate = true; }",
+    r"""  { const pc = [0xe6ecf4, 0x15151b, 0xd9b44a, 0xffffff, 0xaab3bf, 0x1d2340], b0 = new THREE.BoxGeometry(1, 1, 1), r1 = new THREE.BoxGeometry(1.03, 1.03, 0.16), r0 = U.mergeBufferGeometries([r1, r1.clone().rotateY(Math.PI / 2)]), parts = [], tint = (ge, hex) => { const n = ge.attributes.position.count, a = new Float32Array(n * 3); C.setHex(hex); for (let i = 0; i < n; i++) { a[i * 3] = C.r; a[i * 3 + 1] = C.g; a[i * 3 + 2] = C.b; } ge.setAttribute("color", new THREE.BufferAttribute(a, 3)); return ge; }; /* V310.320 : les 12 cadeaux et leurs rubans dorés en une seule pièce, couleurs par sommet (1 dessin au lieu de 2) */
+    for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283 + 0.3, r = 8.6 + (k % 3) * 0.9, sz = 0.9 + (k % 4) * 0.35; dm.position.set(Math.cos(a) * r, sz / 2, Math.sin(a) * r); dm.rotation.set(0, a, 0); dm.scale.setScalar(sz); dm.updateMatrix(); parts.push(tint(b0.clone().applyMatrix4(dm.matrix), pc[k % pc.length]), tint(r0.clone().applyMatrix4(dm.matrix), 0xffd75e)); if (k % 4 === 0) A.push(V(Math.cos(a) * r, sz, Math.sin(a) * r)); }
+    ng.add(new THREE.Mesh(U.mergeBufferGeometries(parts), new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true }))); }""")
 
 open(p, "w", encoding="utf-8").write(s)
 

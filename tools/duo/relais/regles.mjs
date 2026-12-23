@@ -25,8 +25,12 @@ export function ficheNette(f) {
   const r = { v: PROTO, n: nomPropre(String(f.n || "").replace(/[^\p{L}\p{N} _.\-]/gu, "").trim().slice(0, 16)) };
   if (!mot(f.auto, 16) || !mot(f.engin, 16)) return null;
   r.auto = f.auto; r.engin = f.engin;
+  if (typeof f.mod === "string" && /^[\w.]{1,24}$/.test(f.mod)) r.mod = f.mod;
+  if (Number.isInteger(f.col) && f.col >= 0 && f.col <= 0xffffff) r.col = f.col;
+  for (const k of ["gv", "gm"]) if (typeof f[k] === "string" && /^(g\d\d\.\d(-|$)){1,10}$/.test(f[k])) r[k] = f[k];
   const l = f.look && typeof f.look === "object" ? f.look : {}; r.look = {};
   for (const k of Object.keys(l).slice(0, 24)) if (/^[a-zA-Z]{1,14}$/.test(k) && (nb(l[k], 1e8) || typeof l[k] === "boolean" || (typeof l[k] === "string" && mot(l[k], 16)))) r.look[k] = l[k];
+  if (Array.isArray(f.gr) && f.gr.length === 3 && f.gr.every(v => nb(v, 20000))) r.gr = f.gr;
   if (Array.isArray(f.siege) && f.siege.length === 4 && f.siege.every(v => nb(v, 5))) r.siege = f.siege;
   return r;
 }

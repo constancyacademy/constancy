@@ -7,7 +7,11 @@ JEU À DEUX (23.12.2026) · Rien en ligne, aucun compte, aucun service payant.
 MESSAGES EN PLUS DE LA POSITION
 · ["h", heure, pluie] : Envoyé par l'hôte seulement, toutes les 5 s.
 · ["c", acte, id, x, z, valeur] : Course et convoi (0 propose, 1 accepte, 2 refuse, 3 arrivé, 4 arrête, 5 départ).
+FICHE DE L'AMI (["f", {...}], envoyée seulement quand elle change, contrôlée champ par champ par le relais)
+· n nom · auto voiture · engin (own, voiture, moto, bateau, avion…) · mod modèle exact ou « mien.<achat> » · col peinture · gv gadgets du véhicule · gm gadgets portés (« g01.2-g21.6 » : gadget et couleur) · siege place du conducteur · gr voiture garée · look personnage.
+· Les traînées, la fumée, le klaxon, le drone et l'aura ne sont pas envoyés.
 ESSAIS
 · Relais seul : NM=<dossier>/package.json node tools/duo/relais/essai_relais.mjs (paquet « ws »).
 · Lissage de la voiture de l'ami, 5 réseaux simulés : node tools/duo/essai_lissage.mjs.
 · Deux vrais navigateurs : tests/duo.js (se voir, rouler, choc, coupure) et tests/duo_course.js <v|o> (tuile, lien, heure, course, revanche, refus, convoi · v = deux téléphones, o = ordinateur et téléphone). PW=<playwright> et IMG=<dossier des images>. Page instrumentée « duo.html » servie sur le port 8765, relais sur le port 8787, accesseurs window.__DUO = () => DUO et window.__EXT.
+· Véhicules, habits et arrivée : tests/duo_engins.js [liste], tests/duo_habits.js, tests/duo_nouveau.js <secondes> '#go,#start,#ok,#quick'. La page est à compléter avec tools/duo/page_essai.py.

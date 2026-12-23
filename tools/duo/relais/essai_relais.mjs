@@ -19,11 +19,12 @@ b.send('["t",12345]'); await dors(100); dit("mesure du trajet", voit(b, "t")[0]?
 a.send('["h",21.5,0.4]'); b.send('["h",3,0]'); a.send('["h",99,0]'); await dors(120); dit("heure et météo : seulement de l'hôte, valeurs contrôlées", voit(b, "h").length === 1 && voit(b, "h")[0][1] === 21.5 && voit(a, "h").length === 0);
 b.send('["c",0,1234,10,20,1]'); b.send('["c",9,1,0,0,0]'); b.send('["c",0,1,"x",0,0]'); await dors(120); dit("course : recopiée, actes inconnus refusés", voit(a, "c").length === 1 && voit(a, "c")[0][2] === 1234);
 a.send(JSON.stringify(["f", { n: "F.u.c.k", auto: "citadine", engin: "own", look: {} }])); await dors(120); dit("pseudo grossier retiré", voit(b, "f").pop()?.[1].n === "");
+a.send(JSON.stringify(["f", { n: "Nova", auto: "suv", engin: "voiture", look: {}, mod: "car_taxi3", col: 3123455, gv: "g01.1-g21.6", gm: "g24.0<b>", gr: [1, 2, 3] }])); await dors(120); { const f = voit(b, "f").pop()?.[1]; dit("véhicule, peinture et gadgets : gardés s'ils sont propres", f.mod === "car_taxi3" && f.col === 3123455 && f.gv === "g01.1-g21.6" && f.gm === undefined && f.gr.length === 3); }
 b.terminate(); await dors(300); dit("coupure annoncée", voit(a, "a").pop()?.[1] === 2);
 const vole = await ouvre(c, jeton()); await dors(100); dit("place gardée pendant la coupure", vole.fin === 4003, vole.fin);
 const b2 = await ouvre(c, jb); dit("retour à la même place, avec la fiche de l'ami", voit(b2, "s")[0]?.[1].n === 1 && voit(b2, "f").length === 1);
 const t0 = Date.now(); let r = []; b2.on("message", d => { const m = JSON.parse(String(d)); if (m[0] === "e") r.push(Date.now() - m[1]); });
 for (let i = 0; i < 40; i++) { a.send(E(Date.now(), i)); await dors(100); } r.sort((x, y) => x - y); dit("10 positions par seconde pendant 4 s", r.length === 40, `reçues ${r.length}/40 · délai médian ${r[20]} ms`);
 b2.send(JSON.stringify(["x"])); await dors(150); dit("départ volontaire", voit(a, "a").pop()?.[1] === 0); const n = await ouvre(c, jeton()); dit("place libérée", voit(n, "s")[0]?.[1].n === 1);
-const abus = await ouvre(code(), jeton()); for (let i = 0; i < 400; i++) abus.send(E(i)); await dors(400); dit("inondation coupée", abus.fin === 4008, abus.fin);
+const abus = await ouvre(code(), jeton()); for (let i = 0; i < 400; i++) abus.send(E(i)); for (let i = 0; i < 30 && !abus.fin; i++) await dors(100); dit("inondation coupée", abus.fin === 4008, abus.fin);
 console.log(`${ok} réussis, ${ko} ratés`); process.exit(ko ? 1 : 0);

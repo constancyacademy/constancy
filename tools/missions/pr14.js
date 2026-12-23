@@ -1,0 +1,3 @@
+/* ---------- PR14 · Police de l'inertie adoucie (Thomas, 23.12.2026) : carte du talkie sans fichier de voix, la phrase est neuve ---------- */
+const M14 = !/[?&]pr14=0\b/.test(location.search);
+function m14Say(txt) { const c = tkCard(); c.querySelector("span").textContent = txt; const it = collEq("talkie"); c.style.setProperty("--tk", "#" + new THREE.Color(it.a).getHexString()); c.classList.toggle("neon", !!it.neon); c.classList.add("on"); document.body.classList.add("tkon"); TALKIE.hideT = 4.5 + txt.length * 0.055; try { talkieCrackle(0.4); } catch (e) {} try { stat("inertie-talkie"); } catch (e) {} }

@@ -11,15 +11,15 @@ function lp1Build() {
   const A = "assets/3d/lp1_", PI = Math.PI, Y = 0.25;
   /* s = mètres par unité du modèle · off = centre à cette distance du bord du pâté · c = cercles d'obstacle [x, z, rayon] dans le repère du modèle, en mètres */
   const K = {
-    poubelle:   { s: 1.05, cap: 28, r: 64, off: 0.62, c: [[0, 0, 0.36]] },
-    parcmetre:  { s: 1.45, cap: 36, r: 64, off: 0.56, c: [[0, 0, 0.22]] },
-    boite:      { s: 1.35, cap: 16, r: 64, off: 0.62, c: [[0, 0, 0.3]] },
-    journaux:   { s: 1.5,  cap: 14, r: 70, off: 0.52, c: [[-0.5, 0, 0.27], [0, 0, 0.27], [0.5, 0, 0.27]] },
-    cabine:     { s: 2.3,  cap: 12, r: 78, off: 0.80, c: [[-0.3, 0, 0.5], [0.3, 0, 0.5]] },
-    jardiniere: { s: 1.7,  cap: 20, r: 70, off: 0.68, c: [[0, -0.42, 0.42], [0, 0.42, 0.42]] },
-    velos:      { s: 2.4,  cap: 8,  r: 78, off: 3.1,  c: [[0, -0.75, 0.6], [0, 0, 0.6], [0, 0.75, 0.6]] },
-    barrieres:  { s: 1.8,  cap: 10, r: 78, off: 3.05, c: [[-0.5, 0, 0.6], [0.5, 0, 0.6]] },
-    benne:      { s: 1.8,  cap: 8,  r: 78, off: 3.2,  c: [[-0.45, 0, 0.7], [0.45, 0, 0.7]] }
+    poubelle:   { s: 1.05, cap: 28, r: 110, off: 0.62, c: [[0, 0, 0.36]] },
+    parcmetre:  { s: 1.45, cap: 64, r: 110, off: 0.56, c: [[0, 0, 0.22]] },
+    boite:      { s: 1.35, cap: 16, r: 110, off: 0.62, c: [[0, 0, 0.3]] },
+    journaux:   { s: 1.5,  cap: 14, r: 125, off: 0.52, c: [[-0.5, 0, 0.27], [0, 0, 0.27], [0.5, 0, 0.27]] },
+    cabine:     { s: 2.3,  cap: 12, r: 140, off: 0.80, c: [[-0.3, 0, 0.5], [0.3, 0, 0.5]] },
+    jardiniere: { s: 1.7,  cap: 28, r: 125, off: 0.68, c: [[0, -0.42, 0.42], [0, 0.42, 0.42]] },
+    velos:      { s: 2.4,  cap: 10, r: 140, off: 3.1,  c: [[0, -0.75, 0.6], [0, 0, 0.6], [0, 0.75, 0.6]] },
+    barrieres:  { s: 1.8,  cap: 8,  r: 140, off: 3.05, c: [[-0.5, 0, 0.6], [0.5, 0, 0.6]] },
+    benne:      { s: 1.8,  cap: 8,  r: 140, off: 3.2,  c: [[-0.45, 0, 0.7], [0.45, 0, 0.7]] }
   };
   for (const k in K) m3dDef("lp1_" + k, { f: A + k + ".glb", s: K[k].s, cap: K[k].cap, r: K[k].r });
   /* ce qui doit rester libre en plus des obstacles du jeu : terrasses de café (tables à 2,3 m de la façade), abribus, repères des lieux posés sur le trottoir */

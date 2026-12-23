@@ -1,0 +1,8 @@
+module.exports = async ({ p, E, step, shot, log }) => {
+  await step(1);
+  const R = (n, x, z, d) => E(`JSON.stringify((()=>{G.car.x=${x};G.car.z=${z};G.mission=null;G.gpsDest=${JSON.stringify(d)};G.gpsUser=1;const a=performance.now();const r=gpsRoute();if(!r)return null;let L=0,mx=0;const w=[];r.pts.forEach((p,i)=>{if(i){const q=r.pts[i-1],d=Math.hypot(p[0]-q[0],p[1]-q[1]);L+=d;mx=Math.max(mx,d);const n=Math.ceil(d/10);for(let k=0;k<n;k++){const x=q[0]+(p[0]-q[0])*k/n,z=q[1]+(p[1]-q[1])*k/n;if(isWater(x,z)&&roadH(x,z)==null)w.push([Math.round(x),Math.round(z)])}}});return {L:Math.round(L),seg:Math.round(mx),n:r.pts.length,eau:w.length,w:w.slice(0,5),d:r.pts.slice(0,7).map(p=>p.map(Math.round)),f:r.pts.slice(-3).map(p=>p.map(Math.round))}})())`).then(r => log(n, r));
+  await R('depart>aeroport', 0, 0, 'airport'); await R('avenue>aeroport', 40, 800, 'airport'); await R('avenue>aeroport +10', 48, 808, 'airport'); await R('appart>airline', -196, 224, 'airline');
+  await R('est>aeroport', 900, 0, 'airport'); await R('aeroport>salle', 100, 1420, 'gym'); await R('est>marina', 990, 300, 'marina'); await R('aeroport>montagne', 0, 1300, 'mountain'); await R('ville>ville', 100, 100, 'gym');
+  log(await E(`(()=>{const f=(x,z)=>{G.car.x=x;G.car.z=z;const t=Date.now();for(let i=0;i<300;i++){G.car.z+=0.01;gpsRoute();}return ((Date.now()-t)/300).toFixed(3)+' ms';};G.gpsDest='airport';GNET.n=null;const t=Date.now();G.car.x=0;G.car.z=0;gpsRoute();return '1er '+(Date.now()-t)+' ms, ville '+f(0,0)+', avenue '+f(40,800)})()`));
+  await E(`(()=>{G.car.x=3;G.car.z=560;G.car.h=0;G.car.v=0;G.gpsDest='airport';G.snapCam=true;window.__hud=1})()`); await step(1); log(await E('JSON.stringify({n:GNET.n.length,s:GNET.s.length})'));await shot('gps_pont', 1);
+};

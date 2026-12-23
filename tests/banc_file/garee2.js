@@ -1,0 +1,9 @@
+module.exports = async ({ p, E, step, shot, log }) => { await step(1,20);
+ await E(`setCar('${process.env.V}')`); await step(3,15); await E(`(()=>{G.mission=null;J1S.cur=null;G.car.v=0;G.wantExit=false;toggleCar()})()`).catch(e=>log(String(e).slice(0,150)));
+ const ys=[]; for(let i=0;i<120;i++){await step(1/30,30); if(i%3==0)ys.push(await E('G.parked&&G.parked.mesh?+G.parked.mesh.position.y.toFixed(3):(carMesh?+carMesh.position.y.toFixed(3):null)'));}
+ log('sortie y',[...new Set(ys)].join(' '));
+ log(await E(`JSON.stringify([G.onFoot,!!G.parked,G.parked&&G.parked.mesh.visible,G.parked&&P.car,camBox(G.parked.mesh).max.y,G.parked.mesh.scale.x])`));
+ await E('(()=>{const f=camOver;camOver=function(m){const a=camera.position.y;f(m);const v=m.worldToLocal(camera.position.clone()),b=camBox(m);window.__co=[a.toFixed(2),camera.position.y.toFixed(2),b.min.toArray().map(q=>+q.toFixed(2)),b.max.toArray().map(q=>+q.toFixed(2)),v.toArray().map(q=>+q.toFixed(2))]}})()');for (const [n,off] of [['face',0],['cote',1.57],['arriere',3.14]]) { await E(`(()=>{G.mission=null;const q=G.parked,h=q.mesh.rotation.y+${off},b=camBox(q.mesh);const r=${off}===1.57?1.6:3.1;G.me.x=q.mesh.position.x+Math.sin(h)*r;G.me.z=q.mesh.position.z+Math.cos(h)*r;G.me.h=h;G.camYaw=h;G.snapCam=true;})()`); await step(0.7,20);
+  log(n, await E(`JSON.stringify([window.__co,CSH.hid.length,G.parked.mesh.visible,camera.position.toArray().map(v=>+v.toFixed(2)),G.parked.mesh.position.toArray().map(v=>+v.toFixed(2)),G.me.x.toFixed(1),G.me.z.toFixed(1)])`)); await shot('garee_'+n); }
+ await E('toggleCar()'); const y2=[]; for(let i=0;i<150;i++){await step(1/60); y2.push(await E('[G.onFoot?1:0,carMesh?+carMesh.position.y.toFixed(3):(G.parked?+G.parked.mesh.position.y.toFixed(3):0),carMesh?+carMesh.rotation.x.toFixed(3):0].join("/")'));} log('entree y', [...new Set(y2)].join(' ').slice(0,900));
+};

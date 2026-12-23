@@ -1,0 +1,6 @@
+module.exports = async ({ p, E, step, shot, log }) => { await step(1,20);
+ const M=()=>E('JSON.stringify([P.bodyMsg||0,P.day,!!PORTAL,sbBusy(),(P.deliveries||0)])');
+ await E('(()=>{G.j1Arm=performance.now()+1e9;P.deliveries=1;P.day=1;G.mission=null;let bm=0;Object.defineProperty(P,"bodyMsg",{configurable:true,get(){return bm},set(x){bm=x;if(x)window.__bm=JSON.stringify([sbBusy(),G.j1Arm,G.mission,G.mode])}});window.__iv=setInterval(()=>{G.mission=null;G.j1Arm=performance.now()+1e6},50)})()'); await step(9,10); await p.waitForTimeout(4500); log('annonce en attente',await M());
+ await E('(()=>{clearInterval(window.__iv);window.__iv=setInterval(()=>{G.mission=null;G.j1Arm=0;G.eclairArm=0;SB.t=0;L0B.seq=0;L0B.q.length=0;},30)})()'); await step(9,10); await p.waitForTimeout(4500); log('calme',await M()); await E('clearInterval(window.__iv)');
+ log('pose',await E('window.__bm||0'));await E('cineUI(true)'); await step(0.1); await p.waitForTimeout(1100); const H=()=>p.evaluate(()=>{const b=document.querySelector('#cine .cb');return b?+b.getBoundingClientRect().height.toFixed(1):null}); const o=[await H()]; await E('cineUI(false)'); for(let i=0;i<10;i++){o.push(await H());await p.waitForTimeout(90);} log('bandes',o.join(' '));
+};

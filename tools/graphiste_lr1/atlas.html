@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#000}</style>
+<script src="../node_modules/three/build/three.min.js"></script>
+<script src="../node_modules/three/examples/js/loaders/GLTFLoader.js"></script>
+<script type="module">
+// • Graphiste · planche de passants : N personnages × F images d'un cycle de marche, vus de profil (ils marchent vers la droite), fond transparent
+import { MeshoptDecoder } from '../node_modules/meshoptimizer/meshopt_decoder.mjs';
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.outputEncoding = THREE.sRGBEncoding; r.setClearColor(0x000000, 0);
+const scene = new THREE.Scene(); scene.add(new THREE.HemisphereLight(0xfff4e6, 0x8a7460, 1.0)); const sun = new THREE.DirectionalLight(0xfff0dc, 0.75); scene.add(sun);
+const L = new THREE.GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder);
+window.__atlas = async (files, F, cw, chh, clip, az) => { const SS = 3; r.setPixelRatio(1); r.setSize(cw * SS, chh * SS);
+  const out = document.createElement('canvas'); out.width = cw * F; out.height = chh * files.length; const cx = out.getContext('2d'); const info = [];
+  for (let i = 0; i < files.length; i++) { const g = await new Promise((res, rej) => L.load(files[i], res, undefined, rej)); const sc = g.scene; scene.add(sc); sc.updateMatrixWorld(true);
+    const cl = g.animations.find(a => a.name === clip) || g.animations.find(a => /walk/i.test(a.name)); const mx = new THREE.AnimationMixer(sc); const ac = mx.clipAction(cl); ac.play();
+    mx.setTime(0); sc.updateMatrixWorld(true); const bb = new THREE.Box3(), v = new THREE.Vector3(); sc.traverse(o => { if (o.isSkinnedMesh) o.frustumCulled = false; if (o.isBone) { o.getWorldPosition(v); bb.expandByPoint(v); } }); { const hh = bb.max.y - bb.min.y; bb.max.y += hh * 0.1; bb.min.y -= hh * 0.035; }
+    const h = bb.max.y - bb.min.y, vh = h * 1.06, vw = vh * cw / chh; const cam = new THREE.OrthographicCamera(-vw / 2, vw / 2, bb.min.y + vh, bb.min.y, 0.01, 50);
+    const a = az * Math.PI / 180, cxz = (bb.min.x + bb.max.x) / 2, czz = (bb.min.z + bb.max.z) / 2; cam.position.set(cxz - Math.cos(a) * 8, bb.min.y + vh / 2, czz + Math.sin(a) * 8); cam.lookAt(cxz, bb.min.y + vh / 2, czz); cam.top = vh / 2; cam.bottom = -vh / 2; cam.updateProjectionMatrix();
+    sun.position.set(cam.position.x * 0.6, 7, cam.position.z * 0.6 + 5);
+    for (let f = 0; f < F; f++) { mx.setTime(cl.duration * f / F); sc.updateMatrixWorld(true); r.render(scene, cam); cx.drawImage(r.domElement, 0, 0, cw * SS, chh * SS, f * cw, i * chh, cw, chh); }
+    info.push([files[i], cl.name, +cl.duration.toFixed(2), +h.toFixed(3)]); scene.remove(sc); }
+  return { png: out.toDataURL('image/png'), info }; };
+window.__ready = true;
+</script>

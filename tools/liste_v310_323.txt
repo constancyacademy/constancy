@@ -55,3 +55,6 @@ patch_file_avions_nuit.py
 patch_graphiste_lr2.py
 patch_physique_maisons.py
 patch_parc_rex.py
+patch_producteur_mesure_lr2.py
+patch_physique_murs.py
+patch_v310_323_parking.py

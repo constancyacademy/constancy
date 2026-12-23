@@ -53,7 +53,19 @@ if por == "dc":  # V310.204 : Activité Discord (application 1579199184031187005
 if por == "gx":  # GamePix (4/12) : leur SDK v3 avant le jeu, cycle manuel · polices servies depuis le zip (aucune requête externe hors leur SDK)
     s = re.sub(r'<link rel="preconnect" href="https://fonts\.(googleapis|gstatic)\.com"[^>]*>\s*', '', s)
     s, k = re.subn(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com/css2[^"]*">', '<link rel="stylesheet" href="assets/fonts/fonts.css">', s); assert k == 1, k
-    GX = '<script>window.GamePixConfig = { lifecycle: "manual" };</script>\n<script src="https://integration.gamepix.com/sdk/v3/gamepix.sdk.js"></script>\n'
+    # V310.323.2 (refus GamePix du 15.12, son pendant les pubs) : interrupteur général du son, posé avant tout le reste · contextes audio et balises audio du jeu, jamais les vidéos du SDK
+    GXS = """<script>(function(){var R={pub:0,pause:0,son:0},off=0,iv=0,CT=[],ME=[],N=window.AudioContext||window.webkitAudioContext,MP=HTMLMediaElement.prototype,p0=MP.play,z0=MP.pause;
+function cut(){return !!(R.pub||R.pause||R.son);}function mien(a){try{if(!(a instanceof HTMLAudioElement))return false;var u=a.currentSrc||a.src;return !u||new URL(u,location.href).origin===location.origin||/^(data|blob):/.test(u);}catch(e){return true;}}
+if(N){var r0=N.prototype.resume,s0=N.prototype.suspend;N.prototype.resume=function(){this.__jeu=0;if(cut()&&CT.indexOf(this)>=0)return Promise.resolve();return r0.apply(this,arguments);};N.prototype.suspend=function(){this.__jeu=1;return s0.apply(this,arguments);};
+var W=function(o){var c=o?new N(o):new N();CT.push(c);c.addEventListener("statechange",function(){if(cut()&&c.state==="running")s0.call(c).catch(function(){});});if(cut())s0.call(c).catch(function(){});return c;};W.prototype=N.prototype;window.AudioContext=W;if(window.webkitAudioContext)window.webkitAudioContext=W;}
+MP.play=function(){if(mien(this)){if(ME.indexOf(this)<0)ME.push(this);if(cut()){this.__gxr=1;return Promise.resolve();}}return p0.apply(this,arguments);};MP.pause=function(){this.__gxr=0;return z0.apply(this,arguments);};
+function coupe(){CT.forEach(function(c){if(c.state!=="closed"&&(c.state==="running"||!c.__gxc)){c.__gxc=1;s0.call(c).catch(function(){});}});ME.forEach(function(a){if(!a.paused){a.__gxr=1;z0.call(a);}});}
+function rend(){if(cut()||document.hidden)return;CT.forEach(function(c){if(c.__gxc){c.__gxc=0;if(!c.__jeu&&c.state!=="closed")r0.call(c).catch(function(){});}});ME.forEach(function(a){if(a.__gxr){a.__gxr=0;var q=p0.call(a);if(q&&q.catch)q.catch(function(){});}});ME=ME.filter(function(a){return !a.ended;});}
+function maj(){if(cut()){if(!off){off=1;iv=setInterval(coupe,100);}coupe();}else if(off){off=0;clearInterval(iv);rend();}}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(rend,50);});
+window.__gxSon={R:R,coupe:cut,met:function(k,v){R[k]=v?1:0;maj();},etat:function(){return{coupe:cut(),ctx:CT.map(function(c){return c.state;}),jouent:ME.filter(function(a){return !a.paused;}).length};}};})();</script>
+"""
+    GX = GXS + '<script>window.GamePixConfig = { lifecycle: "manual" };</script>\n<script src="https://integration.gamepix.com/sdk/v3/gamepix.sdk.js"></script>\n'
     s = s.replace('<script>window.CONSTANCY_PORTAIL = "gx";</script>', '<script>window.CONSTANCY_PORTAIL = "gx";</script>\n' + GX, 1); assert "integration.gamepix.com/sdk/v3/gamepix.sdk.js" in s and "fonts.googleapis" not in s
 if por == "gp":  # V310.206i : GamePush (Yandex Games, VK Play, OK…) · SDK officiel avant </body> (code d'installation du panneau, projet 34578) · polices servies depuis le zip
     s = re.sub(r'<link rel="preconnect" href="https://fonts\.(googleapis|gstatic)\.com"[^>]*>\s*', '', s)

@@ -23,6 +23,6 @@ function pd1Build() {
   { const [hx, hz] = PD1.h = [-265, -2665]; put("hotel", hx, hz, PI); sudBox(hx, hz, 32, 25, 0);
     [[-9, 19.5, 0.12], [-3.5, 19.8, -0.06], [10, 19.4, 3.2]].forEach(([dx, dz, a]) => { const x = hx + dx, z = hz - dz; put("visiteurs", x, z, a); sudBox(x, z, 2, 4.4, a); }); }
   /* montagnes russes : couchées le long de x, un obstacle par pied */
-  { const [rx, rz] = PD1.r = [615, -3122], S = K.russes.s; put("russes", rx, rz, PI / 2);
+  { const [rx, rz] = PD1.r = [612, -3140], S = K.russes.s; put("russes", rx, rz, PI / 2);
     [[-0.159, 0.271], [-0.16, -0.205], [-0.059, 0.283], [-0.094, 0.288], [-0.12, -0.208], [-0.082, -0.302], [-0.051, -0.287], [0.018, 0.378], [0.08, -0.488], [0.11, 0.272], [0.088, -0.342], [0.079, -0.122], [0.177, -0.338], [0.111, -0.207], [0.153, 0.232], [0.2, 0.02]].forEach(([u, v]) => addProp(rx + v * S, rz - u * S, 0.7)); }
   return 1; }

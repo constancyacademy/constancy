@@ -16516,6 +16516,13 @@ function confirmQuit() {
   on("quit", () => { addCash(-Math.min(QUIT_COST, P.cash)); const M = G.mission; if (M) { if (M.agent) scene.remove(M.agent.mesh); destBeacon.visible = false; G.mission = null; } saveNow(); resume(); help("Mission abandonnée."); });
 }
 /* Carte 3D : on s'envole au-dessus de la vraie ville (lumières, avions, faisceaux), on glisse, on pince, on tourne */
+/* V310.323 (Thomas, 23.12 18h36 : « quand j'ai cliqué sur Fermer […] du trajet du haut du ciel jusqu'en bas, j'étais à l'intérieur de la voiture ») · le tableau de bord est accroché à la caméra et la carte ne le cachait pas · pendant la carte et la descente : habitacle caché, voiture et perso visibles, l'habitacle ne revient qu'une fois la caméra arrivée au siège · témoin ?descente=0 */
+const DSC = { d: new THREE.Vector3(), on: false };
+if (!/[?&]descente=0/.test(location.search)) { const uc = updateCamera; updateCamera = function (dt, follow) {
+  uc(dt, follow); const map = G.mode === "map" && G.map3d; if (!map && !(M3.outT > 0 && M3.outP)) { DSC.on = false; return; } if (!G.fpv) return; DSC.on = true;
+  if (!map) { const o = G.onFoot ? G.me : G.car; if (camera.position.distanceTo(DSC.d.set(o.x, (G.onFoot ? 1.9 : 1.4) + (G.onFoot ? (o.lvl != null ? o.lvl : GH(o.x, o.z)) : isPlane(G.ride.kind) ? (o.alt || 0) : (o.jy != null ? o.jy : GH(o.x, o.z))), o.z)) < (G.onFoot ? 1.2 : isPlane(G.ride.kind) ? 6 : 2.6)) return; }
+  [cockpit, pCockpit, NCK].forEach(o => { if (o) o.visible = false; }); vinHide(); fpHands(false, dt); ["tankOv", "cockpitOv", "cockpitTop"].forEach(k => { const e = $(k); if (e) e.style.display = "none"; });
+  if (!G.onFoot && carMesh) carMesh.visible = true; else if (G.onFoot && meMesh && !G.inside) meMesh.visible = true; }; }
 const M3 = { x: 0, z: 0, d: 600, yaw: 0, t: 0, from: null, fromQ: null, beams: null, tags: null, pad: null, tools: null, hint: null };
 function m3Whoosh() { const c = SND.ctx; if (!c || !SND.on) return; const t = c.currentTime, n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); n.buffer = noiseBuf(1.2, x => Math.sin(Math.PI * Math.pow(x, 0.6))); f.type = "bandpass"; f.frequency.setValueAtTime(400, t); f.frequency.exponentialRampToValueAtTime(3200, t + 0.7); f.frequency.exponentialRampToValueAtTime(900, t + 1.2); f.Q.value = 0.7; g.gain.value = 0.28; n.connect(f); f.connect(g); g.connect(c.destination); n.start(t); }
 function gpsPos(k) { const d = GPS_DEST[k]; if (!d) return null; if (k === "car") return G.parked ? { x: G.parked.x, z: G.parked.z } : null; if (d.key && LM[d.key]) return { x: LM[d.key].x, z: LM[d.key].z }; if (d.x) return { x: d.x(), z: d.z() }; return null; }

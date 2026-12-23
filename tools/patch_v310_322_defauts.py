@@ -15,6 +15,14 @@ def rep(a, b, n=1):
 rep('if (G.inside) { sun.intensity *= 0.18; hemi.intensity = 0.32 + day * 0.12; }',
     'if (G.inside && !G.map3d) { sun.intensity *= 0.18; hemi.intensity = 0.32 + day * 0.12; } /* V310.322 (L1k) : pas pendant la carte 3D, qui montre le dehors (elle était noire la nuit, ouverte depuis un intérieur) */')
 
+# L1k, suite (• Testeur, 23.12 à 15h40) : ouverte depuis la salle de sport ou l'appartement, la carte 3D ne montrait que la mer : ces pièces sont bâties loin de la ville
+#   (x = 3000). La carte vise maintenant le lieu par où le joueur est entré (faisceau, centrage, bouton « Ma position »). La fermeture revient toujours au joueur.
+rep('const target = () => G.onFoot ? G.me : G.car;',
+    'const target = () => G.onFoot ? G.me : G.car;\n/* V310.322 (L1k) : sur la carte 3D, un joueur dans une pièce est montré à la porte par où il est entré (les pièces sont bâties hors de la ville) */\nfunction m3Me() { const p = target(); if (!G.inside || !G.onFoot) return p; try { if (G.inside === "home") return LM.home; if (G.inside === true) return LM.gym; if (G.inside === "club" && CLUB.x != null) return CLUB; } catch (e) {} return p; }')
+rep('const o = target(); M3.x = o.x; M3.z = o.z; M3.d = 560;', 'const o = m3Me(); M3.x = o.x; M3.z = o.z; M3.d = 560;')
+rep('on("m3me", () => { const p = target(); M3.goX = p.x; M3.goZ = p.z; });', 'on("m3me", () => { const p = m3Me(); M3.goX = p.x; M3.goZ = p.z; });')
+rep('const o = target(), sc = Math.min(M3.d, 1500) / 600; M3.beams[0].position.set(o.x, GH(o.x, o.z), o.z);', 'const o = m3Me(), sc = Math.min(M3.d, 1500) / 600; M3.beams[0].position.set(o.x, GH(o.x, o.z), o.z);')
+
 # Bonhomme de neige percuté : poudre au lieu de gros carrés blancs (signalé par le • Monteur, relayé par le • Directeur le 23.12 à 14h24)
 #   XM.snow est un ShaderMaterial depuis la neige en shader : son « map » n'existe plus, la texture du flocon est dans XM.snowU.map.value.
 #   Sans texture, les points et les lutins de l'éclat se dessinaient en carrés pleins. Comportement de la V310.307 en ligne retrouvé.

@@ -87,5 +87,12 @@ rep('else if (!DESK && fps < 36 && !cv.classList.contains("nograde")) cv.classLi
 rep('${MMG.live ? " · carte rendu" : MMG.on ? " · carte toile" : ""}',
     '${MMG.live ? " · carte rendu" : MMG.on ? " · carte toile" : ""}${TELQ.on ? " · tél. " + TELQ.n + " masqués" : ""}')
 
+# Seuil du téléphone (essais de Thomas sur son iPhone, 23.12 : 41 i/s de moyenne à 15h30, 42 à 15h58 alors que le calcul passait de 13 à 10 ms) :
+#   la qualité automatique du téléphone ne retirait plus rien dès 40 i/s, elle se posait donc toujours juste au-dessus de 40, quel que soit l'allègement.
+#   Elle continue maintenant jusqu'à 50 i/s (la vue d'abord, qui retire des dessins), et la définition descend en 2 crans (1,6 puis 1,3 puis 1,0) au lieu de 5 :
+#   chaque changement de définition recrée les images de travail du rendu, donc un à-coup. ?tel=0 : seuil de 40 et petits crans, comme avant.
+rep('PF.bad = (TEL_ ? fps < (PF.c30 ? 25 : 40) :', 'PF.bad = (TEL_ ? fps < (PF.c30 ? 25 : TELQ.on ? 50 : 40) :')
+rep('{ PF.pr = Math.max(lo, Math.max(1.0, PF.pr - 0.125)); renderer.setPixelRatio(PF.pr); fxSize(); }', '{ PF.pr = Math.max(lo, Math.max(1.0, PF.pr - (TELQ.on && !DESK ? 0.3 : 0.125))); renderer.setPixelRatio(PF.pr); fxSize(); }')
+
 open(p, "w", encoding="utf-8").write(s)
 print("ok")

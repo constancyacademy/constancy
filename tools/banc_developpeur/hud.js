@@ -1,0 +1,4 @@
+module.exports=async({p,log,ev,PH})=>{ const n=process.env.NOM; await p.waitForTimeout(9000);
+ await ev("(()=>{const g=document.getElementById('guide');if(g)g.remove();if(G.mode!=='play')G.mode='play';if(G.onFoot){G.inside=false;finishEnter({own:true});}G.car.x=0;G.car.z=60;})()"); await p.waitForTimeout(9000); await p.screenshot({path:`/home/user/t/${n}_hud.jpg`,type:'jpeg',quality:85,timeout:200000});
+ log(await p.evaluate(()=>JSON.stringify([...document.querySelectorAll('body *')].filter(e=>e.childElementCount===0&&e.textContent.trim()&&e.getClientRects().length&&e.getBoundingClientRect().top<130&&getComputedStyle(e).visibility!=='hidden').map(e=>{const r=e.getBoundingClientRect();return [e.id||e.className||e.parentElement.id,e.textContent.trim().slice(0,30),r.left|0,r.top|0,r.right|0,r.bottom|0,getComputedStyle(e).opacity]}).slice(0,25))));
+};

@@ -1,0 +1,6 @@
+module.exports=async({p,log,ev,PH})=>{ const n=process.env.NOM, shot=k=>p.screenshot({path:`/home/user/t/${n}_${k}.jpg`,type:'jpeg',quality:80,timeout:200000});
+ const FR=/[àâçéèêëîïôûùœ]|\b(la|le|les|une|des|ton|ta|avec|pour|dans|vers)\b/i; const T=new Set(); const txt=async()=>{for(const l of (await p.evaluate(()=>document.body.innerText)).split('\n'))if(FR.test(l)&&l.trim())T.add(l.trim().slice(0,80));};
+ await p.waitForTimeout(9000); await shot('0'); await txt(); log(await ev("({pn:typeof PN1!=='undefined'?Object.keys(PN1).slice(0,12).join():'absent',m3d:typeof M3D!=='undefined',g:G.mode})"));
+ await ev("(()=>{const g=document.getElementById('guide');if(g)g.remove();if(G.mode!=='play')G.mode='play';})()");
+ for(const [k,x,z,h,v] of [['ville',0,60,0,10],['palme',-1932.7,410,-1.39,6],['cratere',607,-2450,3.1,8]]){ await ev(`(()=>{if(G.onFoot){G.inside=false;finishEnter({own:true});}G.car.x=${x};G.car.z=${z};G.car.h=${h};G.car.v=0;})()`); await p.waitForTimeout(8000); await ev(`G.car.v=${v}`); await p.waitForTimeout(2000); await shot(k); await txt(); log(k,await ev("({x:G.car.x|0,z:G.car.z|0,v:G.car.v&&+G.car.v.toFixed(1),c:renderer.info.render.calls,t:renderer.info.render.triangles/1000|0})")); }
+ log('FR',[...T].join(' | ')||'aucun'); };

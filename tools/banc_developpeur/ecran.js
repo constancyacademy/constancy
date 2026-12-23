@@ -1,0 +1,5 @@
+module.exports=async({p,log,ev,PH})=>{ await p.waitForTimeout(6000);
+ await ev("(()=>{const g=document.getElementById('guide');if(g)g.remove();if(G.mode!=='play')G.mode='play';if(G.onFoot){G.inside=false;finishEnter({own:true});}})()"); await p.waitForTimeout(3000);
+ const mes=async(n)=>{ const a=JSON.parse(await ev("({f:renderer.info.render.frame,l:G6.fn,t:performance.now(),s:VOILE.sk})")); await p.waitForTimeout(10000); const b=JSON.parse(await ev("({f:renderer.info.render.frame,l:G6.fn,t:performance.now(),s:VOILE.sk,k:VOILE.k,ok:VOILE.ok,m:G.mode,bf:getComputedStyle(screen).backdropFilter})")); log(n,'images de jeu/s',((b.l-a.l)/(b.t-a.t)*1000).toFixed(1),'sautees',b.s-a.s,'rendus',b.f-a.f,b.m,b.ok,b.bf); };
+ await mes('conduite'); await ev("(P.email='',G.emailGate=false,openEmailGate(null,0,'livraison1'),1)"); await p.waitForTimeout(1500); await p.screenshot({path:'/home/user/t/ec_'+process.env.NOM+'.jpg',type:'jpeg',quality:70,timeout:100000}); await mes('email');
+ await ev("(G.emailGate=false,hideScreen(),setMode('play'),1)"); await mes('retour'); log('PF',await ev("({bad:loop.pf.bad,vk:G.viewK,pr:renderer.getPixelRatio(),fx:FXR.on})")); };

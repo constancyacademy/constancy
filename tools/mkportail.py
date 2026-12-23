@@ -3,7 +3,7 @@
 # Sortie : /home/claude/work/portails/Constancy · <plateforme> · <version>.zip (index.html à la racine, three.js embarqué, assets/ et icons/ du dépôt)
 import sys, os, re, shutil, zipfile
 src, por, ver = sys.argv[1], sys.argv[2], sys.argv[3]
-NAMES = {"gp": "GamePush", "itch": "itch.io", "ng": "Newgrounds", "gj": "Game Jolt", "y8": "Y8", "cg": "CrazyGames", "pk": "Poki", "pg": "Playgama", "dc": "Discord", "gx": "GamePix", "kg": "Kongregate", "gs": "GameSnacks", "gm": "GameMonetize", "gd": "GameDistribution"}
+NAMES = {"gp": "GamePush", "itch": "itch.io", "ng": "Newgrounds", "gj": "Game Jolt", "y8": "Y8", "cg": "CrazyGames", "pk": "Poki", "pg": "Playgama", "dc": "Discord", "gx": "GamePix", "kg": "Kongregate", "gs": "GameSnacks", "gm": "GameMonetize", "gd": "GameDistribution", "sg": "Silvergames", "gf": "GameFlare", "idev": "iDev.Games"}
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); T3 = "/tmp/three128/package"; OUT = os.environ.get("OUT", "/home/claude/work/portails"); os.makedirs(OUT, exist_ok=True)
 d = os.path.join(OUT, "build_" + por)
 shutil.rmtree(d, ignore_errors=True); os.makedirs(d + "/lib")
@@ -24,7 +24,7 @@ s = s.replace('<html lang="fr">', '<html lang="en">', 1)
 s = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="Constancy: the city where your consistency is the score. Free to play in your browser.">', s, count=1)
 s = re.sub(r'<meta property="og:description" content="[^"]*">', '<meta property="og:description" content="The city where your consistency is the score.">', s, count=1)
 assert '<html lang="en">' in s and "Free to play" in s
-if por in ("cg", "pg", "y8", "pk", "ng", "gx", "dc", "kg", "gs", "gm", "gd"):  # V310.203 : plateformes sans lien = zéro code de paiement dans le zip (GamePix a refusé 2 fois) · chaque bloc /*@ACHAT*/…/*@SANS-ACHAT:<remplaçant>:@*/ posé par tools/patch_sans_achat.py devient son remplaçant · itch, gj et constancy.fr gardent tout
+if por in ("cg", "pg", "y8", "pk", "ng", "gx", "dc", "kg", "gs", "gm", "gd", "sg", "gf", "idev"):  # V310.203 : plateformes sans lien = zéro code de paiement dans le zip (GamePix a refusé 2 fois) · chaque bloc /*@ACHAT*/…/*@SANS-ACHAT:<remplaçant>:@*/ posé par tools/patch_sans_achat.py devient son remplaçant · itch, gj et constancy.fr gardent tout
     n_ = s.count("/*@ACHAT*/"); assert n_ >= 5, "balises ACHAT absentes : lancer tools/patch_sans_achat.py index.html"
     s = re.sub(r"/\*@ACHAT\*/[\s\S]*?/\*@SANS-ACHAT:([\s\S]*?):@\*/", lambda m: m.group(1), s)
     assert "/*@ACHAT*/" not in s and not re.search(r"paypal|SHOP_PAY|buyPack|Secure payment|client-id|NEON_EUR", s, re.I), "code de paiement restant"
@@ -117,7 +117,7 @@ if os.environ.get("MINI", "1") != "0":  # V310.200 : index.html minifié (−0,2
     import subprocess; env = dict(os.environ); env["NODE_PATH"] = env.get("NODE_PATH", "") + ":/tmp/tz/node_modules:/home/claude/work/node_modules"
     r = subprocess.run(["node", os.path.join(REPO, "tools", "minifie.js"), d + "/index.html", d + "/index.html"], capture_output=True, text=True, env=env); print(r.stdout.strip() or r.stderr.strip()[:200]); assert r.returncode == 0, "minification"
 for sub_ in ["assets", "icons"]: shutil.copytree(os.path.join(REPO, sub_), os.path.join(d, sub_))
-if por in ("cg", "pg", "y8", "pk", "ng", "dc", "gx", "gp", "gs", "gm", "gd"):  # V310.133 (V310.157 : toutes les plateformes sans e-mail) : textures des modèles et photos allégées (leur outil compte les Mo jusqu'au début du jeu)
+if por in ("cg", "pg", "y8", "pk", "ng", "dc", "gx", "gp", "gs", "gm", "gd", "sg", "gf", "idev"):  # V310.133 (V310.157 : toutes les plateformes sans e-mail) : textures des modèles et photos allégées (leur outil compte les Mo jusqu'au début du jeu)
     import subprocess; print(subprocess.run([sys.executable, os.path.join(REPO, "tools", "cg_assets.py"), os.path.join(d, "assets")], capture_output=True, text=True, check=True).stdout.strip())
 if por in ("gx", "gp", "gs", "gm"): shutil.copytree(os.path.join(REPO, "tools", "gx_fonts"), os.path.join(d, "assets", "fonts"))
 if por == "dc": shutil.copytree(os.path.join(REPO, "tools", "gx_fonts"), os.path.join(d, "assets", "fonts")); shutil.copy(os.path.join(REPO, "tools", "discord-sdk.js"), os.path.join(d, "lib", "discord-sdk.js"))

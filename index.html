@@ -14574,16 +14574,36 @@ function openPhoto() {
   document.body.classList.add("photo"); $("photoUI").classList.remove("hidden"); stat("mode-photo");
   window.__camK = () => { if (!PHOTO.on) return null; const t = photoTarget(), cp = Math.cos(PHOTO.pitch); return { p: [t[0] + Math.sin(PHOTO.yaw) * cp * PHOTO.dist, Math.max(0.35, t[1] + Math.sin(PHOTO.pitch) * PHOTO.dist), t[2] + Math.cos(PHOTO.yaw) * cp * PHOTO.dist], t, fov: 50 }; };
 }
-function closePhoto() { PHOTO.on = false; window.__camK = PHOTO.prev; document.body.classList.remove("photo"); $("photoUI").classList.add("hidden"); G.snapCam = true; camera.fov = 70; camera.updateProjectionMatrix(); }
+function closePhoto() { phoClose(); PHOTO.on = false; window.__camK = PHOTO.prev; document.body.classList.remove("photo"); $("photoUI").classList.add("hidden"); G.snapCam = true; camera.fov = 70; camera.updateProjectionMatrix(); }
+const PHO_TAG = "@constancygame", PHO_CASH = 200; /* • Producteur, 23.12 : 1re photo du jour, payée à la prise de vue, jamais liée à une publication */
+let phoEl = null, phoUrl = "";
+function phoClose() { if (phoEl) { phoEl.remove(); phoEl = null; } if (phoUrl) { const u = phoUrl; phoUrl = ""; setTimeout(() => URL.revokeObjectURL(u), 4000); } }
+async function phoShare(f) { if (!(navigator.canShare && navigator.canShare({ files: [f] }))) return "rate";
+  try { await navigator.share({ files: [f], title: "Constancy", text: trText("Pris dans Constancy, le jeu où ta régularité fait le score.") }); stat("photo-partagee"); return "ok"; } catch (e) { return e && e.name === "AbortError" ? "non" : "rate"; } }
+function phoSave(f) { try { const a = document.createElement("a"); a.href = phoUrl; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); stat("photo-enregistree"); } catch (e) {} }
+function phoAfter(f) { const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), touch = ios || TOUCH_DEV(), site = !PORTAL;
+  phoClose(); if (!PHOTO.on) return; phoUrl = URL.createObjectURL(f); let gain = 0; if (P && !CREATOR && P.photoDay !== todayStr()) { P.photoDay = todayStr(); gain = PHO_CASH; addCash(gain, true); saveNow(); stat("photo-du-jour"); }
+  const canS = !!(navigator.canShare && navigator.canShare({ files: [f] })), el = document.createElement("div"); el.id = "phoCard";
+  el.innerHTML = `<style>#phoCard{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 12px);background:rgba(6,4,10,.86);touch-action:manipulation}#phoCard .in{display:flex;flex-direction:column;align-items:center;gap:10px;width:min(420px,100%);max-height:100%;text-align:center;color:#f2f0ec;font:500 14px/1.4 Inter,system-ui,sans-serif}#phoCard img{min-height:0;max-width:100%;max-height:min(46vh,420px);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.6);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;pointer-events:auto}#phoCard p{margin:0}#phoCard .g{color:var(--cash);font-weight:800}#phoCard .btn{width:100%;margin:0;min-height:50px;border-radius:16px;font:700 16px/1.2 Inter,system-ui,sans-serif;letter-spacing:.3px;text-transform:none;white-space:normal}#phoCard .s{font-weight:700;font-size:15px}@media (max-height:460px) and (orientation:landscape){#phoCard .in{display:grid;grid-template-columns:auto minmax(0,1fr);width:min(760px,100%);align-items:center;gap:8px 18px}#phoCard img{grid-row:1/9;max-height:82vh;max-width:44vw}}</style><div class="in"><img alt="" draggable="false">
+    ${gain ? `<p class="g">Photo du jour · +$${fmt(gain)}</p>` : ""}<p>${ios ? "Appui long sur la photo, puis <b>Enregistrer dans Photos</b>." : touch ? "Photo enregistrée. Sinon : appui long sur l'image pour la garder." : "Photo enregistrée dans tes téléchargements."}</p>
+    ${site ? `<p class="s">Mets-la en story et identifie ${PHO_TAG}.</p>` : ""}
+    ${site ? `<button class="btn pink" id="phoGo" type="button">${canS && touch ? "Partager la photo" : "Copier @constancygame"}</button>` : ios && canS ? `<button class="btn pink" id="phoGo" type="button">Enregistrer la photo</button>` : ""}
+    <button class="btn alt" id="phoOk" type="button">Continuer</button></div>`;
+  el.querySelector("img").src = phoUrl; document.body.appendChild(el); phoEl = el; stat("photo-carte");
+  on("phoOk", phoClose); on("phoGo", async () => { const b = $("phoGo"), say = t => { if (b && b.isConnected) b.textContent = trText(t); };
+    if (site) { try { navigator.clipboard.writeText(PHO_TAG).catch(() => {}); } catch (e) {} stat("photo-story"); if (!(canS && touch)) { say("Copié. Bonne story !"); return; } }
+    if (await phoShare(f) === "rate") say("Appui long sur la photo pour la garder."); });
+  if (ios) { if (canS) phoShare(f); } else phoSave(f); }
 function snapPhoto() {
   if (!renderer) return; renderer.render(scene, camera); const src = renderer.domElement, W = src.width, H = src.height, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d"); x.drawImage(src, 0, 0);
   const s = Math.min(W, H) / 390, gr = x.createLinearGradient(0, H - 120 * s, 0, H); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,.55)"); x.fillStyle = gr; x.fillRect(0, H - 120 * s, W, 120 * s);
   x.fillStyle = "#fff"; x.font = `italic ${Math.round(34 * s)}px "EB Garamond", Georgia, serif`; x.fillText("Constancy", 20 * s, H - 44 * s);
-  x.fillStyle = "rgba(255,255,255,.82)"; x.font = `600 ${Math.round(12.5 * s)}px Inter, system-ui, sans-serif`; x.fillText(`${P.badgeJ1 ? "Constancy · Jour 1 · " : ""}Jour ${P.streakDays || 1} d'affilée${DOOR === "nomail" ? "" : " · constancy.fr"}`, 20 * s, H - 22 * s);
+  x.fillStyle = "rgba(255,255,255,.82)"; x.font = `600 ${Math.round(12.5 * s)}px Inter, system-ui, sans-serif`; x.fillText(`${P.badgeJ1 ? trText("Constancy · Jour 1") + " · " : ""}${trText(`Jour ${P.streakDays || 1} d'affilée`)}${DOOR === "nomail" ? "" : " · constancy.fr"}`, 20 * s, H - 22 * s);
+  if (PHO_ON && !PORTAL) { x.textAlign = "right"; x.fillText(PHO_TAG, W - 20 * s, H - 22 * s); x.textAlign = "left"; }
   const fl = $("pFlash"); fl.style.transition = "none"; fl.style.opacity = 0.9; requestAnimationFrame(() => { fl.style.transition = "opacity .45s"; fl.style.opacity = 0; }); sfx.ping(); stat("photo-prise"); try { volPhoto(); } catch (e) {}
-  c.toBlob(async b => { if (!b) return; const f = new File([b], "constancy-photo.png", { type: "image/png" });
+  c.toBlob(async b => { if (!b) return; const f = new File([b], "constancy-photo.png", { type: "image/png" }); if (PHO_ON) { phoAfter(f); return; }
     const ios = /iP(hone|ad|od)/.test(navigator.userAgent), andr = /Android/.test(navigator.userAgent);
-    try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: "Constancy", text: "Pris dans Constancy, le jeu où ta régularité fait le score." }); stat("photo-partagee"); help(ios ? "Photo prête. Si tu as choisi <b>Enregistrer l'image</b>, elle est dans ton appli <b>Photos</b>." : "Photo partagée.", 4); return; } } catch (e) { if (ios) help("Pour la garder : touche <b>Enregistrer l'image</b>, elle ira dans ton appli <b>Photos</b>.", 4); return; }
+    try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: "Constancy", text: trText("Pris dans Constancy, le jeu où ta régularité fait le score.") }); stat("photo-partagee"); help(ios ? "Photo prête. Si tu as choisi <b>Enregistrer l'image</b>, elle est dans ton appli <b>Photos</b>." : "Photo partagée.", 4); return; } } catch (e) { if (ios) help("Pour la garder : touche <b>Enregistrer l'image</b>, elle ira dans ton appli <b>Photos</b>.", 4); return; }
     const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "constancy-photo.png"; document.body.appendChild(a); a.click(); a.remove(); help(andr ? "Photo enregistrée dans <b>Téléchargements</b> (appli Fichiers ou Galerie)." : "Photo enregistrée dans ton dossier <b>Téléchargements</b> (constancy-photo.png).", 4); }, "image/png");
 }
 // ---------- ciel de nuit : étoiles (moins en ville, pollution lumineuse), lune, étoiles filantes
@@ -15057,10 +15077,31 @@ function crewTick() { if (PORTAL !== "cg" || CREATOR || !P || G.mode !== "play")
 if (PORTAL === "cg") setInterval(() => { try { crewTick(); } catch (e) {} }, 3000);
 /* V310.143 (commande de Thomas 16h19, tâche 2 de l'expert) : une fois, après la 1re livraison, jamais pendant une mission */ setInterval(() => { try { if (!P || P.bodyMsg || G.mode !== "play" || G.mission || CINE.on || (P.deliveries || 0) < 1 || CREATOR) return; P.bodyMsg = 1; saveNow(); help("T'inquiète, ton corps va changer si tu restes constant.", 6); stat("mot-corps"); } catch (e) {} }, 4000);
 function refreshReferrals() { if (!P || !P.pid || !P.email) return; fetchBoard().then(b => checkReferrals(b.par)).catch(() => {}); }
+const INV_ON = !/[?&]invite=0/.test(location.search), PHO_ON = !/[?&]photo2=0/.test(location.search); /* • Producteur, 23.12 */
+/* envoie un lien : feuille de partage, sinon copie, sinon copie à l'ancienne (page intégrée) · "ok", "copie", "non" (refermé par le joueur) ou "rate" */
+async function invSend(text, url) {
+  if (navigator.share) try { await navigator.share({ title: "Constancy", text, url }); return "ok"; } catch (e) { if (e && e.name === "AbortError") return "non"; }
+  try { await navigator.clipboard.writeText(text + " " + url); return "copie"; } catch (e) {}
+  try { const t = document.createElement("textarea"); t.value = text + " " + url; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;left:0;top:0;opacity:0"; document.body.appendChild(t); t.select(); t.setSelectionRange(0, 9999); const ok = document.execCommand("copy"); t.remove(); if (ok) return "copie"; } catch (e) {}
+  return "rate"; }
+const invText = () => trText("Pas le temps d'attendre GTA 6 ? Joue à Constancy, la ville où ta régularité fait le score. Gratuit, dans le navigateur :");
+/* accueil : la partie n'est pas encore chargée, l'identifiant vient de la sauvegarde (créé et gardé s'il manque) */
+async function invHome(saved, b) { if (!saved.pid) { saved.pid = Math.random().toString(36).slice(2, 10); store.save(saved); } stat("invite-accueil");
+  const url = GAME_URL + "?p=" + saved.pid, r = await invSend(invText(), url); if (r === "ok" || r === "copie") stat("partage-accueil");
+  if (!b || !b.isConnected || r === "ok" || r === "non") return; const tx = b.textContent;
+  if (r === "copie") { b.textContent = trText("Lien copié."); setTimeout(() => { if (b.isConnected) b.textContent = tx; }, 2500); }
+  else { const f = document.createElement("input"); f.className = "linkbox"; f.readOnly = true; f.value = url; f.style.cssText = "font-size:13px;box-sizing:border-box;width:100%;text-align:center"; b.replaceWith(f); f.focus(); f.select(); } }
 async function shareGame() {
+  if (INV_ON) { const url = GAME_URL + "?p=" + pid(), r = await invSend(invText(), url);
+    if (r === "non") return;
+    if (r === "rate") { stat("partage-refuse"); if (!document.querySelector("#screen .linkbox")) openShare(true); const f = document.querySelector("#screen .linkbox"); if (f) { f.focus(); f.select(); } help("Copie ton lien ici et envoie-le à tes amis.", 5); return; }
+    if (r === "copie") help("<b>Lien copié.</b> Colle-le à tes amis (SMS, Insta, Snap…).", 5); shareDone(); return; }
   const url = GAME_URL + "?p=" + pid(), text = "Pas le temps d'attendre GTA 6 ? Joue à Constancy, la ville où ta régularité fait le score. Gratuit, dans le navigateur :";
   let ok = false; try { if (navigator.share) { await navigator.share({ title: "Constancy", text, url }); ok = true; } else { await navigator.clipboard.writeText(text + " " + url); ok = true; help("<b>Lien copié.</b> Colle-le à tes amis (SMS, Insta, Snap…).", 5); } } catch (e) { ok = false; }
-  if (ok) { stat("partage-jeu"); const today = new Date().toDateString(); if (P.shareDay !== today) { P.shareDay = today; addCash(SHARE_BONUS, true); saveNow(); notify("gold", `<b>Merci pour le partage !</b> <b style="color:var(--cash)">+$${fmt(SHARE_BONUS)}</b>. Et chaque ami qui crée sa sauvegarde avec ton lien : <b>+$${fmt(REF_BONUS)}</b> pour toi.`, 7); } }
+  if (ok) shareDone();
+}
+function shareDone() {
+  { stat("partage-jeu"); const today = new Date().toDateString(); if (P.shareDay !== today) { P.shareDay = today; addCash(SHARE_BONUS, true); saveNow(); notify("gold", `<b>Merci pour le partage !</b> <b style="color:var(--cash)">+$${fmt(SHARE_BONUS)}</b>. Et chaque ami qui crée sa sauvegarde avec ton lien : <b>+$${fmt(REF_BONUS)}</b> pour toi.`, 7); } }
 }
 function openShare(fromMenu) {
   setMode("menu"); const url = GAME_URL + "?p=" + pid();
@@ -15229,11 +15270,13 @@ function titleScreen() {
     <p class="lead">Tu pars de zéro. Fauché, une voiture qui tient avec du scotch, pas un muscle. Mission après mission, jour après jour, tu fais de ton perso une légende.</p>
     ${saved ? `<button class="btn" id="cont" data-focus type="button">Continuer · jour ${saved.day} · $${fmt(saved.cash)}</button>${CREATOR ? `<button class="btn alt" id="quick" type="button">Revoir le début (rêve, réveil, miroir, cinématique)</button>` : `<button class="btn alt" id="newg" type="button">Nouvelle partie</button>`}` : `<button class="btn" id="quick" data-focus type="button">Jouer maintenant</button>`}
     ${PORTAL ? "" : saved ? (CREATOR ? "" : `<button class="btn alt sm" id="tlogin2" type="button">Me connecter à un autre compte</button>`) : `<button class="btn alt sm" id="tlogin" type="button">J'ai déjà un compte</button>`}
+    ${INV_ON && saved && !CREATOR && DOOR !== "nomail" ? `<button class="btn alt sm" id="tInv" type="button">Inviter un ami</button>` : ""}
     <p class="note">Téléphone : pose ton pouce en bas de l'écran et glisse vers le haut pour avancer, vers le bas pour reculer, sur les côtés pour tourner. Ordinateur : flèches ou ZQSD, Espace pour freiner, F pour sortir de la voiture, Maj pour sprinter à pied. Sur téléphone, pousse le doigt au-delà du rond pour sprinter.</p></div>`);
   on("cont", () => { audioInit(); P = Object.assign(freshSave(saved.objective, saved.muscle), saved); P.counts = P.counts || {}; if (P.jokers == null) P.jokers = 2; dailyReturn(); const next00 = () => { if (G.newDay) welcomeBack(); else startPlay(); }, next0 = () => siteTerres(next00) /* V310.241a */, next = () => { if (!(DEFER.on && !DEFER.done) || (PORTAL && document.getElementById("plLoad"))) { next0(); return; } /* V310.204j : sous l'écran de chargement d'une plateforme, pas de voile (les quartiers attendent la fin de l'écran) */ clearTimeout(DEFER.idleT); const f = document.createElement("div"); f.className = "dveil"; f.innerHTML = '<b>Constancy City</b><i></i><small>La ville se construit.</small>'; document.body.appendChild(f); requestAnimationFrame(() => f.classList.add("on")); stat("continuer-voile"); const t0 = performance.now(); const nearOnly = n => !zoneFar(n); DEFER.after = DEFER.q.some(it => zoneFar(it[0])); setTimeout(() => runDeferred(DEFER.after ? nearOnly : "all", 40), 450); const w = () => { if (DEFER.on && !DEFER.done && (DEFER.busy || DEFER.q.some(it => nearOnly(it[0]))) && performance.now() - t0 < 15000) { setTimeout(w, 120); return; } next0(); if (DEFER.after) deferTrickle(); setTimeout(() => { f.classList.add("off"); setTimeout(() => f.remove(), 900); }, 250); }; setTimeout(w, 600); }; /* V310.36 : « Continuer » construit d'abord les quartiers sous le voile noir « Constancy City », puis la partie apparaît fluide */
     next(); }); /* V310.298 (point 1) : plus de carte de l'adresse avant de reprendre la partie (redemandée à la 3e livraison et après le coffre) */
   on("newg", () => { audioInit(); saved ? confirmNew() : startDream(); }); /* V309.1 (Thomas : « en bêta sur ordinateur, on crée son perso dès le début ») : une nouvelle partie passe TOUJOURS par le rêve puis le miroir */
   on("quick", () => { { const qb = document.getElementById("quick"); if (qb) { if (qb.dataset.go) return; qb.dataset.go = "1"; } } /* V310.49 : un seul départ même si deux chemins touchent « Jouer » (venu d'un réel + nouvelle partie) */ audioInit(); stat("jouer"); if (!/noreve/.test(location.search) && !navigator.webdriver && !G.pfast) siteTerres(startDream); /* V310.241a */ else if (G.pfast && PORTAL && !CREATOR) { /* V310.135 : sur une plateforme, le miroir (rendu 3D du perso) et « Bienvenue » ne se voyaient pas et coûtaient plusieurs secondes · même résultat : perso par défaut, objectif Cash */ try { MOBJ.k = "cash"; stat("perso-cree"); stat("portail-miroir-direct"); afterAvatar(); } catch (e) { console.warn("miroir direct", e); createAvatar(); portalAutoAvatar(); } } else { createAvatar(); if (G.pfast) portalAutoAvatar(); } }); /* V308.7 (Thomas, 20/11 9h32) : le mode histoire pour tout le monde, à chaque nouvelle partie (avant : une seule fois par téléphone, un joueur qui avait vu le début, ou dont la page avait sauté pendant le rêve, retombait sur l'ancien écran « Crée ton perso ») */ // V307 : le créateur passe aussi par le perso, l'objectif et la cinématique du début, à chaque fois
+  on("tInv", () => { audioInit(); invHome(saved, $("tInv")); });
   on("tlogin", () => { audioInit(); openLogin(null); });
   /* V310.49 (Thomas, 24/11 15h48 : il voulait retrouver un compte existant et n'avait que « Nouvelle partie ») : avec une partie sur l'appareil, « Me connecter à un autre compte » efface après confirmation, recharge, et ouvre directement la connexion */
   on("tlogin2", () => { audioInit(); show(`<div class="panel"><h2>Changer de compte ?</h2><p class="lead">La partie de cet appareil (jour ${saved.day}) sera remplacée par celle du compte où tu te connectes. Si elle est sauvegardée en ligne, tu la retrouveras avec son adresse.</p><div class="row"><button class="btn pink" id="yes" type="button">Me connecter</button><button class="btn alt" id="no" data-focus type="button">Annuler</button></div></div>`); on("yes", () => { store.clear(); if (restartInPlace("autre-compte", () => { audioInit(); openLogin(null); })) return; stat("autre-compte-recharge"); try { sessionStorage.setItem("cst-after", "login"); } catch (e) {} location.reload(); }); on("no", titleScreen); });
@@ -16348,7 +16391,7 @@ function streakCard() {
     <p class="note" style="margin:8px 0 0">Chaque jour où tu ouvres le jeu, une case s'allume. Ne casse pas la chaîne.</p><button class="btn alt" id="shareS" type="button" style="margin-top:10px">Partager ma série</button></div>`;
 }
 async function shareStreak() {
-  const n = P.streakDays || 1, url = SITE_URL(), text = `Jour ${n} d'affilée sur Constancy. Le jeu où ta régularité fait le score. Tu tiens combien de jours ?`; stat("partage-serie");
+  let n = P.streakDays || 1, url = SITE_URL(), text = `Jour ${n} d'affilée sur Constancy. Le jeu où ta régularité fait le score. Tu tiens combien de jours ?`; stat("partage-serie"); text = trText(text);
   try { if (navigator.share) { await navigator.share({ title: "Constancy", text, url }); return; } } catch (e) { return; }
   try { await navigator.clipboard.writeText(text + " " + url); help("Texte et lien copiés. Colle-les où tu veux.", 3); } catch (e) { help(url, 4); }
 }
@@ -16390,7 +16433,7 @@ function openMenu() {
     if (w) w.addEventListener("change", () => { if (w.value === "sun") { G.wxForce = 0; WX.rain = 0; } else if (w.value === "rain") G.wxForce = 0.85; resume(); });
     if (m) m.addEventListener("change", () => { const v = m.value; if (!v) return; if (M[v]) { try { CRH[v](); stat("createur-" + v); } catch (e) {} return; } resume(); G.mission = null; try { let ok = true; if (v === "tornade") ok = cyStart(true) !== false; else if (v === "seisme") ok = sqStart(true) !== false; else if (v === "meteore") ok = metStart(true) !== false; else if (v === "volcan") ok = volStart(true) !== false; else if (v === "rex") rexEscStart(); else if (v === "ovni") callUfo(); if (!ok) help("Pas de place pour cette mission ici. Téléporte-toi en ville.", 4); else stat("createur-" + v); } catch (e) { help("Mission impossible ici.", 3); } }); }
   on("crDay", () => { creatorSetHour(13); resume(); }); on("crNight", () => { creatorSetHour(22.5); resume(); }); on("crSun", () => { G.wxForce = 0; WX.rain = 0; resume(); }); on("crRain", () => { G.wxForce = 0.85; resume(); });
-  on("res", resume); on("stopG", stopMenu); on("shareS", shareStreak); on("shareM", () => PORTAL === "cg" ? openCrewCG(true) : openShare(true)); on("boardM", openBoard);
+  on("res", resume); on("stopG", stopMenu); on("shareS", shareStreak); on("shareM", () => { if (PORTAL === "cg") { openCrewCG(true); return; } openShare(true); if (INV_ON) shareGame(); }); on("boardM", openBoard);
   on("sndT", () => { $("soundBtn").click(); const b = $("sndT"); if (b) b.querySelector("span").textContent = SND.on ? "Son activé" : "Son coupé"; });
   on("guideT", () => { resume(); startGuide(true); });
   on("transf", () => openTransfer(false));

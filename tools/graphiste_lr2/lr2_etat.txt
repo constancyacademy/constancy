@@ -5,7 +5,8 @@ PIÈCES : 4 types (salon, cuisine, chambre, bureau). Part de bureaux : 80 % sur 
 POSE : tools/patch_graphiste_lr2.py index.html. Il remplace la version 1 déjà posée (vérifié sur assemblage-323, 9e3d232), un seul bloc après la pose, deuxième passage « déjà posé ».
 TÉMOINS : ?lr2=0 coupe tout. Sur téléphone le lot est coupé par défaut, ?lr2tel=1 l'allume.
 ESSAYÉ (rendu logiciel au cloud, 1280 × 720, ordinateur) : 12 façades au banc et l'avenue du départ, de jour et de nuit, 0 erreur de shader. Le lot n'ajoute ni objet, ni triangle, ni fichier. Dessins relevés sans puis avec, la ville continuant de vivre entre les deux relevés : jour 564 et 585, jour de près 750 et 722, nuit 706 et 638, nuit de près 806 et 708. Ces écarts ne mesurent donc pas le lot seul.
-NON ESSAYÉ : Images par seconde réelles, scintillement en mouvement, version 2 sur téléphone.
+TÉLÉPHONE (version 2, lot-323 a11a981, 390 × 844, ?lr2tel=1, définition 1,6, rendu logiciel, même image figée avec et sans, 5 passages) : Mêmes dessins et mêmes triangles. Temps d'image de −9 % à +10 % selon la vue, soit autant que l'écart d'une mesure à l'autre : Le coût réel sur la puce d'un iPhone n'est pas connu. À la verticale, les fenêtres sont petites et le gain se voit peu. Avis : Laisser coupé par défaut tant qu'un vrai iPhone n'a pas mesuré les i/s.
+NON ESSAYÉ : Images par seconde réelles, scintillement en mouvement.
 PIÈGE : three r128 ne donne pas cameraPosition aux matériaux Lambert : le lot porte son uniform uL2C. Dans le jeu sans le lot, les pièces de nuit d'interiorMap sont donc calculées depuis (0, 0, 0) sur les 12 façades d'immeubles (défaut ancien, signalé, pas corrigé).
 OUTILS : banc.py (12 panneaux au-dessus de l'avenue), vue.py (paires avant et après), hot.py (recharge le GLSL à chaud), cal.py, zoom.py, per.py (grilles des photos).
-RESTE : Allègement et mesure pour le téléphone, contrôle en mouvement.
+RESTE : Mesure sur un vrai iPhone avec ?lr2tel=1, contrôle en mouvement.

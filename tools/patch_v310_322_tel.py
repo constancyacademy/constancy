@@ -70,7 +70,7 @@ rep("if (OCC.hid.length) occShow(); /* V310.319 */ } }",
 rep('else if ((G.viewK || 1) > 0.56 && !SK("vk")) {',
     'else if ((G.viewK || 1) > 0.56 && !SK("vk")) { /* V310.322 : CPUB_ (plus bas) = c\'est le calcul qui freine */')
 rep('const SK = k => DESK && PF.skip && PF.skip[k];',
-    'const SK = k => DESK && PF.skip && PF.skip[k]; const CPUB_ = (DESK || TELQ.on) && (loop.cpu || 0) >= (DESK ? 12.5 : 10); /* V310.322 : quand le calcul de l\'image dépasse 12,5 ms (ordinateur) ou 10 ms (téléphone), baisser la définition ou couper le halo ne rapporte rien (mesures du • Testeur sur l\'iMac et de Thomas sur son iPhone, 23.12) */')
+    'const SK = k => DESK && PF.skip && PF.skip[k]; const CPUB_ = (DESK || TELQ.on) && ((loop.cpu || 0) >= (DESK ? 12.5 : 10) || (!DESK && fps >= 40)); /* V310.322 : quand le calcul de l\'image dépasse 12,5 ms (ordinateur) ou 10 ms (téléphone), baisser la définition ou couper le halo ne rapporte rien (mesures du • Testeur sur l\'iMac et de Thomas sur son iPhone, 23.12) · sur téléphone, entre 40 et 50 i/s, seul le lointain se réduit : la définition et le halo ne bougent que sous 40 i/s, comme avant (Thomas, 23.12 16h01 : image pixelisée) */')
 rep('else if (!DESK && FXR.on && PF.pr <= 1.5 + 0.01 && !SK("fx")) { FXR.on = false; FXR.auto = true; }',
     'else if (!DESK && !CPUB_ && FXR.on && PF.pr <= 1.5 + 0.01 && !SK("fx")) { FXR.on = false; FXR.auto = true; }')
 rep('else if (PF.pr > Math.max(lo, 1.0) + 0.01 && !SK("pr")) {',
@@ -89,7 +89,8 @@ rep('${MMG.live ? " · carte rendu" : MMG.on ? " · carte toile" : ""}',
 
 # Seuil du téléphone (essais de Thomas sur son iPhone, 23.12 : 41 i/s de moyenne à 15h30, 42 à 15h58 alors que le calcul passait de 13 à 10 ms) :
 #   la qualité automatique du téléphone ne retirait plus rien dès 40 i/s, elle se posait donc toujours juste au-dessus de 40, quel que soit l'allègement.
-#   Elle continue maintenant jusqu'à 50 i/s (la vue d'abord, qui retire des dessins), et la définition descend en 2 crans (1,6 puis 1,3 puis 1,0) au lieu de 5 :
+#   Elle continue maintenant jusqu'à 50 i/s, mais entre 40 et 50 seul le lointain se réduit (la vue, qui retire des dessins). La définition et le halo ne bougent
+#   que sous 40 i/s, comme avant, et la définition descend alors en 2 crans (1,6 puis 1,3 puis 1,0) au lieu de 5 :
 #   chaque changement de définition recrée les images de travail du rendu, donc un à-coup. ?tel=0 : seuil de 40 et petits crans, comme avant.
 rep('PF.bad = (TEL_ ? fps < (PF.c30 ? 25 : 40) :', 'PF.bad = (TEL_ ? fps < (PF.c30 ? 25 : TELQ.on ? 50 : 40) :')
 rep('{ PF.pr = Math.max(lo, Math.max(1.0, PF.pr - 0.125)); renderer.setPixelRatio(PF.pr); fxSize(); }', '{ PF.pr = Math.max(lo, Math.max(1.0, PF.pr - (TELQ.on && !DESK ? 0.3 : 0.125))); renderer.setPixelRatio(PF.pr); fxSize(); }')

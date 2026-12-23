@@ -4,4 +4,4 @@ La planche assets/lr1/passants.webp montre désormais 8 passants réalistes de L
 Cases de 96 × 192 (64 × 128 avant), 768 × 1536, 176 Ko (144 Ko avant).
 Ordre : pf2, pm1, pf7, pm2, pf6, pm4, pf3, pm5 (assets/lr3).
 Refaire : node w10/atlas.js planche.png 8 96 192 Walk_Loop 15 <les 8 .glb> puis python3 atlas_fin.py planche.png passants.webp
-Essayé : Avenue du départ, de face et de biais, de jour et de nuit, ordinateur, rendu logiciel, 0 erreur de shader. Boutiques en relief toujours coupées sur téléphone.
+Essayé : Avenue du départ, de face et de biais, de jour et de nuit, ordinateur, rendu logiciel, 0 erreur de shader. Téléphone 390 × 844 sur lot-323 (a11a981), de jour et de nuit : Boutiques en relief actives (?lr1tel=0 les coupe), nouvelles personnes visibles, 0 erreur de shader (personnes_telephone.jpg). Pas vu sur un vrai téléphone, mémoire de l'image 4,5 Mo au lieu de 2.

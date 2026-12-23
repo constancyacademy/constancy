@@ -13,6 +13,10 @@
 #        Annuler un cran remonté n'est plus compté comme un essai (il était rétabli si la fluidité ne remontait pas aussitôt : 3 changements en 4 s).
 #     6. Un cran remonté qui fait retomber la fluidité est annulé et devient le plafond (comme avant) : sa mise à l'épreuve de 15 s ne compte
 #        que le temps passé à rouler (à l'arrêt tout est fluide : la qualité remontait puis retombait à chaque départ).
+#     7. Un à-coup de chargement (image de plus de 250 ms : nouveau jour, entrée dans un quartier) n'est plus compté comme une lenteur :
+#        la mesure repart 2,5 s après, 3 fois de suite au plus (au-delà, c'est la machine qui est lente, la mesure reprend).
+#     8. Le halo annulé pendant sa mise à l'épreuve n'est plus coupé pour toute la partie : il est réessayé après 30 s, 1 min, 2 min puis 4 min
+#        de jeu fluide, et ne reste coupé qu'au 5e échec (demande du • Testeur, 23.12 13h59).
 #   Compteur ?fps=1 : inchangé. Statistique ajoutée : « qualite-pc-def » (un pas de définition sur ordinateur).
 # usage : python3 tools/patch_v310_322_qualite.py index.html (base : V310.321)
 import sys
@@ -23,9 +27,9 @@ def rep(a, b, n=1):
 
 # images lentes de la fenêtre de mesure (plus de 19 ms)
 rep('PF.t += (now - (PF.last || now)) / 1000; PF.last = now; PF.n++;',
-    '{ const e_ = now - (PF.last || now); PF.t += e_ / 1000; if (e_ > 19) PF.sl = (PF.sl || 0) + 1; } PF.last = now; PF.n++;')
+    '{ const e_ = now - (PF.last || now), D_ = PF.fine == null ? (PF.fine = !!(window.matchMedia && matchMedia("(pointer:fine)").matches)) : PF.fine; if (D_ && e_ > 250 && (PF.hitN || 0) < 3) { PF.hitN = (PF.hitN || 0) + 1; PF.hold = now + 2500; } /* V310.322 (L0d · • Testeur, 23.12 13h59 : « un à-coup de chargement (nouveau jour) ne doit pas couper le halo pour toute la partie ») : sur ordinateur, une image de plus de 250 ms est un chargement, pas une lenteur · la mesure repart 2,5 s après, 3 fois de suite au plus */ if (D_ && now < (PF.hold || 0)) { PF.t = 0; PF.n = -1; PF.sl = 0; } else { PF.t += e_ / 1000; if (e_ > 19) PF.sl = (PF.sl || 0) + 1; } } PF.last = now; PF.n++;')
 rep('PF.bad = fps < (TEL_ ? (PF.c30 ? 25 : 40) : 52) ? (PF.bad || 0) + 1 : 0;',
-    'PF.bad = (TEL_ ? fps < (PF.c30 ? 25 : 40) : fps < 52 || (fps < 57 && (PF.sl || 0) > PF.n * 0.08)) ? (PF.bad || 0) + 1 : 0; /* V310.322 (L0d) : sur ordinateur, lent aussi sous 57 i/s quand plus de 8 % des images dépassent 19 ms (images ratées régulières, pas un à-coup isolé) */')
+    'PF.bad = (TEL_ ? fps < (PF.c30 ? 25 : 40) : fps < 52 || (fps < 57 && (PF.sl || 0) > PF.n * 0.08)) ? (PF.bad || 0) + 1 : 0; /* V310.322 (L0d) : sur ordinateur, lent aussi sous 57 i/s quand plus de 8 % des images dépassent 19 ms (images ratées régulières, pas un à-coup isolé) */ if (!PF.bad) PF.hitN = 0;')
 rep('if (fps < T0.f * 1.08) {', 'if (fps < T0.f * 1.08 && fps <= 58.5) { /* V310.322 : un cran qui amène à 60 i/s est gardé */')
 rep('if (PF.skip.vk && PF.skip.ng && PF.skip.fx && PF.skip.pr) PF.deskLock = 1;', 'if (PF.skip.vk && PF.skip.fx && PF.skip.pr) PF.deskLock = 1;')
 rep('if (DESK && PF.deskLock) PF.bad = 0;',
@@ -43,7 +47,9 @@ rep('else if (FXR.on && !SK("fx")) { FXR.on = false; FXR.auto = true; }\n       
 rep('else if (fps < 36 && !cv.classList.contains("nograde")) cv.classList.add("nograde"); }',
     'else if (!DESK && fps < 36 && !cv.classList.contains("nograde")) cv.classList.add("nograde"); }')
 rep('if (cv.classList.contains("nograde") && !PF.gradeLock) { cv.classList.remove("nograde"); PF.up = { t: now, grade: 1 }; } else if (PF.pr < Math.min(1.0, PF.cap || 9) - 0.01) {',
-    'if (cv.classList.contains("nograde") && !PF.gradeLock) { cv.classList.remove("nograde"); PF.up = { t: now, grade: 1 }; } else if (DESK) { /* V310.322 (L0d) : remontée dans l\'ordre inverse de la baisse, par petits pas */ const up = v => { PF.up = { t: now, pr: PF.pr }; PF.pr = v; renderer.setPixelRatio(PF.pr); fxSize(); }, c9 = PF.cap || 9;\n          if (FXR.auto && !FXR.on && !FXR.fail) { PF.up = { t: now, fx: 1 }; FXR.on = true; FXR.auto = false; } else if (PF.pr < Math.min(1.4, hi, c9) - 0.01) up(Math.min(1.4, hi, c9, PF.pr + 0.125)); else if ((G.viewK || 1) < Math.min(1, PF.vkCap || 1) - 0.01) { PF.up = { t: now, vk: G.viewK }; G.viewK = Math.min(1, PF.vkCap || 1, G.viewK + 0.15); } else if (PF.pr < Math.min(hi, c9) - 0.01) up(Math.min(hi, c9, PF.pr + 0.125)); }\n        else if (PF.pr < Math.min(1.0, PF.cap || 9) - 0.01) {')
+    'if (cv.classList.contains("nograde") && !PF.gradeLock) { cv.classList.remove("nograde"); PF.up = { t: now, grade: 1 }; } else if (DESK) { /* V310.322 (L0d) : remontée dans l\'ordre inverse de la baisse, par petits pas */ const up = v => { PF.up = { t: now, pr: PF.pr }; PF.pr = v; renderer.setPixelRatio(PF.pr); fxSize(); }, c9 = PF.cap || 9;\n          if (FXR.fail && FXR.auto && !FXR.on && PF.fxN && PF.fxN <= 4 && !GR.fail && now - PF.fxT > 30000 * Math.pow(2, PF.fxN - 1)) FXR.fail = false; /* V310.322 : un halo annulé est réessayé après 30 s, 1 min, 2 min puis 4 min, quand le jeu est fluide · au 5e échec seulement il reste coupé pour la partie */ if (FXR.auto && !FXR.on && !FXR.fail) { PF.up = { t: now, fx: 1 }; FXR.on = true; FXR.auto = false; } else if (PF.pr < Math.min(1.4, hi, c9) - 0.01) up(Math.min(1.4, hi, c9, PF.pr + 0.125)); else if ((G.viewK || 1) < Math.min(1, PF.vkCap || 1) - 0.01) { PF.up = { t: now, vk: G.viewK }; G.viewK = Math.min(1, PF.vkCap || 1, G.viewK + 0.15); } else if (PF.pr < Math.min(hi, c9) - 0.01) up(Math.min(hi, c9, PF.pr + 0.125)); }\n        else if (PF.pr < Math.min(1.0, PF.cap || 9) - 0.01) {')
+rep('else if (u.fx) { FXR.on = false; FXR.auto = true; FXR.fail = true; }',
+    'else if (u.fx) { FXR.on = false; FXR.auto = true; FXR.fail = true; if (DESK) { PF.fxN = (PF.fxN || 0) + 1; PF.fxT = now; } /* V310.322 : sur ordinateur, ce verrou du halo n\'est plus définitif dès le 1er échec (voir la remontée) */ }')
 rep('if (SNAP0 && !PF.trial && (renderer.getPixelRatio() < SNAP0.pr - 0.01 ||',
     'if (SNAP0 && !PF.trial && !PF.noTrial && (renderer.getPixelRatio() < SNAP0.pr - 0.01 ||')
 rep('PF.t = 0; PF.n = 0; } }', 'PF.t = 0; PF.n = 0; PF.sl = 0; PF.noTrial = 0; } }')

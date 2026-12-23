@@ -14,15 +14,15 @@ BLOC = r"""/* V310.323 · VRT : confort en vertical (heure, consigne, bouton « 
 const VRT = { on: !/[?&]vert=0\b/.test(location.search), L: [], t: 0, x: 1e9, z: 1e9 };
 if (VRT.on) { const st = document.createElement("style"); st.id = "vrtCss"; const LIBRE = "body.msgl:not(:has(#lane>.on,#lane .note-bar.on)):has(#mainGoal:not(.hidden))";
   st.textContent = `
-#shopToast{width:max-content;box-sizing:border-box}
+body #shopToast{width:max-content;box-sizing:border-box}
 @media (orientation:portrait){
-#clock{letter-spacing:.02em}#delta{font-size:15px}
-#energy span{position:relative;left:50%;transform:translateX(-50%);width:max-content}
-#ufoBtn{width:104px;box-sizing:border-box;padding-left:8px;padding-right:8px;white-space:normal;font-size:10.5px;line-height:1.25;letter-spacing:.06em;margin-left:auto}
-#mission{text-shadow:0 1px 2px #000,0 0 7px rgba(0,0,0,.85)}#joyHint span{color:#fff;width:auto;letter-spacing:.05em;padding:2px 5px;border-radius:7px;background:rgba(12,10,18,.5);text-shadow:0 1px 2px #000}
+body #clock{letter-spacing:.02em;color:#fff;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.9)}body #delta{font-size:15px}
+body #energy span{position:relative;left:50%;transform:translateX(-50%);width:max-content}
+body #ufoBtn{width:104px;box-sizing:border-box;padding-left:8px;padding-right:8px;white-space:normal;font-size:10.5px;line-height:1.25;letter-spacing:.06em;margin-left:auto}
+body #mission{text-shadow:0 1px 2px #000,0 0 7px rgba(0,0,0,.85)}body #joyHint span{color:#fff;width:auto;letter-spacing:.05em;padding:2px 5px;border-radius:7px;background:rgba(12,10,18,.5);text-shadow:0 1px 2px #000}
 body.msgl #lane>#sub:not(:empty){background:rgba(12,10,18,.62);border-radius:11px;padding:5px 11px}
 ${LIBRE} #lane>#sub{align-self:flex-start;text-align:left!important;max-width:min(188px,calc(100vw - 202px))!important}
-body.msgl #shopToast{bottom:auto;top:var(--mlt,calc(112px + env(safe-area-inset-top,0px)))}body.msgl:has(#shopToast) #lane{margin-top:62px}body.msgl:has(#shopToast) #mainGoal{opacity:0!important;pointer-events:none}
+body.msgl #shopToast{bottom:auto;top:var(--mlt,calc(112px + env(safe-area-inset-top,0px)))}body.msgl:has(#shopToast) #lane{margin-top:62px}body.msgl:has(#shopToast) #mainGoal,body.msgl:has(#lane>#r3Ban) #mainGoal{opacity:0!important;pointer-events:none}
 }`; document.head.appendChild(st);
   /* à l'arrêt ou à pied, un tronc entre la caméra et le joueur : la caméra passe devant le tronc (en roulant, il ne cache qu'un instant) */
   const clip0 = camClip; camClip = function (o, tx, tz, cy, gy) { const f = clip0(o, tx, tz, cy, gy); if (G.inside || (!G.onFoot && Math.abs(G.car.v) > 4)) return f;

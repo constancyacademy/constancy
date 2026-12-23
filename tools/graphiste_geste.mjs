@@ -5,6 +5,9 @@
 // usage : node pipe/geste.mjs source.glb cible.glb sortie.glb --clips "nom=motif[@début-fin][!][~][^0.3];…" [--garde "bow,greet_01"] [--fps 12] [--doigts 0] [--tris 7500] [--tex 512] [--q 80] [--couleur 1] [--compare nomCible=motifSource]
 //   motif = début du nom du clip dans la source (sans tenir compte de la casse) · @2-6.5 = extrait en secondes · ! = sur place (hanches sans dérive au sol)
 //   ~ = boucle sans à-coup (la fin revient en fondu sur la première pose) · ^0.3 = un saut ajouté, haut de 0.3 fois la hauteur des hanches
+//   + = pieds au sol (le point le plus bas des pieds sur tout le clip revient à sa hauteur de repos)
+//   La source peut être le fichier d'animations des passants du jeu (assets/anims.json, squelette « pelvis, spine_01… » sans maillage), avec --json assets/anims_mixamo.json pour ses clips au format de three · --liste 1 = liste les clips de la source et s'arrête
+//   --source2 fichier --clips2 "…" = une deuxième source de gestes, cuite à la suite de la première (même écriture que --clips)
 //   --doigts 0 = pas de piste pour les doigts : leur pose détendue est écrite dans la pose de repos (fichier bien plus léger)
 //   Les positions sortent en nombres flottants, à la vraie taille : la boîte du maillage est juste (le jeu s'en sert pour régler la taille du personnage).
 //   --garde = clips de la cible à garder, repassés dans le même format léger (sinon ils sont retirés)
@@ -31,7 +34,7 @@ import sharp from 'sharp';
 import fs from 'fs';
 
 const args = process.argv.slice(2), [srcP, tgtP, outP] = args;
-const opt = { clips: '', garde: '', fps: 12, tris: 0, tex: 0, q: 80, compare: '', doigts: 1, err: 0.02, fondu: 0.3, couleur: 0 };
+const opt = { clips: '', garde: '', fps: 12, tris: 0, tex: 0, q: 80, compare: '', doigts: 1, err: 0.02, fondu: 0.3, couleur: 0, json: '', liste: 0, source2: '', clips2: '' };
 for (let i = 3; i < args.length; i += 2) { const k = args[i].replace(/^--/, ''); opt[k] = args[i + 1] !== '' && !isNaN(+args[i + 1]) ? +args[i + 1] : args[i + 1]; }
 await MeshoptDecoder.ready; await MeshoptEncoder.ready; await MeshoptSimplifier.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
@@ -49,9 +52,14 @@ const qslerp = (a, b, t) => { let d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + 
 const qang = (a, b) => { const d = Math.abs(a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]); return 2 * Math.acos(Math.min(1, d)) * 180 / Math.PI; };
 
 // --- squelette : os, parents, pose de repos (locale et monde) ---
+// noms du squelette des passants du jeu (assets/anims.json, mannequin « pelvis, spine_01, upperarm_l… ») traduits vers les noms mixamorig
+const UE = { root: 'Root', pelvis: 'Hips', spine_01: 'Spine', spine_02: 'Spine1', spine_03: 'Spine2', neck_01: 'Neck', Head: 'Head' };
+for (const [c, L] of [['l', 'Left'], ['r', 'Right']]) { Object.assign(UE, { ['clavicle_' + c]: L + 'Shoulder', ['upperarm_' + c]: L + 'Arm', ['lowerarm_' + c]: L + 'ForeArm', ['hand_' + c]: L + 'Hand', ['thigh_' + c]: L + 'UpLeg', ['calf_' + c]: L + 'Leg', ['foot_' + c]: L + 'Foot', ['ball_' + c]: L + 'ToeBase' });
+  for (const [f, F] of [['thumb', 'Thumb'], ['index', 'Index'], ['middle', 'Middle'], ['ring', 'Ring'], ['pinky', 'Pinky']]) for (let k = 1; k <= 4; k++) UE[`${f}_0${k}${k === 4 ? '_leaf' : ''}_${c}`] = `${L}Hand${F}${k}`; }
 function skel(doc) {
-  const sk = doc.getRoot().listSkins()[0]; if (!sk) throw new Error('pas de squelette');
-  const js = sk.listJoints(), idx = new Map(js.map((j, i) => [j, i])), name = js.map(j => j.getName()), short = name.map(n => n.replace(/^mixamorig:?/, ''));
+  const sk = doc.getRoot().listSkins()[0], ue = !sk || sk.listJoints().some(j => j.getName() === 'pelvis');
+  const js = sk ? sk.listJoints() : doc.getRoot().listNodes().filter(n => UE[n.getName()] !== undefined); if (!js.length) throw new Error('pas de squelette');
+  const idx = new Map(js.map((j, i) => [j, i])), name = js.map(j => j.getName()), short = name.map(n => ue && UE[n] !== undefined ? UE[n] : n.replace(/^mixamorig:?/, ''));
   const par = js.map(j => { const p = j.getParentNode(); return p && idx.has(p) ? idx.get(p) : -1; });
   const kids = js.map(() => []); par.forEach((p, i) => { if (p >= 0) kids[p].push(i); });
   const order = []; const walk = i => { order.push(i); kids[i].forEach(walk); }; par.forEach((p, i) => { if (p < 0) walk(i); });
@@ -74,14 +82,19 @@ function sample(tk, time) { const { t, v, w } = tk, n = t.length; let a = 0, b =
 
 // --- report d'un clip de S (source) sur T (cible) ---
 function corr(S, T) { const C = T.js.map(() => [0, 0, 0, 1]); for (const i of T.order) { const si = S.byName.get(T.short[i]); if (si === undefined || !T.dir[i] || !S.dir[si]) { C[i] = T.par[i] >= 0 ? C[T.par[i]] : [0, 0, 0, 1]; continue; } C[i] = S === T ? [0, 0, 0, 1] : qarc(T.dir[i], S.dir[si]); } return C; }
-function bake(S, T, C, tk, t0, t1, fps, inPlace, loop = false, hop = 0) {
+function bake(S, T, C, tk, t0, t1, fps, inPlace, loop = false, hop = 0, sol = false) {
+  const sPW = S.hips < 0 ? [0, 0, 0, 1] : S.par[S.hips] >= 0 ? S.rw[S.par[S.hips]] : S.rootW[S.hips], tPW = T.hips < 0 ? [0, 0, 0, 1] : T.par[T.hips] >= 0 ? T.rw[T.par[T.hips]] : T.rootW[T.hips];
   const n = Math.max(2, Math.round((t1 - t0) * fps) + 1), times = new Float32Array(n), rot = T.js.map(() => new Float32Array(n * 4)), pos = new Float32Array(n * 3), k0 = T.hipH / (S.hipH || 1), sh = S.hips, th = T.hips, aw = S.js.map(() => [0, 0, 0, 1]), bw = T.js.map(() => [0, 0, 0, 1]); let p0 = null;
   for (let k = 0; k < n; k++) { const t = t0 + (t1 - t0) * k / (n - 1); times[k] = (t1 - t0) * k / (n - 1);
     for (const i of S.order) { const L = tk[i].rotation ? sample(tk[i].rotation, t) : S.rl[i]; aw[i] = qnorm(S.par[i] < 0 ? qmul(S.rootW[i], L) : qmul(aw[S.par[i]], L)); }
     for (const i of T.order) { const si = S.byName.get(T.short[i]), pw = T.par[i] < 0 ? T.rootW[i] : bw[T.par[i]]; const A = si === undefined ? qmul(pw, T.rl[i]) : qmul(qmul(qmul(aw[si], qinv(S.rw[si])), C[i]), T.rw[i]); bw[i] = qnorm(A);
       let L = qnorm(qmul(qinv(pw), bw[i])); if (k) { const o = rot[i], j = (k - 1) * 4; if (o[j] * L[0] + o[j + 1] * L[1] + o[j + 2] * L[2] + o[j + 3] * L[3] < 0) L = [-L[0], -L[1], -L[2], -L[3]]; } rot[i].set(L, k * 4); }
-    if (sh >= 0 && th >= 0) { const ps = tk[sh].translation ? sample(tk[sh].translation, t) : S.tl[sh]; if (!p0) p0 = ps; const d = [ps[0] - S.tl[sh][0], ps[1] - S.tl[sh][1], ps[2] - S.tl[sh][2]], d0 = [p0[0] - S.tl[sh][0], 0, p0[2] - S.tl[sh][2]];
-      pos[k * 3] = T.tl[th][0] + (inPlace ? 0 : (d[0] - d0[0]) * k0); pos[k * 3 + 1] = T.tl[th][1] + d[1] * k0; pos[k * 3 + 2] = T.tl[th][2] + (inPlace ? 0 : (d[2] - d0[2]) * k0); } }
+    if (sh >= 0 && th >= 0) { const ps = tk[sh].translation ? sample(tk[sh].translation, t) : S.tl[sh], dw = qrot(sPW, [ps[0] - S.tl[sh][0], ps[1] - S.tl[sh][1], ps[2] - S.tl[sh][2]]); if (!p0) p0 = dw;
+      const lt = qrot(qinv(tPW), [inPlace ? 0 : (dw[0] - p0[0]) * k0, dw[1] * k0, inPlace ? 0 : (dw[2] - p0[2]) * k0]); pos[k * 3] = T.tl[th][0] + lt[0]; pos[k * 3 + 1] = T.tl[th][1] + lt[1]; pos[k * 3 + 2] = T.tl[th][2] + lt[2]; } }
+  if (sol && th >= 0 && T.par[th] < 0) {   /* pieds au sol : le point le plus bas des pieds sur tout le clip revient à sa hauteur de repos (décalage constant, les sauts restent des sauts) */
+    const up = qrot(qinv(T.rootW[th]), [0, 1, 0]), feet = T.short.map((n, i) => /(Foot|ToeBase|Toe_End)$/.test(n) ? i : -1).filter(i => i >= 0), P = T.js.map(() => [0, 0, 0]), R = T.js.map(() => [0, 0, 0, 1]);
+    const low = (rotOf, hip) => { for (const i of T.order) { const L = rotOf(i), tl = i === th ? hip : T.tl[i]; if (T.par[i] < 0) { R[i] = L; P[i] = tl; } else { const pr = T.par[i], v = qrot(R[pr], tl); R[i] = qnorm(qmul(R[pr], L)); P[i] = [P[pr][0] + v[0], P[pr][1] + v[1], P[pr][2] + v[2]]; } } let m = Infinity; for (const i of feet) m = Math.min(m, P[i][0] * up[0] + P[i][1] * up[1] + P[i][2] * up[2]); return m; };
+    if (feet.length) { const h0 = low(i => T.rl[i], T.tl[th]); let hm = Infinity; for (let k = 0; k < n; k++) hm = Math.min(hm, low(i => Array.from(rot[i].subarray(k * 4, k * 4 + 4)), [pos[k * 3], pos[k * 3 + 1], pos[k * 3 + 2]])); const dz = h0 - hm; for (let k = 0; k < n; k++) for (let c = 0; c < 3; c++) pos[k * 3 + c] += up[c] * dz; } }
   if (hop > 0) for (let k = 0; k < n; k++) { const u = k / (n - 1); pos[k * 3 + 1] += hop * T.hipH * 4 * u * (1 - u); }
   if (loop) { const nb = Math.max(1, Math.min(n - 2, Math.round(opt.fondu * fps))); for (let k = n - nb; k < n; k++) { const w = (k - (n - 1 - nb)) / nb; for (const r of rot) { const q = qslerp(r.subarray(k * 4, k * 4 + 4), r.subarray(0, 4), w), j = (k - 1) * 4; if (r[j] * q[0] + r[j + 1] * q[1] + r[j + 2] * q[2] + r[j + 3] * q[3] < 0) { q[0] = -q[0]; q[1] = -q[1]; q[2] = -q[2]; q[3] = -q[3]; } r.set(q, k * 4); } for (let c = 0; c < 3; c++) pos[k * 3 + c] += (pos[c] - pos[k * 3 + c]) * w; } }
   return { n, times, rot, pos, dur: t1 - t0 }; }
@@ -93,8 +106,14 @@ function addClip(doc, T, name, B) { const buf = doc.getRoot().listBuffers()[0], 
 
 const sdoc = await io.read(srcP), tdoc = srcP === tgtP ? sdoc : await io.read(tgtP), S = skel(sdoc), T = sdoc === tdoc ? S : skel(tdoc), C = corr(S, T);
 const manque = T.short.filter(n => !S.byName.has(n)); if (manque.length) console.error('os absents de la source :', manque.join(' '));
-const sAn = sdoc.getRoot().listAnimations().map(a => ({ a, name: a.getName(), ...tracks(a, S) }));
+// clips d'une source : animations du fichier, plus (pour le squelette des passants du jeu) les clips au format de three de --json : pistes « os.quaternion » et « pelvis.position »
+function clipsDe(doc, S) { const An = doc.getRoot().listAnimations().map(a => ({ a, name: a.getName(), ...tracks(a, S) }));
+  if (opt.json && S.name.includes('pelvis')) { const J = JSON.parse(fs.readFileSync(opt.json, 'utf8')), byN = new Map(S.name.map((n, i) => [n, i]));
+    for (const [nm, cj] of Object.entries(J)) { const tr = S.js.map(() => ({})); let dur = cj.duration > 0 ? cj.duration : 0; for (const t of cj.tracks || []) { const m = /^(.*)\.(quaternion|position)$/.exec(t.name), i = m ? byN.get(m[1]) : undefined; if (i === undefined) continue; const w = m[2] === 'quaternion' ? 4 : 3; tr[i][w === 4 ? 'rotation' : 'translation'] = { t: Float32Array.from(t.times), v: Float32Array.from(t.values), w, step: false }; dur = Math.max(dur, t.times[t.times.length - 1]); } An.push({ a: null, name: nm, tr, dur }); } }
+  return An; }
+const sAn = clipsDe(sdoc, S);
 const tAn = sdoc === tdoc ? sAn : tdoc.getRoot().listAnimations().map(a => ({ a, name: a.getName(), ...tracks(a, T) }));
+if (opt.liste) { console.log(sAn.map(x => x.name + ' ' + x.dur.toFixed(2) + ' s').join('\n')); process.exit(0); }
 const find = (L, m) => L.find(x => x.name.toLowerCase() === m.toLowerCase()) || L.find(x => x.name.toLowerCase().startsWith(m.toLowerCase()));
 const out = [], rep = { cible: tgtP.split('/').pop(), os: T.js.length, hanches: +(T.hipH / S.hipH).toFixed(3) };
 
@@ -107,9 +126,12 @@ if (opt.compare) { const [tn, sn] = String(opt.compare).split('='), ta = find(tA
   else rep.compare = 'clip introuvable'; }
 
 // --- clips demandés ---
-const want = String(opt.clips || '').split(';').map(s => s.trim()).filter(Boolean).map(s => { const m = s.match(/^([^=]+)=([^@!~^]+)(?:@([\d.]+)-([\d.]+))?([!~]*)(?:\^([\d.]+))?$/); if (!m) throw new Error('clip mal écrit : ' + s); return { name: m[1].trim(), pat: m[2].trim(), a: m[3] === undefined ? null : +m[3], b: m[4] === undefined ? null : +m[4], inPlace: m[5].includes('!'), loop: m[5].includes('~'), hop: m[6] === undefined ? 0 : +m[6] }; });
+const lire = txt => String(txt || '').split(';').map(s => s.trim()).filter(Boolean).map(s => { const m = s.match(/^([^=]+)=([^@!~^+]+)(?:@([\d.]+)-([\d.]+))?([!~+]*)(?:\^([\d.]+))?$/); if (!m) throw new Error('clip mal écrit : ' + s); return { name: m[1].trim(), pat: m[2].trim(), a: m[3] === undefined ? null : +m[3], b: m[4] === undefined ? null : +m[4], inPlace: m[5].includes('!'), loop: m[5].includes('~'), sol: m[5].includes('+'), hop: m[6] === undefined ? 0 : +m[6] }; });
+const want = lire(opt.clips);
 const baked = [];
-for (const w of want) { const sa = find(sAn, w.pat); if (!sa) { console.error('clip absent de la source :', w.pat); continue; } const t0 = w.a === null ? 0 : w.a, t1 = w.b === null ? sa.dur : Math.min(sa.dur, w.b); baked.push({ name: w.name, B: bake(S, T, C, sa.tr, t0, t1, opt.fps, w.inPlace, w.loop, w.hop), de: sa.name.slice(0, 40) + '@' + t0 + '-' + +t1.toFixed(2) }); }
+const cuire = (W, An, S_, C_) => { for (const w of W) { const sa = find(An, w.pat); if (!sa) { console.error('clip absent de la source :', w.pat); continue; } const t0 = w.a === null ? 0 : w.a, t1 = w.b === null ? sa.dur : Math.min(sa.dur, w.b); baked.push({ name: w.name, B: bake(S_, T, C_, sa.tr, t0, t1, opt.fps, w.inPlace, w.loop, w.hop, w.sol), de: sa.name.slice(0, 40) + '@' + t0 + '-' + +t1.toFixed(2) }); } };
+cuire(want, sAn, S, C);
+if (opt.source2) { const d2 = await io.read(opt.source2), S2 = skel(d2); cuire(lire(opt.clips2), clipsDe(d2, S2), S2, corr(S2, T)); }   /* deuxième source de gestes (par exemple les passants du jeu), cuite à la suite de la première */
 const keep = String(opt.garde || '').split(',').map(s => s.trim()).filter(Boolean), CT = corr(T, T), kept = [];
 if (sdoc !== tdoc) for (const k of keep) { const ta = find(tAn, k); if (!ta) { console.error('clip à garder absent de la cible :', k); continue; } kept.push({ name: ta.name, B: bake(T, T, CT, ta.tr, 0, ta.dur, opt.fps, false), de: 'cible' }); }
 if (outP && outP !== '-') {

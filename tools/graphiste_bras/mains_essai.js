@@ -1,0 +1,13 @@
+const T=__T(),W=__W(),G=W.G,THREE=window.THREE;
+window.__M=window.__M||{};const M=window.__M;
+if(!M.geo){const g=await new Promise((r,j)=>{const L=new THREE.GLTFLoader();L.setMeshoptDecoder(window.MeshoptDecoder);L.load('t/mains.glb?'+Date.now(),r,undefined,j)});let me=null;g.scene.updateMatrixWorld(true);g.scene.traverse(o=>{if(!me&&o.isMesh)me=o});
+ // quantifie -> flottants
+ const geo=me.geometry;for(const k of ['position','normal','uv']){const a=geo.attributes[k],n=new Float32Array(a.count*a.itemSize);const s=a.normalized?(a.array instanceof Int8Array?1/127:a.array instanceof Int16Array?1/32767:a.array instanceof Uint16Array?1/65535:1):1;for(let i=0;i<a.count;i++){n[i*a.itemSize]=a.getX(i)*s;n[i*a.itemSize+1]=a.getY(i)*s;if(a.itemSize>2)n[i*a.itemSize+2]=a.getZ(i)*s;}geo.setAttribute(k,new THREE.BufferAttribute(n,a.itemSize));}
+ geo.applyMatrix4(me.matrixWorld);geo.computeBoundingBox();M.bb=geo.boundingBox;
+ const m0=me.material;const mk=()=>{const mat=new THREE.MeshPhongMaterial({color:0xffffff,map:m0.map,normalMap:m0.normalMap,specular:0x1c1512,shininess:16,fog:false,side:THREE.DoubleSide});m0.map.encoding=THREE.LinearEncoding;m0.map.anisotropy=4;m0.map.needsUpdate=true;mat.normalScale.set(1.5,1.5);mat.userData.noSnow=true;
+ mat.onBeforeCompile=sh=>{const a0="vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse";sh.fragmentShader=sh.fragmentShader.replace(a0,"vec3 bcD = max(diffuseColor.rgb, vec3(0.02)), bcL = (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse) / bcD; float bcY = dot(bcL, vec3(0.34, 0.46, 0.2)); reflectedLight.directDiffuse = bcD * mix(bcL, vec3(bcY), 0.85); reflectedLight.indirectDiffuse = vec3(0.0);\n "+a0);};mat.customProgramCacheKey=()=>'mainsv3';return mat;};
+ M.mat=mk();M.geo=geo;
+ const gl=geo.clone();const p=gl.attributes.position,n=gl.attributes.normal;for(let i=0;i<p.count;i++){p.setX(i,-p.getX(i));n.setX(i,-n.getX(i));}const ix=gl.index.array;for(let i=0;i<ix.length;i+=3){const t=ix[i];ix[i]=ix[i+1];ix[i+1]=t;}gl.index.needsUpdate=true;M.geoL=gl;
+ M.g=new THREE.Group();M.d=new THREE.Mesh(geo,M.mat);M.l=new THREE.Mesh(gl,M.mat);[M.d,M.l].forEach(o=>{o.frustumCulled=false;const q=new THREE.Group();q.add(o);M.g.add(q);});}
+M.pose=(wh,R,ang,sc,rot)=>{rot=rot||0;const S=rot*0.75,av=rot*0.2;if(M.g.parent)M.g.parent.remove(M.g);wh.add(M.g);M.g.visible=true;M.g.visible=true;[M.d,M.l].forEach((o,i)=>{const s=i?-1:1,q=o.parent,b=(i?Math.PI-ang:ang)+S;/* angle a l'ecran */const p=b-rot;q.position.set(Math.cos(p)*R,Math.sin(p)*R,0);q.rotation.z=s*ang+av+(S-av)*0.5-rot;q.scale.setScalar(1/wh.scale.x*(sc||1));});};
+return [M.bb.min.toArray(),M.bb.max.toArray()];

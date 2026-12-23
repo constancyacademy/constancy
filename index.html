@@ -1644,6 +1644,30 @@ if (!/[?&]choc=0/.test(RSON.q)) {
   const uk = updateSound; updateSound = function () { uk(); const c = SND.ctx; if (c && !RSON.choc && G.started) { RSON.choc = [0, 1].map(() => { const d = chocBuild(c.sampleRate, Math.random), b = c.createBuffer(1, d.length, c.sampleRate); b.getChannelData(0).set(d); return b; }); }
     const J = RSON.j, n = performance.now(), dt = Math.min(0.1, (n - (RSON.n || n)) / 1000); RSON.n = n; if (!J) return; J.t += dt; const m = J.a.mesh, u = J.t; if (u >= 1.7 || J.a.gone) { m.rotation.z = J.z0; RSON.j = null; return; } if (u < 1.2) J.a.speed = 0; const e = Math.min(1, u / 0.09), r = u < 1 ? 1 : (1.7 - u) / 0.7, o = 0.42 * J.k * e * r * r * (3 - 2 * r); m.position.x += J.fx * o; m.position.z += J.fz * o; m.rotation.y += J.s * 0.16 * J.k * e * r; m.rotation.z = J.z0 + J.s * 0.075 * J.k * Math.cos(u * 17) * Math.exp(-u * 3.6); };
 }
+/* V310.323 · VRT : confort en vertical (heure, consigne, bouton « Retour en ville », bulles), gerbe de neige à la place du sable, arbre devant la caméra à l'arrêt · aucun dessin en plus · témoin ?vert=0 */
+const VRT = { on: !/[?&]vert=0\b/.test(location.search), L: [], t: 0, x: 1e9, z: 1e9 };
+if (VRT.on) { const st = document.createElement("style"); st.id = "vrtCss"; const LIBRE = "body.msgl:not(:has(#lane>.on,#lane .note-bar.on)):has(#mainGoal:not(.hidden))";
+  st.textContent = `
+#shopToast{width:max-content;box-sizing:border-box}
+@media (orientation:portrait){
+#clock{letter-spacing:.02em}#delta{font-size:15px}
+#energy span{position:relative;left:50%;transform:translateX(-50%);width:max-content}
+#ufoBtn{width:104px;box-sizing:border-box;padding-left:8px;padding-right:8px;white-space:normal;font-size:10.5px;line-height:1.25;letter-spacing:.06em;margin-left:auto}
+#mission{text-shadow:0 1px 2px #000,0 0 7px rgba(0,0,0,.85)}#joyHint span{color:#fff;width:auto;letter-spacing:.05em;padding:2px 5px;border-radius:7px;background:rgba(12,10,18,.5);text-shadow:0 1px 2px #000}
+body.msgl #lane>#sub:not(:empty){background:rgba(12,10,18,.62);border-radius:11px;padding:5px 11px}
+${LIBRE} #lane>#sub{align-self:flex-start;text-align:left!important;max-width:min(188px,calc(100vw - 202px))!important}
+body.msgl #shopToast{bottom:auto;top:var(--mlt,calc(112px + env(safe-area-inset-top,0px)))}body.msgl:has(#shopToast) #lane{margin-top:62px}body.msgl:has(#shopToast) #mainGoal{opacity:0!important;pointer-events:none}
+}`; document.head.appendChild(st);
+  /* à l'arrêt ou à pied, un tronc entre la caméra et le joueur : la caméra passe devant le tronc (en roulant, il ne cache qu'un instant) */
+  const clip0 = camClip; camClip = function (o, tx, tz, cy, gy) { const f = clip0(o, tx, tz, cy, gy); if (G.inside || (!G.onFoot && Math.abs(G.car.v) > 4)) return f;
+    const now = performance.now(); if (now - VRT.t > 500 || Math.abs(o.x - VRT.x) > 6 || Math.abs(o.z - VRT.z) > 6) { VRT.t = now; VRT.x = o.x; VRT.z = o.z; VRT.L.length = 0; for (const A of [PALM_SPOTS, VEG.flam.spots, VEG.royal.spots]) for (const q of A) if (Math.abs(q[0] - o.x) < 24 && Math.abs(q[1] - o.z) < 24) VRT.L.push(q); }
+    const dx = tx - o.x, dz = tz - o.z, l2 = dx * dx + dz * dz; if (l2 < 1) return f; let r = f; const l = Math.sqrt(l2);
+    for (const q of VRT.L) { const t = ((q[0] - o.x) * dx + (q[1] - o.z) * dz) / l2; if (t < 0.2 || t > 1.12) continue; if (Math.abs((q[0] - o.x) * dz - (q[1] - o.z) * dx) / l < 0.75) r = Math.min(r, Math.max(0.3, t - 1.1 / l)); }
+    return r; };
+}
+/* sur la neige, les roues lèvent une petite gerbe blanche qui retombe, plus un nuage de sable qui cachait le pilote */
+function vrtNeige(x, y, z, h, sp) { const s = (Math.random() - 0.5) * 0.5, k = Math.min(1, sp / 30); FX.mat.uniforms.col.value.setHex(nightK > 0.5 ? 0xc4b6f2 : 0xf4f7ff); emitDust(x + Math.cos(h) * s, y + 0.1, z - Math.sin(h) * s, -Math.sin(h) * sp * 0.1, -Math.cos(h) * sp * 0.1, 0.22 + 0.3 * k);
+  const i = FX.i; FX.life[i] = Math.min(0.55, 5 / Math.max(1, sp)); /* finie avant d'arriver à la caméra */ FX.v[i * 3 + 1] = 1.1 + Math.random() * (0.8 + 1.4 * k); if (FX.g) FX.g[i] = 6; }
 /* V310.322 · FWSON : même son des feux d'artifice (détonation, grondement, crépitement), 3 sources au lieu de 16 · le crépitement (14 éclats de 30 ms) est écrit une fois dans 3 tampons, deux détonations à moins de 0,2 s n'en font qu'une · témoin ?fwson=0 */
 const FWSON = { t: -9, v: 0, cr: null };
 function fwCrackle(c) { const n = Math.round(c.sampleRate * 1.2), l = Math.round(c.sampleRate * 0.03), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let q = 0; q < 14; q++) { const a = Math.floor(Math.random() * (n - l)), g = Math.random(); for (let i = 0; i < l; i++) d[a + i] += (Math.random() * 2 - 1) * g; } return b; }
@@ -7645,7 +7669,7 @@ function updateFx(dt) {
   if (G.started && !G.onFoot && carMesh && !G.inside) {
     const c = G.car, sp = Math.abs(c.v), sand = onSand(c.x, c.z);
     const dirt = !sand && !onHighway(c.x, c.z) && (c.z < -HALF - 20 || Math.abs(c.x) > HALF + 20) && !(G.ride && isPlane(G.ride.kind)) && (c.alt || 0) < 3;
-    if (sp > (sand || dirt ? 4 : 16) && Math.random() < (sand || dirt ? 0.95 : 0.35)) { const bk = G.ride && G.ride.kind === 'moto' ? 1.0 : 2.4, bx = c.x - Math.sin(c.h) * bk, bz = c.z - Math.cos(c.h) * bk, gy = (c.jy != null ? c.jy : 0); FX.mat.uniforms.col.value.setHex(sand ? 0xd8c39a : dirt ? (aridAt(c.x, c.z) > 0.4 ? 0xcdb08a : 0xa88a62) : 0x9a968e); emitDust(bx, gy + 0.3, bz, -Math.sin(c.h) * sp * 0.15, -Math.cos(c.h) * sp * 0.15, sand ? 1.4 : dirt ? 1.25 + Math.min(1, sp / 40) : 0.9); if (dirt && sp > 14) emitDust(bx + (Math.random() - 0.5), gy + 0.5, bz + (Math.random() - 0.5), -Math.sin(c.h) * sp * 0.08, -Math.cos(c.h) * sp * 0.08, 1.8); }
+    if (sp > (sand || dirt ? 4 : 16) && Math.random() < (sand || dirt ? 0.95 : 0.35)) { const bk = G.ride && G.ride.kind === 'moto' ? 1.0 : 2.4, bx = c.x - Math.sin(c.h) * bk, bz = c.z - Math.cos(c.h) * bk, gy = (c.jy != null ? c.jy : 0); if (VRT.on && SNOW.k > 0.5) vrtNeige(bx, gy, bz, c.h, sp); else { FX.mat.uniforms.col.value.setHex(sand ? 0xd8c39a : dirt ? (aridAt(c.x, c.z) > 0.4 ? 0xcdb08a : 0xa88a62) : 0x9a968e); emitDust(bx, gy + 0.3, bz, -Math.sin(c.h) * sp * 0.15, -Math.cos(c.h) * sp * 0.15, sand ? 1.4 : dirt ? 1.25 + Math.min(1, sp / 40) : 0.9); if (dirt && sp > 14) emitDust(bx + (Math.random() - 0.5), gy + 0.5, bz + (Math.random() - 0.5), -Math.sin(c.h) * sp * 0.08, -Math.cos(c.h) * sp * 0.08, 1.8); } }
   }
   // empreintes : toi et les joggeurs quand vous courez sur le sable
   let changed = false;
@@ -15892,7 +15916,7 @@ function copyLink(btn) {
 function selectLink() { const i = document.getElementById("lnk"); if (i) { i.focus(); i.select(); try { document.execCommand("copy"); } catch (e) {} } }
 function guidePtr(pos) { return pos ? `<div class="ptr ${pos}">${pos === "tr" ? "⬈" : "⬇"}</div>` : ""; }
 // le guide : un écran par cas, avec la flèche qui pointe le bon bouton
-function installDesktopGuide() {
+function installDesktopGuide(back) {
   const ua = navigator.userAgent || "", saf = /Safari\//.test(ua) && !/Chrome|Chromium|Edg\//.test(ua), edge = /Edg\//.test(ua), ff = /Firefox\//.test(ua); stat("guide-installation-ordi");
   const steps = saf ? [`Dans la barre de menus en haut, clique sur <b>Fichier</b>.`, `Clique sur <b>« Ajouter au Dock… »</b>.`, `Clique sur <b>Ajouter</b> : l'icône Constancy apparaît dans ton Dock.`]
     : ff ? [`Firefox n'installe pas les applis web.`, `Ouvre ce lien dans <b>Chrome</b> ou <b>Edge</b>, puis clique sur <b>« Installer l'appli sur mon ordinateur »</b>.`]
@@ -15901,7 +15925,7 @@ function installDesktopGuide() {
     <ol class="steps">${steps.map(t => `<li>${t}</li>`).join("")}</ol>${ff ? `<input id="lnk" class="linkbox" readonly value="${SITE_URL()}"><button class="btn alt" id="copyL" type="button">Copier le lien</button>` : ""}
     <p class="note">Au clavier (flèches ou ZQSD) ou à la manette. Ta progression reste sur cet ordinateur.</p>
     <button class="btn" id="back" data-focus type="button">Retour</button></div>`);
-  on("back", titleScreen); on("copyL", () => copyLink($("copyL")));
+  on("back", typeof back === "function" ? back : titleScreen); on("copyL", () => copyLink($("copyL")));
 }
 function installGuide(back) {
   const E = envInfo(); back = back || titleScreen; stat("guide-installation-" + (E.app || E.browser));
@@ -17004,7 +17028,7 @@ function endDay(arrestedFlag) {
     <div class="card avatar">${avatarSvg()}<div class="statline"><span>Niveau</span><span style="color:var(--gold)">${playerLevel().lvl}</span><span>Compte</span><span>$${fmt(P.cash)}</span><span>${MUSCLES[P.muscle].label}</span><span>${P.cm.toFixed(1).replace(".", ",")} cm</span></div></div>
     <button class="btn" id="next" data-focus type="button">Jour ${P.day} · 08:00</button>${dayN === 1 && !envInfo().standalone && !envInfo().framed ? `<button class="tlink" id="a2hs" type="button" style="display:block;margin:10px auto 0">📲 Ajoute Constancy à ton écran d'accueil pour garder ta série.</button>` : ""}</div>`);
   on("next", () => { if (G.dawnNext) { G.dawn = 2.6; G.dawnNext = false; } if (dayN === 1 && !P.signed && !P.email) gate(); else startPlay(); /* V310.32 · expert jeu : plus d'écran « Tu veux continuer à jouer ? » pour un joueur déjà sauvegardé */ });
-  on("a2hs", async () => { stat("a2hs-bilan"); if (installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; return; } envInfo().mobile ? installGuide() : installDesktopGuide(); });
+  on("a2hs", async () => { stat("a2hs-bilan"); if (installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; return; } let ret; if (VRT.on) { const F = document.createDocumentFragment(), cl = screen.className, oc = screen.onclick; while (screen.firstChild) F.appendChild(screen.firstChild); ret = () => { screen.innerHTML = ""; screen.appendChild(F); screen.className = cl; screen.onclick = oc; }; } envInfo().mobile ? installGuide(ret) : installDesktopGuide(ret); });
 }
 function gate() { if (PORTAL) { portalGate(); return; } /* V310.74 (correctif de l'expert, 25/11 18h) : sur un portail, plus jamais l'écran « Inscris-toi » avec Instagram et TikTok */
   setMode("gate");

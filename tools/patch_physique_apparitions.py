@@ -9,7 +9,7 @@
 #   2. Voitures et passants au-delà de leur portée : silhouettes de leur couleur (2 dessins en tout), le vrai modèle les relaie.
 #   3. Petits décors et blocs : la taille suit la distance sur la fin de la portée au lieu de naître d'un coup (0 dessin en plus).
 #   4. Un passant, un mécanicien, un piéton au feu, un chat ou des gens sur un banc ne sont plus posés devant le joueur · vendeurs, balcons et abribus gardent une silhouette au loin.
-# À poser après tools/patch_v310_323_apparitions.py (• Développeur : herbe, fougères, buissons, rochers), ou sans lui.
+# À poser après tools/patch_v310_323_apparitions.py et tools/patch_physique_herbe.py.
 # usage : python3 tools/patch_physique_apparitions.py index.html   (rejouable)
 import sys
 p = sys.argv[1]; s = open(p, encoding="utf-8").read()

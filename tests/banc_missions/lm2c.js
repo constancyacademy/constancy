@@ -1,0 +1,7 @@
+module.exports={run:async({p,ev,W,shot,T,PH})=>{ await ev('renderer.render=()=>{};0');
+ await ev('Object.defineProperty(G,"mission",{get:()=>null,set(){},configurable:true});try{J1S.done=1}catch(e){};P.day=2;P.deliveries=5;setInterval(()=>document.querySelectorAll(".chestc").forEach(e=>e.remove()),100);window.__auto=()=>({fwd:0,side:0,brake:true});window.__x=[G.car.x,G.car.z];0'); await W(1200);
+ for(const k of (process.env.KS||'crew,rouge,paparazzi,fourgon').split(',')){ await ev('G.car.x=__x[0];G.car.z=__x[1];G.car.v=0;0'); for(let i=0;i<30&&!await ev('actEligible()');i++) await W(150); await ev(`G.crForce=true;window.__o=actStart("${k}");G.crForce=false;0`); await W(150); const c=(await ev('(document.getElementById("misCard")||{innerText:"-"}).innerText')).replace(/\n/g,' | ');
+  if(k==='crew'){ await W(4200); await ev('ACT.riv.x=ACT.fx+75;ACT.riv.z=ACT.fz;ACT.riv.base=20;0'); }
+  if(k==='fourgon'){ await ev('ACT.t=20;ACT.near=6;0'); await W(150);} if(k==='rouge') await ev('ACT.t=5;0'); if(k==='paparazzi') await ev('ACT.t=22;0');
+  if(await ev('ACT.on')) await ev('actEnd(true);0'); else console.log('pas parti',await ev('JSON.stringify([actEligible(),G.onFoot,G.mode,G.inside,!!document.querySelector("#lookCard:not(.cmp)"),!!document.querySelector("#screen:not(.hidden)"),TX.on,FIRE.on,CY.on,QK.on,MET.on,G.car.x,G.car.z])')); await W(100);
+  console.log(k,'|',c,'|',(await ev('(document.getElementById("misEnd")||{innerText:"-"}).innerText')).replace(/\n/g,' | '),await ev(`JSON.stringify(P.mis&&P.mis.${k})`)); await W(200); } }};

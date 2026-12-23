@@ -1,0 +1,1 @@
+module.exports={run:async({p,ev,W,shot,PH})=>{ await W(5000); await ev('renderer.render=()=>{};P.bestDrift=3720;P.bestJump=31.4;P.bestV=37.9;openPhone();0'); await W(500); await p.click('[data-app=records]'); await W(500); await shot('rec'+(process.env.LG||'en')); console.log((await ev('document.querySelector(".phone").innerText')).replace(/\n/g,' | ')); }};

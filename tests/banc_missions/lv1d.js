@@ -1,0 +1,3 @@
+module.exports={run:async({p,ev,W,shot,T,PH})=>{ await ev('renderer.render=()=>{};0'); await W(500);
+ await ev('G.mission=null;window.__x0=[G.car.x,G.car.z,G.car.h];window.__auto=()=>({fwd:1,side:0,brake:false});window.__s=()=>{traffic.forEach(a=>{a.x=9999});const c=G.car;c.x=__x0[0];c.z=__x0[1];c.h=c.vh=__x0[2];c.v=24;c.jy=GH(c.x,c.z)+0.5;c.jv=17;c.air=0.01;c.air0={x:c.x,z:c.z};LVR.cd=0;};0');
+ for(let i=0;i<6;i++){ await ev('__s();0'); let m=0; for(let j=0;j<25;j++){ await W(80); m=Math.max(m,await ev('G.car.air||0')); } console.log(i,'n',await ev('LVR.n'),'air',m.toFixed(2),await ev('JSON.stringify([LVR.done,G.mode,G.onFoot,G.car.v.toFixed(1)])')); } }};

@@ -1,0 +1,10 @@
+module.exports={run:async({p,ev,W,shot,T,PH})=>{ const s=PH?'-tel':''; await ev('window.__rr=renderer.render.bind(renderer);window.__off=1;renderer.render=(a,b)=>{if(!__off)__rr(a,b)};0');
+ for(let i=0;i<60&&!await ev('!!(G.mission&&G.mission.r3)');i++) await W(150); await W(300);
+ await ev('G.mission=null;try{J1S.done=1;J1S.on=false}catch(e){};P.day=2;P.deliveries=5;P.morningOffer=2;G.j1Arm=0;G.offerT=-600;G.vtcT=G.voisT=900;setInterval(()=>document.querySelectorAll(".chestc,#lookCard").forEach(e=>e.remove()),50);SB.end=performance.now()+1e6;0');
+ const go=async k=>{ for(let i=0;i<20&&!await ev('ACT.on');i++){await ev(`G.mission=null;ACT.cool=0;G.crForce=true;actStart("${k}");G.crForce=false;0`);await W(100);} };
+ await go('rodeo'); for(let i=0;i<30&&!await ev('!!ACT.jos');i++) await W(200);
+ await ev('ACT.dn=0;ACT.dt=0;0'); await W(120); await ev('window.__c=[ACT.van.x,ACT.van.z,ACT.van.h||0];G.car.h=__c[2];window.__q=setInterval(()=>{const h=__c[2];G.car.x=__c[0]-Math.sin(h)*15;G.car.z=__c[1]-Math.cos(h)*15;G.car.h=h;G.car.v=0},16);__off=0;0'); await W(700); await shot('r1'+s); await W(500); await shot('r2'+s);
+ console.log(await ev('JSON.stringify({dn:ACT.dn,dt:ACT.dt,vis:ACT.van&&ACT.van.mesh.visible,vb:ACT.van&&ACT.van.vEff,calls:renderer.info.render.calls})'));
+ await ev('ACT.van.mesh.visible=false;0'); 
+ const o=await ev(`(()=>{const m=ACT.van.mesh;m.visible=true;m.rotation.y=0;m.position.set(0,300,0);const b=new THREE.Box3().setFromObject(m);const c=new THREE.PerspectiveCamera(40,1.6,0.1,60);c.position.set(3.2,301.9,4.4);c.lookAt(0,300.6,0);__rr(scene,c);const u=renderer.domElement.toDataURL("image/jpeg",0.8);return u})()`); require('fs').writeFileSync('s/r3'+s+'.jpg',Buffer.from(o.split(',')[1],'base64'));
+ await ev('clearInterval(__q);__off=1;actEnd(false,"temps");0'); await W(300); await go('billets'); for(let i=0;i<20&&!await ev('!!ACT.dir');i++) await W(150); await ev('G.car.x=ACT.bx;G.car.z=ACT.bz-75;G.car.h=0;G.car.v=0;0'); await W(1300); await ev('__off=0;0'); await W(900); await shot('r4'+s); }};

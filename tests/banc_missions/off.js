@@ -1,0 +1,1 @@
+module.exports={run:async({ev,W})=>{ await ev('renderer.render=()=>{};0'); await W(1500); console.log(await ev('try{J1S.done=1;J1S.on=false}catch(e){};P.day=2;lcsEnd({type:"livraison"},true);JSON.stringify([LCS.off,LCS.arm,lcsHold(),COLL.costume.map(q=>q.id)])')); }};

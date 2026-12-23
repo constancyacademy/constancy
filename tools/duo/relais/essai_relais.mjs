@@ -1,0 +1,26 @@
+/* Essai du relais seul : node essai_relais.mjs [ws://127.0.0.1:8787] (le relais doit tourner) */
+import { createRequire } from "module"; const WS = createRequire(process.env.NM || import.meta.url)("ws");
+const U = process.argv[2] || "ws://127.0.0.1:8787", dors = ms => new Promise(r => setTimeout(r, ms));
+const alea = (n, abc) => Array.from({ length: n }, () => abc[Math.random() * abc.length | 0]).join(""), code = () => alea(8, "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"), jeton = () => alea(16, "abcdefghij0123456789");
+let ok = 0, ko = 0; const dit = (nom, v, plus = "") => { v ? ok++ : ko++; console.log(v ? "OK " : "KO ", nom, plus); };
+const ouvre = (c, j) => new Promise(r => { const w = new WS(`${U}/s/${c}?j=${j}`); w.recu = []; w.fin = null; w.on("message", d => { const t = String(d); w.recu.push(t === "pong" ? ["pong"] : JSON.parse(t)); }); w.on("close", k => { w.fin = k; r(w); }); w.on("error", () => r(w)); w.on("open", () => setTimeout(() => r(w), 150)); });
+const E = (t, x = 1) => JSON.stringify(["e", t, 0, x, 0, 2, 0.5, 0, 0, 20, 0, 0, "", 1]), voit = (w, k) => w.recu.filter(m => m[0] === k);
+const c = code(), ja = jeton(), jb = jeton(), a = await ouvre(c, ja), b = await ouvre(c, jb);
+dit("hôte = place 0, invité = place 1", voit(a, "s")[0]?.[1].n === 0 && voit(b, "s")[0]?.[1].n === 1);
+dit("l'hôte apprend l'arrivée", voit(a, "a")[0]?.[1] === 1);
+const c3 = await ouvre(c, jeton()); await dors(150); dit("3e joueur refusé", c3.fin === 4003, c3.fin);
+a.send(JSON.stringify(["f", { n: "<b>Léa</b>;x", auto: "citadine", engin: "own", look: { hair: 3, "a b": 1, script: "<x>" }, pirate: 1 }])); await dors(150);
+const f = voit(b, "f").pop()?.[1]; dit("fiche nettoyée", f && !/[<>;]/.test(f.n) && !f.pirate && f.look.hair === 3 && !("script" in f.look) && !("a b" in f.look), JSON.stringify(f));
+a.send(E(1)); await dors(100); dit("position recopiée", voit(b, "e").length === 1);
+for (const m of [E(2).replace("20,0", "1e9,0"), '["e",1]', "pas du json", '{"a":1}', E(3).replace('"e"', '"cash"'), JSON.stringify(["e", 1, 0, null, 0, 0, 0, 0, 0, 0, 0, 0, "", 1])]) a.send(m); await dors(150);
+dit("messages faux jamais recopiés", voit(b, "e").length === 1 && b.recu.every(m => m[0] !== "cash"));
+b.send("ping"); await dors(80); dit("ping sans réveiller le salon", voit(b, "pong").length === 1);
+b.send('["t",12345]'); await dors(100); dit("mesure du trajet", voit(b, "t")[0]?.[1] === 12345);
+b.terminate(); await dors(300); dit("coupure annoncée", voit(a, "a").pop()?.[1] === 2);
+const vole = await ouvre(c, jeton()); await dors(100); dit("place gardée pendant la coupure", vole.fin === 4003, vole.fin);
+const b2 = await ouvre(c, jb); dit("retour à la même place, avec la fiche de l'ami", voit(b2, "s")[0]?.[1].n === 1 && voit(b2, "f").length === 1);
+const t0 = Date.now(); let r = []; b2.on("message", d => { const m = JSON.parse(String(d)); if (m[0] === "e") r.push(Date.now() - m[1]); });
+for (let i = 0; i < 40; i++) { a.send(E(Date.now(), i)); await dors(100); } r.sort((x, y) => x - y); dit("10 positions par seconde pendant 4 s", r.length === 40, `reçues ${r.length}/40 · délai médian ${r[20]} ms`);
+b2.send(JSON.stringify(["x"])); await dors(150); dit("départ volontaire", voit(a, "a").pop()?.[1] === 0); const n = await ouvre(c, jeton()); dit("place libérée", voit(n, "s")[0]?.[1].n === 1);
+const abus = await ouvre(code(), jeton()); for (let i = 0; i < 400; i++) abus.send(E(i)); await dors(400); dit("inondation coupée", abus.fin === 4008, abus.fin);
+console.log(`${ok} réussis, ${ko} ratés`); process.exit(ko ? 1 : 0);

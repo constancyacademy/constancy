@@ -1,0 +1,9 @@
+JEU À DEUX · PROTOTYPE (23.12.2026) · Rien en ligne, aucun compte, aucun service payant.
+· assets/duo.js : Tout le côté joueur. Chargé seulement avec ?duo=<code de 8 signes>.
+· tools/patch_duo.py : Pose les 3 crochets dans un index.html (python3 tools/patch_duo.py index.html). Se rejoue sur la version suivante du jeu.
+· tools/duo/relais : Le relais (salon.mjs, regles.mjs). Essai : npx wrangler dev --local --port 8787 (sans compte). Mise en ligne : Jamais sans le oui de Thomas.
+· DUO.relais (dans index.html) est vide : Même avec ?duo=, rien ne se passe en ligne. ?relais=ws://127.0.0.1:8787 n'est accepté que sur la machine elle-même.
+ESSAIS
+· Relais seul : NM=<dossier>/package.json node tools/duo/relais/essai_relais.mjs (paquet « ws »).
+· Lissage de la voiture de l'ami, 5 réseaux simulés : node tools/duo/essai_lissage.mjs.
+· Deux vrais navigateurs : tests/duo.js (page instrumentée « duo.html » servie sur le port 8765, relais sur le port 8787, accesseur window.__DUO = () => DUO).

@@ -1,0 +1,17 @@
+# Relais du jeu à deux. Rien n'est en ligne : « wrangler dev --local » suffit pour essayer, sans compte.
+# La mise en ligne (wrangler deploy) demande un compte Cloudflare : jamais sans le oui de Thomas.
+name = "constancy-duo"
+main = "salon.mjs"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Vide = tout le monde (essai). En ligne : "https://constancy.fr,*.crazygames.com,…"
+ORIGINES = ""
+
+[[durable_objects.bindings]]
+name = "SALON"
+class_name = "Salon"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Salon"]

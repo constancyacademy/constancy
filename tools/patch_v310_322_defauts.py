@@ -3,7 +3,7 @@
 #     Avant : la lumière douce des intérieurs (soleil × 0,18, ambiance 0,32) restait active pendant la carte, puis la nuit de la carte la divisait encore par 2 : îles noires.
 #     Après : pendant la carte, la lumière est celle du dehors, que le joueur l'ouvre de chez lui, de la salle de sport, du club, d'un appartement ou de la rue.
 #     La pièce elle-même ne change pas : dès que la carte se ferme, la lumière douce revient.
-#   Bonhomme de neige percuté (carrés blancs) et dictionnaire qui suit la version sur constancy.fr (L1f, point a) : voir plus bas.
+#   Bonhomme de neige percuté (carrés blancs), avion au sol qui traversait les immeubles (L1m) et dictionnaire qui suit la version sur constancy.fr (L1f, point a) : voir plus bas.
 # usage : python3 tools/patch_v310_322_defauts.py index.html
 import sys
 p = sys.argv[1]; s = open(p, encoding="utf-8").read()
@@ -20,6 +20,12 @@ rep('if (G.inside) { sun.intensity *= 0.18; hemi.intensity = 0.32 + day * 0.12; 
 #   Sans texture, les points et les lutins de l'éclat se dessinaient en carrés pleins. Comportement de la V310.307 en ligne retrouvé.
 rep('map: XM.snow ? XM.snow.material.map : null,', 'map: XM.snow ? (XM.snow.material.map || XM.snowU.map.value) : null,')
 rep('map: XM.snow ? XM.snow.material.map : glowTexture(),', 'map: XM.snow ? (XM.snow.material.map || XM.snowU.map.value) : glowTexture(),')
+
+# L1m · Au sol, l'avion traversait les immeubles de Constancy Sud (Gameplay · Jour 2 à 12:24, prouvé 3 fois sur 3 par le • Testeur le 23.12 à 11h23)
+#   Les 4 tests de collision sautaient l'avion « en vol » dès que son altitude dépassait 2 m. L'altitude est absolue et le sol de Constancy Sud est à 3 m :
+#   un avion posé y comptait comme en vol. Le seuil se mesure maintenant au-dessus du sol (2 m), comme le fait déjà updatePlane pour savoir s'il vole.
+#   En ville et sur la piste (sol à 0 m) rien ne change. En vol, rien ne change : l'avion survole toujours les tours.
+rep('RIDES[G.ride.kind].plane && G.car.alt > 2)', 'RIDES[G.ride.kind].plane && G.car.alt > planeGround(G.car.x, G.car.z) + 2)', 4)
 
 # L1f, point a · Sur constancy.fr, un joueur étranger (?lang=en) qui revient juste après une mise en ligne gardait l'ancien dictionnaire pendant
 #   toute sa première partie (sw.js sert d'abord sa copie des fichiers de assets/, puis la rafraîchit pour la fois suivante) : les textes neufs

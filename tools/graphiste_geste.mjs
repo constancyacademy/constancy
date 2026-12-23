@@ -2,12 +2,13 @@
 // Les 4 clients refaits sont dans tools/graphiste_clients/ (proposition, rien n'est remplacé dans assets/3d).
 // • Graphiste · Gestes : reporte les clips d'un personnage à squelette mixamorig sur un autre personnage (poses de repos différentes),
 // puis allège le maillage et les textures si demandé. Les clips sortent en rotations seules (plus la translation des hanches), à cadence fixe.
-// usage : node pipe/geste.mjs source.glb cible.glb sortie.glb --clips "nom=motif[@début-fin][!][~][^0.3];…" [--garde "bow,greet_01"] [--fps 12] [--doigts 0] [--tris 7500] [--tex 512] [--q 80] [--compare nomCible=motifSource]
+// usage : node pipe/geste.mjs source.glb cible.glb sortie.glb --clips "nom=motif[@début-fin][!][~][^0.3];…" [--garde "bow,greet_01"] [--fps 12] [--doigts 0] [--tris 7500] [--tex 512] [--q 80] [--couleur 1] [--compare nomCible=motifSource]
 //   motif = début du nom du clip dans la source (sans tenir compte de la casse) · @2-6.5 = extrait en secondes · ! = sur place (hanches sans dérive au sol)
 //   ~ = boucle sans à-coup (la fin revient en fondu sur la première pose) · ^0.3 = un saut ajouté, haut de 0.3 fois la hauteur des hanches
 //   --doigts 0 = pas de piste pour les doigts : leur pose détendue est écrite dans la pose de repos (fichier bien plus léger)
 //   Les positions sortent en nombres flottants, à la vraie taille : la boîte du maillage est juste (le jeu s'en sert pour régler la taille du personnage).
 //   --garde = clips de la cible à garder, repassés dans le même format léger (sinon ils sont retirés)
+//   --couleur 1 = version légère : La texture de couleur seule (relief et brillance retirés, leur moyenne passe dans les réglages du matériau), pose de repos arrondie au millionième
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { EXTMeshoptCompression } from '@gltf-transform/extensions';
@@ -30,7 +31,7 @@ import sharp from 'sharp';
 import fs from 'fs';
 
 const args = process.argv.slice(2), [srcP, tgtP, outP] = args;
-const opt = { clips: '', garde: '', fps: 12, tris: 0, tex: 0, q: 80, compare: '', doigts: 1, err: 0.02, fondu: 0.3 };
+const opt = { clips: '', garde: '', fps: 12, tris: 0, tex: 0, q: 80, compare: '', doigts: 1, err: 0.02, fondu: 0.3, couleur: 0 };
 for (let i = 3; i < args.length; i += 2) { const k = args[i].replace(/^--/, ''); opt[k] = args[i + 1] !== '' && !isNaN(+args[i + 1]) ? +args[i + 1] : args[i + 1]; }
 await MeshoptDecoder.ready; await MeshoptEncoder.ready; await MeshoptSimplifier.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
@@ -116,6 +117,12 @@ if (outP && outP !== '-') {
   rep.clips = []; for (const x of [...baked, ...kept]) {   /* les clips reportés d'abord : le premier clip du fichier est celui que le jeu joue par défaut */ const fx = addClip(tdoc, T, x.name, x.B); rep.clips.push({ nom: x.name, de: x.de, s: +x.B.dur.toFixed(2), cles: x.B.n, fixes: fx }); }
   let tris0 = 0; for (const m of tdoc.getRoot().listMeshes()) for (const p of m.listPrimitives()) tris0 += (p.getIndices() ? p.getIndices().getCount() : p.getAttribute('POSITION').getCount()) / 3;
   if (opt.tris && tris0 > opt.tris * 1.05) await tdoc.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: opt.tris / tris0, error: opt.err, lockBorder: false }));
+  if (opt.couleur) { for (const m of tdoc.getRoot().listMaterials()) { const rm = m.getMetallicRoughnessTexture(); let r = 0.85, me = 0;
+      if (rm && rm.getImage()) { try {   /* moyenne lue aux sommets du maillage : Le fond vide de la texture (noir) ne compte pas */ const { data, info } = await sharp(Buffer.from(rm.getImage())).removeAlpha().raw().toBuffer({ resolveWithObject: true }); let sr = 0, sm = 0, n = 0; const uv = [];
+          for (const me2 of tdoc.getRoot().listMeshes()) for (const p of me2.listPrimitives()) { if (p.getMaterial() !== m) continue; const a = p.getAttribute('TEXCOORD_0'); if (!a) continue; for (let i = 0; i < a.getCount(); i++) { a.getElement(i, uv); const x = Math.min(info.width - 1, Math.max(0, Math.floor((uv[0] - Math.floor(uv[0])) * info.width))), y = Math.min(info.height - 1, Math.max(0, Math.floor((uv[1] - Math.floor(uv[1])) * info.height))), o = (y * info.width + x) * info.channels; sr += data[o + 1]; sm += data[o + 2]; n++; } }
+          if (n) { r = sr / n / 255 * m.getRoughnessFactor(); me = sm / n / 255 * m.getMetallicFactor(); } } catch (e) { console.error('rugosité moyenne non lue :', e.message); } }
+      m.setMetallicRoughnessTexture(null).setNormalTexture(null).setOcclusionTexture(null).setRoughnessFactor(+Math.min(1, Math.max(0.45, r)).toFixed(2)).setMetallicFactor(+Math.min(0.5, me).toFixed(2)); }
+    const r6 = v => v.map(x => Math.round(x * 1e6) / 1e6); for (const n of tdoc.getRoot().listNodes()) { n.setTranslation(r6(n.getTranslation())).setRotation(r6(n.getRotation())).setScale(r6(n.getScale())); } }
   if (opt.tex) await tdoc.transform(textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [opt.tex, opt.tex], quality: opt.q }));
   // vraie boîte : les positions quantifiées d'un maillage à squelette vivent dans un cube de −1 à 1 (l'échelle est dans les matrices de liaison) → on les remet à la vraie taille, en flottants
   { const sk = tdoc.getRoot().listSkins()[0], ibm = sk.getInverseBindMatrices(), js = sk.listJoints(), e = [], qOf = i => { ibm.getElement(i, e); return mat4.multiply(mat4.create(), js[i].getWorldMatrix(), e); }, Q = qOf(Math.max(0, T.hips)); let dev = 0; for (let i = 0; i < js.length; i++) { const q = qOf(i); for (let k = 0; k < 16; k++) dev = Math.max(dev, Math.abs(q[k] - Q[k])); }

@@ -1,4 +1,4 @@
-• GRAPHISTE · CARTE D'APPEL DU COLIS SANS ADRESSE [LM9]
+• GRAPHISTE · CARTE D'APPEL DU COLIS SANS ADRESSE [LM9], MÉDAILLES ET TROPHÉES [LM2]
 Proposition du fil • Graphiste (23.12.2026). Rien n'est branché dans index.html : À poser par le • Développeur, avec le oui de Thomas.
 
 PORTRAITS (WebP, carré de 384 px, buste de face sur fond uni, la tête tient dans le cercle inscrit)
@@ -11,6 +11,12 @@ DESSINS (SVG en traits simples, moins de 600 octets chacun, à coller tels quels
 · colis.svg · carré de 48
 · timbre_coeur.svg, timbre_croix_verte.svg, timbre_eclair.svg, timbre_bougie.svg, timbre_etoile_rose.svg · carré de 32
 · Un timbre pas encore gagné : Le même dessin à 25 % d'opacité.
+
+MÉDAILLES ET TROPHÉES DES MISSIONS [LM2] (SVG en traits simples, même style que les timbres, carré de 32, de 213 à 617 octets)
+· medaille_bronze.svg, medaille_argent.svg, medaille_or.svg · ruban violet, disque et étoile à la couleur du métal (bronze #e0894a, argent #cfd6e4, or #ffc83d)
+· trophee_heros_banque.svg (Le fourgon blindé) · trophee_croix_verte.svg (Code rouge) · trophee_neon_crew.svg (Le défi du crew) · trophee_eclair.svg (La panne) · trophee_plaque_star.svg (Les paparazzis)
+· La croix verte et l'éclair reprennent le signe des timbres, sans la dentelure : Les 5 trophées forment une seule famille sur la page « Trophées ».
+· Un trophée pas encore gagné : Le même dessin à 25 % d'opacité.
 
 À SAVOIR
 · Prendre ces fichiers ici, pas dans le Contexte du projet : Le stockage du Contexte ajoute une étiquette de provenance à chaque image (environ 6 Ko), qui ferait dépasser les poids demandés.

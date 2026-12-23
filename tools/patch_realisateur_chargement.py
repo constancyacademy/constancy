@@ -23,7 +23,7 @@ def remplace(motif, neuf):
 
 remplace(r'(const PST = ")data:image/webp;base64,[A-Za-z0-9+/=]+(")', uri(tel))
 remplace(r'(PST2 = VPC \? ")data:image/webp;base64,[A-Za-z0-9+/=]+(")', uri(pc))
-remplace(r'(cap\.textContent = ")Tornadoes\. Fires\. A volcano\. Your city\.(")', "Snow. Neon. Fireworks. Your city.")
+remplace(r'(cap\.textContent = ")(?:Tornadoes\. Fires\. A volcano|Snow\. Neon\. Fireworks)\. Your city\.(")', "Snow. Neon. Fireworks. Your city.")
 open(page, "w", encoding="utf8").write(s)
 
 PHRASE = {

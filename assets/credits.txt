@@ -1,0 +1,31 @@
+CONSTANCY : CITY DRIVER · CREDITS AND LICENSES
+
+1. 3D MODELS UNDER CC-BY 3.0
+License: Creative Commons Attribution 3.0, https://creativecommons.org/licenses/by/3.0/
+Changes made to all of them: compressed, resized and re-oriented for the game.
+- "Fire Truck" by Ivan Klus · https://poly.pizza/m/7iHJ519SwxG
+- "Yacht" by Alex Safayan · https://poly.pizza/m/9znU2c-dTSR
+- "Flamingo" by Хмара Сергей · https://poly.pizza/m/5hUIvLVFqet
+- "Flying seagull" by Poly by Google · https://poly.pizza/m/6Tpj_vcWP3f
+- "Ambulance", "Motorcycle", "Cat" and "Sailboat" by Poly by Google · via https://poly.pizza
+
+2. PUBLIC DOMAIN (CC0), WITH THANKS
+- Characters, animations, vehicles, animals, scenery: Quaternius · Kay Lousberg · Kenney · Net Forge selection
+- Sky and textures: Poly Haven
+- Sound effects: Freesound contributors
+
+3. ANIMATIONS
+- Some character animations: Mixamo (Adobe), royalty free
+
+4. FONTS (SIL Open Font License 1.1, https://openfontlicense.org)
+- Anton · EB Garamond · Inter
+
+5. CODE (MIT License)
+- three.js · Copyright 2010-2021 three.js authors
+- meshoptimizer decoder · Copyright 2016-2020 Arseny Kapoulkine
+- QR Code Generator for JavaScript · Copyright 2009 Kazuhiko Arase
+
+MIT License
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

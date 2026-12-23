@@ -36,5 +36,11 @@ rep('cv.classList.contains("nograde") ? "ôté" : cv.classList.contains("ingr") 
 rep('const tail = "if (uGfxK > 0.5) gl_FragColor.rgb = gfxGrade(gl_FragColor.rgb);\\n";',
     'const tail = "if (uGfxK > 0.5) gl_FragColor.rgb = gfxGrade(gfxGrade(gl_FragColor.rgb));\\n"; /* V310.322 (assemblage) : deux fois, comme l\'image validée par Thomas (sur la base 315, le second passage venait de la copie plein écran du halo, à l\'arrêt seulement) */')
 rep('FXR.comp.addPass(FXR.bloom);', 'FXR.bloom.basic.userData.noGfx = 1; /* V310.322 : la copie plein écran du halo ne reçoit plus l\'étalonnage du nouveau rendu (il est dans les matériaux) */ FXR.comp.addPass(FXR.bloom);')
+# 5. Jumelles de nuit (image verte ou rose) et réveil : leur filtre CSS sur la toile du jeu était annulé dehors par « #game.gfxg{filter:none!important} ».
+#    Ces deux moments deviennent des contextes calmes du nouveau rendu (comme les intérieurs, la carte 3D, le miroir et le rêve) : rendu d'origine,
+#    classe gfxg retirée, donc filtre CSS des jumelles comme dans la 321. La bascule se fait sans fondu (le filtre CSS apparaît et disparaît d'un coup).
+#    Trouvé à l'assemblage le 23.12.2026 (essai de la mini-carte).
+rep('const calm = typeof G !== "undefined" && G && (G.inside || G.map3d) || typeof MIR !== "undefined" && MIR && MIR.on || typeof DREAM !== "undefined" && DREAM && DREAM.on;',
+    'const scp_ = /(?:^| )(?:waking|scope-nv|scope-pk)(?: |$)/.test(document.body.className); if (scp_ !== !!GFX.scp) { GFX.scp = scp_; GFX.w = -1; } /* V310.322 (assemblage) : jumelles de nuit et réveil gardent leur filtre CSS · bascule sans fondu, comme ce filtre */ const calm = scp_ || typeof G !== "undefined" && G && (G.inside || G.map3d) || typeof MIR !== "undefined" && MIR && MIR.on || typeof DREAM !== "undefined" && DREAM && DREAM.on;')
 open(p, "w", encoding="utf-8").write(s)
 print("ok")

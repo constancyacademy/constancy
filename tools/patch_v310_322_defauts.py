@@ -1,0 +1,35 @@
+# V310.322 · Défauts du validé (oui de Thomas du 23.12.2026 à 10h04 au point D, ordre du • Planificateur) · base V310.321, GAME_V inchangé
+#   L1k · Carte 3D noire de nuit quand on l'ouvre depuis un intérieur (Gameplay · Jour 1 à 14:31, prouvé par le • Testeur le 23.12 à 11h23)
+#     Avant : la lumière douce des intérieurs (soleil × 0,18, ambiance 0,32) restait active pendant la carte, puis la nuit de la carte la divisait encore par 2 : îles noires.
+#     Après : pendant la carte, la lumière est celle du dehors, que le joueur l'ouvre de chez lui, de la salle de sport, du club, d'un appartement ou de la rue.
+#     La pièce elle-même ne change pas : dès que la carte se ferme, la lumière douce revient.
+#   Bonhomme de neige percuté (carrés blancs) et dictionnaire qui suit la version sur constancy.fr (L1f, point a) : voir plus bas.
+# usage : python3 tools/patch_v310_322_defauts.py index.html
+import sys
+p = sys.argv[1]; s = open(p, encoding="utf-8").read()
+def rep(a, b, n=1):
+    global s
+    c = s.count(a); assert c == n, (c, a[:90]); s = s.replace(a, b)
+
+# L1k
+rep('if (G.inside) { sun.intensity *= 0.18; hemi.intensity = 0.32 + day * 0.12; }',
+    'if (G.inside && !G.map3d) { sun.intensity *= 0.18; hemi.intensity = 0.32 + day * 0.12; } /* V310.322 (L1k) : pas pendant la carte 3D, qui montre le dehors (elle était noire la nuit, ouverte depuis un intérieur) */')
+
+# Bonhomme de neige percuté : poudre au lieu de gros carrés blancs (signalé par le • Monteur, relayé par le • Directeur le 23.12 à 14h24)
+#   XM.snow est un ShaderMaterial depuis la neige en shader : son « map » n'existe plus, la texture du flocon est dans XM.snowU.map.value.
+#   Sans texture, les points et les lutins de l'éclat se dessinaient en carrés pleins. Comportement de la V310.307 en ligne retrouvé.
+rep('map: XM.snow ? XM.snow.material.map : null,', 'map: XM.snow ? (XM.snow.material.map || XM.snowU.map.value) : null,')
+rep('map: XM.snow ? XM.snow.material.map : glowTexture(),', 'map: XM.snow ? (XM.snow.material.map || XM.snowU.map.value) : glowTexture(),')
+
+# L1f, point a · Sur constancy.fr, un joueur étranger (?lang=en) qui revient juste après une mise en ligne gardait l'ancien dictionnaire pendant
+#   toute sa première partie (sw.js sert d'abord sa copie des fichiers de assets/, puis la rafraîchit pour la fois suivante) : les textes neufs
+#   de la version sortaient en français. L'adresse du dictionnaire porte maintenant le numéro de version : l'ancienne copie n'est plus prise,
+#   le bon fichier vient du réseau dès la première page, même avec l'ancien sw.js encore en place. sw.js n'est pas modifié.
+#   Plateformes (zips) : adresse inchangée, elles n'ont pas de sw.js. GAME_V est déclaré quelques lignes plus haut pour être lisible à cet endroit.
+import re
+m = re.search(r'const GAME_V = "[^"]*"; /\* V310\.171 : version envoyée au tableau \(demande 4 de l\'expert\) \*/\n', s); assert m and s.count(m.group(0)) == 1
+decl = m.group(0); s = s.replace(decl, "")
+rep('if (LANG === "en") { try { document.documentElement.lang = LANG2 || "en"; } catch (e) {}\n  Promise.all([fetch("assets/i18n/en.json").then(r => r.json()), LANG2 ? fetch("assets/i18n/" + LANG2 + ".json").then(',
+    decl + 'if (LANG === "en") { try { document.documentElement.lang = LANG2 || "en"; } catch (e) {} const IV = PORTAL ? "" : "?v=" + GAME_V; /* V310.322 (L1f, point a) : sur le site, le dictionnaire suit la version (l\'ancien sw.js servait sa vieille copie pendant toute la 1re partie après une mise en ligne) */\n  Promise.all([fetch("assets/i18n/en.json" + IV).then(r => r.json()), LANG2 ? fetch("assets/i18n/" + LANG2 + ".json" + IV).then(')
+open(p, "w", encoding="utf-8").write(s)
+print("ok")

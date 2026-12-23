@@ -826,13 +826,25 @@ const RTE = { on: !/[?&]routes=0/.test(location.search), g: [], pads: [[1262, -1
     C1: K => [...K, [1258, -1066]],
     D10: K => [...K.slice(0, 5), [-1450, -1248], [-1482, -1240]],
     D2: K => [[-35, -1040], [-180, -985], [-330, -960], [-480, -965], [-640, -930], [-800, -910], [-900, -930], [-975, -990], ...K.slice(3, 13), [-600, -2600], [-450, -2575], [-300, -2580], [-150, -2578], [-58, -2595], [30, -2600], [150, -2592], [330, -2590], [480, -2600], [620, -2620], [720, -2606], [796, -2562], [838, -2496]],
-    A5: K => [...K, [680, 1010], [630, 1090], [560, 1140], [500, 1190], [430, 1215], [330, 1222], [200, 1222], [140, 1190], [100, 1145], [60, 1112], [22, 1095]] },
+    A5: K => [...K.slice(0, 5), [714, 925], [708, 970], [684, 1025], [626, 1080], [549, 1125], [495, 1179], [430, 1215], [330, 1222], [200, 1222], [140, 1190], [100, 1145], [60, 1112], [22, 1095]] },
   add: [{ id: "A7", name: "Autoroute du Sud", w: 12, lamps: true, sud: true, cars: 2, K: [[985, 785], [1015, 772], [1028, 735], [1010, 680], [960, 620], [900, 575], [850, 558]] },
     { id: "A8", name: "Avenue de l'Aéroport", w: 12, lamps: true, sud: true, cars: 2, K: [[-410, 724], [-330, 722], [-200, 735], [-80, 740], [12, 735]] },
     { id: "D12", name: "Freeway F10 · Constancy", w: 9, lamps: true, sud: true, cars: 0, K: [[-905, 800], [-925, 804], [-945, 803], [-965, 796], [-982, 790]] }],
   apply() { if (!this.on || this.ok) return; this.ok = true; RDS_DEF.forEach(D => { const f = this.K[D.id]; if (f) { D.K = f(D.K); D.nolab = false; } if (D.id === "D2") D.dry = true; }); this.add.forEach(D => RDS_DEF.push(Object.assign({ nolab: true }, D))); },
   rizOff(x, z) { if (!this.on) return false; const q = this.pads[2]; if (Math.hypot(x - q[0], z - q[1]) < q[2] + 5) return true; const K = this.add[2].K; for (let i = 1; i < K.length; i++) { const [ax, az] = K[i - 1], vx = K[i][0] - ax, vz = K[i][1] - az, t = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz))); if (Math.hypot(ax + vx * t - x, az + vz * t - z) < 12) return true; } return false; },
   pad(x, z) { return this.on && this.pads.some(q => (x - q[0]) * (x - q[0]) + (z - q[1]) * (z - q[1]) < q[2] * q[2]); } };
+/* • Monde, 23.12.2026 (• Testeur : « 20 orangers sur la route des Pins ») · ROUTES DÉGAGÉES : distance au bord de la chaussée, connue avant que les routes soient construites.
+   Les tirages au sort restent les mêmes, le reste du décor ne bouge pas */
+const RTC = { on: RTE.on, h: null, cs: 32,
+  prep() { const h = new Map(), L = RDX.ready ? RDX.list.map(Q => [Q.P, Q.w]) : RDS_DEF.map(D => [crPts(!RTE.ok && RTE.K[D.id] ? RTE.K[D.id](D.K) : D.K, 4), D.w]).concat(RTE.ok ? [] : RTE.add.map(D => [crPts(D.K, 4), D.w]));
+    for (const [P, w] of L) for (let i = 0; i < P.length - 1; i++) { const [ax, az] = P[i], [bx, bz] = P[i + 1], q = [ax, az, bx - ax, bz - az, w / 2], m = w / 2 + 5; for (let a = Math.floor((Math.min(ax, bx) - m) / this.cs); a <= Math.floor((Math.max(ax, bx) + m) / this.cs); a++) for (let b = Math.floor((Math.min(az, bz) - m) / this.cs); b <= Math.floor((Math.max(az, bz) + m) / this.cs); b++) { const k = a * 100003 + b; if (!h.has(k)) h.set(k, []); h.get(k).push(q); } }
+    this.h = h; this.rdy = RDX.ready; },
+  // [distance au bord (négative sur la chaussée), point de l'axe le plus proche] · null au-delà de 5 m et en ville (rues d'origine)
+  near(x, z) { if (!this.on || (Math.abs(x) < 400 && Math.abs(z) < 400)) return null; if (!this.h || this.rdy !== RDX.ready) { try { this.prep(); } catch (e) { return null; } } const L = this.h.get(Math.floor(x / this.cs) * 100003 + Math.floor(z / this.cs)); if (!L) return null; let bd = 5, r = null;
+    for (const q of L) { const t = Math.max(0, Math.min(1, ((x - q[0]) * q[2] + (z - q[1]) * q[3]) / (q[2] * q[2] + q[3] * q[3] || 1))), dx = x - q[0] - q[2] * t, dz = z - q[1] - q[3] * t, l = Math.hypot(dx, dz), d = l - q[4]; if (d < bd) { bd = d; r = [d, q[0] + q[2] * t, q[1] + q[3] * t, l > 0.01 ? dx / l : -q[3] / Math.hypot(q[2], q[3]), l > 0.01 ? dz / l : q[2] / Math.hypot(q[2], q[3]), q[4]]; } } return r; },
+  d(x, z) { const r = this.near(x, z); return r ? r[0] : 1e9; },
+  // un arbre planté sur la chaussée glisse sur le bas-côté : [x, z, écart de hauteur du sol] ou null s'il ne gêne pas
+  side(x, z, lim, m) { let r = this.near(x, z); if (!r || r[0] > lim) return null; let nx = x, nz = z; for (let k = 0; k < 6 && r && r[0] < m - 0.05; k++) { nx = r[1] + r[3] * (r[5] + m); nz = r[2] + r[4] * (r[5] + m); r = this.near(nx, nz); } let dy = 0; try { dy = GH(nx, nz) - GH(x, z); if (!(Math.abs(dy) < 6)) dy = 0; } catch (e) {} return [nx, nz, dy]; } };
 const PATHS = [[[95, -830], [220, -790], [330, -700], [420, -720], ...(RTE.on ? [[520, -700], [620, -660], [735, -592]] : [])], [[-110, -1150], [-260, -1120], [-400, -1180], [-520, -1100]], [[70, -950], [200, -1010], [300, -1150], [316, -1250]], [[-30, -1040], [-180, -930], [-320, -880]]];
 let DIRT_M = null;
 function dirtRibbon(P, w) {
@@ -4177,7 +4189,7 @@ function treeVariant(kind, seed) {
   const tg = THREE.BufferGeometryUtils.mergeBufferGeometries(parts.map(g => g.toNonIndexed()));
   return { leaves: lg, trunk: tg };
 }
-function realTree(key, x, y, z, ry, sc) {
+function realTree(key, x, y, z, ry, sc) { { const q = RTC.side(x, z, 0.8, 1.8); if (q) { x = q[0]; z = q[1]; y += q[2]; } }
   const kind = REAL_TREE[key], M = treeMats(), H = (MODEL_DEFS[key].h || 10) * sc * 1.05;
   const vs = TREEV[kind] || (TREEV[kind] = [0, 1, 2, 3].map(k => treeVariant(kind, k + 1))), v = vs[Math.abs(Math.floor(x * 7.3 + z * 3.1)) % vs.length];
   if (OBST.on) SOLC.mute = 1; try { addGeo(kind === "autumn" ? M.birch : M.bark, v.trunk, x, y, z, ry, H, H, H); addGeo(M[kind], v.leaves, x, y, z, ry, H, H, H); } finally { SOLC.mute = 0; } obstAdd(x, z, clamp(H * 0.03, 0.28, 0.6), "arbre");
@@ -5709,7 +5721,7 @@ function collideProps(o, rad) {
   return hit;
 }
 function palm(x, z, r, y0 = 0) {
-  if (underDeck(x, z, 3)) return; addProp(x, z, 0.35); if (PALM_SPOTS.length < 1600) PALM_SPOTS.push([x, z, y0, 8 + r() * 7, r() * 6.283]);
+  if (underDeck(x, z, 3)) return; { const q = RTC.side(x, z, 0.5, 1.4); if (q) { x = q[0]; z = q[1]; y0 += q[2]; } } addProp(x, z, 0.35); if (PALM_SPOTS.length < 1600) PALM_SPOTS.push([x, z, y0, 8 + r() * 7, r() * 6.283]);
   if (PALMX.on) return;
   const h = 8 + r() * 7, segs = 4, bend = (r() - .5) * 0.5, dir = r() * Math.PI * 2, seg = h / segs;
   let px = x, py = y0, pz = z;
@@ -5723,7 +5735,7 @@ function palm(x, z, r, y0 = 0) {
   addGeo(M_TRUNK, new THREE.SphereGeometry(0.42, 6, 5), px, py - 0.2, pz);
 }
 const lampPos = [], LAMPS = [], LAMPI = { built: false };
-function lamp(x, z, y0 = 0) {
+function lamp(x, z, y0 = 0) { if (RTC.d(x, z) < 0.25 && Math.abs(y0 - GH(x, z)) < 2.5) return;
   if (!LAMPI.built) { const e = addProp(x, z, 0.2); e[3] = LAMPS.length; LAMPS.push({ x, z, y0, e, k: lampPos.length, st: 0, th: 0, w: 0, ox: 0, oy: 0, oz: 0 }); lampPos.push([x + 0.6, 6.7 + y0, z]); return; }
   addProp(x, z, 0.2);
   addGeo(M_POLE, new THREE.CylinderGeometry(0.12, 0.16, 7, 6), x, 3.5 + y0, z);
@@ -8076,7 +8088,7 @@ function orangeGrove(cx, cz, w, d, a, r) {
   const leaf = FX.groveLeaf || (FX.groveLeaf = new THREE.MeshLambertMaterial({ color: 0x2f5a26 })), fruit = FX.groveFruit || (FX.groveFruit = new THREE.MeshLambertMaterial({ color: 0xff8c1a, emissive: 0x401800 })), trunk = FX.groveTrunk || (FX.groveTrunk = new THREE.MeshLambertMaterial({ color: 0x5a4030 }));
   const crown = new THREE.IcosahedronGeometry(1.7, 1), orange = new THREE.IcosahedronGeometry(0.16, 0), stem = new THREE.CylinderGeometry(0.12, 0.16, 1.2, 5), cs = Math.cos(a), sn = Math.sin(a);
   for (let u = -w / 2; u <= w / 2; u += 5.5) for (let v = -d / 2; v <= d / 2; v += 4.5) {
-    const x = cx + u * cs + v * sn, z = cz - u * sn + v * cs; if (nearNat(x, z) < 12 || nearPath(x, z) < 5 || (RTE.on && roadDist(x, z) < 4)) continue; const h = csH(x, z), s = 0.85 + r() * 0.35;
+    const x = cx + u * cs + v * sn, z = cz - u * sn + v * cs; if (nearNat(x, z) < 12 || nearPath(x, z) < 5) continue; const h = csH(x, z), s = 0.85 + r() * 0.35; if (RTC.d(x, z) < 3.6) { for (let k = 0; k < 15; k++) r(); continue; }
     obstAdd(x, z, 0.3, "arbre"); addGeo(trunk, stem, x, h + 0.6, z); addGeo(leaf, crown, x, h + 2.1 * s, z, r() * 6, s, s * 0.9, s);
     for (let k = 0; k < 7; k++) { const t = r() * 6.283, p = r() * 1.2 + 0.3; addGeo(fruit, orange, x + Math.cos(t) * 1.55 * s * Math.sin(p), h + 2.1 * s + Math.cos(p) * 1.4 * s, z + Math.sin(t) * 1.55 * s * Math.sin(p)); }
   }
@@ -8119,12 +8131,12 @@ const dinos = [];
 const FLAGW = { list: [] };
 function updateFlags() { if (!FLAGW.list.length) return; const T = performance.now() / 1000; FLAGW.list.forEach(F => { if (F.m.position.distanceToSquared(camera.position) > 640000) return; const P = F.m.geometry.attributes.position, B = F.base; for (let i = 0; i < P.count; i++) { const x = B[i * 3], u = x / 4; P.setZ(i, Math.sin(x * 1.6 - T * 6) * 0.35 * u + Math.sin(x * 3.1 - T * 9) * 0.08 * u); } P.needsUpdate = true; F.m.geometry.computeVertexNormals(); }); }
 const JUNGLE = { dinos: [], sauro: [], roarT: 8, birdT: 1, inside: false, ptero: [] };
-function jpalm(x, z, r, y0, big) { if (pkgHole(x, z, 4)) z -= 24;
+function jpalm(x, z, r, y0, big) { { const q = RTC.side(x, z, 0.6, 1.8); if (q) { x = q[0]; z = q[1]; y0 += q[2]; } } if (pkgHole(x, z, 4)) z -= 24;
   addProp(x, z, 0.4); const h = (big ? 13 : 7) + r() * 8, segs = 4, bend = (r() - .5) * 0.7, dir = r() * Math.PI * 2, seg = h / segs; let px = x, py = y0, pz = z;
   for (let k = 0; k < segs; k++) { const a = bend * (k + 0.5) / segs, dx = Math.sin(a) * Math.cos(dir), dz = Math.sin(a) * Math.sin(dir); addGeo(M_TRUNK, G_TRUNK, px + dx * seg / 2, py + Math.cos(a) * seg / 2, pz + dz * seg / 2, -dir, 1.1 - k * 0.08, seg, 1.1 - k * 0.08, 0, -a); px += dx * seg; py += Math.cos(a) * seg; pz += dz * seg; }
   const n = 8; for (let i = 0; i < n; i++) { const a = i * Math.PI * 2 / n + r() * 0.5; addGeo(M_LEAF, G_FROND, px, py - 0.1, pz, a, 1.1 + r() * 0.5, 1, 1.35, 0, 0.1 + r() * 0.4); }
 }
-function jfern(x, z, y0, r, sc) { if (pkgHole(x, z, 3)) z -= 24; const n = 5 + Math.floor(r() * 2); for (let i = 0; i < n; i++) addGeo(M_LEAF, G_FROND, x, y0 + 0.5 * sc, z, i * 6.28 / n + r() * 0.4, sc * (0.55 + r() * 0.3), sc, sc * 1.3, 0, -0.35 - r() * 0.5); }
+function jfern(x, z, y0, r, sc) { { const q = RTC.side(x, z, 1.5, 2.6); if (q) { x = q[0]; z = q[1]; y0 += q[2]; } } if (pkgHole(x, z, 3)) z -= 24; const n = 5 + Math.floor(r() * 2); for (let i = 0; i < n; i++) addGeo(M_LEAF, G_FROND, x, y0 + 0.5 * sc, z, i * 6.28 / n + r() * 0.4, sc * (0.55 + r() * 0.3), sc, sc * 1.3, 0, -0.35 - r() * 0.5); }
 // diplodocus fait main : corps, quatre pattes qui marchent, long cou qui ondule, longue queue
 function makeSauropod(col) {
   if (MODELS.brachio3) { const g = new THREE.Group(), m = modelInstance("brachio3"); if (m) { g.add(m); const lw = legWalk(m, 0.28), d = new THREE.Object3D(); g.userData = { legs: [], neck: [d], tail: [], lw }; return g; } }
@@ -9214,7 +9226,7 @@ function buildPeri(r) { if (!RDX.ready) return; const zone = (x, z) => (z > 600 
   const plan = { D7: "sparse", A1: "sparse" }; /* V305.2 : plus de gros entrepôts ni de pavillons posés au hasard au Port-Est (remplacés par la résidence) · un peu d'industrie seulement sur la route du Désert, au pied du canyon */
   RDX.list.forEach(Q => { const kind = plan[Q.D.id] || Q.D.peri; if (!kind) return; const P = Q.P, n = P.length, step = (kind === "wh" ? 9 : kind === "house" ? 6 : kind === "sparse" ? 22 : 8) * (Q.D.sud ? 2 : 1);
     for (let i = 6; i < n - 6; i += step) { const [x, z] = P[i], [bx, bz] = P[Math.min(n - 1, i + 1)], [ax, az] = P[Math.max(0, i - 1)], tx = bx - ax, tz = bz - az, tl = Math.hypot(tx, tz) || 1, nx = -tz / tl, nz = tx / tl;
-      for (const sd of [-1, 1]) { const t = kind === "mix" ? (Q.D.sud ? (r() < 0.45 ? "wh" : r() < 0.85 ? "house" : "bill") : x < 760 ? "wh" : "house") : kind === "sparse" ? (r() < 0.35 ? "bill" : r() < 0.5 ? "wh" : "none") : kind; if (t === "none") continue;
+      if (RTE.on && Q.D.id === "A5" && z > 900) break; for (const sd of [-1, 1]) { const t = kind === "mix" ? (Q.D.sud ? (r() < 0.45 ? "wh" : r() < 0.85 ? "house" : "bill") : x < 760 ? "wh" : "house") : kind === "sparse" ? (r() < 0.35 ? "bill" : r() < 0.5 ? "wh" : "none") : kind; if (t === "none") continue;
         const dep = t === "wh" ? 22 : t === "bill" ? 2 : 10, off = Q.w / 2 + (t === "wh" ? 16 : t === "bill" ? 7 : 7.5) + dep / 2, cx = x + nx * sd * off, cz = z + nz * sd * off, rad = t === "wh" ? 24 : t === "bill" ? 8 : 11;
         if (!zone(cx, cz) || !periFree(cx, cz, rad)) continue; if (roadDist(cx, cz) < Q.w / 2 + rad * 0.55) continue; if (isWater(cx, cz)) continue;
         const ys = [[0, 0], [rad * 0.7, 0], [-rad * 0.7, 0], [0, rad * 0.7], [0, -rad * 0.7]].map(([a, b]) => GH(cx + a, cz + b)); if (Math.min(...ys) < 0.9) continue;
@@ -9222,7 +9234,7 @@ function buildPeri(r) { if (!RDX.ready) return; const zone = (x, z) => (z > 600 
         if (t === "wh") periWarehouse(c, r, wk++); else if (t === "house") periHouse(c, r); else periBillboard(c, bk++); PERI.n++; } } });
   periFlushModels();
   // port à conteneurs et château d'eau, repères visibles de loin
-  [[1010, 150, 1.2], [560, 300, 0.4]].forEach(([x, z, ry]) => { if (zestH(x, z) > 1.1 && periFree(x, z, 26)) { PERI.placed.push([x, z, 26]); periContainers({ x, z, y: GH(x, z) - 0.1, ry }, r); } });
+  [RTE.on ? [968, 124, 1.2] : [1010, 150, 1.2], [560, 300, 0.4]].forEach(([x, z, ry]) => { if (zestH(x, z) > 1.1 && periFree(x, z, 26)) { PERI.placed.push([x, z, 26]); periContainers({ x, z, y: GH(x, z) - 0.1, ry }, r); } });
   [[700, -150], [-700, -250]].forEach(([x, z]) => { const h = GH(x, z); if (h > 1 && periFree(x, z, 10)) { PERI.placed.push([x, z, 10]); periTower({ x, z, y: h - 0.2, ry: 0.4 }); } });
   { let moored = 0; for (let t = 0; t < 400 && moored < (LIGHT ? 4 : 9); t++) { const a = t * 0.37, rr = 70 + (t % 7) * 18, x = 1060 + Math.cos(a) * rr, z = 200 + Math.sin(a) * rr; if (!isWater(x, z) || isWater(x + 16, z) && isWater(x - 16, z) && isWater(x, z + 16) && isWater(x, z - 16)) continue; if (PERI.placed.some(([px, pz, pr]) => Math.hypot(x - px, z - pz) < pr + 8)) continue; const key = moored % 3 ? "sailboat" : "yacht"; if (!MODELS[key]) continue; const m = modelInstance(key); if (!m) continue; const bg = new THREE.Group(); m.position.set(0, -MODELS[key].size.y * (key === "yacht" ? 0.18 : 0.08) - 0.5, 0); bg.add(m); bg.position.set(x, 0, z); bg.rotation.y = a + Math.PI / 2; scene.add(bg); try { rentals.push({ kind: "bateau", mesh: bg, x, z, h: bg.rotation.y, boat: true }); } catch (e) {} /* V310.66 (Thomas, 25/11 9h37 : « les bateaux, on doit pouvoir les prendre maintenant ») */ PERI.placed.push([x, z, 9]); moored++; } }
   if (MODELS.c_cargo_ship) { const m = modelInstance("c_cargo_ship"); if (m) { const sz = MODELS.c_cargo_ship.size, k = 60 / Math.max(sz.x, sz.z); m.scale.setScalar(k); m.position.set(1090, -0.6, 210); m.rotation.y = 1.1; scene.add(m); } }
@@ -9237,7 +9249,7 @@ function buildPeri(r) { if (!RDX.ready) return; const zone = (x, z) => (z > 600 
   /* V306 · « Chacun sa route » : glissières de sécurité galvanisées et herbes sèches sur la vieille route des Collines et la route des Pins (côté opposé aux poteaux), bitume plus usé */
   ["D10", "D2"].forEach(id => { const Q = RDX.list.find(q => q.D.id === id); if (!Q) return; const steel = new THREE.MeshLambertMaterial({ color: 0xb8bcc2 }), post = new THREE.MeshLambertMaterial({ color: 0x8e9196 }), dry = new THREE.MeshLambertMaterial({ color: 0xc8b07a, side: THREE.DoubleSide }), rails = [], posts = [], grass = [];
     for (let i = 2; i < Q.P.length - 2; i++) { const [x, z] = Q.P[i], [bx, bz] = Q.P[i + 1], tx = bx - x, tz = bz - z, tl = Math.hypot(tx, tz) || 1, nx = tz / tl, nz = -tx / tl, off = Q.w / 2 + 0.9, px = x + nx * off, pz = z + nz * off, y = GH(px, pz), ry = Math.atan2(tx, tz);
-      if (id === "D2" && (z > -700 || z < -1700)) continue; if (Math.abs(GH(px + nx * 4, pz + nz * 4) - y) > 0.8 || i % 3 === 0) { rails.push({ x: px, y, z: pz, ry, l: tl }); obstBar(px, pz, 0.3, tl * 1.04, ry); if (i % 2 === 0) posts.push({ x: px, y, z: pz }); }
+      if (id === "D2" && (z > -700 || z < -1700)) continue; if (RTC.d(px, pz) < 0.5) continue; if (Math.abs(GH(px + nx * 4, pz + nz * 4) - y) > 0.8 || i % 3 === 0) { rails.push({ x: px, y, z: pz, ry, l: tl }); obstBar(px, pz, 0.3, tl * 1.04, ry); if (i % 2 === 0) posts.push({ x: px, y, z: pz }); }
       for (let k = 0; k < 3; k++) { const gx = x + nx * (off + 1.2 + k * 1.3) + tx / tl * k * 1.4, gz = z + nz * (off + 1.2 + k * 1.3) + tz / tl * k * 1.4; grass.push([gx, GH(gx, gz), gz, ry + k]); } }
     const mk = (geo, mat, list, f) => { if (!list.length) return; const im = new THREE.InstancedMesh(geo, mat, list.length), d = new THREE.Object3D(); list.forEach((o, i) => { f(d, o); d.updateMatrix(); im.setMatrixAt(i, d.matrix); }); im.receiveShadow = true; scene.add(im); };
     mk(new THREE.BoxGeometry(0.08, 0.32, 1), steel, rails, (d, o) => { d.position.set(o.x, o.y + 0.62, o.z); d.rotation.set(0, o.ry, 0); d.scale.set(1, 1, o.l * 1.04); });
@@ -9581,7 +9593,7 @@ function grassGeo() { const parts = []; for (let k = 0; k < 7; k++) { const a = 
 function buildGrass() { if (GRS.im) return; const N = LIGHT ? 1400 : 3200, mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
   mat.onBeforeCompile = sh => { sh.uniforms.uT = GRS.U.uT; sh.vertexShader = "uniform float uT;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n { vec2 ip = vec2(instanceMatrix[3][0], instanceMatrix[3][2]); float w = sin(uT * 1.9 + ip.x * 0.31 + ip.y * 0.17) * 0.6 + sin(uT * 3.7 + ip.x * 0.9) * 0.25; transformed.x += w * 0.12 * position.y; transformed.z += w * 0.06 * position.y; }"); };
   mat.customProgramCacheKey = () => "grass1"; GRS.im = new THREE.InstancedMesh(grassGeo(), mat, N); GRS.im.setColorAt(0, new THREE.Color(1, 1, 1)); GRS.im.count = 0; GRS.im.frustumCulled = false; scene.add(GRS.im); GRS.N = N; }
-var GRASS_EX; function grassBlocked(x, z) { if (pkgHole(x, z, 1.2)) return true; if (padMask(x, z) > 0.02) return true; if (GRASS_EX) for (const e of GRASS_EX) if (Math.hypot(x - e[0], z - e[1]) < e[2]) return true; if (csMask(x, z) < 1.15 && (nearNat(x, z) < 10 || nearPath(x, z) < 4)) return true;
+var GRASS_EX; function grassBlocked(x, z) { if (RTC.d(x, z) < 0.5) return true; if (pkgHole(x, z, 1.2)) return true; if (padMask(x, z) > 0.02) return true; if (GRASS_EX) for (const e of GRASS_EX) if (Math.hypot(x - e[0], z - e[1]) < e[2]) return true; if (csMask(x, z) < 1.15 && (nearNat(x, z) < 10 || nearPath(x, z) < 4)) return true;
   if (CS_BOX) for (const b of CS_BOX) { const dx = x - b[0], dz = z - b[1]; if (Math.abs(dx) > 40 || Math.abs(dz) > 40) continue; const c = Math.cos(b[4]), s = Math.sin(b[4]), lx = dx * c - dz * s, lz = dx * s + dz * c; if (Math.abs(lx) < b[2] + 2.5 && Math.abs(lz) < b[3] + 2.5) return true; } return false; }
 function updateGrass(dt) { GRS.U.uT.value += dt; if (!GRS.im) return; const P = G.onFoot ? G.me : (G.car || G.me); if (!P) return; const x0 = P.x, z0 = P.z;
   if (Math.hypot(x0 - GRS.cx, z0 - GRS.cz) < 18) return; GRS.cx = x0; GRS.cz = z0; const R0 = regAt(x0, z0); if (!R0) { GRS.im.count = 0; return; }
@@ -9877,7 +9889,7 @@ async function buildJungle(r) { /* V310.204 : par morceaux */
   const clear = JG_CLEAR; JUNGLE.clear = clear;
   const free = (x, z) => nearJT(x, z) > 9 && !clear.some(([cx, cz, cr]) => Math.hypot(x - cx, z - cz) < cr) && Math.hypot(x - JW.hub[0], z - JW.hub[1]) > JW.hub[2] && Math.hypot(x - JW.avi[0], z - JW.avi[1]) > JW.avi[2] + 4 && Math.hypot(x - JG.lag[0], z - JG.lag[1]) > JG.lag[2] * 1.1 && Math.hypot(x - RES.c[0], z - RES.c[1]) > RES.R + 6 && Math.hypot(x - REX.c[0], z - REX.c[1]) > REX.R + 24; /* V308.4 : rien ne pousse dans l'enclos du Constancy Rex ni devant son portail */
   await bwSlice(); for (let k = 0; k < 2600; k++) { if ((k & 63) === 63) await bwSlice(); const x = JG.cx + (r() - 0.5) * JG.rx * 2, z = JG.cz + (r() - 0.5) * JG.rz * 2, h = jgH(x, z); if (h < 1 || jgMask(x, z) > 0.9 || !free(x, z) || mtnH(x, z) > h) continue;
-    const q = r(); if (q < 0.45) jpalm(x, z, r, h - 0.1, q < 0.18); else if (q < 0.8) jfern(x, z, h, r, 1 + r() * 1.3); else if (q < 0.92) addModelGeo("w_bush", x, h - 0.2, z, r() * 6.28, 1.6 + r() * 1.8); else addModelGeo("c_tree_fat", x, h - 0.2, z, r() * 6.28, 1.3 + r() * 0.9); }
+    const q = r(); if (q < 0.45) jpalm(x, z, r, h - 0.1, q < 0.18); else if (q < 0.8) jfern(x, z, h, r, 1 + r() * 1.3); else if (q < 0.92) { const b = RTC.side(x, z, 2, 3.4) || [x, z, 0]; addModelGeo("w_bush", b[0], h - 0.2 + b[2], b[1], r() * 6.28, 1.6 + r() * 1.8); } else addModelGeo("c_tree_fat", x, h - 0.2, z, r() * 6.28, 1.3 + r() * 0.9); }
   // fougères le long de la piste
   await bwSlice(); for (let i = 0; i < JTRACK.length - 1; i += 2) { const [x, z] = JTRACK[i]; if (z > -1700 && x > -100) continue; [-1, 1].forEach(sd => { const ox = x + sd * (8 + r() * 6), oz = z + (r() - 0.5) * 8, h = Math.max(jgH(ox, oz), jtH(ox, oz), mtnH(ox, oz)); if (h > 0.8 && r() < 0.6) jfern(ox, oz, h, r, 0.8 + r()); }); }
   // portail en bambou à l'entrée de la jungle + panneaux
@@ -10443,7 +10455,7 @@ async function buildCountryside(r) { /* V310.204 : par morceaux */
     if (h < 0.9 || csMask(x, z) > 0.95 || nearNat(x, z) < 11 || nearPath(x, z) < 5 || padMask(x, z) > 0) continue;
     const fx = ((x * 0.96 + z * 0.28) % 70 + 70) % 70, fz = ((z * 0.96 - x * 0.28) % 52 + 52) % 52, edge = fx < 3 || fx > 67 || fz < 3 || fz > 49, forest = Math.sin(x * 0.011) * Math.cos(z * 0.013) > 0.55;
     if (!edge && !forest && r() > 0.1) continue;
-    addModelGeo(tk[Math.floor(r() * tk.length)], x, h - 0.15, z, r() * 6.28, 0.7 + r() * 0.7); }
+    { const b = RTC.side(x, z, 1.2, 2.6) || [x, z, 0]; addModelGeo(tk[Math.floor(r() * tk.length)], b[0], h - 0.15 + b[2], b[1], r() * 6.28, 0.7 + r() * 0.7); } }
   // fermes : grange rouge, silo, bottes de foin, clôtures, tracteur
   const barnM = new THREE.MeshLambertMaterial({ color: 0x9e2a24 }), roofM = new THREE.MeshLambertMaterial({ color: 0x3b3b40 }), siloM = new THREE.MeshLambertMaterial({ color: 0xc9c4ba }), hayM = new THREE.MeshLambertMaterial({ color: 0xffffff, map: hayTex() }), houseM = new THREE.MeshLambertMaterial({ color: 0xf3ece0 }), tileM = new THREE.MeshLambertMaterial({ color: 0xc0623a });
   const roofGeo = (w, d, hgt) => { const g = new THREE.CylinderGeometry(0.01, 1, 1, 4, 1); g.rotateY(Math.PI / 4); g.scale(w * 0.72, hgt, d * 0.72); return g; };
@@ -14310,6 +14322,7 @@ function ckVolant(on) { const W = cockpit && cockpit.userData.wheelModern; if (!
       m.traverse(o => { if (o.isMesh && o.material) { const ms = [].concat(o.material); ms.forEach(mt => { if (mt.map) { mt.emissive = new THREE.Color(0x3a3a40); mt.emissiveMap = mt.map; } mt.needsUpdate = true; }); o.frustumCulled = false; } });
       const g = new THREE.Group(); m.position.set(-c.x, -c.y, -c.z); g.add(m); g.scale.setScalar(k); g.position.z = 0.01; CKV.g = g; W.add(g); stat("volant-3d"); ckVolant(CKV.on); } catch (e) { CKV.g = null; } }, undefined, () => { CKV.p = 2; }); }
   try { ckDash(on && P.car === "or"); } catch (e) {} CKV.on = on; const t = on && !!CKV.g; if (CKV.g) CKV.g.visible = t; W.children.forEach(ch => { if (ch !== CKV.g) ch.visible = !t; }); } /* V310.212a (t07) : volant Tripo des voitures de luxe */
+const GIV2 = !/[?&]givre2=0\b/.test(location.search); /* V310.323 : givre sous l'interface, clim qui reste allumée après la carte · ?givre2=0 remet l'ancien comportement */
 const XWS = { g: null, fr: null, w: [], t: 0, on: false, f0: 0, sw: 0 };
 /* V310.303 (Thomas 19.12 : « un bouton clim, le bras du perso qui appuie dessus, et ça enlève le givre ») : bouton A/C au centre du tableau de bord, bras en 3D, souffle d'air sur le pare-brise */
 const ACB = { g: null, btn: null, led: null, arm: null, air: [], P: new THREE.Vector3(0.34, 0.07, 0.2) };
@@ -14329,9 +14342,9 @@ function ckAC(age) { if (!XWS.g) return; if (!ACB.g) ckACBuild(); const co = coc
   ACB.btn.position.z = press ? 0.012 : 0.022; ACB.led.material.color.setHex(on ? 0x34e0ff : 0x2a3a40); const ai = on ? clamp((age - 1.05) / 0.4, 0, 1) * clamp((4.2 - age) / 0.8, 0, 1) : 0; ACB.air.forEach((a, i) => { const ph = (age * 1.6 + i * 0.37) % 1; a.position.y = 0.08 + ph * 0.55; a.material.opacity = ai * 0.35 * Math.sin(ph * Math.PI); });
   if (on && !ACB.st) { ACB.st = 1; stat("noel-clim"); } }
 function xmasCock(dt) { try { if (XM.off || !XM.day || XM.day < 1 || !cockpit) return; XWS.hit = true; /* V310.302 */ if (!XWS.g) { const g = new THREE.Group(); g.position.set(0, -0.69, -1.36); cockpit.add(g); XWS.g = g;
-      const fr = document.createElement("div"); fr.id = "xFrost"; fr.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0;background:radial-gradient(ellipse 70% 60% at 50% 42%,rgba(225,238,250,.08) 0%,rgba(228,240,252,.42) 62%,rgba(240,248,255,.85) 100%),repeating-radial-gradient(circle at 30% 40%,rgba(255,255,255,.10) 0 2px,rgba(255,255,255,0) 2px 7px)"; document.body.appendChild(fr); XWS.fr = fr;
+      const fr = document.createElement("div"); fr.id = "xFrost"; fr.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0;background:radial-gradient(ellipse 70% 60% at 50% 42%,rgba(225,238,250,.08) 0%,rgba(228,240,252,.42) 62%,rgba(240,248,255,.85) 100%),repeating-radial-gradient(circle at 30% 40%,rgba(255,255,255,.10) 0 2px,rgba(255,255,255,0) 2px 7px)"; { const hd = GIV2 && document.getElementById("glare"); if (hd) { fr.style.zIndex = "0"; hd.parentNode.insertBefore(fr, hd); } else document.body.appendChild(fr); } XWS.fr = fr;
       const wm = new THREE.MeshBasicMaterial({ color: 0x0a0a0c }); [-0.55, 0.2].forEach(px => { const pv = new THREE.Group(); pv.position.set(px, -0.03, 0); const arm = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.58, 0.008), wm); arm.position.y = 0.29; pv.add(arm); const bl = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.54, 0.012), wm); bl.position.set(0.012, 0.32, 0.006); pv.add(bl); pv.rotation.set(-0.5, 0, -1.45); g.add(pv); XWS.w.push(pv); }); }
-    if (performance.now() - (XWS.last || 0) > 350) XWS.on = false; /* V310.266 : le givre revient à chaque retour en vue intérieure */ XWS.last = performance.now();
+    { const gap = performance.now() - (XWS.last || 0); if (gap > 350) { if (GIV2 && XWS.on && !XWS.vu) XWS.f0 += gap; else XWS.on = false; } XWS.vu = false; } /* V310.266 : le givre revient à chaque retour en vue intérieure */ XWS.last = performance.now();
     if (!XWS.on) { XWS.on = true; XWS.f0 = performance.now(); XWS.sw = 2; XWS.t = 0; if (!XWS.st) { XWS.st = 1; stat("noel-givre"); } }
     const age = (performance.now() - XWS.f0) / 1000; try { ckAC(age); } catch (e) {} { const o = Math.max(0, 0.9 * Math.min(1, (4.4 - age) / 0.6)), pm = clamp((age - 1.25) / 2.4, 0, 1), mk = pm > 0 ? `linear-gradient(to top,rgba(0,0,0,0) ${(pm * 112 - 12).toFixed(0)}%,#000 ${(pm * 112 + 8).toFixed(0)}%)` : "none"; if (mk !== XWS.mk) { XWS.mk = mk; XWS.fr.style.webkitMaskImage = mk; XWS.fr.style.maskImage = mk; } /* V310.303 : la clim dégivre du bas vers le haut */ if (Math.abs(o - (XWS.fo || 0)) > 0.02 || (o === 0 && XWS.fo)) { XWS.fo = o; XWS.fr.style.opacity = o.toFixed(2); } if (o > 0) { clearTimeout(XWS.to); XWS.to = setTimeout(() => { XWS.fr.style.opacity = 0; XWS.fo = 0; }, 1500); } }
     const snowing = !!(XM.snow && XM.snow.visible); XWS.t += dt; if (XWS.sw <= 0 && snowing && XWS.t > 9) { XWS.sw = 1; XWS.t = 0; }
@@ -14606,7 +14619,8 @@ function vinTick(fpv, plane, nacreFP) { if (!VIN.on) return false; if (fpv) { co
   if (U.turn) U.turn(plane ? 0 : G.wRot || 0); if (U.tick) U.tick(S); if (U.fly) U.fly(S);
   const now = performance.now(), key = S.kmh + "|" + S.cap + "|" + S.alt + "|" + S.gear + "|" + Math.round(S.rpm * 20) + "|" + Math.round(S.roll * 30) + "|" + Math.round(S.pitch * 30) + (id === "gyro" || id === "chasse" ? "|" + Math.round(now / 200) : ""); if (key !== VIN.last && (!VIN.last || now - VIN.t > 90)) { VIN.last = key; VIN.t = now; (U.scr || []).forEach(m => m.userData.draw(S)); }
   return true; }
-function xwsOff() { if (!XWS.hit && ACB.g && ACB.g.visible) ACB.g.visible = false; /* V310.304.1 */ if (!XWS.hit && XWS.fr && XWS.fo) { XWS.fr.style.opacity = 0; XWS.fo = 0; XWS.on = false; clearTimeout(XWS.to); } } /* V310.302 (Thomas 19.12 : « le givre reste 2-3 s en vue lointaine ») */
+function xwsMasque() { if (ACB.g) ACB.g.visible = false; if (XWS.fr && XWS.fo) { XWS.fr.style.opacity = 0; XWS.fo = 0; } clearTimeout(XWS.to); }
+function xwsOff() { if (!XWS.hit && GIV2) { if (G.mode !== "play") { xwsMasque(); return; } XWS.vu = true; } if (!XWS.hit && ACB.g && ACB.g.visible) ACB.g.visible = false; /* V310.304.1 */ if (!XWS.hit && XWS.fr && XWS.fo) { XWS.fr.style.opacity = 0; XWS.fo = 0; XWS.on = false; clearTimeout(XWS.to); } } /* V310.302 (Thomas 19.12 : « le givre reste 2-3 s en vue lointaine ») */
 function updateCamera(dt, follow) { XWS.hit = false; VIN.hit = false; if (vpTick(dt)) { xwsOff(); vinHide(); return; } updateCamera0(dt, follow); xwsOff(); if (!VIN.hit) vinHide(); if (M3.recull > 0 && !G.map3d) { M3.recull--; try { camera.updateMatrixWorld(); const st = M3.recull; if (st >= 2) cullChunks(); else if (st === 1) DCULL.rt = 0; else { RGN.t = 0; TREEHI.t = 0; TREEHI.cx = 1e9; } } catch (e) {} } /* V310.48 (Thomas, 24/11 : à-coup en refermant la carte) : le découpage du décor, les petits objets, puis les arbres, chacun sur sa propre image au lieu de tout recalculer 3 images de suite */ if (M3.outT > 0 && M3.outP && !(G.mode === "map" && G.map3d)) { M3.outT -= dt; const q = clamp(1 - M3.outT / (M3.outD || 1.1), 0, 1), k = q < 0.5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2;
   const tq = camera.quaternion.clone(); camera.position.lerpVectors(M3.outP, camera.position.clone(), k); camera.quaternion.copy(M3.outQ).slerp(tq, k); sky.position.copy(camera.position); } }
 function updateCamera0(dt, follow) {
@@ -17032,7 +17046,7 @@ const DSC = { d: new THREE.Vector3(), on: false };
 if (!/[?&]descente=0/.test(location.search)) { const uc = updateCamera; updateCamera = function (dt, follow) {
   uc(dt, follow); const map = G.mode === "map" && G.map3d; if (!map && !(M3.outT > 0 && M3.outP)) { DSC.on = false; return; } if (!G.fpv) return; DSC.on = true;
   if (!map) { const o = G.onFoot ? G.me : G.car; if (camera.position.distanceTo(DSC.d.set(o.x, (G.onFoot ? 1.9 : 1.4) + (G.onFoot ? (o.lvl != null ? o.lvl : GH(o.x, o.z)) : isPlane(G.ride.kind) ? (o.alt || 0) : (o.jy != null ? o.jy : GH(o.x, o.z))), o.z)) < (G.onFoot ? 1.2 : isPlane(G.ride.kind) ? 6 : 2.6)) return; }
-  [cockpit, pCockpit, NCK].forEach(o => { if (o) o.visible = false; }); vinHide(); fpHands(false, dt); ["tankOv", "cockpitOv", "cockpitTop"].forEach(k => { const e = $(k); if (e) e.style.display = "none"; });
+  [cockpit, pCockpit, NCK].forEach(o => { if (o) o.visible = false; }); if (GIV2) xwsMasque(); vinHide(); fpHands(false, dt); ["tankOv", "cockpitOv", "cockpitTop"].forEach(k => { const e = $(k); if (e) e.style.display = "none"; });
   if (!G.onFoot && carMesh) carMesh.visible = true; else if (G.onFoot && meMesh && !G.inside) meMesh.visible = true; }; }
 const M3 = { x: 0, z: 0, d: 600, yaw: 0, t: 0, from: null, fromQ: null, beams: null, tags: null, pad: null, tools: null, hint: null };
 function m3Whoosh() { const c = SND.ctx; if (!c || !SND.on) return; const t = c.currentTime, n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); n.buffer = noiseBuf(1.2, x => Math.sin(Math.PI * Math.pow(x, 0.6))); f.type = "bandpass"; f.frequency.setValueAtTime(400, t); f.frequency.exponentialRampToValueAtTime(3200, t + 0.7); f.frequency.exponentialRampToValueAtTime(900, t + 1.2); f.Q.value = 0.7; g.gain.value = 0.28; n.connect(f); f.connect(g); g.connect(c.destination); n.start(t); }

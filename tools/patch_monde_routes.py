@@ -47,13 +47,15 @@ rep('''RDS_DEF.push({ id: "D11", name: "Impasse des Lilas", w: 7, lamps: true, K
 rep('wet = g.map(v => v < 0.9);\n', 'low = D.dry ? 0.5 : 0.9, wet = g.map(v => v < low);\n')
 rep('a += Math.max(P[j][1] > -470 ? 0.25 : 1.3, g[j]); c++;', 'a += Math.max(P[j][1] > -470 || D.dry ? 0.25 : 1.3, g[j]); c++;')
 rep('p[1] > -470 ? 0.25 : 1.3, 8 * (1 - sstep(0, 60, dw[i]))', 'p[1] > -470 || D.dry ? 0.25 : 1.3, 8 * (1 - sstep(0, 60, dw[i]))')
-rep('deck: h.map((v, i) => g[i] < 0.9 || (dw[i] < 60 && v > g[i] + 1.2))', 'deck: h.map((v, i) => g[i] < low || (dw[i] < 60 && v > g[i] + 1.2))')
+# la montée à l'est du parc (falaise de 18 m) : pente de 22 % au plus, sur un petit viaduc
+rep('    const R = { D, P, h, g, w: D.w, deck: h.map((v, i) => g[i] < 0.9 || (dw[i] < 60 && v > g[i] + 1.2)) }; RDX.list.push(R);',
+    '    const nv = i => D.dry && P[i][0] > -700 && P[i][1] < -2300; if (D.dry) { for (let i = n - 2; i >= 0; i--) if (nv(i)) h[i] = Math.max(h[i], h[i + 1] - 0.22 * Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1])); for (let i = 1; i < n; i++) if (nv(i)) h[i] = Math.max(h[i], h[i - 1] - 0.22 * Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); }\n    const R = { D, P, h, g, w: D.w, deck: h.map((v, i) => g[i] < low || (nv(i) && v > g[i] + 1.6) || (dw[i] < 60 && v > g[i] + 1.2)) }; RDX.list.push(R);')
 rep('const mid = P[Math.floor(P.length * 0.35)], l = label(Q.D.name, "#ffd54a");', 'if (Q.D.nolab) return; const mid = P[Math.floor(P.length * 0.35)], l = label(Q.D.name, "#ffd54a");')
 
 # 3 · les deux autoroutes de l'Est partent des rues de la ville
 rep('''DECK_DEFS.push(...SUD_DECKS);''', '''DECK_DEFS.push(...SUD_DECKS);
-if (RTE.on) { DECK_DEFS[0].K.splice(0, 2, [402, 99, 0], [430, 99.7, 0.3], [462, 100, 1.6], [500, 107, 4.6], [540, 124, 8]);
-  DECK_DEFS.push({ name: "Boulevard de l'Est", w: 12, cars: 0, span: 24, K: [[402, 75, 0], [434, 74, 0.5], [464, 68, 2.2], [494, 61, 2.7], [522, 55.5, 0]] }, { name: "Autoroute de l'Est", w: 13, cars: 0, span: 24, K: [[402, -290, 0], [428, -286, 0.6], [454, -300, 2.6], [478, -320, 5], [503, -339.7, 0]] }); }''')
+if (RTE.on) { DECK_DEFS[0].K.splice(0, 2, [402, 99, 0], [409, 99.2, 0.66], [430, 99.7, 0.9], [462, 100, 1.6], [500, 107, 4.6], [540, 124, 8]);
+  DECK_DEFS.push({ name: "Boulevard de l'Est", w: 12, cars: 0, span: 24, K: [[402, 75, 0], [409, 75, 0.66], [434, 74, 1], [464, 68, 2.2], [494, 61, 2.7], [522, 55.5, 0]] }, { name: "Autoroute de l'Est", w: 13, cars: 0, span: 24, K: [[402, -290, 0], [409, -289, 0.66], [428, -286, 1.1], [454, -300, 2.6], [478, -320, 5], [503, -339.7, 0]] }); }''')
 
 # 4 · plus de ronds-points : les lieux d'arrivée à la place
 rep('try { deckRoundabouts(); } catch (e) { DK.rb = []; }', 'try { if (RTE.on) rteUpd(); else deckRoundabouts(); } catch (e) { DK.rb = []; }')

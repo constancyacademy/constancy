@@ -17,7 +17,7 @@ dit("messages faux jamais recopiés", voit(b, "e").length === 1 && b.recu.every(
 b.send("ping"); await dors(80); dit("ping sans réveiller le salon", voit(b, "pong").length === 1);
 b.send('["t",12345]'); await dors(100); dit("mesure du trajet", voit(b, "t")[0]?.[1] === 12345);
 a.send('["h",21.5,0.4]'); b.send('["h",3,0]'); a.send('["h",99,0]'); await dors(120); dit("heure et météo : seulement de l'hôte, valeurs contrôlées", voit(b, "h").length === 1 && voit(b, "h")[0][1] === 21.5 && voit(a, "h").length === 0);
-b.send('["c",0,1234,10,20,1]'); b.send('["c",9,1,0,0,0]'); b.send('["c",0,1,"x",0,0]'); await dors(120); dit("course : recopiée, actes inconnus refusés", voit(a, "c").length === 1 && voit(a, "c")[0][2] === 1234);
+b.send('["c",0,1234,10,20,1]'); b.send('["c",6,1234,10,20,0]'); b.send('["c",7,1234,10,20,0]'); b.send('["c",9,1,0,0,0]'); b.send('["c",0,1,"x",0,0]'); await dors(120); dit("course : recopiée, actes inconnus refusés", voit(a, "c").length === 2 && voit(a, "c")[0][2] === 1234 && voit(a, "c")[1][1] === 6);
 a.send(JSON.stringify(["f", { n: "F.u.c.k", auto: "citadine", engin: "own", look: {} }])); await dors(120); dit("pseudo grossier retiré", voit(b, "f").pop()?.[1].n === "");
 a.send(JSON.stringify(["f", { n: "Nova", auto: "suv", engin: "voiture", look: {}, mod: "car_taxi3", col: 3123455, gv: "g01.1-g21.6", gm: "g24.0<b>", gr: [1, 2, 3] }])); await dors(120); { const f = voit(b, "f").pop()?.[1]; dit("véhicule, peinture et gadgets : gardés s'ils sont propres", f.mod === "car_taxi3" && f.col === 3123455 && f.gv === "g01.1-g21.6" && f.gm === undefined && f.gr.length === 3); }
 b.terminate(); await dors(300); dit("coupure annoncée", voit(a, "a").pop()?.[1] === 2);

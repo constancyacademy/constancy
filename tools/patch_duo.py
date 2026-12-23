@@ -1,4 +1,4 @@
-# Jeu à deux : 7 crochets dans index.html, tout le reste vit dans assets/duo.js, chargé seulement avec ?duo=<code> ou en touchant « Jouer à deux »
+# Jeu à deux : 9 crochets dans index.html, tout le reste vit dans assets/duo.js, chargé seulement avec ?duo=<code> ou en touchant « Jouer à deux »
 # usage : python3 tools/patch_duo.py index.html    (se rejoue sur une autre version du jeu, refuse si un repère a bougé ou s'il est déjà posé)
 import sys
 p = sys.argv[1]; s = open(p, encoding="utf-8").read(); assert "var DUO" not in s, "déjà posé"
@@ -18,7 +18,11 @@ rep("  const R = G.race;\n  if (!R) {\n    if (LD.el", "  const R = G.race; if (
 rep('''      <button class="pm-t" id="sndT" type="button">''', '''      ${duoOffert() ? `<button class="pm-t pk" id="duoM" type="button" translate="no">${pmIcon("share")}<span>${duoNom()}</span></button>` : ""}
       <button class="pm-t" id="sndT" type="button">''')
 rep('''  on("res", resume); on("stopG", stopMenu);''', '''  on("duoM", duoPanneau); on("res", resume); on("stopG", stopMenu);''')
-# 6. le chargement
+# 6. la tornade de la fuite à deux : celle du jeu (cyBuild, cyAnim, sa fin), conduite par assets/duo.js au lieu de la mission des 3 habitants · passe avant ou après patch_realisme_tornade.py
+rep("  CY.t += dt; const T = performance.now() / 1000, g = CY.grp, o = G.onFoot ? G.me : G.car;", "  if (CY.st === \"duo\") { duoVent(dt); return; } /* jeu à deux */\n  CY.t += dt; const T = performance.now() / 1000, g = CY.grp, o = G.onFoot ? G.me : G.car;")
+# 7. le GPS de la course, du convoi et de la fuite
+rep("function gpsDestPoint(k) {\n", "function gpsDestPoint(k) {\n  if (k && k.duo) return { x: k.x, z: k.z, color: \"#3de0ff\" }; /* jeu à deux */\n")
+# 8. le chargement
 bloc = r'''/* JEU À DEUX · ?duo=<code de 8 signes> ou tuile « Jouer à deux » · sinon : rien n'est téléchargé, un seul test par image */
 var DUO = { x: null, dh: null, wx: null, local: "", relais: "" /* adresse du relais en ligne : vide tant que Thomas n'a pas dit oui, et la tuile n'existe pas */ };
 function duoOffert() { return !!(DUO && DUO.relais && (!PORTAL || DUO.local) && !CREATOR && P && !(typeof DREAM !== "undefined" && DREAM.on)); }
@@ -28,7 +32,7 @@ const DUO_A = { duo: DUO, get relais() { return DUO.relais; }, G, CARS, SKIN_TON
   heure: () => hourNow(), vitesseHeure: 24 / DAY_SECONDS, pluie: () => clamp(SNOW.k > 0.5 ? 0 : wxTarget(), 0, 1), occupe: () => !!((typeof TX !== "undefined" && TX.on) || actOn() || CINE.on || REXE.on || CY.on), vole: k => { const R = RIDES[k]; return !!(R && (R.plane || R.boat || !R.car && !/moto|scoot/.test(k))); }, compte: t => ldCount(t, true), gain: n => { addCash(n, true); try { saveNow(); } catch (e) {} },
   lien: c => (DUO.local ? location.origin + location.pathname : GAME_URL) + "?duo=" + c + "&p=" + pid() + (DUO.local ? "&relais=" + encodeURIComponent(DUO.local) : ""),
   nouveau: () => { const c = Array.from(crypto.getRandomValues(new Uint8Array(8)), v => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[v & 31]).join(""); duoLance(c); stat("duo-invite"); return c; },
-  engin: duoEngin, mesh: duoMesh, habille: duoHabille, genre: duoGenre, place: duoPlace, carBox, siege: k => { const R = RIDES[k]; return !R || !!(R.seat || R.car); }, gare: g => { g.mesh.position.set(g.x, Math.max(0, GH(g.x, g.z)), g.z); g.mesh.rotation.y = g.h; }, sol: (x, z) => GH(x, z), tenue: () => duoGad(DUO_ME, null), train: (c, x, y, z) => jetGearK(c, y < GH(x, z) + 16 ? 1 : 0),
+  engin: duoEngin, mesh: duoMesh, habille: duoHabille, genre: duoGenre, place: duoPlace, carBox, siege: k => { const R = RIDES[k]; return !R || !!(R.seat || R.car); }, tornade: duoTornade, drapeau: duoDrapeau, lacet: duoLacet, mont: MT, help, somme: n => LANG === "fr" && !LANG2 ? fmtSp(n) + "\u202f$" : "$" + fmt(n), inscrit: () => { if (PORTAL || CREATOR || !P || P.email || P.emA1 || G.emailGate || G.mode !== "play" || G.inside) return; P.emA1 = 1; saveNow(); openEmailGate(null, 0, "duo-fuite"); }, gare: g => { g.mesh.position.set(g.x, Math.max(0, GH(g.x, g.z)), g.z); g.mesh.rotation.y = g.h; }, sol: (x, z) => GH(x, z), tenue: () => duoGad(DUO_ME, null), train: (c, x, y, z) => jetGearK(c, y < GH(x, z) + 16 ? 1 : 0),
   arrete: () => { if (DUO.x) DUO.x.quitte(); DUO.x = null; duoAdresse(null); } };
 /* ce que je conduis, en quelques mots, pour que l'ami refabrique le même véhicule : modèle, peinture, gadgets */
 const DUO_PEINT = /white|lightblue|body|paint|main/i, DUO_CAR = "g01 g21 g05 g06 g28 g02 g03 g07 g10 g22 g23 g32", DUO_ME = "g11 g12 g13 g14 g15 g24 g25 g29 g30 g31";
@@ -59,6 +63,18 @@ function duoHabille(o, liste, f, perso) { const tk = [], g0 = P.gadCol, n0 = P.p
 function duoPlace(x, y, z, h, air) { const route = (a, b) => { if (isWater(a, b)) return false; if (Math.abs(a) < HALF && Math.abs(b) < HALF) { for (let i = 0; i <= NB; i++) if (Math.abs(a - rc(i)) < 4 || Math.abs(b - rc(i)) < 4) return true; return false; } const r = roadNear(a, b); return !!r && r.d < 0; };
   if (!air && y < GH(x, z) + 3) { const a = x - Math.sin(h) * 9, b = z - Math.cos(h) * 9; if (!isWater(a, b) && !isWater(x, z) && Math.abs(GH(a, b) - GH(x, z)) < 3) return [a, b, h]; }
   for (let r = 6; r <= 1500; r += 6 + r * 0.02) for (let k = 0; k < 32; k++) { const t = k / 32 * 6.2832, a = x + Math.sin(t) * r, b = z + Math.cos(t) * r; if (route(a, b)) return [a, b, Math.atan2(x - a, z - b)]; } return null; }
+/* fuite à deux : 1 = la tornade du jeu arrive, 2 = où elle est, 0 = elle se défait (fin du jeu : 6 s) */
+function duoTornade(a, x, z) { if (a === 2) { if (CY.on && CY.st === "duo" && CY.grp) CY.grp.position.set(x, Math.max(0, GH(x, z)), z); return; }
+  const vl = document.getElementById("cyVeil"); if (a === 0) { if (!CY.on || CY.st !== "duo") return; if (vl) { vl.style.opacity = "0"; setTimeout(() => vl.remove(), 2600); } CY.st = "fin"; CY.fade = 6; G.wxForce = CY.wx; cyWind(false); return; }
+  if (CY.on) cyClean(); if (vl) vl.remove(); CY.on = true; CY.st = "duo"; CY.t = 0; CY.n = 0; CY.ppl = []; CY.fade = 0; cyBuild(x, z); CY.wx = G.wxForce == null ? null : G.wxForce; WX.was = 1; G.wxForce = 0.95; WX.rain = Math.max(WX.rain, 0.75); cyWind(true);
+  const v = document.createElement("div"); v.id = "cyVeil"; v.style.cssText = "position:fixed;inset:0;z-index:30;pointer-events:none;opacity:0;transition:opacity 2.5s;background:" + (typeof TORN !== "undefined" && TORN.on ? "radial-gradient(ellipse at 50% 45%,rgba(58,72,48,.10) 25%,rgba(34,46,34,.58) 100%)" : "radial-gradient(ellipse at 50% 40%,rgba(40,48,52,0) 35%,rgba(22,28,32,.55) 100%)"); document.body.appendChild(v); requestAnimationFrame(() => requestAnimationFrame(() => { v.style.opacity = "1"; })); }
+function duoVent(dt) { const g = CY.grp, o = G.onFoot ? G.me : G.car; if (!g) return; CY.t += dt; const D = Math.hypot(o.x - g.position.x, o.z - g.position.z); cyAnim(dt, performance.now() / 1000, 1); cyWindVol(D); if (D < 180) shakeAdd(0.04 + 0.1 * (1 - D / 180)); }
+/* le drapeau rouge, planté sur le dernier replat de la route de la montagne : on le voit contre le ciel en montant, toutes les voitures y arrivent · 2 dessins, seulement pendant la fuite */
+const DUO_FIN = 287; let DUO_F = null; function duoDrapeau(on) { const e = MROAD[DUO_FIN]; if (on && !DUO_F) { const d = Math.hypot(MT.x - e[0], MT.z - e[1]), x = e[0] + (MT.x - e[0]) / d * 7, z = e[1] + (MT.z - e[1]) / d * 7, y = GH(x, z), g = new THREE.Group(), fg = new THREE.PlaneGeometry(6.4, 3.8, 16, 4); fg.translate(3.2, 0, 0);
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 14, 10), new THREE.MeshLambertMaterial({ color: 0xe9e6df })), f = new THREE.Mesh(fg, new THREE.MeshLambertMaterial({ color: 0xe0121f, emissive: 0x3a0206, side: THREE.DoubleSide })); m.position.set(x, y + 6, z); f.position.set(x + 0.15, y + 11, z); g.add(m, f); scene.add(g); const w = { m: f, base: fg.attributes.position.array.slice() }; FLAGW.list.push(w); DUO_F = { g, w }; }
+  else if (!on && DUO_F) { scene.remove(DUO_F.g); FLAGW.list.splice(FLAGW.list.indexOf(DUO_F.w), 1); DUO_F.g.children.forEach(o => { o.geometry.dispose(); o.material.dispose(); }); DUO_F = null; } return e; }
+/* sur la montagne, le GPS suit les lacets au lieu de couper tout droit */
+function duoLacet(x, z) { if (z > -1470) return MROAD[2]; let b = 1e9, i = 0; MROAD.forEach((p, k) => { const d = (p[0] - x) ** 2 + (p[1] - z) ** 2; if (k <= DUO_FIN && d < b) { b = d; i = k; } }); return MROAD[Math.min(DUO_FIN, i + 6)]; }
 function duoAdresse(c) { try { const u = new URL(location.href); if (c) u.searchParams.set("duo", c); else u.searchParams.delete("duo"); history.replaceState(history.state, "", u); } catch (e) {} } /* la page rechargée retrouve la même partie à deux */
 function duoCharge(f) { if (window.CST_DUO) return f(); const sc = document.createElement("script"); sc.src = "assets/duo.js"; sc.onload = f; document.head.appendChild(sc); }
 function duoLance(c) { DUO.x = window.CST_DUO(DUO_A, c); duoAdresse(c); }

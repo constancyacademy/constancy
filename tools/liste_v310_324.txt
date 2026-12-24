@@ -27,3 +27,6 @@ patch_parc_dinos2.py
 patch_parc_amenagement.py
 patch_v310_324_horschamp.py
 patch_v310_324_dalle.py
+patch_v310_324_garde.py
+patch_v310_324_pixels.py
+patch_v310_324_ordre.py

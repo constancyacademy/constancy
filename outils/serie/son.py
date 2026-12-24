@@ -43,7 +43,17 @@ def voile():
     n=int(1.1*SR); q=np.arange(n)/SR; s=lp(900,rng.standard_normal(n))*np.exp(-q*5)*(1-np.exp(-q*40)); return s/np.abs(s).max()
 def accroc():
     n=int(.5*SR); q=np.arange(n)/SR; s=bp(80,1500,rng.standard_normal(n))*np.exp(-q*9); return s/np.abs(s).max()
-FN=dict(grelot=grelot,pas=pas,frein=frein,pouf=pouf,boum=boum,siffle=siffle,porte=porte,clic=cliq,voile=voile,accroc=accroc)
+def geant():  # pas du T-Rex (giantStep du jeu)
+    n=int(1.0*SR); q=np.arange(n)/SR; fr=np.where(q<.5,52*(26/52)**(q/.5),26); s=np.sin(2*np.pi*np.cumsum(fr)/SR)*np.minimum(1,q/.02)*(0.001**(q/.9))*.9
+    s+=np.sin(2*np.pi*np.cumsum(fr*2)/SR)*np.exp(-q*7)*.5; s+=lp(260,rng.standard_normal(n))*np.exp(-q*20)*2.2; return s/np.abs(s).max()
+def rex():  # rugissement du T-Rex (jungleSound « trex » du jeu)
+    L=2.6; n=int(L*SR); q=np.arange(n)/SR; f0,f1,c0,c1=120,48,520,150
+    fa=np.where(q<L*.18,f0*.8+(f0*.2)*q/(L*.18),f0*(f1/f0)**((q-L*.18)/(L*.82))); fb=f0*1.51*((f1*1.49)/(f0*1.51))**(q/L)
+    o=2*((np.cumsum(fa)/SR)%1)-1; o2=np.sign(np.sin(2*np.pi*np.cumsum(fb)/SR)); x=(o+o2)*.45; nb=rng.standard_normal(n)*.6; y_=np.zeros(n); B=2048; w=np.hanning(2*B)
+    for i in range(0,n,B):  # filtres qui descendent, par blocs fondus
+        a,b=max(0,i-B),min(n,i+B); u=i/n; c=c0*(c1/c0)**u; seg=x[a:b]+bp(c*.72,c*1.38,nb[a:b])*.9*1.6; y_[a:b]+=lp(min(c*2.2,9000),seg)*w[a-(i-B):b-(i-B)]
+    y_*=.65+.35*np.sin(2*np.pi*23*q); e=np.where(q<L*.12,q/(L*.12),np.where(q<L*.55,1,0.001**((q-L*.55)/(L*.45)))); y_=np.tanh(y_*e*1.4); return y_/np.abs(y_).max()
+FN=dict(geant=geant,rex=rex,grelot=grelot,pas=pas,frein=frein,pouf=pouf,boum=boum,siffle=siffle,porte=porte,clic=cliq,voile=voile,accroc=accroc)
 for e in P.get('ev',[]): add(FN[e[1]](),e[0],e[2],e[3] if len(e)>3 else 0)
 y/=np.abs(y).max(); y*=0.8
 raw=out+'.raw.wav'

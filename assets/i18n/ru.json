@@ -2298,5 +2298,14 @@
  "STEGOSAURUS": "СТЕГОЗАВРЫ",
  "ANKYLOSAURUS": "АНКИЛОЗАВРЫ",
  "PARASAUROLOPHUS": "ПАРАЗАУРОЛОФЫ",
- "IGUANODON": "ИГУАНОДОНЫ"
+ "IGUANODON": "ИГУАНОДОНЫ",
+ "Park garage": "Парковка парка",
+ "Ticket taken.": "Талон получен.",
+ "$# an hour, $# max. You pay on the way out.": "$# в час, не больше $#. Оплата на выезде.",
+ "Lost ticket: $#.": "Талон потерян: $#.",
+ "The barrier is opening.": "Шлагбаум открывается.",
+ "Parking paid: $#.": "Парковка оплачена: $#.",
+ "Safe travels.": "Счастливого пути.",
+ "Parked at the park garage.": "Машина на парковке парка.",
+ "Walk back up the ramp: your car waits for you here.": "Поднимись по рампе пешком: машина ждёт здесь."
 }

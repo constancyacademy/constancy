@@ -1,0 +1,2 @@
+module.exports=async o=>{const {p,log,ev}=o; await ev("(()=>{const g=document.getElementById('guide');if(g)g.remove();G.mode='play';G.mission=null;if(G.onFoot){G.inside=false;finishEnter({own:true});} noirTest=function(){};renderer.render=()=>{};return 1;})()");
+ for(let k=0;k<5;k++){await ev("G.car.x=4,G.car.z=300,G.car.h=Math.PI,G.car.v=20,1");await p.waitForTimeout(6000);log(await ev("({cpu:Math.round(loop.cpu),vuq:VUQ.act||0,pause:bwAtt(),msaa:MSA.n===undefined?4:MSA.n,vk:G.viewK||1,terres:!!RGNL.done})"));} };

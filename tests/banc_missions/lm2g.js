@@ -1,0 +1,8 @@
+module.exports={run:async({p,ev,W,shot,T,PH})=>{ const s=PH?'-tel':''; await ev('window.__rr=renderer.render.bind(renderer);window.__off=1;renderer.render=(a,b)=>{if(!__off)__rr(a,b)};0');
+ await ev('G.mission=null;try{J1S.done=1;J1S.on=false}catch(e){};P.day=2;P.deliveries=5;P.morningOffer=2;G.j1Arm=0;G.offerT=-60;setInterval(()=>document.querySelectorAll(".chestc").forEach(e=>e.remove()),50);window.__auto=()=>({fwd:0,side:0,brake:true});0');
+ await ev('window.__lg=[];let _m=null;Object.defineProperty(G,"mission",{configurable:true,get:()=>_m,set(v){if(v&&v!==_m)__lg.push(JSON.stringify([ACT.on,v.type,v.kind])+(new Error().stack.split(String.fromCharCode(10)).slice(2,6).map(x=>x.trim().split(" ")[1]).join("<")));_m=v}});0');
+ const st=()=>ev('JSON.stringify([ACT.on,ACT.k,(document.getElementById("actBar")||{style:{display:"absente"}}).style.display,MIS.el&&MIS.el.id,+MIS.t.toFixed(1),!!G.mission])');
+ const go=async()=>{ for(let i=0;i<40;i++){ if(await ev('(()=>{G.mission=null;if(!actEligible())return 0;G.crForce=true;const r=actStart("panne");G.crForce=false;return r?1:0})()')) return true; await W(100);} return false; };
+ console.log(await go(),await st()); await ev('MIS.t=30;__off=0;0'); await W(600); await shot('lm2-carte'+s); await ev('__off=1;MIS.t=0.05;0'); await W(300); console.log('après la carte',await st());
+ await ev('G.offerT=0;ACT.t=0.01;0'); const t0=Date.now(); let a=0,b=0; for(let i=0;i<130;i++){ const r=await ev('[!!document.getElementById("misRev"),!!G.mission]'),t=(Date.now()-t0)/1000; if(r[0]&&!a)a=t; if(r[1]){b=t;break;} await W(70);} console.log('bouton à',a,'s, commande suivante à',b,'s');
+ console.log((await ev('__lg.join(" // ")'))); }};

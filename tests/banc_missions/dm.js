@@ -1,0 +1,6 @@
+const fs=require('fs');module.exports={run:async({p,ev,W,T})=>{ await ev('window.__rr=renderer.render.bind(renderer);renderer.render=()=>{};window.__auto=()=>({fwd:0,side:0,brake:true});0'); const src=fs.readFileSync('/home/user/t/plq2.js','utf8'); 
+ const S=()=>ev('JSON.stringify({P:!!P,mode:G.mode,car:!!carMesh,plq:carMesh&&carMesh.userData.plq,b:carMesh&&bodyMesh(carMesh)?[!!bodyMesh(carMesh).userData.dGeo0,!!bodyMesh(carMesh).userData.plqG0,bodyMesh(carMesh).geometry.attributes.position.count]:0})');
+ await W(1200); console.log(T(),await S()); await ev('dmgHit(0.7);0'); for(let i=0;i<3;i++){ await W(900); console.log(T(),await S()); } 
+ await ev('if(P)P.streakDays=8;0'); await W(1300); console.log('série 8',await S()); await ev('if(P){P.dmgs={};DMG.dirty=true;}0'); await W(900); console.log('réparée',await S());
+ console.log('g07',await ev('(()=>{const o=gOn;const L=gadgetOnCar("g07",carMesh,[],{live:1});return L.length+" "+L[0].material.map.image.toDataURL().length})()')); fs.writeFileSync('/home/user/t/s/g07.png',Buffer.from((await ev('plateTex("Thoms","DAY 8").image.toDataURL()')).split(',')[1],'base64'));
+ await ev('G.car.v=0;toggleCar();0'); await W(1200); console.log('à pied',await ev('JSON.stringify([G.onFoot,!!G.parked,G.parked&&G.parked.mesh.userData.plq])')); }};

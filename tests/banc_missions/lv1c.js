@@ -1,0 +1,6 @@
+module.exports={run:async({p,ev,W,shot,T,PH})=>{
+ await ev('openMenu();0'); await W(700); console.log(await ev('$("ralT").innerText')); await ev('$("ralT").scrollIntoView({block:"center"});0'); await W(500); await shot('lv1-menu'+(PH?'-tel':'')); await p.click('#ralT'); console.log(await ev('JSON.stringify([$("ralT").innerText,P.ral,store.load().ral])')); await p.click('#ralT'); console.log(await ev('JSON.stringify([$("ralT").innerText,P.ral])'));
+ await ev('resume();window.__rr=renderer.render.bind(renderer);window.__off=1;renderer.render=(a,b)=>{if(!__off)__rr(a,b)};0'); await W(500);
+ await ev('G.mission=null;traffic.forEach(a=>{a.x=9999});window.__auto=()=>({fwd:1,side:0,brake:false});window.__s=()=>{const c=G.car;c.v=24;c.jy=GH(c.x,c.z)+0.5;c.jv=17;c.air=0.01;c.air0={x:c.x,z:c.z}};__s();0');
+ for(let i=0;i<200&&!(await ev('LVR.on&&Math.abs(LVR.y)>0.35'));i++) await W(15); await ev('RAL.k=1e-6;RAL.v=1e-6;RAL.t=99;__off=0;0'); await W(1800); await shot('lv1-saut'+(PH?'-tel':'')); await ev('__off=1;RAL.t=0;RAL.k=1;0');
+ await W(1500); const n0=await ev('LVR.n'); await ev('__s();0'); await W(2500); console.log('2e saut tout de suite', n0, await ev('LVR.n'), 'attente', await ev('LVR.cd.toFixed(1)')); await ev('LVR.cd=0.01;0'); await W(200); await ev('__s();0'); await W(2500); console.log('après attente', await ev('LVR.n')); }};

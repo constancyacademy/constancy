@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Constancy · Le jeu à deux arrive</title>
+<meta name="description" content="Laisse ton e-mail et joue à deux dès l'ouverture. Constancy est gratuit, dans ton navigateur.">
+<link rel="canonical" href="https://constancy.fr/duo/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://constancy.fr/duo/">
+<meta property="og:title" content="Constancy · Le jeu à deux arrive">
+<meta property="og:description" content="Laisse ton e-mail et joue avec un ami dès l'ouverture. Gratuit, dans ton navigateur.">
+<meta property="og:image" content="https://constancy.fr/duo/partage.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07030c">
+<link rel="preload" as="image" href="/duo/fond.webp">
+<style>
+/* Page légère pour les arrivées des réseaux : aucun chargement 3D, un seul champ, refus possible.
+   Hors de constancy.fr, ou avec ?essai=1, elle n'envoie rien. */
+:root{--ink:#f6f3f0;--mute:rgba(246,243,240,.78);--pink:#ff3fa4;--ok:#5ef0a0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{min-height:100svh;background:#07030c;color:var(--ink);font:500 16px/1.45 Inter,system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;align-items:center}
+.vue{position:fixed;inset:0;background:url(/duo/fond.webp) 50% 22%/cover no-repeat;z-index:-2}
+.vue::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,3,12,.12) 0%,rgba(7,3,12,.1) 34%,rgba(7,3,12,.86) 62%,#07030c 100%)}
+main{width:100%;max-width:440px;margin-top:auto;padding:40svh 20px calc(20px + env(safe-area-inset-bottom))}
+h1{font:500 clamp(34px,10vw,44px)/1.03 'EB Garamond',Georgia,'Times New Roman',serif;margin-bottom:10px;text-wrap:balance}
+p{color:var(--mute);margin-bottom:16px}
+label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+input[type=email]{width:100%;height:54px;border-radius:14px;border:1.5px solid rgba(255,255,255,.28);background:rgba(10,5,18,.82);color:#fff;font-family:inherit;font-weight:500;font-size:17px;padding:0 16px}
+input[type=email]:focus{outline:2px solid var(--pink);outline-offset:1px;border-color:transparent}
+.age{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:500;color:var(--mute);margin:4px 0 2px;cursor:pointer}
+.age input{width:20px;height:20px;accent-color:var(--pink);flex:none}
+.err{min-height:20px;font-size:14px;color:#ff9ec4}
+.go{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border:0;border-radius:14px;background:#e0307f;color:#fff;font-family:inherit;font-weight:800;font-size:17px;line-height:1.1;text-decoration:none;cursor:pointer}
+.go:active{transform:translateY(1px)}
+.go:focus-visible,.non:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.non{display:flex;align-items:center;justify-content:center;min-height:48px;color:var(--ink);text-underline-offset:4px}
+small{display:block;font-size:12.5px;line-height:1.45;color:rgba(246,243,240,.62)}
+small a{color:inherit}
+.essai{position:fixed;top:0;left:0;right:0;background:#ffd54a;color:#1b1300;font-weight:700;font-size:13px;line-height:1.3;padding:8px 12px;text-align:center}
+[hidden]{display:none!important}
+@media (min-width:760px){main{padding-top:52svh}.vue{background-position:50% 40%}}
+@media (max-height:500px) and (orientation:landscape){main{max-width:560px;padding-top:20px}h1{font-size:30px;margin-bottom:4px}p{margin-bottom:8px}.err{min-height:4px}.vue::after{background:rgba(7,3,12,.62)}}
+</style>
+</head>
+<body>
+<div class="vue" aria-hidden="true"></div>
+<div class="essai" id="essai" hidden>Essai : Rien n'est envoyé.</div>
+<main>
+  <section id="avant">
+    <h1 id="t1">Le jeu à deux arrive.</h1>
+    <p id="t2">Laisse ton e-mail : Tu reçois ton accès le jour de l'ouverture, pour rouler avec un ami dans la même ville.</p>
+    <form id="f" novalidate>
+      <label for="em" id="t3">Ton e-mail</label>
+      <input id="em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="ton@email.com" required>
+      <label class="age"><input id="age" type="checkbox"><span id="t4">J'ai 15 ans ou plus</span></label>
+      <div class="err" id="err" role="alert"></div>
+      <button class="go" type="submit" id="t5">Préviens-moi</button>
+    </form>
+    <a class="non" id="jouer" href="/?s=duo">Jouer maintenant, sans e-mail</a>
+    <small id="t6">Un e-mail à chaque grande nouveauté du jeu, rien d'autre. Désinscription en un clic dans chacun. <a href="/confidentialite.html">Confidentialité</a></small>
+  </section>
+  <section id="apres" hidden>
+    <h1 id="t7">Regarde tes e-mails.</h1>
+    <p id="t8">Touche « Confirmer » dans le message qu'on vient de t'envoyer, sinon on ne pourra pas te prévenir. En attendant, ta fumée de pneus de Noël est dans le jeu.</p>
+    <a class="go" id="cadeau" href="/?s=duo&amp;code=NOEL">Jouer avec ma fumée de Noël</a>
+  </section>
+</main>
+<script>
+(function () {
+  var KIT = "https://app.kit.com/forms/10198155/subscriptions";
+  var EN = {
+    t1: "Two-player mode is coming.",
+    t2: "Leave your email: you get your access the day it opens, to drive with a friend in the same city.",
+    t3: "Your email", t4: "I am 16 or older", t5: "Tell me when it opens", jouer: "Play now, no email",
+    t6: "One email for each big update, nothing else. Unsubscribe in one click in each one. <a href=\"/confidentialite.html\">Privacy</a>",
+    t7: "Check your inbox.",
+    t8: "Tap “Confirm” in the message we just sent you, or we won't be able to reach you. Meanwhile, your Christmas tyre smoke is in the game.",
+    cadeau: "Play with my Christmas smoke",
+    e1: "Check your email address.", e2: "Tick the box to confirm your age.", e3: "It did not go through. Try again.", essai: "Test: nothing is sent."
+  };
+  var FR = { e1: "Vérifie ton adresse e-mail.", e2: "Coche la case pour confirmer ton âge.", e3: "L'envoi n'est pas passé. Réessaie." };
+  var $ = function (i) { return document.getElementById(i); }, q = new URLSearchParams(location.search);
+  var lang = q.get("lang") || (/^fr/i.test(navigator.language || "") ? "fr" : "en"), en = lang !== "fr", M = en ? EN : FR;
+  var src = (q.get("s") || "duo").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 12) || "duo";
+  var vrai = location.hostname === "constancy.fr" && q.get("essai") !== "1";
+  if (en) { document.documentElement.lang = "en"; document.title = "Constancy · Two-player mode is coming"; Object.keys(EN).forEach(function (k) { if ($(k)) $(k).innerHTML = EN[k]; }); }
+  $("essai").hidden = vrai;
+  $("jouer").href = "/?s=" + src; $("cadeau").href = "/?s=" + src + "&code=NOEL";
+  /* Mesure sans cookie, même compte GoatCounter que le jeu : visite, « Jouer », adresse envoyée */
+  if (vrai) { var g = document.createElement("script"); g.async = true; g.src = "https://gc.zgo.at/count.js"; g.dataset.goatcounter = "https://constancy.goatcounter.com/count"; document.head.appendChild(g); }
+  function stat(e) { try { if (vrai && window.goatcounter && goatcounter.count) goatcounter.count({ path: "evt-" + e, title: e, event: true }); } catch (x) {} }
+  $("jouer").addEventListener("click", function () { stat("duo-jouer-" + src); });
+  $("f").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var v = $("em").value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(v)) { $("err").textContent = M.e1; $("em").focus(); return; }
+    if (!$("age").checked) { $("err").textContent = M.e2; $("age").focus(); return; }
+    $("err").textContent = ""; $("t5").disabled = true;
+    var fini = function () { stat("duo-email-" + src); $("avant").hidden = true; $("apres").hidden = false; scrollTo(0, 0); };
+    var rate = function (m) { $("t5").disabled = false; $("err").textContent = m; };
+    if (!vrai) { fini(); return; }
+    var d = new FormData(); d.append("email_address", v);
+    fetch(KIT, { method: "POST", body: d, headers: { Accept: "application/json" } }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j.status === "success") fini();
+      else if (j.status === "quarantined" && /^https:\/\/([a-z0-9-]+\.)*(kit|convertkit)\.com\//.test(j.url || "")) location.href = j.url; /* contrôle anti-robot de Kit */
+      else rate(M.e1);
+    }).catch(function () { rate(M.e3); });
+  });
+})();
+</script>
+</body>
+</html>

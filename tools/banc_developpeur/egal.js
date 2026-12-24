@@ -1,0 +1,7 @@
+module.exports=async({p,log,ev,PH})=>{ await p.waitForTimeout(6000);
+ await ev("(()=>{const g=document.getElementById('guide');if(g)g.remove();if(G.mode!=='play')G.mode='play';if(G.onFoot){G.inside=false;finishEnter({own:true});} window.__virtOn=true; noirTest=function(){}; window.__auto=()=>({fwd:0,side:0,brake:true}); return 1;})()");
+ for(const [X,Z,H] of [[4,100,Math.PI],[4,-100,Math.PI],[60,200,0],[116,-60,1.2],[-60,40,-1.5]]) for(const jour of [0,1]){ await ev(`(G.car.x=${X},G.car.z=${Z},G.car.h=${H},G.car.v=0,G.snapCam=true,${jour?'(P.day=3,P.nightStart=false,P.dayT=60)':'1'},1)`); await p.waitForTimeout(7000);
+ console.log(X,Z,jour?'jour':'nuit',await p.evaluate(()=>{ const E=window.__EV,R=E('renderer'),H=E('HCH'),gl=R.getContext(); const t=performance.now(),pn=performance.now; performance.now=()=>t; const rnd=Math.random; Math.random=()=>0.5;
+  const shot=on=>{ H.on=on; E('renderFrame0()'); const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,a=new Uint8Array(w*h*4); gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,a); return a; };
+  shot(true);shot(true); const a=shot(true),n=H.n,b=shot(true),c=shot(false),d=shot(true); performance.now=pn; Math.random=rnd; H.on=true;
+  const df=(x,y)=>{let k=0,m=0;for(let i=0;i<x.length;i++){const q=Math.abs(x[i]-y[i]);if(q){k++;if(q>m)m=q;}}return k+'/'+m;}; let som=0; for(let i=0;i<a.length;i+=997)som+=a[i]; return JSON.stringify({caches:n,L:H.L.length,part:H.p,temoin:df(a,b),avecSans:df(b,c),sansAvec:df(c,d),som}); })); } };

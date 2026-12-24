@@ -22,3 +22,8 @@ patch_v310_324_peage.py
 patch_campagne.py
 patch_temples.py
 patch_v310_324_textes.py
+patch_parc_agrandi.py
+patch_parc_dinos2.py
+patch_parc_amenagement.py
+patch_v310_324_horschamp.py
+patch_v310_324_dalle.py

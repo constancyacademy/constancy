@@ -18,6 +18,8 @@ def r(a, b):
 k = "/* ===== • Producteur, 23.12.2026 (Thomas 15h58"
 r(k, A + js + Z + k)
 r("try { VIN.hit = true; vinTick(!!fpv, fpvPlane, nacreFP); }", "try { habShow(!!fpv && !fpvPlane && !nacreFP && !!cockpit); } catch (e) { HAB.on = false; HAB.id = \"\"; if (HAB.cur) HAB.cur.visible = false; if (cockpit && fpv && !fpvPlane && !nacreFP) cockpit.visible = true; console.warn(\"habitacles\", e); }\n  try { VIN.hit = true; vinTick(!!fpv && !HAB.id, fpvPlane, nacreFP); }")
+# L'Hyper Gold quitte la planche de la Constancy City (gelée, gardée par la City) : elle a son propre habitacle. ?habitacles=0 rend l'ancien.
+r('(P.car === "hyper" || (VIN.on', '((P.car === "hyper" && !HAB.on) || (VIN.on')
 r("function camCloseD(cp) { if ((cockpit && cockpit.visible) ||", "function camCloseD(cp) { if (HAB.id || (cockpit && cockpit.visible) ||")
 if "ACB.g.visible = CLIM_FIXE ? " in s:  # après patch_producteur_clim.py : le bouton reste, posé sur la planche de l'habitacle
     r("ACB.base.position.copy(ACB.P); /* même place", "habAcb(ACB.g, cx0, cy0, cz0); ACB.base.position.copy(ACB.P); /* même place")

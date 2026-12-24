@@ -85,9 +85,9 @@ small a{color:inherit}
   var lang = q.get("lang") || (/^fr/i.test(navigator.language || "") ? "fr" : "en"), en = lang !== "fr", M = en ? EN : FR;
   var src = (q.get("s") || "duo").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 12) || "duo";
   var vrai = location.hostname === "constancy.fr" && q.get("essai") !== "1";
-  if (en) { document.documentElement.lang = "en"; document.title = "Constancy · Two-player mode is coming"; Object.keys(EN).forEach(function (k) { if ($(k)) $(k).innerHTML = EN[k]; }); }
+  if (en) { document.documentElement.lang = "en"; document.title = "Constancy · Two-player mode is coming"; $("em").placeholder = "you@email.com"; Object.keys(EN).forEach(function (k) { if ($(k)) $(k).innerHTML = EN[k]; }); }
   $("essai").hidden = vrai;
-  $("jouer").href = "/?s=" + src; $("cadeau").href = "/?s=" + src + "&code=NOEL";
+  var jeu = "/?s=" + src + (en ? "&lang=en" : ""); $("jouer").href = jeu; $("cadeau").href = jeu + "&code=NOEL";
   /* Mesure sans cookie, même compte GoatCounter que le jeu : visite, « Jouer », adresse envoyée */
   if (vrai) { var g = document.createElement("script"); g.async = true; g.src = "https://gc.zgo.at/count.js"; g.dataset.goatcounter = "https://constancy.goatcounter.com/count"; document.head.appendChild(g); }
   function stat(e) { try { if (vrai && window.goatcounter && goatcounter.count) goatcounter.count({ path: "evt-" + e, title: e, event: true }); } catch (x) {} }

@@ -1,0 +1,4 @@
+// page servie plus légère : code identique, sans commentaires ni espaces, noms locaux courts · node alleger.js entrée sortie [MODE=com|esp|tout]
+const fs=require('fs'),{minify}=require('/home/user/nm/node_modules/terser');(async()=>{let s=fs.readFileSync(process.argv[2],'utf8'),mode=process.env.MODE||'tout';
+let out='',i=0,m;const re=/<script\b([^>]*)>([\s\S]*?)<\/script>/g;while((m=re.exec(s))){const a=m.index+m[0].indexOf('>')+1;out+=s.slice(i,a);i=a+m[2].length;const js=m[2];if(js.length<200||/type=/.test(m[1])){out+=js;continue;}
+const r=await minify(js,{compress:false,mangle:mode==='tout'?{toplevel:false,keep_fnames:true}:false,format:{comments:false,ascii_only:false,inline_script:true},ecma:2020});out+=r.code;}out+=s.slice(i);fs.writeFileSync(process.argv[3],out);console.log(mode,s.length,'→',out.length);})()

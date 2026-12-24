@@ -1,0 +1,7 @@
+// ce que coûte le travail de fond, minute par minute, sur un appareil freiné (REEL conseillé)
+module.exports=async o=>{const {p,log,ctx}=o; const D=process.env.DUR; process.env.DUR='10'; await require('./modeste.js')(o); const c=await ctx.newCDPSession(p); await c.send('Profiler.enable');await c.send('Profiler.setSamplingInterval',{interval:1000});
+ const T=(process.env.T||'20,60,110').split(',').map(Number); let t=10; for(const q of T){ await p.waitForTimeout(Math.max(0,(q-t))*1000); await p.evaluate(()=>{window.__B.iv=[];}); await c.send('Profiler.start'); await p.waitForTimeout(8000); const {profile:P}=await c.send('Profiler.stop'); t=q+8; const n=await p.evaluate(()=>window.__B.iv.length);
+  const N={};P.nodes.forEach(x=>N[x.id]=x);const S={};P.samples.forEach((s,i)=>S[s]=(S[s]||0)+P.timeDeltas[i]/1000);const nm=x=>x.callFrame.functionName||'(anon)';const tot=x=>(S[x.id]||0)+(x.children||[]).reduce((a,k)=>a+tot(N[k]),0);
+  const out={};let ren=0,lp=0;const root=P.nodes[0];const walk=x=>{for(const k of x.children||[]){const y=N[k];if(nm(y)==='renderFrame'){ren+=tot(y);}else walk(y);}};
+  for(const k of root.children||[]){const y=N[k],w=tot(y);if(nm(y)==='loop'){lp+=w;walk(y);}else out[nm(y)+':'+(y.callFrame.lineNumber+1)]=(out[nm(y)+':'+(y.callFrame.lineNumber+1)]||0)+w;}
+  log(q+'s','images',n,'ms/image',(8000/n).toFixed(0),'| rendu',(ren/n).toFixed(1),'| jeu',((lp-ren)/n).toFixed(1),'|',Object.entries(out).sort((a,b)=>b[1]-a[1]).slice(0,11).map(([k,v])=>(v/n).toFixed(1)+' '+k).join(' · ')); } };

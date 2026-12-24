@@ -1,0 +1,5 @@
+module.exports=async o=>{const {p,log}=o; process.env.DUR='10'; await require('./modeste.js')(o); await p.waitForTimeout(+(process.env.ATT||40)*1000);
+ log(JSON.stringify(await p.evaluate(()=>{const E=window.__EV,sc=E('scene');const o={},m={};let tot=0,vis=0;const cat=(n)=>n.isBone?'os':n.isSkinnedMesh?'peau':n.isInstancedMesh?'serie':n.isMesh?'mesh':n.isSprite?'sprite':n.isPoints?'points':n.type;
+  const root=n=>Object.keys(n.userData).slice(0,3).join('+')||n.name||n.type; const go=(n,r,v)=>{tot++;const vv=v&&n.visible;if(v){vis++;const k=cat(n)+(n.visible?'':' (caché)');o[k]=(o[k]||0)+1;if(r){m[r]=m[r]||[0,0];m[r][0]++;if(n.visible&&(n.isMesh||n.isSprite||n.isPoints)&&n.layers.mask&1)m[r][1]++;}} for(const c of n.children)go(c,r||root(c),vv);};go(sc,null,true);
+  let osU=0;/* os visités sans rien à dessiner dessous */const has=n=>{let h=(n.isMesh||n.isSprite||n.isPoints||n.isLine);for(const c of n.children)if(has(c))h=true;if(n.isBone&&!h)osU++;return h;};sc.children.forEach(c=>{if(c.visible)has(c);});
+  return {tot,vis,enfants:sc.children.length,o,osU,m:Object.entries(m).sort((a,b)=>b[1][0]-a[1][0]).slice(0,18).map(([k,v])=>k+' '+v.join('/'))};}))); };

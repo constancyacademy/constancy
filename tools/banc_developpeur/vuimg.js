@@ -1,0 +1,10 @@
+// image identique avec et sans le tri par la carte graphique, en roulant et en tournant (monde figé entre les deux rendus, réponses du tri gardées)
+module.exports=async o=>{const {p,log,ev}=o; process.env.DUR='10'; await require('./modeste.js')(o); await p.waitForTimeout(25000);
+ const r=await p.evaluate(async()=>{const E=window.__EV,R=E('renderer'),gl=R.getContext(),c=E('G.car'),sc=E('scene'),cam=E('camera');window.__trj=()=>{};E('(()=>{const f=vuqTest;window.__cap=null;vuqTest=function(r,cam){f(r,cam);if(window.__cap)window.__cap();};return 1})()');
+  const raf=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));const lire=()=>{const w=R.domElement.width,h=R.domElement.height,b=new Uint8Array(w*h*4);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,b);return b;};const out=[];let k=0;
+  for(const [x,z0,h0,dh,pas] of [[4,230,Math.PI,0,2.3],[60,100,Math.PI,0.05,1.2],[116,40,0,0,2.3],[4,-60,Math.PI/2,-0.06,1]]){ let x1=x,z1=z0,h=h0; for(let i=0;i<30;i++){ h+=dh; x1+=Math.sin(h)*pas; z1+=Math.cos(h)*pas; c.x=x1;c.z=z1;c.h=h;c.v=14; await raf(); if(i<8||i%4)continue;
+    /* même instant : rendu avec les pièces cachées par le tri, puis tout */
+    const n=E('VUQ.n'); const caches=E('(()=>{const L=[];const h=VUQ.H;for(const it of h)if(it.qh&&it.qw===VUQ.fr&&it.o.layers.mask===1)L.push(it.o);window.__L=L;return L.length})()');
+    R.setRenderTarget(null);const on0=E('OCC.on'),va=E('VUQ.act');E('OCC.on=false');E('VUQ.act=0');E('VUQ.on=false');
+    R.render(sc,cam);const A=lire();window.__L.forEach(o=>{o.layers.mask=0;});R.render(sc,cam);const B=lire();window.__L.forEach(o=>{o.layers.mask=1;});E('OCC.on=true');E('VUQ.act=1');E('VUQ.on=true');
+    let d=0,mx=0;for(let q=0;q<A.length;q+=4){const e=Math.max(Math.abs(A[q]-B[q]),Math.abs(A[q+1]-B[q+1]),Math.abs(A[q+2]-B[q+2]));if(e>12){d++;if(e>mx)mx=e;}} out.push([k,i,caches,d,mx,A.length/4]);} k++; } return out;}); r.forEach(x=>log('rue '+x[0]+' image '+x[1]+' cachées '+x[2]+' points différents '+x[3]+' max '+x[4]+' sur '+x[5])); };

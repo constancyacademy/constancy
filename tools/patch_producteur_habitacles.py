@@ -6,7 +6,7 @@ import os, re, sys
 f = sys.argv[1] if len(sys.argv) > 1 else "index.html"
 s = open(f, encoding="utf-8").read()
 d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "habitacles")
-js = "".join(open(os.path.join(d, n), encoding="utf-8").read().rstrip() + "\n" for n in ("habitacles.js", "cars1.js", "cars2.js", "runtime.js") if os.path.exists(os.path.join(d, n)))
+js = "".join(open(os.path.join(d, n), encoding="utf-8").read().rstrip() + "\n" for n in ("habitacles.js", "cars1.js", "cars2.js", "mains.js", "runtime.js") if os.path.exists(os.path.join(d, n)))
 A, Z = "/* <habitacles> */\n", "/* </habitacles> */\n"
 if A in s:
     s = s[:s.index(A)] + A + js + s[s.index(Z):]
@@ -29,5 +29,6 @@ r("if (!cm || G.onFoot || !cm.visible) { me.visible = false; return; }", "HAB_PK
 r("mt.userData.noSnow = true;\n      const o = new THREE.Mesh(geo, mt); o.name = \"colis_\"", "mt.userData.noSnow = true; mt.onBeforeCompile = sh => { sh.uniforms.uHabZ = HAB_PKU; sh.vertexShader = \"uniform float uHabZ;\\n\" + sh.vertexShader.replace(\"#include <project_vertex>\", \"#include <project_vertex>\\n if (uHabZ > 0.5) gl_Position.z = -0.1 * gl_Position.w - 0.045;\");  sh.fragmentShader = \"uniform float uHabZ;\\n\" + sh.fragmentShader.replace(\"#include <dithering_fragment>\", \"#include <dithering_fragment>\\n gl_FragColor.rgb *= 1.0 - 0.38 * uHabZ;\"); }; /* même profondeur et même ombre que l'habitacle */\n      const o = new THREE.Mesh(geo, mt); o.name = \"colis_\"")
 r("y = hb - 0.18 * S.h * k; } }", "y = hb - 0.18 * S.h * k; if (HAB.id) { y = Math.max(0.5, y - 0.36); z -= 0.14; } /* vu du volant, il est posé sur l'assise : la route reste dégagée */ } }")
 r("K.mode = \"l0b\"; me.onBeforeRender = function () {};", "K.mode = \"l0b\"; HAB_PKU.value = 0; me.onBeforeRender = function () {};")
+r("function brcTick(age, B) { if (!BRC.on) return;", "function brcTick(age, B) { MNS.age = age; if (!BRC.on) return;")
 open(f, "w", encoding="utf-8").write(s)
 print("posé :", len(js), "caractères")

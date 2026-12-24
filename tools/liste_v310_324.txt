@@ -32,3 +32,17 @@ patch_v310_324_pixels.py
 patch_v310_324_ordre.py
 patch_v310_324_tranches.py
 patch_v310_324_lissage.py
+patch_missions_pr13.py
+patch_missions_pr11.py
+patch_missions_pr15.py
+patch_missions_pr1.py
+patch_missions_pr6.py
+patch_missions_lv1.py
+patch_missions_pr5.py
+patch_missions_lm2.py
+patch_missions_lm9.py
+patch_missions_lv2.py
+patch_missions_lv3.py
+patch_missions_lv5.py
+patch_missions_pr12.py
+patch_missions_lm3.py

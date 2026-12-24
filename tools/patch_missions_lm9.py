@@ -18,7 +18,7 @@ poser("LM9", "const LCS =", [
     ('function collOk(it) { const [k, v] = it.u;', 'function collOk(it) { const [k, v] = it.u; if (k === "depot") return !!P && !!P.lcs && P.lcs.i >= 10; /* LM9 */'),
     ('function collCond(it) { const [k, v] = it.u;', 'function collCond(it) { const [k, v] = it.u; if (k === "depot") return "Ouvre le colis sans adresse"; /* LM9 */'),
     ('function collProg(it) { const [k, v] = it.u;', 'function collProg(it) { const [k, v] = it.u; if (k === "depot") return Math.min(1, ((P && P.lcs && P.lcs.i) || 0) / 10); /* LM9 */'),
-    ("cell(k, n, !!B[k])));", 'cell(k, n, !!B[k]))).concat(LCS.off ? [] : [cell("colis", "Le colis sans adresse", lcsStamps() >= 5, `<div style="display:flex;gap:1px">${lcsRow(13)}</div>`)]);'),
+    ("cell(k, n, !!B[k])));", 'cell(k, n, !!B[k]))).concat(LCS.off ? [] : [cell("colis", "Le colis sans adresse", lcsStamps() >= 5, `<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:1px">${lcsRow(13)}</div>`)]);'),
     ("MIS.B.filter(([k]) => B[k]).length;", "MIS.B.filter(([k]) => B[k]).length + (!LCS.off && lcsStamps() >= 5 ? 1 : 0);"),
 ], js=["dessins2.js", "lm9.js"], tics="try { lcsTick(dt); } catch (e) {}", cles={
     "Le chef du crew": ("The crew boss", "Der Crew-Chef", "El jefe del crew", "O chefe do crew", "Главарь команды"),

@@ -46,3 +46,5 @@ patch_missions_lv3.py
 patch_missions_lv5.py
 patch_missions_pr12.py
 patch_missions_lm3.py
+patch_v310_324_porte.py
+patch_v310_324_cartes.py

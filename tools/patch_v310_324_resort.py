@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """V310.324 · Entrée du Dino Resort (Thomas, 24.12.2026 : « la porte est fermée, on ne peut même pas entrer dans le parc »)
-1. Ouvert dès le départ : l'arche repoussait la voiture et le piéton tant que 2 missions n'étaient pas finies.
+1. Sans verrou ici : celui des 2 missions est remis, avec un panneau, par patch_v310_324_porte.py (demande de Thomas du 24.12 à 15h48).
 2. Une vraie rampe monte sous l'arche : la dalle faisait un mur de presque 3 m devant l'entrée.
 3. Aucun arbre ni herbe dans le passage : un palmier y arrêtait les voitures.
 Témoin : ?resort=0. Usage : python3 tools/patch_v310_324_resort.py index.html"""

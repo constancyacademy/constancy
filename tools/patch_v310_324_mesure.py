@@ -9,6 +9,7 @@ Après :
 Lignes (40 caractères au plus, rien de personnel) :
   gpu-<pc|tel>-<20|60|180>-f<moyenne>-m<médiane>-w<pire 5 %>-z<pauses>-v<1 toujours visible>-b<zones en file>[t : terres pas finies]-d<dessins>
   mat-<pc|tel>-f<moyenne à 1 min>-<largeur>x<hauteur>x<densité>-i<1 dans un cadre>-e<1 écran bridé à 30>-<carte graphique>
+ecran-email-<1, 2… ou lieu> et email-plus-tard[-<lieu>] : une fois par partie.
 fps- = 1 min, fps3m- = 3 min (mêmes noms qu'avant), fps20- = 20 s.
 Usage : python3 tools/patch_v310_324_mesure.py index.html"""
 import sys
@@ -33,5 +34,9 @@ function fpsMeasure(dt) { const now = performance.now(); if (FPSM.k > 2 || DIAG.
 entre("function fpsDetail(f, fine) {", "\nconst FPSL = {", r"""function fpsDetail(f, fine) { const n = Math.max(1, FPSM.n), I = FPSM.iv.slice().sort((a, b) => a - b), i7 = q => Math.min(99, Math.round(1000 / Math.max(1, I[Math.min(I.length - 1, Math.floor(I.length * q))] || 1000))), d = fine ? "pc" : "tel", L = ["gpu-" + d + "-" + FPSM.TT[FPSM.k] / 1000 + "-f" + Math.round(f) + "-m" + i7(0.5) + "-w" + i7(0.95) + "-z" + Math.min(9, FPSM.z) + "-v" + (FPSM.v0 ? 0 : 1) + "-b" + Math.min(9, FPSM.bq) + (RGNL.r && !RGNL.done ? "t" : "") + "-d" + Math.round(FPSM.dc / n / 50) * 50];
   if (FPSM.k === 1) { let cadre = 1; try { cadre = window.top === window ? 0 : 1; } catch (e) {} L.push("mat-" + d + "-f" + Math.round(f) + "-" + window.screen.width + "x" + window.screen.height + "x" + Math.round(devicePixelRatio) + "-i" + cadre + "-e" + (loop.pf && loop.pf.c30 ? 1 : 0) + "-" + fpsGpu().n); }
   for (let nm of L) { nm = nm.slice(0, 40).replace(/-+$/, ""); window.__fpsD = nm; try { if (window.__stats.length < 400) window.__stats.push(nm); } catch (e) {} if (NOSTAT || !onWeb || TESTACC() || !VERIFY_URL) continue; fetch(VERIFY_URL + "?action=ev&e=" + encodeURIComponent(nm) + "&s=" + encodeURIComponent(SRC || "direct") + devQ(), { mode: "no-cors", keepalive: true, cache: "no-store" }).catch(() => {}); } }""")
+# écran e-mail : étapes renvoyées au tableau (elles ne partaient plus que dans GoatCounter depuis la V310.298)
+a = "function mesHit(name) { try { if (!VERIFY_URL || !/^(fps|"
+assert s.count(a) == 1, s.count(a)
+s = s.replace(a, a + "ecran-email-|email-plus-tard|")
 open(f, "w", encoding="utf-8").write(s)
 print("posé")

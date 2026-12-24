@@ -21,3 +21,4 @@ patch_v310_324_route_parking.py
 patch_v310_324_peage.py
 patch_campagne.py
 patch_temples.py
+patch_v310_324_textes.py

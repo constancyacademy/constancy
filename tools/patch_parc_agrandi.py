@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """• Développeur · Parc : le parc des dinosaures deux fois plus grand (V310.323).
 usage : python3 tools/patch_parc_agrandi.py index.html [assets/i18n]
-Code du parc : tools/parc_agrandi.js. Témoin : ?parc2=0 rend l'ancien parc. Se rejoue sans effet (« déjà posé »).
+Code du parc : tools/parc_agrandi.js. Témoin : ?parc2=0 rend l'ancien parc. Rejoué sur un parc déjà posé : le met à jour s'il est plus ancien, sinon « déjà posé ».
 Ne touche ni au parking souterrain, ni au Constancy Rex, ni aux gestes."""
 import sys, os, json, re
 p = sys.argv[1] if len(sys.argv) > 1 else "index.html"; I = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(os.path.abspath(p)), "assets/i18n")
@@ -38,7 +38,12 @@ def dic():
             open(f, "w", encoding="utf-8").write(t + ("\n" if raw.endswith("\n") else ""))
         print(lg, ":", k, "textes ajoutés")
 s = open(p, encoding="utf-8").read()
-if "const PK2 = {" in s: print("déjà posé :", p); dic(); sys.exit(0)
+if "const PK2 = {" in s:  # déjà posé : le module est remis à la version de tools/parc_agrandi.js s'il est plus ancien
+    J = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "parc_agrandi.js"), encoding="utf-8").read(); a = s.index(J[:60]); e = "try { window.__PK2 = () => PK2; } catch (e) {}\n"; b = s.index(e, a) + len(e); o = s
+    s = s[:a] + J + s[b:]; q = "* (PK2.on ? 0.5 : 1) }); }"; assert s.count(q) <= 1
+    s = s.replace(q, "* (PK2.on ? 0.5 : 1) }); if (PK2.on) m.userData.noSolid = true; /* une Jeep roule : pas de mur invisible à son point de départ */ }")
+    if s != o: open(p, "w", encoding="utf-8").write(s)
+    print("mis à jour :" if s != o else "déjà posé :", p); dic(); sys.exit(0)
 def rep(a, b, n=1):
     global s
     c = s.count(a); assert c == n, (c, a[:140]); s = s.replace(a, b)
@@ -48,7 +53,7 @@ rep("const SAFARI = { jeeps: [] };\n", JS + "const SAFARI = { jeeps: [] };\n")
 # 2. rien ne pousse sur la route du visiteur ni dans les enclos neufs (mêmes tirages, le reste du décor ne bouge pas)
 rep('const q = r(); if (q < 0.45) jpalm(x, z, r, h - 0.1, q < 0.18);', 'const q = r(); if (PK2.on && pk2Busy(x, z)) { pk2Burn(r, q); continue; } /* V310.323 */ if (q < 0.45) jpalm(x, z, r, h - 0.1, q < 0.18);')
 rep('if (POI_EXCL.some(([ex, ez, er]) => Math.hypot(x - ex, z - ez) < er)) continue; if (!ok(x, z, h)) continue;', 'if (POI_EXCL.some(([ex, ez, er]) => Math.hypot(x - ex, z - ez) < er) || pk2Busy(x, z)) continue; if (!ok(x, z, h)) continue;')
-rep('if (pkgHole(x, z, 1.2)) return true; if (padMask(x, z) > 0.02) return true;', 'if (pkgHole(x, z, 1.2)) return true; if (pk2Rd(x, z) < 4.6) return true; /* V310.323 */ if (padMask(x, z) > 0.02) return true;')
+rep('function grassBlocked(x, z) { if (pkgHole(x, z, 1.2)) return true;', 'function grassBlocked(x, z) { if (pkgHole(x, z, 1.2)) return true; if (pk2Rd(x, z) < 4.6) return true; /* V310.323 */')
 # 3. carnivores à l'ouest (enclos 0), herbivores à l'est (enclos 1)
 rep("(/^(anky|styraco)/.test(k0) ? 0 : 2) : ci, sp, sc])", "(/^(anky|styraco)/.test(k0) ? 0 : 2) : ci, sp, sc]).map(d => PK2.on && d[1] < 2 ? [d[0], 1 - d[1], d[2], d[3]] : d) /* V310.323 : les T-rex à l'ouest, loin des diplodocus */")
 rep("const [cx, cz, cr] = clear[ci]; JUNGLE.sauro.push(", "const [cx, cz, cr] = clear[PK2.on && ci === 0 ? 1 : ci]; JUNGLE.sauro.push(")

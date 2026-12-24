@@ -19,3 +19,5 @@ patch_v310_324_soucoupe.py
 patch_v310_324_resort.py
 patch_v310_324_route_parking.py
 patch_v310_324_peage.py
+patch_campagne.py
+patch_temples.py

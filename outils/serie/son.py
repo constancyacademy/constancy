@@ -16,7 +16,12 @@ w=np.cumsum(rng.standard_normal(N))*0; b=rng.standard_normal(N); wind=lfilter([0
 wind*=env('vent',0.25)*(0.75+0.25*np.sin(2*np.pi*0.23*t+1))
 whis=bp(520,760,b); whis/=np.abs(whis).max(); wind+=whis*0.10*env('vent',.25)*(0.5+0.5*np.sin(2*np.pi*0.31*t))
 c=rng.standard_normal(N)*(0.35+0.65*(rng.random(N)<0.02)*3); roll=bp(250,2600,c); roll/=np.abs(roll).max(); roll*=0.55*np.clip(v/14,0,1.4)*env('neige',1.)
-y=stereo(eng,0)+stereo(wind,0.35)+stereo(roll,0.25)
+# soucoupe du jeu : bourdonnement grave (58 et 117 Hz) et sifflement ondulant ; profil « ovni » (niveau) et « ovnif » (hauteur du sifflement, Hz)
+ov=env('ovni',0.); ovni=0
+if 'ovni' in P:
+    fw=env('ovnif',620.)*(1+0.035*np.sin(2*np.pi*5.5*t)); pw=2*np.pi*np.cumsum(fw)/SR; hz=2*np.pi*np.cumsum(58+1.5*np.sin(2*np.pi*.7*t))/SR
+    ovni=ov*(0.55*np.sin(hz)+0.40*np.sin(2.02*hz)*(1+.5*np.sin(2*np.pi*8*t))+0.16*np.sin(3.98*hz)+0.20*np.sin(pw)+0.05*np.sin(2*pw)+0.10*bp(300,1400,rng.standard_normal(N))*3)
+y=stereo(eng,0)+(stereo(ovni,0.3,.006) if 'ovni' in P else 0)+stereo(wind,0.35)+stereo(roll,0.25)
 def add(x,t0,g=1.,pan=0.):
     i=int(t0*SR); 
     if i>=N: return
@@ -53,7 +58,9 @@ def rex():  # rugissement du T-Rex (jungleSound « trex » du jeu)
     for i in range(0,n,B):  # filtres qui descendent, par blocs fondus
         a,b=max(0,i-B),min(n,i+B); u=i/n; c=c0*(c1/c0)**u; seg=x[a:b]+bp(c*.72,c*1.38,nb[a:b])*.9*1.6; y_[a:b]+=lp(min(c*2.2,9000),seg)*w[a-(i-B):b-(i-B)]
     y_*=.65+.35*np.sin(2*np.pi*23*q); e=np.where(q<L*.12,q/(L*.12),np.where(q<L*.55,1,0.001**((q-L*.55)/(L*.45)))); y_=np.tanh(y_*e*1.4); return y_/np.abs(y_).max()
-FN=dict(geant=geant,rex=rex,grelot=grelot,pas=pas,frein=frein,pouf=pouf,boum=boum,siffle=siffle,porte=porte,clic=cliq,voile=voile,accroc=accroc)
+def parasite():  # coupure de caméra : souffle court haché
+    n=int(.13*SR); q=np.arange(n)/SR; s=bp(1200,7000,rng.standard_normal(n))*(np.sin(2*np.pi*50*q)>-.2); return s/np.abs(s).max()
+FN=dict(parasite=parasite,geant=geant,rex=rex,grelot=grelot,pas=pas,frein=frein,pouf=pouf,boum=boum,siffle=siffle,porte=porte,clic=cliq,voile=voile,accroc=accroc)
 for e in P.get('ev',[]): add(FN[e[1]](),e[0],e[2],e[3] if len(e)>3 else 0)
 y/=np.abs(y).max(); y*=0.8
 raw=out+'.raw.wav'

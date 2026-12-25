@@ -1,7 +1,9 @@
-• Graphiste · Pièces photo derrière les fenêtres · prototype du 25.12.2026, PAS À ASSEMBLER sans l'avis de Thomas
-Branche graphiste-pieces-324, partie de lot-324 2dd9e2d. LR2 version 2 posée, pièces photo allumées seulement avec ?pieces=1.
-Pose : python3 tools/patch_graphiste_lr2.py index.html puis python3 tools/patch_v310_323_lr2tel.py index.html
-Texture : python3 tools/graphiste_pieces/planche.py (reference.png vers assets/lr2/pieces.webp, 67 Ko, 960 x 1280, environ 6,5 Mo en mémoire graphique).
-Référence : ChatGPT, GPT-6.3 Astra, effort Élevé, 1er essai, relevée à l'écran (original 1536 x 1024 dans la conversation « Créer une planche d'intérieurs »).
-Mesure (rendu logiciel au cloud, 1280 x 720, nuit, même image figée, 5 passages, médiane en ms, en ligne / version 2 / pièces) : Immeuble de près 760 / 759 / 818, rue 906 / 896 / 875, avenue 964 / 1026 / 1005. Mêmes dessins, mêmes triangles. L'écart d'une mesure à l'autre atteint 10 %.
-Pas mesuré : Images par seconde sur une vraie carte graphique, vrai téléphone, scintillement en roulant.
+• Graphiste · Pièces photo derrière les fenêtres · 18 pièces, 25.12.2026 (direction validée par Thomas à 14h41)
+Branche graphiste-pieces-324, partie de lot-324 b3018d6. Allumé par défaut sur ordinateur et téléphone, ?pieces=0 revient aux pièces calculées de LR2 version 2, ?lr2=0 coupe toutes les pièces.
+Pose : python3 tools/patch_graphiste_lr2.py index.html puis python3 tools/patch_v310_323_lr2tel.py index.html (rejouable, vérifié), avec assets/lr2/pieces.webp et assets/lr2/pieces_tel.webp.
+Texture : python3 tools/graphiste_pieces/planche.py (reference1 à 3.png). Ordinateur 177 Ko, 12,6 Mo en mémoire graphique. Téléphone 101 Ko, 7,1 Mo (calculés).
+Répétition : Trame de 12 pièces par façade, la même jamais à moins de 3 fenêtres dans aucun sens (calculé). Bureaux : pièces 0 à 11, logements : 6 à 17.
+Références : ChatGPT, GPT-6.3 Astra, effort Élevé, 3 planches, 1 essai chacune, relevées à l'écran.
+Mesure (rendu logiciel au cloud, 1280 x 720, nuit, même image figée, médiane en ms, en ligne / version 2 / pièces) : Immeuble de près 1499 / 1512 / 1607, rue 1327 / 1328 / 1330. Mêmes dessins, mêmes triangles. Scintillement en avançant par pas de 12 cm : 22,6 en ligne, 23,4 avec les pièces.
+Vu au cloud : Ordinateur et téléphone (844 x 390 et 390 x 844), jour et nuit, 0 erreur de shader.
+NON VÉRIFIÉ : Images par seconde sur une vraie carte graphique, vrai téléphone, conduite en continu.

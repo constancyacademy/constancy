@@ -20756,7 +20756,7 @@ function lr3Tick() { if (!LR3.on) return; try { const now = performance.now();
    à des profondeurs différentes, vus selon l'angle de la caméra. Quatre sortes de pièces : salon, cuisine, chambre et bureau. De jour la pièce remplace la vitre peinte, de nuit elle remplace la pièce simple d'interiorMap dans les fenêtres allumées.
    Actif par défaut sur ordinateur (WebGL2). Coupé par défaut sur téléphone, ?lr2tel=1 pour l'y allumer. ?lr2=0 coupe tout : rien n'est alors posé et les matériaux restent ceux du jeu.
    lr2Add(matériau, réglages) pose le même crochet sur toute autre photo de façade (réglages : G colonnes, rangées, décalages · W vitre dans la cellule · S largeur, hauteur, profondeur en mètres, part visible · M masque par la clarté · F 1 = cadre et montant central redessinés · B part de bureaux de 0 à 1 · N 1 = la nuit, toute la fenêtre s'allume si la photo l'éclaire en moyenne). */
-const LR2 = { on: 0, pc: 0, pA: { value: null }, pB: { value: null }, pH: { value: new THREE.Vector4(0, 8, 8, 0) }, rev: 1, ok: 0, n: 0, ko: 0, t1: 0, t0: 0, far: [140, 200], T: { value: 0 }, K: { value: new THREE.Vector4(140, 200, 0, 0) }, C: { value: new THREE.Vector3() },
+const LR2 = { on: 0, pc: 0, pA: { value: null }, pB: { value: null }, pH: { value: new THREE.Vector4(0, 8, 8, 256) }, rev: 1, ok: 0, n: 0, ko: 0, t1: 0, t0: 0, far: [140, 200], T: { value: 0 }, K: { value: new THREE.Vector4(140, 200, 0, 0) }, C: { value: new THREE.Vector3() },
   def: {
     fac_res1: { G: [12, 12, 0, 0.78], W: [0.115, 0.28, 0.89, 0.765], S: [3.47, 3.47, 5, 0.9], M: [0, 0, 1], F: 1, B: 0.8, N: 1 },
     fac_res2: { G: [6, 6, 0.5, 0.5104], W: [0.12, 0.13, 0.88, 0.87], S: [3.03, 3.03, 4.5, 0.85], M: [1, 0.36, 0.52], F: 1 },
@@ -20770,7 +20770,7 @@ const LR2 = { on: 0, pc: 0, pA: { value: null }, pB: { value: null }, pH: { valu
     fac_day2: { G: [8, 10, 0, 0], W: [0.02, 0.04, 0.98, 0.96], S: [3.125, 2.5, 5, 0.6], M: [1, 0.35, 0.55], B: 0.7 },
     fac_day3: { G: [8, 8, 0, 0], W: [0.02, 0.04, 0.98, 0.96], S: [3.125, 3.125, 5, 0.62], M: [0, 0, 1], B: 0.7 },
     gen: { G: [4, 4, 0, 0], W: [0.1875, 0, 1, 0.75], S: [2.5, 2.5, 4.5, 0.5], M: [0, 0, 1], B: 0.7 } } };
-(function () { try { const q = location.search, tel = typeof PHONE !== "undefined" && PHONE; if (!/[?&]lr2=0(&|$)/.test(q) && (!tel || !/[?&]lr2tel=0(&|$)/.test(q))) LR2.on = 1; if (LR2.on && /[?&]pieces=1(&|$)/.test(q)) LR2.pc = 1; if (tel) { LR2.far = [90, 130]; LR2.K.value.set(90, 130, 1, 0); } } catch (e) {} })();
+(function () { try { const q = location.search, tel = typeof PHONE !== "undefined" && PHONE; if (!/[?&]lr2=0(&|$)/.test(q) && (!tel || !/[?&]lr2tel=0(&|$)/.test(q))) LR2.on = 1; if (LR2.on && !/[?&]pieces=0(&|$)/.test(q)) LR2.pc = 1; if (tel) LR2.pH.value.w = 192; if (tel) { LR2.far = [90, 130]; LR2.K.value.set(90, 130, 1, 0); } } catch (e) {} })();
 const LR2_VERT = `
 vec4 l2p = vec4(transformed, 1.0); vec3 l2n = objectNormal;
 #ifdef USE_INSTANCING
@@ -20868,29 +20868,34 @@ const LR2_FRAG_MAIN = `
 }
 #endif
 `;
-/* Pièces photo [prototype du 25.12.2026, ?pieces=1] : les six pièces de la planche de référence (bureau, réunion, salon, cuisine, chambre, salle à manger) remplacent les pièces calculées.
-   Une seule texture, assets/lr2/pieces.webp : les décors en haut, les premiers plans détourés en bas. Le décor est posé sur la boîte de la pièce, le premier plan sur un plan à 0,4 de la profondeur : l'un glisse devant l'autre quand on roule.
+/* Pièces photo [Oui de Thomas, 25.12.2026] : 18 pièces photo remplacent les pièces calculées. Allumé par défaut, ?pieces=0 pour revenir aux pièces calculées.
+   Une seule texture, assets/lr2/pieces.webp (téléphone : pieces_tel.webp) : les décors en haut, les premiers plans détourés en bas. Le décor est posé sur la boîte de la pièce, le premier plan sur un plan à 0,4 de la profondeur : l'un glisse devant l'autre quand on roule.
+   Cases 0 à 5 : lieux de travail, 6 à 11 : communes, 12 à 17 : logements. Une façade de bureaux prend 0 à 11, une façade de logements 6 à 17.
+   La pièce suit une trame de 12 sur la façade : la même ne revient jamais à moins de 3 fenêtres, dans aucun sens. L'ordre des pièces et le sens de la trame changent d'un immeuble et d'une face à l'autre.
    Fabrication de la texture : tools/graphiste_pieces/planche.py. Passants : la planche de LR1, déjà chargée. */
 const LR2P_HEAD = `
 uniform sampler2D uL2A; uniform sampler2D uL2B; uniform vec4 uL2H; float l2S = 0.0;
-vec4 l2r(float i) { return i < 0.5 ? vec4(0.188, 0.242, 0.651, 0.533) : i < 1.5 ? vec4(0.106, 0.289, 0.789, 0.474) : i < 2.5 ? vec4(0.177, 0.312, 0.714, 0.488) : i < 3.5 ? vec4(0.262, 0.234, 0.632, 0.571) : i < 4.5 ? vec4(0.078, 0.266, 0.847, 0.625) : vec4(0.091, 0.25, 0.831, 0.641); }
-vec4 l2t(float i, vec2 p, float fg, float lod) { float pd = 0.5 * exp2(lod) / 320.0; p = clamp(p, vec2(pd), vec2(1.0 - pd)); return textureLod(uL2A, (vec2(mod(i, 3.0), 1.0 - floor(i / 3.0) + 2.0 * (1.0 - fg)) + p) * vec2(0.33333333, 0.25), lod); }
+/* case i (6 par rangée), point p de la case, décor ou premier plan · uL2H.w = côté d'une case en points */
+vec4 l2t(float i, vec2 p, float fg, float lod) { float pd = 0.5 * exp2(lod) / uL2H.w; p = clamp(p, vec2(pd), vec2(1.0 - pd)); float ro = floor(i / 6.0); return textureLod(uL2A, (vec2(i - 6.0 * ro, 5.0 - ro - 3.0 * fg) + p) / 6.0, lod); }
 `;
 const LR2P_ROOM = `
-      float kI = kB > 0.5 ? (h3 < 0.45 ? 0.0 : h3 < 0.86 ? 1.0 : 2.0) : (kK > 0.5 ? 3.0 : (kC > 0.5 ? 4.0 : (h3 < 0.55 ? 2.0 : 5.0))), mX = step(0.5, fract(h1 * 31.7 + h2 * 7.1));
+      vec2 bf = vec2(17.0 * blk.x + 5.0 * fc, 29.0 * blk.y + 11.0 * fc) + floor(uL2M.w); float b1 = l2h(bf + 0.5), b2 = l2h(bf + 9.5), mX = step(0.5, fract(h1 * 31.7 + h2 * 7.1));
+      float sl = mod(cell.x + (b1 < 0.5 ? 3.0 : 9.0) * cell.y + floor(b2 * 12.0), 12.0);
+      sl = mod(sl * (b1 < 0.25 ? 5.0 : b1 < 0.5 ? 7.0 : b1 < 0.75 ? 11.0 : 1.0), 12.0);
+      float kI = floor(sl + 0.5) + (uL2R.x > 0.5 ? 0.0 : 6.0);
       l2S = fract(h4 * 53.7 + h1 * 3.1);
-      vec4 rM = l2r(kI); float lod = clamp(0.5 * (log2(fw.x) + log2(fw.y)) + 8.1, 0.0, 5.0);
+      float lod = clamp(0.5 * (log2(fw.x) + log2(fw.y)) + log2(uL2H.w) - 0.22, 0.0, 5.0);
       vec2 hx = vec2(mix(hp.x, 1.0 - hp.x, mX), hp.y); float wz = 1.5 * hp.z / (1.0 + 0.5 * hp.z);
       vec3 col = vec3(0.0); vec2 S2 = uL2S.xy; vec4 f = vec4(0.0); float tf = 0.4 / rd.z;
-      if (tf < tt) { vec2 q = o.xy + rd.xy * tf; q.x = mix(q.x, 1.0 - q.x, mX); f = l2t(kI, mix(q, rM.xy + q * rM.zw, 0.5), 1.0, lod); f.a = smoothstep(0.25, 0.75, f.a); }
+      if (tf < tt) { vec2 q = o.xy + rd.xy * tf; q.x = mix(q.x, 1.0 - q.x, mX); f = l2t(kI, q, 1.0, lod); f.a = smoothstep(0.25, 0.75, f.a); }
       if (f.a < 0.99) { /* derrière un premier plan plein, rien n'est lu */
         float tp = 0.62 / rd.z; vec4 c4 = vec4(0.0);
         if (tp < tt && h2 > 0.45 && l2S < 0.4 && uL2K.w < 0.5 && uL2H.x > 0.5) { vec2 q = (o.xy + rd.xy * tp) * S2; float w = uL2T * (0.16 + h3 * 0.12) + h1 * 40.0, px = S2.x * (0.5 + 0.32 * sin(w)), fwd = step(0.0, cos(w)); vec2 pe = vec2((q.x - px) / 0.9 + 0.5, q.y / 1.8);
           if (pe.x > 0.02 && pe.x < 0.98 && pe.y > 0.0 && pe.y < 0.99) { float sx = mix(1.0 - pe.x, pe.x, fwd), fr = floor(mod(uL2T * 7.0 + h1 * 8.0, uL2H.y)), ch = floor(h4 * 7919.0 - uL2H.z * floor(h4 * 7919.0 / uL2H.z));
             c4 = textureLod(uL2B, vec2((fr + sx) / uL2H.y, 1.0 - (ch + 1.0 - pe.y) / uL2H.z), 0.0); c4.a = smoothstep(0.3, 0.7, c4.a); } }
-        col = l2t(kI, mix(hx, rM.xy + hx * rM.zw, wz), 0.0, lod).rgb; col = mix(mix(col, c4.rgb * 0.6, c4.a), f.rgb, f.a); }
+        col = l2t(kI, mix(hx, vec2(0.16, 0.25) + hx * vec2(0.68, 0.53), wz), 0.0, lod).rgb; col = mix(mix(col, c4.rgb * 0.6, c4.a), f.rgb, f.a); }
       else col = f.rgb;
-      col *= (kI < 0.5 ? 2.1 : kI < 1.5 ? 1.45 : kI < 2.5 ? 1.5 : kI < 3.5 ? 1.5 : kI < 4.5 ? 2.0 : 1.55) * (0.8 + 0.45 * h2);
+      col *= 0.8 + 0.45 * h2;
 `;
 const LR2_N0 = "vec3 iN = normalize(vWN); float lum = dot(emT.rgb, vec3(0.333));", LR2_N1 = "totalEmissiveRadiance *= emT.rgb;";
 const LR2_FRAG_NIGHT = `float lum = dot(emT.rgb, vec3(0.333));
@@ -20912,8 +20917,8 @@ function lr2pFrag() { const a = "      vec3 col; vec2 S2 = uL2S.xy;", b = "     
     .reduce((t, q) => t.split(q[0]).join(q[1]), f.slice(0, i) + LR2P_ROOM + f.slice(j)); }
 /* la texture part après l'entrée en jeu, les pièces calculées restent tant qu'elle n'est pas là */
 function lr2pTick() { if (!LR2.pc || LR2.pc > 2) return; try { if (LR2.pc === 1) { if (typeof G === "undefined" || !G || G.mode !== "play") return; LR2.pc = 2;
-      LR2.pA.value = new THREE.TextureLoader().load("assets/lr2/pieces.webp", t => { LR2.pc = 3; LR2.fm = lr2pFrag(); LR2.fh = LR2_FRAG_HEAD + LR2P_HEAD; LR2.fn = LR2P_NIGHT; lr2Re(); }, undefined, () => { LR2.pc = 0; }); const t = LR2.pA.value; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.minFilter = THREE.LinearMipmapNearestFilter; } } catch (e) { LR2.pc = 0; } }
-function lr2pPeople() { try { if (LR2.pc !== 3 || LR2.pH.value.x) return; const m = typeof DM !== "undefined" && DM && DM.shopRow, u = m && m.userData.lr1; if (!u || typeof LR1 === "undefined" || !LR1.ok) return; LR2.pB.value = u.uLrP.value; LR2.pH.value.set(1, LR1.A.value.x, LR1.A.value.y, 0); } catch (e) {} }
+      LR2.pA.value = new THREE.TextureLoader().load(LR2.pH.value.w < 256 ? "assets/lr2/pieces_tel.webp" : "assets/lr2/pieces.webp", t => { LR2.pc = 3; LR2.fm = lr2pFrag(); LR2.fh = LR2_FRAG_HEAD + LR2P_HEAD; LR2.fn = LR2P_NIGHT; lr2Re(); }, undefined, () => { LR2.pc = 0; }); const t = LR2.pA.value; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.minFilter = THREE.LinearMipmapNearestFilter; } } catch (e) { LR2.pc = 0; } }
+function lr2pPeople() { try { if (LR2.pc !== 3 || LR2.pH.value.x) return; const m = typeof DM !== "undefined" && DM && DM.shopRow, u = m && m.userData.lr1; if (!u || typeof LR1 === "undefined" || !LR1.ok) return; LR2.pB.value = u.uLrP.value; LR2.pH.value.set(1, LR1.A.value.x, LR1.A.value.y, LR2.pH.value.w); } catch (e) {} }
 function lr2Obc(sh) { const u = this.userData.lr2; if (!u || !LR2.on) return; const v = sh.vertexShader; let f = sh.fragmentShader;
   if (f.indexOf("uL2G") >= 0) return;
   const a1 = "#include <project_vertex>", a2 = "#include <map_fragment>";

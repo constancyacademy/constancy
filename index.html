@@ -2592,7 +2592,8 @@ function crowdPerson(x, y, z, ry, r, o = {}) { const pk = a => a[Math.floor(r() 
 function updateCrowds(dt) { CROWD.uT.value += dt; if (!camera) return; const cp = camera.position; const ttl = G.mode === "title" && !window.__shotAll; for (const G0 of CROWD.groups) { const d = Math.hypot(cp.x - G0.cx, cp.z - G0.cz), v = !ttl && d < G0.r + G0.far, near = v && !!G0.hq && d < G0.r + 140; /* V310.255 : vraies personnes à moins de 140 m */ const lv = v && !near; if (G0.im.visible !== lv) G0.im.visible = lv; if (G0.hq) for (const h of G0.hq) if (h.visible !== near) h.visible = near; } updateWalkers(dt); try { updateStade(dt); } catch (e) {} try { updateMall(dt); } catch (e) {} try { updateThomasGhost(dt); } catch (e) {} }
 /* V310 · PROMENEURS : de vrais personnages animés (jambes qui marchent) le long d'un chemin, mis à jour seulement quand on est à moins de 350 m */
 const WALKERS = [];
-const HQW = []; /* V310.324 (ARRIVEE1) : ce qui attend les personnages */ function hqWait(f) { HQW.push(f); if (HQW.t) return; let n = 0; HQW.t = setInterval(() => { if (!HQ.ready) { if (++n > 450) { clearInterval(HQW.t); HQW.t = 0; HQW.length = 0; } return; } const q = HQW.shift(); if (q) { try { q(); } catch (e) { console.warn("personnages", e); } } if (!HQW.length) { clearInterval(HQW.t); HQW.t = 0; } }, 400); }
+const HQW = []; /* V310.324 (ARRIVEE1) : ce qui attend les personnages */ function hqWait(f) { HQW.push(f); if (HQW.t) return; let n = 0; HQW.t = setInterval(() => { if (!HQ.ready || HQ.att || !G.villeOk) { if (++n > 1800) { clearInterval(HQW.t); HQW.t = 0; HQW.length = 0; } return; } const t0 = performance.now(), mx = G.mode === "play" ? 4 : 10; do { const q = HQW.shift(); try { q(); } catch (e) { console.warn("personnages", e); } } while (HQW.length && performance.now() - t0 < mx); if (!HQW.length) { clearInterval(HQW.t); HQW.t = 0; } }, 100); }
+/* V310.324 (FOULE1) : une personne posée pendant la construction · HQ.att = personnages attendus après la ville */ function hqPpl(f) { if (HQ.att) hqWait(f); else f(); }
 function addWalkers(path, n, r, o = {}) { if (path.length < 2) return; if (!HQ.ready) { hqWait(() => addWalkers(path, n, r, o)); return; } let L = 0; const seg = []; for (let i = 0; i < path.length - 1; i++) { const l = Math.hypot(path[i + 1][0] - path[i][0], path[i + 1][1] - path[i][1]); seg.push(l); L += l; }
   for (let k = 0; k < n; k++) { const h = bodyVar(makeHuman({ shirt: o.shirt != null ? o.shirt : CROWD_TOP[Math.floor(r() * CROWD_TOP.length)], pants: CROWD_BOT[Math.floor(r() * CROWD_BOT.length)], skin: SKINS[Math.floor(r() * SKINS.length)], hair: CROWD_HAIR[Math.floor(r() * CROWD_HAIR.length)], lite: true, female: r() < 0.5 }));
     scene.add(h); try { setClip(h, "Walk_Loop", 0.9); } catch (e) {} WALKERS.push({ h, path, seg, L, s: r() * L, v: (0.95 + r() * 0.35) * (r() < 0.5 ? 1 : -1), off: (r() - 0.5) * (o.w || 3), y: o.y || 0 }); } }
@@ -3790,7 +3791,7 @@ const HUP = { n: 0, st: 0 };
 function humanUpgrade() { if (!HQ.ready || !HUMANS || !camera) return; const c = camera.position, L = []; for (const g of HUMANS) { const u = g.userData; if (u.q || u.upg || !u.opt0 || !g.parent) continue; L.push([g.position.distanceToSquared(c), g]); } if (!L.length) return; L.sort((a, b) => a[0] - b[0]);
   for (let i = 0; i < Math.min(12, L.length); i++) { const g = L[i][1], u = g.userData; u.upg = 1; let q = null; try { q = makeHuman(u.opt0); } catch (e) { q = null; } if (!q || !q.userData.q) continue; HUMANS.delete(q);
     g.children.slice().forEach(ch => { ch.visible = false; }); q.position.set(0, 0, 0); q.rotation.set(0, 0, 0); g.add(q); const keep = { manual: u.manual, lod: u.lod, opt0: u.opt0 }; Object.assign(u, q.userData, keep, { upg: 1, q: true, upInner: q });
-    const k = HQ.rigged.indexOf(q); if (k >= 0) HQ.rigged[k] = g; else HQ.rigged.push(g); try { if (q.userData.clip) { const cl = q.userData.clip; u.clip = null; setClip(g, cl); } } catch (e) {} HUP.n++; }
+    const k = HQ.rigged.indexOf(q); if (k >= 0) HQ.rigged[k] = g; else HQ.rigged.push(g); try { if (q.userData.clip) { const cl = q.userData.clip; u.clip = null; setClip(g, cl); } else if (u.clip0) setClip(g, u.clip0); } catch (e) {} HUP.n++; }
   if (HUP.n && !HUP.st && L.length <= 12) { HUP.st = 1; try { stat("cubes-remplaces-" + HUP.n); } catch (e) {} } }
 setInterval(() => { try { humanUpgrade(); } catch (e) {} }, 500); window.__HUP = () => { let leg = 0, near = 0; const c = camera && camera.position; HUMANS.forEach(g => { if (g.parent && !g.userData.q) { leg++; if (c && g.position.distanceTo(c) < 120) near++; } }); return { n: HUP.n, legacy: leg, near, ready: !!HQ.ready, total: HUMANS.size }; };
 
@@ -3955,13 +3956,13 @@ function loadHumans() {
  const m = o.material; if (m.map) m.map.encoding = THREE.LinearEncoding; } }));
     Object.values(HQ.hair).forEach(h => h.traverse(o => { if (o.isMesh && o.material.map) o.material.map.encoding = THREE.LinearEncoding; }));
     HQ.ready = true; return true;
-  }).then(ok => { if (!ok || !HQ.clips) return ok; const mx = (PORTAL === "pk" ? new Promise(r_ => cgAfter(r_)) : Promise.resolve()).then(() => fetch("assets/anims_mixamo.json")).then(r => r.ok ? r.json() : null).then(J => {
+  }).then(ok => { if (!ok || !HQ.clips) { HQ.att = 0; return ok; } const mx = (PORTAL === "pk" ? new Promise(r_ => cgAfter(r_)) : Promise.resolve()).then(() => fetch("assets/anims_mixamo.json")).then(r => r.ok ? r.json() : null).then(J => {
     // animations de salle, de plage et de rue (retargetées depuis Mixamo sur nos personnages)
     if (J) Object.entries(J).forEach(([name, cj]) => { const clip = THREE.AnimationClip.parse(cj); HQ.clips.m[name] = clip;
       const cf = clip.clone(); cf.tracks.forEach(t => { if (/pelvis\.position$/.test(t.name)) for (let i = 0; i < t.values.length; i++) t.values[i] *= 0.9318 / 0.9491; }); HQ.clips.f[name] = cf; });
     return true;
-  }).catch(() => true); return CGL.on ? ok : mx; }); /* V310.143 · CrazyGames : les animations de salle, plage et rue (0,9 Mo) arrivent pendant le jeu, sans retarder l'entrée */
-  all.then(ok => { if (ok && HQ.ready && typeof hqLateSwap === "function") setTimeout(hqLateSwap, 0); });
+  }).catch(() => true); mx.then(() => { if (HQ.att && HQ.clipsL) Object.keys(HQ.clipsL).forEach(k => Object.entries(HQ.clips[k]).forEach(([n, c]) => { if (!HQ.clipsL[k][n]) HQ.clipsL[k][n] = new THREE.AnimationClip(c.name, c.duration, c.tracks.filter(t => !HQ_FINGER.test(t.name))); })); HQ.att = 0; }).catch(() => { HQ.att = 0; }); return CGL.on ? ok : mx; }); /* V310.143 · CrazyGames : les animations de salle, plage et rue (0,9 Mo) arrivent pendant le jeu, sans retarder l'entrée */
+  all.catch(() => { HQ.att = 0; }); all.then(ok => { if (ok && HQ.ready && typeof hqLateSwap === "function") setTimeout(hqLateSwap, 0); });
   const timeout = new Promise(ok => setTimeout(() => ok(false), 30000));
   return Promise.race([all, timeout]).catch(() => false);
 }
@@ -4675,19 +4676,19 @@ function buildGymInterior() {
   // accueil
   const desk = new THREE.Mesh(new THREE.BoxGeometry(4, 1.1, 1.2), new THREE.MeshLambertMaterial({ color: 0xffffff })); desk.position.set(GZ.desk.x, 0.55, GZ.desk.z); scene.add(desk);
   const dstripe = new THREE.Mesh(new THREE.BoxGeometry(4.02, 0.2, 1.22), red); dstripe.position.set(GZ.desk.x, 0.9, GZ.desk.z); scene.add(dstripe);
-  const rec = makeHuman({ shirt: 0xff2d55, pants: 0x111114, skin: 0xd9a47e, hair: 0x2b1a10, female: true, lite: true }); rec.position.set(GZ.desk.x, 0, GZ.desk.z - 1.1); scene.add(rec); if (rec.userData.q) setClip(rec, "Idle_Talking_Loop");
+  const rec = makeHuman({ shirt: 0xff2d55, pants: 0x111114, skin: 0xd9a47e, hair: 0x2b1a10, female: true, lite: true }); rec.position.set(GZ.desk.x, 0, GZ.desk.z - 1.1); scene.add(rec); rec.userData.clip0 = "Idle_Talking_Loop"; if (rec.userData.q) setClip(rec, "Idle_Talking_Loop");
   // sportifs
-  const hasMx = HQ.clips && HQ.clips.m.Push_Up;
-  if (hasMx) { // vrais exercices : pompes, curl, squat, jumping jacks, abdos, gainage
-    [["Push_Up", IX + 3, IZ + 4, Math.PI / 2], ["Bicep_Curl", IX + 8, IZ + 2.6, Math.PI], ["Back_Squat", IX + 11.5, IZ + 5, -Math.PI / 2], ["Jumping_Jacks", IX - 3, IZ + 3, 0], ["Situps", IX - 6, IZ - 1, Math.PI / 2], ["Plank", IX + 4, IZ - 0.5, -Math.PI / 2], ["Arm_Stretching", IX - 10, IZ + 2, Math.PI / 4]].forEach(([clip, x, z, h], i) => {
+  const hasMx = () => HQ.clips && HQ.clips.m.Push_Up;
+  if (hasMx() || HQ.att) { // vrais exercices : pompes, curl, squat, jumping jacks, abdos, gainage
+    [["Push_Up", IX + 3, IZ + 4, Math.PI / 2], ["Bicep_Curl", IX + 8, IZ + 2.6, Math.PI], ["Back_Squat", IX + 11.5, IZ + 5, -Math.PI / 2], ["Jumping_Jacks", IX - 3, IZ + 3, 0], ["Situps", IX - 6, IZ - 1, Math.PI / 2], ["Plank", IX + 4, IZ - 0.5, -Math.PI / 2], ["Arm_Stretching", IX - 10, IZ + 2, Math.PI / 4]].forEach(([clip, x, z, h], i) => { hqPpl(() => { if (!hasMx()) return;
       const p = makeHuman({ shirt: pick(SHIRTS), pants: 0x111114, skin: pick(SKINS), hair: pick(HAIRS), lite: true, female: i % 2 === 1, shorts: i % 3 === 0 }); p.position.set(x, 0, z); p.rotation.y = h; scene.add(p); setClip(p, clip); p.userData.manual = true;
       GYM_OBST.push([x - 0.7, z - 0.7, x + 0.7, z + 0.7]);
-    });
+    }); });
   }
-  [[IX + 1, IZ - 4.2, 0], [IX - 11.6, IZ - 6, Math.PI], [IX - 9.2, IZ - 6, Math.PI], [IX + 8, IZ + 2.2, Math.PI]].forEach(([x, z, h], i) => {
-    if (hasMx && (i === 0 || i === 3)) return;
+  [[IX + 1, IZ - 4.2, 0], [IX - 11.6, IZ - 6, Math.PI], [IX - 9.2, IZ - 6, Math.PI], [IX + 8, IZ + 2.2, Math.PI]].forEach(([x, z, h], i) => { hqPpl(() => { 
+    if (hasMx() && (i === 0 || i === 3)) return;
     const p = makeHuman({ shirt: pick(SHIRTS), pants: 0x111114, skin: pick(SKINS), hair: pick(HAIRS), lite: true, female: i % 2 === 0 }); p.position.set(x, i === 0 ? 0.7 : 0.25, z); p.rotation.y = h; if (i === 0) p.rotation.x = -Math.PI / 2; scene.add(p); gymFolks.push(p);
-  });
+  }); });
   const ring = (x, z, col) => { const r = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.4, 32), new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide })); r.rotation.x = -Math.PI / 2; r.position.set(x, 0.03, z); scene.add(r); };
   ring(GZ.bench.x, GZ.bench.z + 1.8, 0xffffff); ring(GZ.exit.x, GZ.exit.z, 0xff2d55);
   const ex = wallSign("Sortie", "#ff2d55", 3, 0.75); ex.position.set(GZ.exit.x, 3.6, IZ + ID - 0.08); ex.rotation.y = Math.PI; scene.add(ex);
@@ -6179,12 +6180,12 @@ function buildClubInterior() { if (CLUBI.g) return; const g = CLUBI.g = new THRE
   neon(2.2, 2.6, 0.08, 0x050407, 0, 1.3, D - 0.05); neon(2.3, 0.06, 0.1, 0xff3fb4, 0, 2.62, D - 0.08);
   const cv = document.createElement("canvas"); cv.width = 512; cv.height = 128; const c2 = cv.getContext("2d"); c2.textAlign = "center"; c2.textBaseline = "middle"; c2.font = "600 76px 'EB Garamond', Georgia, serif"; c2.shadowColor = "#ff3fb4"; c2.shadowBlur = 30; c2.fillStyle = "#ffd6f0"; c2.fillText("Soyez constant.", 256, 64);
   const sg = CLUBI.sign = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true })); sg.position.set(-W + 0.06, 4.6, -2); sg.rotation.y = Math.PI / 2; g.add(sg);
-  if (HQ.clips && HQ.clips.m) { const add = (x, z, ry, o, clip) => { const h = bodyVar(makeHuman(Object.assign({ skin: pick(SKINS), hair: pick(HAIRS), lite: true, sleeve: 0.25 }, o))); h.position.set(CLUBI.x + x, 0.02, CLUBI.z + z); h.rotation.y = ry; h.userData.manual = true; scene.add(h); setClip(h, clip, 0.85 + Math.random() * 0.3); CLUBI.ppl.push(h); return h; };
+  hqPpl(() => { if (HQ.clips && HQ.clips.m) { const add = (x, z, ry, o, clip) => { const h = bodyVar(makeHuman(Object.assign({ skin: pick(SKINS), hair: pick(HAIRS), lite: true, sleeve: 0.25 }, o))); h.position.set(CLUBI.x + x, 0.02, CLUBI.z + z); h.rotation.y = ry; h.userData.manual = true; scene.add(h); setClip(h, clip, 0.85 + Math.random() * 0.3); CLUBI.ppl.push(h); return h; };
     add(0, -D + 1.6 + 0.9 - 1.6, 0, { shirt: 0x111114, pants: 0x111114 }, "Dance_Loop").position.z = CLUBI.z - D + 0.75;
     for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2, r = 2 + (k % 3) * 1.1; add(Math.cos(a) * r, Math.sin(a) * r * 0.8, Math.random() * 6.28, { shirt: pick([0xff6fb5, 0x34e0ff, 0xf6c945, 0xffffff, 0x111114, 0x9b5cff]), pants: pick(PANTS), female: k % 2 === 0 }, "Dance_Loop"); }
     /* V308.4 : la salle pleine · une 2e couronne de 10 danseurs tournés vers le DJ (seulement dans le club, rien de plus en ville) */
     for (let k = 0; k < 10; k++) { const a = (k + 0.5) / 10 * Math.PI * 2, r = 4.6 + (k % 2) * 0.7, x = clamp(Math.cos(a) * r, -W + 4.2, W - 4.4), z = clamp(Math.sin(a) * r * 0.8 + 0.6, -D + 3.2, D - 4.8); add(x, z, Math.atan2(-x, -D + 1 - z) + (Math.random() - 0.5) * 0.8, { shirt: pick([0xff6fb5, 0x34e0ff, 0xf6c945, 0xffffff, 0x111114, 0x9b5cff, 0x2f6fb5]), pants: pick(PANTS), female: k % 2 === 1 }, "Dance_Loop"); }
-    const bt = add(W - 0.6, -1, -Math.PI / 2, { shirt: 0x111114, pants: 0x111114 }, "Idle_Talking_Loop"); for (let k = 0; k < 3; k++) { const h = add(W - 3, -3.5 + k * 2, Math.PI / 2, { shirt: pick(SHIRTS), pants: pick(PANTS), female: k === 1 }, "Idle_Talking_Loop"); giveDrink(h); } }
+    const bt = add(W - 0.6, -1, -Math.PI / 2, { shirt: 0x111114, pants: 0x111114 }, "Idle_Talking_Loop"); for (let k = 0; k < 3; k++) { const h = add(W - 3, -3.5 + k * 2, Math.PI / 2, { shirt: pick(SHIRTS), pants: pick(PANTS), female: k === 1 }, "Idle_Talking_Loop"); giveDrink(h); } } CLUBI.ppl.forEach(h => { h.visible = g.visible; }); });
   g.visible = false; CLUBI.ppl.forEach(h => h.visible = false); }
 function enterClub() { buildClubInterior(); fade(() => { G.snapCam = true; G.inside = "club"; G.me.x = CLUBI.x; G.me.z = CLUBI.z + CLUBI.d - 3.6; G.me.h = Math.PI; G.lastZone = "club"; CLUBI.g.visible = true; CLUBI.ppl.forEach(h => h.visible = true); help("Le videur : « <b>Soyez constant.</b> Entre. » · Bienvenue au <b>Constancy Club</b>.", 5); stat("club"); }); }
 function leaveClub() { fade(() => { G.snapCam = true; G.inside = false; const nx = Math.sin(CLUB.ry), nz = Math.cos(CLUB.ry); G.me.x = CLUB.x + nx * 3.4; G.me.z = CLUB.z + nz * 3.4; G.me.h = CLUB.ry; G.lastZone = null; CLUBI.g.visible = false; CLUBI.ppl.forEach(h => h.visible = false); CLUB.cool = 6; }); }
@@ -6236,14 +6237,14 @@ function buildGolf() {
   // V305.2 : de vraies voiturettes qu'on peut prendre (même touche que pour monter dans une voiture)
   [[0.12, 0.18, 0.2], [0.15, 0.2, 0.32], [0.18, 0.22, 0.45], [0.8, 0.84, -0.4], [0.5, 0.9, 1.4]].forEach(([u, v, r]) => { const [x, z] = golfLocal(u, v), h = GOLF.a + Math.PI / 2 + r, m = makeRide("golfette"); m.position.set(x, GH(x, z), z); m.rotation.y = h; scene.add(m); rentals.push({ kind: "golfette", mesh: m, x, z, h }); });
   // golfeurs (polo clair, pantalon beige) au départ et sur le green
-  if (HQ.clips && HQ.clips.m) [[0.085, 0.42, "Idle_Loop"], [0.11, 0.58, "Idle_Talking_Loop"], [0.84, 0.44, "Idle_Talking_Loop"], [0.9, 0.56, "Idle_Loop"]].forEach(([u, v, clip], k) => { const [x, z] = golfLocal(u, v), h = bodyVar(makeHuman({ shirt: [0xffffff, 0xff8fc8, 0x9fd8ff, 0xfff1b8][k], pants: [0xd9c9a3, 0x1d2738, 0xd9c9a3, 0xeeeeea][k], skin: pick(SKINS), hair: pick(HAIRS), lite: true, sleeve: 0.3 }));
-    h.position.set(x, GH(x, z), z); h.rotation.y = Math.atan2(hx - x, hz - z) + (k % 2 ? 1.2 : 0); h.userData.manual = true; scene.add(h); setClip(h, clip, 0.95); });
+  if (HQ.att || HQ.clips && HQ.clips.m) [[0.085, 0.42, "Idle_Loop"], [0.11, 0.58, "Idle_Talking_Loop"], [0.84, 0.44, "Idle_Talking_Loop"], [0.9, 0.56, "Idle_Loop"]].forEach(([u, v, clip], k) => { hqPpl(() => { if (!(HQ.clips && HQ.clips.m)) return;  const [x, z] = golfLocal(u, v), h = bodyVar(makeHuman({ shirt: [0xffffff, 0xff8fc8, 0x9fd8ff, 0xfff1b8][k], pants: [0xd9c9a3, 0x1d2738, 0xd9c9a3, 0xeeeeea][k], skin: pick(SKINS), hair: pick(HAIRS), lite: true, sleeve: 0.3 }));
+    h.position.set(x, GH(x, z), z); h.rotation.y = Math.atan2(hx - x, hz - z) + (k % 2 ? 1.2 : 0); h.userData.manual = true; scene.add(h); setClip(h, clip, 0.95); }); });
   /* V305.2 · un golfeur au départ qui joue vraiment (club en main, montée, frappe, finish : la balle part à l'impact), d'autres qui marchent sur le parcours avec leur caddie, tenues de club */
-  if (HQ.clips && HQ.clips.m) { const [gx, gz] = golfLocal(0.1, 0.5), gh = makeHuman({ shirt: 0xffffff, pants: 0x1d2738, skin: pick(SKINS), hair: pick(HAIRS), lite: true, sleeve: 0.3 }); const fy = Math.atan2(hx - gx, hz - gz);
+  hqPpl(() => { if (HQ.clips && HQ.clips.m) { const [gx, gz] = golfLocal(0.1, 0.5), gh = makeHuman({ shirt: 0xffffff, pants: 0x1d2738, skin: pick(SKINS), hair: pick(HAIRS), lite: true, sleeve: 0.3 }); const fy = Math.atan2(hx - gx, hz - gz);
     gh.position.set(gx, GH(gx, gz), gz); gh.rotation.y = fy - Math.PI / 2; gh.userData.manual = true; scene.add(gh); setClip(gh, null);
     const club = new THREE.Group(), cm = new THREE.MeshLambertMaterial({ color: 0xcfd3d8 }), shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.016, 1.05, 5), cm); shaft.position.y = -0.52; club.add(shaft); const head = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.07, 0.05), new THREE.MeshLambertMaterial({ color: 0x2b2d31 })); head.position.set(0.04, -1.05, 0); club.add(head); scene.add(club);
     GOLF.pro = { h: gh, club, fy, t: 2, x: gx, z: gz };
-    GOLF.walk = []; [[0.25, 0.32, 0xfff1b8, 0xd9c9a3], [0.27, 0.36, 0x9fd8ff, 0x1d2738], [0.55, 0.62, 0xffc4dc, 0xeeeeea], [0.57, 0.66, 0xffffff, 0x2f3a2a]].forEach(([u0, v0, sh, pa], k) => { const w = bodyVar(makeHuman({ shirt: sh, pants: pa, skin: pick(SKINS), hair: pick(HAIRS), lite: true, sleeve: 0.3 })); try { const [x0, z0] = golfLocal(u0, v0); w.position.set(x0, GH(x0, z0), z0); } catch (e) { w.position.set(GOLF.cx || 0, 0, GOLF.cz || 0); } /* V307 : ces 4 golfeurs naissaient au point (0, 0), au milieu du carrefour central, et y restaient tant qu'on n'allait pas au golf (« les gens au milieu de la route » au départ) */ scene.add(w); setClip(w, "Walk_Loop", 0.9); GOLF.walk.push({ h: w, u0, v0, k, s: Math.random() }); }); }
+    GOLF.walk = []; [[0.25, 0.32, 0xfff1b8, 0xd9c9a3], [0.27, 0.36, 0x9fd8ff, 0x1d2738], [0.55, 0.62, 0xffc4dc, 0xeeeeea], [0.57, 0.66, 0xffffff, 0x2f3a2a]].forEach(([u0, v0, sh, pa], k) => { const w = bodyVar(makeHuman({ shirt: sh, pants: pa, skin: pick(SKINS), hair: pick(HAIRS), lite: true, sleeve: 0.3 })); try { const [x0, z0] = golfLocal(u0, v0); w.position.set(x0, GH(x0, z0), z0); } catch (e) { w.position.set(GOLF.cx || 0, 0, GOLF.cz || 0); } /* V307 : ces 4 golfeurs naissaient au point (0, 0), au milieu du carrefour central, et y restaient tant qu'on n'allait pas au golf (« les gens au milieu de la route » au départ) */ scene.add(w); setClip(w, "Walk_Loop", 0.9); GOLF.walk.push({ h: w, u0, v0, k, s: Math.random() }); }); } });
   // palmiers autour
   for (let k = 0; k < 10; k++) { const u = k < 5 ? 0.12 + k * 0.17 : 0.12 + (k - 5) * 0.17, v = k < 5 ? -0.08 : 1.08, [x, z] = golfLocal(u, v); if (typeof palm === "function") try { palm(x, z, Math.random, GH(x, z) - 0.1); } catch (e) {} }
   const ballM = new THREE.MeshBasicMaterial({ color: 0xffffff }); for (let k = 0; k < 2; k++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), ballM); b.visible = false; scene.add(b); GOLF.balls.push({ b, t: -1 }); } }
@@ -6288,13 +6289,13 @@ function buildMotocross() {
   { const c = Math.cos(MXC.a), s = Math.sin(MXC.a), px = MXC.cx - 6 * c, pz = MXC.cz + 6 * s, y = GH(px, pz); [[-3, -3], [3, -3], [-3, 3], [3, 3]].forEach(([u, v]) => addGeo(poleM, new THREE.CylinderGeometry(0.08, 0.08, 3, 6), px + u, y + 1.5, pz + v)); addGeo(pinkM, new THREE.ConeGeometry(4.6, 1.4, 4), px, y + 3.7, pz, Math.PI / 4);
     for (let k = 0; k < 2; k++) { const m = makeCross(); m.position.set(px - 1.6 + k * 3.2, y, pz + 1); m.rotation.y = MXC.a + 1.4; scene.add(m); } }
   const jers = [0xff3f9e, 0xffd23f, 0x34e0ff, 0x111114, 0xffffff, 0x9b5cff];
-  if (HQ.clips && HQ.clips.m && !LIGHT) for (let k = 0; k < 9; k++) { const i = Math.round((6 + k * 7.5) / MX.step), sd = (Math.hypot(S.x[i] + S.nx[i] * 9 - MXC.cx, S.z[i] + S.nz[i] * 9 - MXC.cz) > Math.hypot(S.x[i] - MXC.cx, S.z[i] - MXC.cz)) ? 1 : -1, x = S.x[i] + S.nx[i] * (8.5 + (k % 3)) * sd, z = S.z[i] + S.nz[i] * (8.5 + (k % 3)) * sd;
-    const h = bodyVar(makeHuman({ shirt: jers[k % 6], pants: pick([0x2a3a55, 0x1b1b20, 0x5a5d62]), skin: pick(SKINS), hair: pick(HAIRS), lite: true, sleeve: 0.25 })); h.position.set(x, GH(x, z), z); h.rotation.y = Math.atan2(S.x[i] - x, S.z[i] - z); h.userData.manual = true; scene.add(h); setClip(h, k % 3 ? "Idle_Talking_Loop" : "Idle_Loop", 0.9 + Math.random() * 0.2); (MX.fans = MX.fans || []).push({ h, x, z, base: k % 3 ? "Idle_Talking_Loop" : "Idle_Loop", t: 0 }); }
+  if ((HQ.att || HQ.clips && HQ.clips.m) && !LIGHT) for (let k = 0; k < 9; k++) { hqPpl(() => { if (!(HQ.clips && HQ.clips.m)) return;  const i = Math.round((6 + k * 7.5) / MX.step), sd = (Math.hypot(S.x[i] + S.nx[i] * 9 - MXC.cx, S.z[i] + S.nz[i] * 9 - MXC.cz) > Math.hypot(S.x[i] - MXC.cx, S.z[i] - MXC.cz)) ? 1 : -1, x = S.x[i] + S.nx[i] * (8.5 + (k % 3)) * sd, z = S.z[i] + S.nz[i] * (8.5 + (k % 3)) * sd;
+    const h = bodyVar(makeHuman({ shirt: jers[k % 6], pants: pick([0x2a3a55, 0x1b1b20, 0x5a5d62]), skin: pick(SKINS), hair: pick(HAIRS), lite: true, sleeve: 0.25 })); h.position.set(x, GH(x, z), z); h.rotation.y = Math.atan2(S.x[i] - x, S.z[i] - z); h.userData.manual = true; scene.add(h); setClip(h, k % 3 ? "Idle_Talking_Loop" : "Idle_Loop", 0.9 + Math.random() * 0.2); (MX.fans = MX.fans || []).push({ h, x, z, base: k % 3 ? "Idle_Talking_Loop" : "Idle_Loop", t: 0 }); }); }
   // V304 : barrières de sécurité rouges et blanches le long de la piste, côté public
   { const red = new THREE.MeshLambertMaterial({ color: 0xe8322a }), wht = new THREE.MeshLambertMaterial({ color: 0xf4f2ee }); for (let i = 0; i < n; i += Math.round(3 / MX.step)) [-1, 1].forEach(sd => { const x = S.x[i] + S.nx[i] * 6.9 * sd, z = S.z[i] + S.nz[i] * 6.9 * sd; if (Math.hypot(x - MXC.cx, z - MXC.cz) < Math.hypot(S.x[i] - MXC.cx, S.z[i] - MXC.cz)) return; const y = GH(x, z); addGeo(wht, new THREE.BoxGeometry(0.12, 1.0, 0.12), x, y + 0.5, z); addGeo((i / Math.round(3 / MX.step)) % 2 ? red : wht, new THREE.BoxGeometry(0.08, 0.22, 3.1), x, y + 0.85, z, S.h[i]); }); }
   // pilotes : 5 motos qui tournent, sautent, se penchent, soulèvent la poussière
   for (let k = 0; k < 5; k++) { const g = makeCross(); g.rotation.order = "YXZ";
-    if (HQ.clips && HQ.clips.m) { const h = makeHuman({ shirt: jers[k], pants: 0x1b1b20, skin: pick(SKINS), hair: pick(HAIRS), lite: true, sleeve: 0.9 }); h.position.set(0, 0.4, -0.12); h.userData.manual = true; g.add(h); setClip(h, "Driving_Loop", 1); }
+    hqPpl(() => { if (HQ.clips && HQ.clips.m) { const h = makeHuman({ shirt: jers[k], pants: 0x1b1b20, skin: pick(SKINS), hair: pick(HAIRS), lite: true, sleeve: 0.9 }); h.position.set(0, 0.4, -0.12); h.userData.manual = true; g.add(h); setClip(h, "Driving_Loop", 1); } });
     scene.add(g); MX.riders.push({ g, s: k * MX.L / 5 + 3, v: 10, vmax: 15 + k * 0.4, air: false, y: 0, vy: 0, pitch: 0, lean: 0, bnc: 0, lane: (k % 3 - 1) * 1.6, ph: k * 1.7, whip: k % 2 }); }
   MX.ok = true; }
 function updateMotocross(dt) { if (!MX.ok) return; MX.warnT = Math.max(0, (MX.warnT || 0) - dt);
@@ -6988,7 +6989,6 @@ function boomFW(vol, d) {
 /* ============ Sportifs en plein air : bootcamp de jumping jacks, squats, pompes (plage et street workout) ============ */
 const GUING = { list: [], people: [], clinkT: 0 };
 function buildGuinguettes() {
-  const C = HQ.clips && HQ.clips.m;
   const wood = new THREE.MeshLambertMaterial({ color: 0x9a6a44 }), dark = new THREE.MeshLambertMaterial({ color: 0x3a2416 }), white = new THREE.MeshLambertMaterial({ color: 0xf3ece0 }), pinkM = new THREE.MeshLambertMaterial({ color: 0xff4fa3, emissive: 0x551133 });
   const bottleM = [0x2f8f4e, 0x7a3b12, 0xd8e8ff, 0xff4fa3].map(c => new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: 0.25 }));
   const spots = [
@@ -7028,28 +7028,28 @@ function buildGuinguettes() {
     glow.rotation.x = -Math.PI / 2; glow.rotation.z = ry; glow.position.set(gx, y0 + 0.33, gz); scene.add(glow);
     const sg = label(S.n, "#ff4fa3"), [lx, lz] = at(-5.2, 0); sg.position.set(lx, y0 + 5.4, lz); sg.scale.set(7, 1.75, 1); scene.add(sg);
     GUING.list.push({ x: gx, z: gz, pts: [p1, p2], glow });
-    if (!C) return;
+    if (!HQ.att && !(HQ.clips && HQ.clips.m)) return;
     // le barman et des petits groupes qui discutent autour des tables, verre à la main
     const people = [[-2.6, 0.6, true, -1], [-2.6, -1.8, false, -1]];
     tables.forEach(([a, b], ti) => { const n = ti % 3 === 0 ? 3 : 2; for (let q = 0; q < n; q++) { const ang = q / n * Math.PI * 2 + ti; people.push([a + Math.cos(ang) * 0.95, b + Math.sin(ang) * 0.95, ti < 2 && q === 0, [a, b]]); } });
-    people.forEach(([a, b, day, look], qi) => { if (PHONE && qi > 1 && qi % 2) return;
+    people.forEach(([a, b, day, look], qi) => { hqPpl(() => { if (!(HQ.clips && HQ.clips.m)) return;  if (PHONE && qi > 1 && qi % 2) return;
       const f = (qi + si) % 2 === 0, h = bodyVar(makeHuman({ shirt: pick([0xffffff, 0xff6fb5, 0x111114, 0x34e0ff, 0xf6c945, 0xeadfcf, 0x9b5cff]), pants: pick(PANTS), skin: pick(SKINS), hair: pick(HAIRS), lite: true, female: f, shorts: qi % 3 === 0, sleeve: 0.25 }));
       const [x, z] = at(a, b); h.position.set(x, y0 + 0.3, z);
       if (look === -1) { const [bx, bz] = at(-4.6, b); h.position.set(bx, y0 + 0.3, bz); const [tx, tz] = at(0, b); h.rotation.y = Math.atan2(tx - bx, tz - bz); }
       else { const [tx, tz] = at(look[0], look[1]); h.rotation.y = Math.atan2(tx - x, tz - z); }
       scene.add(h); setClip(h, qi % 2 ? "Idle_Talking_Loop" : "Idle_Loop", 0.85 + Math.random() * 0.3); h.userData.manual = true; h.userData.day = !!day;
       if (look !== -1) giveDrink(h); h.visible = false; GUING.people.push(h);
-    });
-    if (C.Dance_Loop) for (let q = 0; q < (PHONE ? 2 : 4); q++) { const h = bodyVar(makeHuman({ shirt: pick([0xff6fb5, 0xffffff, 0x34e0ff, 0xf6c945, 0x9b5cff]), pants: pick(PANTS), skin: pick(SKINS), hair: pick(HAIRS), lite: true, female: q % 2 === 0, shorts: q === 3, sleeve: 0.2 }));
-      const [x, z] = at(-1.4 + (q % 2) * 1.5, -5.6 + Math.floor(q / 2) * 1.4 + (si % 2) * 9); h.position.set(x, y0 + 0.3, z); h.rotation.y = ry + q * 1.4; scene.add(h); setClip(h, "Dance_Loop", 0.85 + q * 0.08); h.userData.manual = true; h.userData.day = false; h.visible = false; GUING.people.push(h); }
+    }); });
+    for (let q = 0; q < (PHONE ? 2 : 4); q++) { hqPpl(() => { if (!(HQ.clips && HQ.clips.m.Dance_Loop)) return;  const h = bodyVar(makeHuman({ shirt: pick([0xff6fb5, 0xffffff, 0x34e0ff, 0xf6c945, 0x9b5cff]), pants: pick(PANTS), skin: pick(SKINS), hair: pick(HAIRS), lite: true, female: q % 2 === 0, shorts: q === 3, sleeve: 0.2 }));
+      const [x, z] = at(-1.4 + (q % 2) * 1.5, -5.6 + Math.floor(q / 2) * 1.4 + (si % 2) * 9); h.position.set(x, y0 + 0.3, z); h.rotation.y = ry + q * 1.4; scene.add(h); setClip(h, "Dance_Loop", 0.85 + q * 0.08); h.userData.manual = true; h.userData.day = false; h.visible = false; GUING.people.push(h); }); }
   });
 }
 const FIRES = { list: [], people: [], tx: null };
 // vie dans les commerces : vendeurs en costume et clients au showroom, pompiste et clients à la station-service
 const SHOPF = { walkers: [], all: [] };
 function buildShopFolks() {
-  const C = HQ.clips && HQ.clips.m; if (!C) return;
-  const mk = (o, x, y, z, ry, clip, ts = 1) => { const h = bodyVar(makeHuman(Object.assign({ skin: pick(SKINS), hair: pick(HAIRS), lite: true }, o))); h.position.set(x, y, z); h.rotation.y = ry; scene.add(h); setClip(h, C[clip] ? clip : "Idle_Loop", ts); h.userData.manual = true; SHOPF.all.push(h); return h; };
+  if (!HQ.att && !(HQ.clips && HQ.clips.m)) return;
+  const mk = (o, x, y, z, ry, clip, ts = 1, fait = null) => hqPpl(() => { const C = HQ.clips && HQ.clips.m; if (!C) return; if (typeof clip === "function") clip = clip(C); const h = bodyVar(makeHuman(Object.assign({ skin: pick(SKINS), hair: pick(HAIRS), lite: true }, o))); h.position.set(x, y, z); h.rotation.y = ry; scene.add(h); setClip(h, C[clip] ? clip : "Idle_Loop", ts); h.userData.manual = true; SHOPF.all.push(h); if (fait) fait(h); });
   const face = (x, z, tx, tz) => Math.atan2(tx - x, tz - z), suit = { shirt: 0x15151b, pants: 0x15151b, suit: true, sleeve: 0.95 };
   if (SHOWROOM_C.cx != null) { const { cx, cz } = SHOWROOM_C, y = 0.45, white = new THREE.MeshPhongMaterial({ color: 0xf4f4f6, shininess: 120 }), gold = new THREE.MeshPhongMaterial({ color: 0xc9a24a, shininess: 120 });
     // accueil : comptoir blanc liseré or, hôtesse derrière
@@ -7061,9 +7061,9 @@ function buildShopFolks() {
     mk({ shirt: 0x34e0ff, pants: 0x2d5aa8 }, sx + 2.1, y - 0.1, sz + 0.7, face(sx + 2.1, sz + 0.7, sx, sz), "Idle_Talking_Loop", 0.85);
     // client qui tourne autour d'une supercar, et un vendeur qui circule entre les plateaux
     mk({ shirt: 0xf6c945, pants: 0x111114 }, cx + 3.6, y - 0.1, cz + 6.2, face(cx + 3.6, cz + 6.2, cx + 7.5, cz + 6.5), "Idle_Loop");
-    const w = mk(Object.assign({}, suit), cx, y - 0.1, cz - 2, 0, C.Walk_Formal_Loop ? "Walk_Formal_Loop" : "Walk_Loop", 0.85); SHOPF.walkers.push({ h: w, cx, cz: cz - 2.2, r: 2.4, a: 0, sp: 0.42 });
+    mk(Object.assign({}, suit), cx, y - 0.1, cz - 2, 0, C => C.Walk_Formal_Loop ? "Walk_Formal_Loop" : "Walk_Loop", 0.85, w => SHOPF.walkers.push({ h: w, cx, cz: cz - 2.2, r: 2.4, a: 0, sp: 0.42 }));
     const fz = SHOWROOM_C.fz, guard = Object.assign({}, suit, { shirt: 0x0b0b0e, pants: 0x0b0b0e, hair: 0x111111 });
-    SHOWROOM_C.guards = [mk(Object.assign({}, guard), cx - 4.4, y - 0.15, fz + 1.6, 0, "Idle_Loop", 0.6), mk(Object.assign({}, guard), cx + 4.4, y - 0.15, fz + 1.6, 0, "Idle_Loop", 0.6), mk(Object.assign({}, guard), cx + 5.2, y - 0.1, fz - 2.6, Math.PI, "Idle_Loop", 0.6)];
+    SHOWROOM_C.guards = []; const gd = h => SHOWROOM_C.guards.push(h); mk(Object.assign({}, guard), cx - 4.4, y - 0.15, fz + 1.6, 0, "Idle_Loop", 0.6, gd); mk(Object.assign({}, guard), cx + 4.4, y - 0.15, fz + 1.6, 0, "Idle_Loop", 0.6, gd); mk(Object.assign({}, guard), cx + 5.2, y - 0.1, fz - 2.6, Math.PI, "Idle_Loop", 0.6, gd);
     // tapis d'entrée bordeaux liseré or jusqu'au comptoir, enseigne SORTIE verte au-dessus de la porte (côté intérieur)
     addGeo(new THREE.MeshLambertMaterial({ color: 0x6d0f2e }), new THREE.BoxGeometry(3.2, 0.03, fz - cz - 3.2), cx, 0.47, (fz + cz + 3.2) / 2);
     [-1, 1].forEach(sd => addGeo(gold, new THREE.BoxGeometry(0.08, 0.035, fz - cz - 3.2), cx + sd * 1.64, 0.475, (fz + cz + 3.2) / 2));
@@ -7126,16 +7126,16 @@ const BEACH = { walk: [], swim: [], volley: [], night: [], built: false }, LIFEG
 function beachAt(side, t, off) { return side === 0 ? [off, t] : side === 1 ? [-off, t] : [t, off]; }
 function beachOK(x, z) { return !(z > HALF - 4 && Math.abs(x - AP.gx) < 26) && !onAirport(x, z) && !onHighway(x, z) && !inRiverBand(z) && !onNorth(x, z) && !onPier(x, z) && Math.hypot(x - (PIER.x0 || 0), z - (PIER.z || 0)) > 30; }
 function buildBeachLife() {
-  const C = HQ.clips && HQ.clips.m; if (!C || BEACH.built) return; BEACH.built = true;
+  if (!HQ.att && !(HQ.clips && HQ.clips.m) || BEACH.built) return; BEACH.built = true; const cl = n => HQ.clips && HQ.clips.m && HQ.clips.m[n];
   const SW = [0xff2d55, 0x111114, 0x34e0ff, 0xffffff, 0xf6c945, 0x9b5cff, 0xff6b9a];
   const person = (o) => bodyVar(makeHuman(Object.assign({ shirt: pick(SW), pants: pick([0x111114, 0x2d5aa8, 0xff6b9a, 0xeadfcf]), skin: pick(SKINS), hair: pick(HAIRS), lite: true, sleeve: 0.2, shorts: true }, o)));
   // promeneurs et joggeurs sur le sable mouillé : allers-retours sur 120 à 260 m
-  for (let k = 0; k < (PHONE ? 14 : 26); k++) { const side = k % 3, jog = k % 4 === 0, f = k % 2 === 0, h = person({ female: f, shirt: jog ? pick([0xff2d55, 0x34e0ff, 0xf6c945]) : pick(SW) });
+  for (let k = 0; k < (PHONE ? 14 : 26); k++) { hqPpl(() => { if (!cl("Walk_Loop")) return;  const side = k % 3, jog = k % 4 === 0, f = k % 2 === 0, h = person({ female: f, shirt: jog ? pick([0xff2d55, 0x34e0ff, 0xf6c945]) : pick(SW) });
     const t0 = rand(-HALF + 30, HALF - 150), L = rand(120, 260), off = HALF + 31 + rand(-2.5, 2.5); scene.add(h); if (jog) try { joggerGear(h); } catch (e) {} setClip(h, jog ? "Jog_Fwd_Loop" : "Walk_Loop", jog ? 0.95 : 0.8 + Math.random() * 0.2); h.userData.manual = true;
-    BEACH.walk.push({ h, side, t0, L, off, u: Math.random(), sp: (jog ? 3.4 : 1.25) / L, night: !jog && k % 3 === 1 }); }
+    BEACH.walk.push({ h, side, t0, L, off, u: Math.random(), sp: (jog ? 3.4 : 1.25) / L, night: !jog && k % 3 === 1 }); }); }
   // nageurs : brasse tranquille parallèle à la plage
-  if (C.Swim_Fwd_Loop) for (let k = 0; k < (PHONE ? 6 : 12); k++) { const side = k % 3, h = person({ female: k % 2 === 1 }); scene.add(h); setClip(h, k % 4 === 3 ? "Swim_Idle_Loop" : "Swim_Fwd_Loop", 0.8); h.userData.manual = true;
-    BEACH.swim.push({ h, side, t0: rand(-HALF + 40, HALF - 120), L: rand(50, 110), off: HALF + 52 + rand(0, 14), u: Math.random(), sp: (k % 4 === 3 ? 0 : 0.9) / 80 }); }
+  for (let k = 0; k < (PHONE ? 6 : 12); k++) { hqPpl(() => { if (!cl("Swim_Fwd_Loop")) return;  const side = k % 3, h = person({ female: k % 2 === 1 }); scene.add(h); setClip(h, k % 4 === 3 ? "Swim_Idle_Loop" : "Swim_Fwd_Loop", 0.8); h.userData.manual = true;
+    BEACH.swim.push({ h, side, t0: rand(-HALF + 40, HALF - 120), L: rand(50, 110), off: HALF + 52 + rand(0, 14), u: Math.random(), sp: (k % 4 === 3 ? 0 : 0.9) / 80 }); }); }
   // beach-volley : terrain, filet, quatre joueurs, le ballon passe d'un camp à l'autre
   const lineM = new THREE.MeshBasicMaterial({ color: 0xf5f0e6 }), poleM = new THREE.MeshLambertMaterial({ color: 0xe8e2d6 }), netTx = (() => { const c = document.createElement("canvas"); c.width = 256; c.height = 32; const g = c.getContext("2d"); g.strokeStyle = "rgba(20,20,24,.9)"; g.lineWidth = 2; for (let x = 0; x <= 256; x += 8) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 32); g.stroke(); } for (let y = 0; y <= 32; y += 8) { g.beginPath(); g.moveTo(0, y); g.lineTo(256, y); g.stroke(); } g.fillStyle = "#f5f0e6"; g.fillRect(0, 0, 256, 4); const t = new THREE.CanvasTexture(c); return t; })();
   [[0, bC(4) + 20], [0, bC(1) + 3]].forEach(([side, t]) => { const [cx, cz] = beachAt(side, t, HALF + 24); if (!beachOK(cx, cz)) return;
@@ -7143,20 +7143,20 @@ function buildBeachLife() {
     [[-8, -4, 16, 0.08], [-8, 4, 16, 0.08], [-8, -4, 0.08, 8], [8, -4, 0.08, 8]].forEach(([a, b, la, lb]) => { const [x, z] = P(a + la / 2, b + lb / 2); addGeo(lineM, new THREE.BoxGeometry(along[0] * la + across[0] * lb || 0.08, 0.02, along[1] * la + across[1] * lb || 0.08), x, 0.04, z); });
     const net = new THREE.Mesh(new THREE.PlaneGeometry(9, 1, 1, 1), new THREE.MeshLambertMaterial({ map: netTx, transparent: true, side: THREE.DoubleSide, alphaTest: 0.2 })); net.position.set(cx, 2.05, cz); net.rotation.y = side === 2 ? Math.PI / 2 : 0; scene.add(net);
     [-4.6, 4.6].forEach(b => { const [x, z] = P(0, b); addGeo(poleM, new THREE.CylinderGeometry(0.06, 0.06, 2.6, 6), x, 1.3, z); });
-    const players = []; [[-4, -1.8], [-5.5, 1.6], [4, 1.8], [5.5, -1.6]].forEach(([a, b], q) => { const h = person({ female: q < 2 === (side === 0) }); const [x, z] = P(a, b); h.position.set(x, 0.05, z); const [nx, nz] = P(0, b); h.rotation.y = Math.atan2(nx - x, nz - z); scene.add(h); setClip(h, "Idle_Loop", 1.3); h.userData.manual = true; players.push({ h, x, z }); });
+    hqPpl(() => { const players = []; [[-4, -1.8], [-5.5, 1.6], [4, 1.8], [5.5, -1.6]].forEach(([a, b], q) => { const h = person({ female: q < 2 === (side === 0) }); const [x, z] = P(a, b); h.position.set(x, 0.05, z); const [nx, nz] = P(0, b); h.rotation.y = Math.atan2(nx - x, nz - z); scene.add(h); setClip(h, "Idle_Loop", 1.3); h.userData.manual = true; players.push({ h, x, z }); });
     const ball = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), new THREE.MeshLambertMaterial({ color: 0xffe26a })); scene.add(ball);
-    BEACH.volley.push({ players, ball, t: 0, from: 0, to: 2, cx, cz }); });
+    BEACH.volley.push({ players, ball, t: 0, from: 0, to: 2, cx, cz }); }); });
   // châteaux de sable avec un enfant à genoux, et deux postes de maître-nageur
   const sandM = new THREE.MeshLambertMaterial({ color: 0xd9c08a }), redM = new THREE.MeshLambertMaterial({ color: 0xd8302f }), woodM = new THREE.MeshLambertMaterial({ color: 0xe9e2d2 });
   for (let k = 0; k < 6; k++) { const side = k % 3, [x, z] = beachAt(side, rand(-HALF + 40, HALF - 40), HALF + 28); if (!beachOK(x, z)) continue;
     addGeo(sandM, new THREE.CylinderGeometry(0.9, 1.1, 0.6, 10), x, 0.3, z); [[0.6, 0.6], [-0.6, 0.6], [0.6, -0.6], [-0.6, -0.6]].forEach(([a, b]) => addGeo(sandM, new THREE.ConeGeometry(0.28, 0.9, 8), x + a, 0.95, z + b)); addGeo(sandM, new THREE.ConeGeometry(0.4, 1.3, 8), x, 1.2, z);
-    if (C.Fixing_Kneeling) { const h = makeHuman({ shirt: pick(SW), pants: pick([0x2d5aa8, 0xff6b9a]), skin: pick(SKINS), hair: pick(HAIRS), lite: true, shorts: true, female: k % 2 === 0 }); h.scale.setScalar(0.62); h.position.set(x + 1.6, 0.05, z); h.rotation.y = -Math.PI / 2; scene.add(h); setClip(h, "Fixing_Kneeling", 0.7); h.userData.manual = true; BEACH.night.push(h); } }
+    hqPpl(() => { if (cl("Fixing_Kneeling")) { const h = makeHuman({ shirt: pick(SW), pants: pick([0x2d5aa8, 0xff6b9a]), skin: pick(SKINS), hair: pick(HAIRS), lite: true, shorts: true, female: k % 2 === 0 }); h.scale.setScalar(0.62); h.position.set(x + 1.6, 0.05, z); h.rotation.y = -Math.PI / 2; scene.add(h); setClip(h, "Fixing_Kneeling", 0.7); h.userData.manual = true; BEACH.night.push(h); } }); }
   [[0, bC(7)], [2, bC(2)]].forEach(([side, t]) => { const [x, z] = beachAt(side, t, HALF + 30); if (!beachOK(x, z)) return;
     [[-0.9, -0.9], [0.9, -0.9], [-0.9, 0.9], [0.9, 0.9]].forEach(([a, b]) => addGeo(woodM, new THREE.BoxGeometry(0.15, 2.6, 0.15), x + a, 1.3, z + b));
     addGeo(woodM, new THREE.BoxGeometry(2.4, 0.15, 2.4), x, 2.65, z); addGeo(redM, new THREE.BoxGeometry(2.4, 0.55, 2.4), x, 3.0, z);
     addGeo(redM, new THREE.ConeGeometry(1.8, 0.9, 4), x, 4.6, z, Math.PI / 4); addGeo(woodM, new THREE.CylinderGeometry(0.05, 0.05, 2.2, 6), x + 1, 4.9, z + 1);
     const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.6), new THREE.MeshLambertMaterial({ color: 0x2fbf5a, side: THREE.DoubleSide })); flag.position.set(x + 1.45, 5.7, z + 1); scene.add(flag);
-    if (C.Sitting_Idle_Loop) { const h = makeHuman({ shirt: 0xd8302f, pants: 0xd8302f, skin: pick(SKINS), hair: pick(HAIRS), lite: true, shorts: true }); h.position.set(x, 2.75, z); h.rotation.y = side === 2 ? 0 : Math.PI / 2; scene.add(h); setClip(h, "Sitting_Idle_Loop"); h.userData.manual = true; BEACH.night.push(h); } });
+    hqPpl(() => { if (cl("Sitting_Idle_Loop")) { const h = makeHuman({ shirt: 0xd8302f, pants: 0xd8302f, skin: pick(SKINS), hair: pick(HAIRS), lite: true, shorts: true }); h.position.set(x, 2.75, z); h.rotation.y = side === 2 ? 0 : Math.PI / 2; scene.add(h); setClip(h, "Sitting_Idle_Loop"); h.userData.manual = true; BEACH.night.push(h); } }); });
 }
 // piscines : un petit groupe de baigneurs (adultes, enfants à brassards) s'installe dans les piscines les plus proches de la caméra
 const POOLS = [], POOLF = { folks: [], t: 9, built: false };
@@ -7249,7 +7249,6 @@ function buildFair() {
   // petites cabanes en bois façon marché de Noël, chacune son produit
   const STANDS = [["Churros", "#ff9f1a"], ["Beignets", "#ff4fa3"], ["Barbe à papa", "#ff7ad9"], ["Crêpes", "#ffd36e"], ["Glaces", "#7cf3ff"], ["Limonade", "#f6ff6e"], ["Pop-corn", "#ff5a4f"], ["Gaufres", "#ffb347"], ["Hot-dogs", "#ff6a3d"], ["Pêche aux canards", "#5ad1ff"]];
   const awn = [0xff4fa3, 0xffd36e, 0x7cf3ff, 0xff9f1a, 0x9b5cff].map(c => new THREE.MeshLambertMaterial({ color: c }));
-  const C = HQ.clips && HQ.clips.m;
   const STAND3 = { "Churros": "stand_churros", "Crêpes": "stand_crepes", "Barbe à papa": "stand_cotton", "Gaufres": "stand_waffle" }; // V284 : stands en vraie 3D (Tripo)
   STANDS.forEach(([name, col], k) => { const sd = k % 2 ? 1 : -1, x = PIER.x0 - 12 - Math.floor(k / 2) * 18, zz = z0 + sd * 8.6, face = -sd;
     const m3 = STAND3[name]; if (m3 && (MODELS[m3] ? addModelGeo(m3, x, Y, zz + face * 0.6, face > 0 ? 0 : Math.PI, 1) : pkStandLater(m3, x, Y, zz + face * 0.6, face > 0 ? 0 : Math.PI))) { const lb = label(name, col); lb.position.set(x, Y + 5.6, zz + face * 1.2); lb.scale.set(5.2, 1.3, 1); scene.add(lb);
@@ -7262,16 +7261,16 @@ function buildFair() {
     const lb = label(name, col); lb.position.set(x, Y + 4.9, zz + face * 1.2); lb.scale.set(5.2, 1.3, 1); scene.add(lb);
     addProp(x - 1.2, zz, 1.9); addProp(x + 1.2, zz, 1.9); (FAIR.boxes = FAIR.boxes || []).push([x - 2.4, zz - 1.8, x + 2.4, zz + 1.8]);
     fairGoods(name, x, Y + 1.21, zz + face * 1.75, face); (FAIR.stands = FAIR.stands || []).push({ name, x, z: zz + face * 3.2 }); }
-    if (C) { const h = bodyVar(makeHuman({ shirt: pick([0xffffff, 0xff6fb5, 0x34e0ff, 0xf6c945]), pants: pick(PANTS), skin: pick(SKINS), hair: pick(HAIRS), lite: true, female: k % 3 === 0, sleeve: 0.25 }));
+    hqPpl(() => { if (HQ.clips && HQ.clips.m) { const h = bodyVar(makeHuman({ shirt: pick([0xffffff, 0xff6fb5, 0x34e0ff, 0xf6c945]), pants: pick(PANTS), skin: pick(SKINS), hair: pick(HAIRS), lite: true, female: k % 3 === 0, sleeve: 0.25 }));
       h.position.set(x, Y, zz + face * (m3 && (MODELS[m3] || pkStandLate(m3)) ? -0.2 : 0.95)); h.rotation.y = face > 0 ? 0 : Math.PI; scene.add(h); setClip(h, k % 2 ? "Idle_Talking_Loop" : "Idle_Loop", 0.9); h.userData.manual = true; FAIR.people.push(h); vendorOutfit(h, col);
       for (let q = 0; q < (k % 3 === 1 ? 2 : 1); q++) { const cu = bodyVar(makeHuman({ shirt: pick([0xffffff, 0x111114, 0x34e0ff, 0xf6c945, 0x9b5cff, 0xeadfcf, 0xff9f1a]), pants: pick(PANTS), skin: pick(SKINS), hair: pick(HAIRS), lite: true, female: (k + q) % 2 === 0, shorts: q === 1, sleeve: 0.25 }), true);
-        cu.position.set(x + (q ? 1.1 : -0.5), Y, zz + face * (3.5 + q * 1.0)); cu.rotation.y = face > 0 ? Math.PI : 0; scene.add(cu); setClip(cu, (k + q) % 2 ? "Idle_Talking_Loop" : "Idle_Loop", 0.85 + Math.random() * 0.3); cu.userData.manual = true; if (q) giveDrink(cu); FAIR.people.push(cu); } } });
+        cu.position.set(x + (q ? 1.1 : -0.5), Y, zz + face * (3.5 + q * 1.0)); cu.rotation.y = face > 0 ? Math.PI : 0; scene.add(cu); setClip(cu, (k + q) % 2 ? "Idle_Talking_Loop" : "Idle_Loop", 0.85 + Math.random() * 0.3); cu.userData.manual = true; if (q) giveDrink(cu); FAIR.people.push(cu); } } }); });
   [["icecream", PIER.x1 - 9, z0 + 17, -0.4], ["popcorn", PIER.x1 - 9, z0 - 17, Math.PI + 0.4], ["icecream", PIER.x1 - 34, z0 + 33, -0.9], ["popcorn", PIER.x1 - 34, z0 - 33, Math.PI + 0.9], ["popcorn", PIER.x0 - 30, z0 + 5.0, Math.PI]].filter(q => MODELS[q[0]]).forEach(([key, x, zz, ry], k) => { const m = modelInstance(key); m.position.set(x, Y, zz); m.rotation.y = ry; scene.add(m); (FAIR.boxes = FAIR.boxes || []).push([x - 1.3, zz - 1.3, x + 1.3, zz + 1.3]);
-    if (C) { const fx = Math.sin(ry), fz = Math.cos(ry), v = bodyVar(makeHuman({ shirt: 0xffffff, pants: pick(PANTS), skin: pick(SKINS), hair: pick(HAIRS), lite: true, female: k !== 1, sleeve: 0.25 })); v.position.set(x - fx * 1.6, Y, zz - fz * 1.6); v.rotation.y = ry; scene.add(v); setClip(v, "Idle_Talking_Loop", 0.9); v.userData.manual = true; FAIR.people.push(v);
-      for (let q = 0; q < 2 + (k % 2); q++) { const cu = bodyVar(makeHuman({ shirt: pick([0xff6fb5, 0x34e0ff, 0xf6c945, 0xeadfcf, 0x111114]), pants: pick(PANTS), skin: pick(SKINS), hair: pick(HAIRS), lite: true, female: (k + q) % 2 === 0 }), q === 2); cu.position.set(x + fx * (2.4 + q * 1.1) + (q % 2 ? 0.4 : -0.3), Y, zz + fz * (2.4 + q * 1.1)); cu.rotation.y = ry + Math.PI; scene.add(cu); setClip(cu, q ? "Idle_Loop" : "Idle_Talking_Loop", 0.85 + Math.random() * 0.3); cu.userData.manual = true; if (q === 1) giveDrink(cu); FAIR.people.push(cu); } } });
+    hqPpl(() => { if (HQ.clips && HQ.clips.m) { const fx = Math.sin(ry), fz = Math.cos(ry), v = bodyVar(makeHuman({ shirt: 0xffffff, pants: pick(PANTS), skin: pick(SKINS), hair: pick(HAIRS), lite: true, female: k !== 1, sleeve: 0.25 })); v.position.set(x - fx * 1.6, Y, zz - fz * 1.6); v.rotation.y = ry; scene.add(v); setClip(v, "Idle_Talking_Loop", 0.9); v.userData.manual = true; FAIR.people.push(v);
+      for (let q = 0; q < 2 + (k % 2); q++) { const cu = bodyVar(makeHuman({ shirt: pick([0xff6fb5, 0x34e0ff, 0xf6c945, 0xeadfcf, 0x111114]), pants: pick(PANTS), skin: pick(SKINS), hair: pick(HAIRS), lite: true, female: (k + q) % 2 === 0 }), q === 2); cu.position.set(x + fx * (2.4 + q * 1.1) + (q % 2 ? 0.4 : -0.3), Y, zz + fz * (2.4 + q * 1.1)); cu.rotation.y = ry + Math.PI; scene.add(cu); setClip(cu, q ? "Idle_Loop" : "Idle_Talking_Loop", 0.85 + Math.random() * 0.3); cu.userData.manual = true; if (q === 1) giveDrink(cu); FAIR.people.push(cu); } } }); });
   // promeneurs qui flânent dans l'allée
-  if (C) for (let k = 0; k < (PHONE ? 18 : 48); k++) { const h = bodyVar(makeHuman({ shirt: pick([0xffffff, 0xff6fb5, 0x111114, 0x34e0ff, 0xf6c945, 0x9b5cff, 0xeadfcf]), pants: pick(PANTS), skin: pick(SKINS), hair: pick(HAIRS), lite: true, female: k % 2 === 0, shorts: k % 3 === 0, sleeve: 0.25 }), true);
-    scene.add(h); setClip(h, "Walk_Loop", 0.9); h.userData.manual = true; if (k % 3 === 0) giveDrink(h); else if (k % 3 === 1) giveFood(h, k); FAIR.walkers.push({ h, u: Math.random(), sp: rand(0.012, 0.02) * (k % 2 ? 1 : -1), lane: rand(-3.5, 3.5) }); }
+  for (let k = 0; k < (PHONE ? 18 : 48); k++) hqPpl(() => { if (!(HQ.clips && HQ.clips.m)) return; const h = bodyVar(makeHuman({ shirt: pick([0xffffff, 0xff6fb5, 0x111114, 0x34e0ff, 0xf6c945, 0x9b5cff, 0xeadfcf]), pants: pick(PANTS), skin: pick(SKINS), hair: pick(HAIRS), lite: true, female: k % 2 === 0, shorts: k % 3 === 0, sleeve: 0.25 }), true);
+    scene.add(h); setClip(h, "Walk_Loop", 0.9); h.userData.manual = true; if (k % 3 === 0) giveDrink(h); else if (k % 3 === 1) giveFood(h, k); FAIR.walkers.push({ h, u: Math.random(), sp: rand(0.012, 0.02) * (k % 2 ? 1 : -1), lane: rand(-3.5, 3.5) }); });
   // ======= la grande roue : 64 m de diamètre, néons qui partent du centre vers l'extérieur =======
   const R = 32, hubY = Y + R + 5, wx = PIER.x2 + 40, W = new THREE.Group(); W.position.set(wx, hubY, z0); scene.add(W); FAIR.wheel = W;
   const steel = new THREE.MeshPhongMaterial({ color: 0xe9ecf2, shininess: 70, specular: 0xffffff });
@@ -7292,7 +7291,6 @@ function buildFair() {
   // pieds en A et cabines qui restent à l'horizontale
   [-1, 1].forEach(sd => [-1, 1].forEach(fz => { const len = Math.hypot(hubY - Y, 18), leg = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.85, len, 8), steel); leg.position.set(wx + sd * 4.2, (hubY + Y) / 2, z0 + fz * 9); leg.rotation.x = -fz * Math.atan2(18, hubY - Y); scene.add(leg); }));
   const gcols = [0xff4fa3, 0xffc94a, 0x4fa8ff, 0xff8fd0, 0xffe27a, 0x7c8cff];
-  const CF = HQ.clips && HQ.clips.m;
   for (let k = 0; k < 24; k++) { const g = new THREE.Group(), gm = new THREE.MeshPhongMaterial({ color: gcols[k % 6], shininess: 90, emissive: gcols[k % 6], emissiveIntensity: 0.12, side: THREE.DoubleSide });
     // nacelle ouverte : bac à mi-hauteur, plancher, banquettes, quatre montants jusqu'au toit (on voit les passagers, et le paysage depuis l'intérieur)
     const tub = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.1, 1.0, 14, 1, true), gm); tub.position.y = -3.2; g.add(tub);
@@ -7300,8 +7298,8 @@ function buildFair() {
     [-1, 1].forEach(sd => { const bn = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.42, 1.6), gm); bn.position.set(sd * 0.72, -3.48, 0); g.add(bn); });
     for (let q = 0; q < 4; q++) { const a = q / 4 * 6.28 + 0.785, po = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.2, 5), steel); po.position.set(Math.cos(a) * 1.15, -2.6, Math.sin(a) * 1.15); g.add(po); }
     const gd = { g, a: k / 24 * Math.PI * 2, ppl: [] };
-    if (CF && CF.Sitting_Idle_Loop && k % 5 !== 2 && !(PHONE && k % 2)) { const n = k % 3 === 0 && !PHONE ? 2 : 1; for (let q = 0; q < n; q++) { const sd = q ? -1 : 1, h = bodyVar(makeHuman({ shirt: pick([0xffffff, 0xff6fb5, 0x34e0ff, 0xf6c945, 0x111114, 0x9b5cff]), pants: pick(PANTS), skin: pick(SKINS), hair: pick(HAIRS), lite: true, female: (k + q) % 2 === 0, sleeve: 0.25 }));
-      h.position.set(sd * 0.62, -3.72, 0); h.rotation.y = sd > 0 ? -Math.PI / 2 : Math.PI / 2; h.scale.multiplyScalar(0.95); g.add(h); setClip(h, n === 2 ? "Sitting_Talking_Loop" : "Sitting_Idle_Loop", 0.8 + Math.random() * 0.3); h.userData.manual = true; gd.ppl.push(h); } } const roof = new THREE.Mesh(new THREE.SphereGeometry(1.35, 12, 6, 0, 6.28, 0, Math.PI / 2), steel); roof.position.y = -1.5; g.add(roof); const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1.5, 5), steel); bar.position.y = -0.7; g.add(bar);
+    hqPpl(() => { if (HQ.clips && HQ.clips.m && HQ.clips.m.Sitting_Idle_Loop && k % 5 !== 2 && !(PHONE && k % 2)) { const n = k % 3 === 0 && !PHONE ? 2 : 1; for (let q = 0; q < n; q++) { const sd = q ? -1 : 1, h = bodyVar(makeHuman({ shirt: pick([0xffffff, 0xff6fb5, 0x34e0ff, 0xf6c945, 0x111114, 0x9b5cff]), pants: pick(PANTS), skin: pick(SKINS), hair: pick(HAIRS), lite: true, female: (k + q) % 2 === 0, sleeve: 0.25 }));
+      h.position.set(sd * 0.62, -3.72, 0); h.rotation.y = sd > 0 ? -Math.PI / 2 : Math.PI / 2; h.scale.multiplyScalar(0.95); g.add(h); setClip(h, n === 2 ? "Sitting_Talking_Loop" : "Sitting_Idle_Loop", 0.8 + Math.random() * 0.3); h.userData.manual = true; gd.ppl.push(h); } } }); const roof = new THREE.Mesh(new THREE.SphereGeometry(1.35, 12, 6, 0, 6.28, 0, Math.PI / 2), steel); roof.position.y = -1.5; g.add(roof); const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1.5, 5), steel); bar.position.y = -0.7; g.add(bar);
     mergeByMat(g); scene.add(g); FAIR.gond.push(gd); }
   mergeByMat(W); /* V306.6 : la grande roue passe de 356 pièces à 6 appels de dessin, chaque nacelle de 10 à 2 */
   addProp(wx, z0 - 9, 2.4); addProp(wx, z0 + 9, 2.4);
@@ -7445,7 +7443,7 @@ function fairSound(dt, d) { /* V308.3 (MODIFICATION, Thomas : « la musique de l
   if (Math.random() < dt * 0.25) clink(0.03 * near);
 }
 function buildCampfires() {
-  const C = HQ.clips && HQ.clips.m, logM = new THREE.MeshLambertMaterial({ color: 0x4a3020 }), stoneM = new THREE.MeshLambertMaterial({ color: 0x77706a });
+  const logM = new THREE.MeshLambertMaterial({ color: 0x4a3020 }), stoneM = new THREE.MeshLambertMaterial({ color: 0x77706a });
   FIRES.tx = FIRES.tx || glowTexture();
   [{ x: HALF + 24, z: bC(3) + 12 }, { x: -HALF - 24, z: bC(7) + 4 }, { x: -HALF - 24, z: bC(12) - 6 }, { x: HALF + 26, z: bC(8) + 6 }, { x: HALF + 22, z: bC(11) - 8 }, { x: HALF + 25, z: bC(0) + 14 }, { x: -HALF - 26, z: bC(1) + 6 }, { x: -HALF - 22, z: bC(10) + 2 }, { x: bC(2), z: -HALF - 26 }, { x: bC(11), z: -HALF - 24 }].filter(S => !onAirport(S.x, S.z) && !onHighway(S.x, S.z) && !inRiverBand(S.z)).forEach((S, si) => {
     const y0 = Math.max(0, beachH(S.x, S.z)) + 0.02;
@@ -7459,9 +7457,8 @@ function buildCampfires() {
     const n = 14, sp = new Float32Array(n * 3), sd = []; for (let k = 0; k < n; k++) sd.push([Math.random() * 3, 0.8 + Math.random() * 1.2, (Math.random() - 0.5) * 0.6, (Math.random() - 0.5) * 0.6]);
     const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.BufferAttribute(sp, 3)); const sparks = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffb050, size: 0.18, map: FIRES.tx, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); sparks.frustumCulled = false; g.add(sparks);
     FIRES.list.push({ g, flames, glow, sparks, sd, x: S.x, z: S.z });
-    if (!C) return;
-    for (let q = 0; q < (PHONE ? 2 : 4); q++) { const a = q / (PHONE ? 2 : 4) * 6.28 + si, h = bodyVar(makeHuman({ shirt: pick([0xffffff, 0xff6fb5, 0x111114, 0x34e0ff, 0xf6c945, 0x9b5cff]), pants: pick(PANTS), skin: pick(SKINS), hair: pick(HAIRS), lite: true, female: (q + si) % 2 === 0, shorts: q % 2 === 0, sleeve: 0.25 }));
-      h.position.set(S.x + Math.cos(a) * 2.3, y0, S.z + Math.sin(a) * 2.3); h.rotation.y = Math.atan2(-Math.cos(a), -Math.sin(a)); scene.add(h); setClip(h, q % 2 ? "Idle_Talking_Loop" : "Idle_Loop", 0.8 + Math.random() * 0.3); h.userData.manual = true; if (q % 2 === 0) giveDrink(h); h.visible = false; FIRES.people.push(h); }
+    for (let q = 0; q < (PHONE ? 2 : 4); q++) hqPpl(() => { if (!(HQ.clips && HQ.clips.m)) return; const a = q / (PHONE ? 2 : 4) * 6.28 + si, h = bodyVar(makeHuman({ shirt: pick([0xffffff, 0xff6fb5, 0x111114, 0x34e0ff, 0xf6c945, 0x9b5cff]), pants: pick(PANTS), skin: pick(SKINS), hair: pick(HAIRS), lite: true, female: (q + si) % 2 === 0, shorts: q % 2 === 0, sleeve: 0.25 }));
+      h.position.set(S.x + Math.cos(a) * 2.3, y0, S.z + Math.sin(a) * 2.3); h.rotation.y = Math.atan2(-Math.cos(a), -Math.sin(a)); scene.add(h); setClip(h, q % 2 ? "Idle_Talking_Loop" : "Idle_Loop", 0.8 + Math.random() * 0.3); h.userData.manual = true; if (q % 2 === 0) giveDrink(h); h.visible = false; FIRES.people.push(h); });
   });
 }
 let FLAMF_M = null;
@@ -7526,7 +7523,7 @@ function updateBell(dt) {
   if (BELL.n > 0) { BELL.next -= dt; if (BELL.next <= 0) { bell(BELL.vol); BELL.n--; BELL.next = 2.2; } }
 }
 function buildExercisers() {
-  const C = HQ.clips && HQ.clips.m; if (!C) return;
+  if (!HQ.att && !(HQ.clips && HQ.clips.m)) return; const cl = n => HQ.clips && HQ.clips.m && HQ.clips.m[n];
   const groups = [
     { x: -HALF - 24, z: bC(3) - 12, rows: 2, cols: 3, clip: "Jumping_Jacks", coach: true },
     { x: HALF + 24, z: bC(2) + 6, rows: 2, cols: 2, clip: "Jumping_Jacks", coach: true },
@@ -7535,13 +7532,13 @@ function buildExercisers() {
     { x: HALF + 21, z: bC(9) + 4, rows: 1, cols: 2, clip: "Plank" }
   ];
   groups.forEach((gr, gi) => {
-    if (!C[gr.clip]) return; const face = gr.x < 0 ? Math.PI / 2 : -Math.PI / 2;
-    for (let r = 0; r < gr.rows; r++) for (let c = 0; c < gr.cols; c++) {
+    if (!HQ.att && !cl(gr.clip)) return; const face = gr.x < 0 ? Math.PI / 2 : -Math.PI / 2;
+    for (let r = 0; r < gr.rows; r++) for (let c = 0; c < gr.cols; c++) { hqPpl(() => { if (!cl(gr.clip)) return;
       const x = gr.x + (gr.x < 0 ? -r : r) * 2.4, z = gr.z + (c - (gr.cols - 1) / 2) * 2.2;
       const p = makeHuman({ shirt: pick([0xffffff, 0x111114, 0xff2d55, 0x34e0ff, 0xf6c945, 0x7ee08a]), pants: pick([0x111114, 0x2b2b33, 0x3a4a6a]), skin: pick(SKINS), hair: pick(HAIRS), lite: true, female: (r + c + gi) % 2 === 0, shorts: true });
       p.position.set(x, Math.max(0.05, beachH(x, z) + 0.02), z); p.rotation.y = face + (gr.x < 0 ? 0 : 0); scene.add(p); setClip(p, gr.clip, 0.9 + Math.random() * 0.2); p.userData.manual = true;
-    }
-    if (gr.coach && C.Idle_Talking_Loop) { const cx = gr.x + (gr.x < 0 ? 3.4 : -3.4), cz = gr.z; const k = makeHuman({ shirt: 0xff2d55, pants: 0x111114, skin: pick(SKINS), hair: pick(HAIRS), lite: true, shorts: true }); k.position.set(cx, Math.max(0.05, beachH(cx, cz) + 0.02), cz); k.rotation.y = face + Math.PI; scene.add(k); setClip(k, C.Jumping_Jacks && gi % 2 ? "Jumping_Jacks" : "Idle_Talking_Loop"); k.userData.manual = true; }
+    }); }
+    if (gr.coach) hqPpl(() => { if (!cl("Idle_Talking_Loop")) return; const cx = gr.x + (gr.x < 0 ? 3.4 : -3.4), cz = gr.z; const k = makeHuman({ shirt: 0xff2d55, pants: 0x111114, skin: pick(SKINS), hair: pick(HAIRS), lite: true, shorts: true }); k.position.set(cx, Math.max(0.05, beachH(cx, cz) + 0.02), cz); k.rotation.y = face + Math.PI; scene.add(k); setClip(k, cl("Jumping_Jacks") && gi % 2 ? "Jumping_Jacks" : "Idle_Talking_Loop"); k.userData.manual = true; });
   });
 }
 
@@ -7998,14 +7995,14 @@ function buildCountryLife() {
     let best = null; for (let t = 0; t < 12 && !best; t++) { const ang = a + t * 0.52, cx = fx + Math.cos(ang) * 75, cz = fz - Math.sin(ang) * 75; let ok = true; for (let u = -1; u <= 1; u += 0.5) for (let v = -1; v <= 1; v += 0.5) { const x = cx + Math.cos(a) * u * 34 - Math.sin(a) * v * 12, z = cz - Math.sin(a) * u * 34 - Math.cos(a) * v * 12; if (nearNat(x, z) < 9 || csH(x, z) < 0.9 || csMask(x, z) > 0.9) ok = false; } if (ok) best = [cx, cz]; }
     if (!best) return;
     const g = makeTractor(i); scene.add(g);
-    let drv = null; if (HQ.clips && HQ.clips.m) { drv = makeHuman({ shirt: shirt[i], pants: 0x3a4a6a, skin: pick(SKINS), hair: pick(HAIRS), lite: true }); drv.position.set(0, 1.3, -0.8); drv.scale.setScalar(0.92); g.add(drv); setClip(drv, "Driving_Loop"); drv.userData.manual = true; const ht = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.26, 0.16, 10), hat); ht.position.set(0, 2.98, -0.8); g.add(ht); }
+    hqPpl(() => { if (HQ.clips && HQ.clips.m) { const drv = makeHuman({ shirt: shirt[i], pants: 0x3a4a6a, skin: pick(SKINS), hair: pick(HAIRS), lite: true }); drv.position.set(0, 1.3, -0.8); drv.scale.setScalar(0.92); g.add(drv); setClip(drv, "Driving_Loop"); drv.userData.manual = true; const ht = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.26, 0.16, 10), hat); ht.position.set(0, 2.98, -0.8); g.add(ht); } });
     const dust = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: 0xb89a6a, transparent: true, opacity: 0.35, depthWrite: false })); dust.scale.set(5, 3, 1); scene.add(dust);
     COUNTRY.tr.push({ g, dust, cx: best[0], cz: best[1], a, u: Math.random() * 2 - 1, dir: 1, lane: 0, sp: 3.2 + Math.random(), turn: 0, combine: COUNTRY.tr.length % 3 === 1 });
     // deux paysans : l'un fait des allers-retours le long de la clôture, l'autre travaille près des bottes de foin
-    const nF = PHONE ? 1 : fx < -450 ? 4 : fx < -100 ? 3 : 2; if (HQ.clips && HQ.clips.m) for (let q = 0; q < nF; q++) { const h = bodyVar(makeHuman({ shirt: shirt[(i + q + 2) % 5], pants: q % 2 ? 0x2b2b33 : 0x3a4a6a, skin: pick(SKINS), hair: pick(HAIRS), lite: true, female: q % 2 === 1 && i % 2 === 0, sleeve: 0.5 }));
+    const nF = PHONE ? 1 : fx < -450 ? 4 : fx < -100 ? 3 : 2; for (let q = 0; q < nF; q++) { hqPpl(() => { if (!(HQ.clips && HQ.clips.m)) return;  const h = bodyVar(makeHuman({ shirt: shirt[(i + q + 2) % 5], pants: q % 2 ? 0x2b2b33 : 0x3a4a6a, skin: pick(SKINS), hair: pick(HAIRS), lite: true, female: q % 2 === 1 && i % 2 === 0, sleeve: 0.5 }));
       const ht = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.3, 0.14, 10), hat); ht.position.y = 1.86; h.add(ht);
       const x0 = fx + 26 + [4, 20, -14, 30][q], z0 = fz + [21, 12, 30, -8][q]; h.position.set(x0, landH(x0, z0), z0); scene.add(h); const wk = q === 0 || q === 2; setClip(h, wk ? "Walk_Loop" : "Idle_Talking_Loop", wk ? 0.75 : 1); h.userData.manual = true;
-      COUNTRY.folks.push({ h, x0, z0, walk: wk, u: Math.random() }); }
+      COUNTRY.folks.push({ h, x0, z0, walk: wk, u: Math.random() }); }); }
   });
   // V304 : enclos à moutons et à cochons à côté des fermes (clôture en bois, abreuvoir), la campagne se remplit
   { const wM = new THREE.MeshLambertMaterial({ color: 0x8a6440 }), wool = new THREE.MeshLambertMaterial({ color: 0xf2efe6 }), blk = new THREE.MeshLambertMaterial({ color: 0x2a2624 }), pink = new THREE.MeshLambertMaterial({ color: 0xf0a8a0 }), trough = new THREE.MeshLambertMaterial({ color: 0x5a6a72 });
@@ -8458,10 +8455,10 @@ function buildJFence(clear) {
     // point de vue des visiteurs : côté piste, plateforme en bois et petit groupe qui prend des photos
     const ga = Math.atan2(gt[1] - cz, gt[0] - cx), vx = cx + Math.cos(ga) * (R + 3.2), vz = cz + Math.sin(ga) * (R + 3.2), vy = GH(vx, vz);
     addGeo(new THREE.MeshLambertMaterial({ color: 0x7a5a3a }), new THREE.BoxGeometry(9, 0.25, 4), vx, vy + 0.12, vz, -ga + Math.PI / 2);
-    for (let v = 0; v < (PHONE ? 2 : 4); v++) { const off = (v - 1.5) * 1.9, hx = vx + Math.cos(ga + Math.PI / 2) * off, hz = vz + Math.sin(ga + Math.PI / 2) * off;
+    for (let v = 0; v < (PHONE ? 2 : 4); v++) { const off = (v - 1.5) * 1.9, hx = vx + Math.cos(ga + Math.PI / 2) * off, hz = vz + Math.sin(ga + Math.PI / 2) * off; hqPpl(() => {
       const h = makeHuman({ shirt: pick([0xeeeeea, 0x3d5a80, 0xc8b79a, 0x6b1f2a, 0x2f4f3a]), pants: pick([0x2a3a55, 0xb09e7c, 0x151515]), skin: pick(SKINS), hair: pick([0x111111, 0x5a3a20, 0xd9b26a]) });
       h.position.set(hx, vy + 0.25, hz); h.rotation.y = Math.atan2(cx - hx, cz - hz); scene.add(h); setClip(h, "Idle_Loop");
-      const ph = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.15, 0.01), wireM); ph.position.set(0.18, 1.45, 0.35); h.add(ph); h.visible = false; JUNGLE.visit.push({ h, ph, snap: v % 2 === 0 }); }
+      const ph = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.15, 0.01), wireM); ph.position.set(0.18, 1.45, 0.35); h.add(ph); h.visible = false; JUNGLE.visit.push({ h, ph, snap: v % 2 === 0 }); }); }
     if (ci === (PK2.on ? 1 : 0)) { const tx = Math.cos(ga + Math.PI / 2), tz = Math.sin(ga + Math.PI / 2), ox = Math.cos(ga), oz = Math.sin(ga);
       for (let q = 0; q < 4; q++) { const off = 9 + q * 4.2, x = vx + tx * off + ox * 3, z = vz + tz * off + oz * 3, hh = Math.atan2(cx - x, cz - z), mesh = makeRide("gyro"); mesh.position.set(x, GH(x, z), z); mesh.rotation.y = hh; scene.add(mesh); rentals.push({ kind: "gyro", mesh, x, z, h: hh, offroad: true }); }
       const l = label("Gyrosphères · 250 $ la journée", "#5dff9a"), lx = vx + tx * 15 + ox * 3, lz = vz + tz * 15 + oz * 3; l.position.set(lx, GH(lx, lz) + 5.2, lz); l.scale.set(12, 3, 1); scene.add(l); JUNGLE.gyroAt = [lx, lz]; } });
@@ -8701,7 +8698,7 @@ function buildJurassicWorld() {
       try { g.updateMatrixWorld(true); const wc = g.localToWorld(new THREE.Vector3(0, 0, -14)); (GRASS_EX = GRASS_EX || []).push([wc.x, wc.z, 26]); } catch (e) {}
       pan("Tyrannosaure", "Il y a 66 millions d'années. 12 mètres de long. Sa morsure broyait les os.", -16); pan("Diplodocus", "27 mètres du nez à la queue. Il mangeait toute la journée, sans jamais s'arrêter.", -8.5); pan("Tricératops", "Trois cornes et une collerette. Il tenait tête aux plus grands prédateurs.", 8.5); pan("Vélociraptor", "La taille d'une dinde. Rapide, malin, il chassait en groupe.", 16);
       // visiteurs du musée : ils regardent les vitrines et le squelette, certains discutent
-      JW.musPpl = []; if (HQ.clips && HQ.clips.m && !LIGHT) [[-11, -5.2, Math.PI], [11.2, -5.2, Math.PI], [-3, 3.4, Math.PI], [2.4, 3.6, Math.PI], [-13.2, 5.4, Math.PI], [5.2, -10.5, 0], [-6, -10.4, 0]].forEach(([x, z, ry], k) => { const h = bodyVar(makeHuman({ shirt: pick([0xffffff, 0x9fd8ff, 0x2f4f3a, 0xc8b79a, 0x111114, 0xff8fc8]), pants: pick(PANTS), skin: pick(SKINS), hair: pick(HAIRS), lite: true, female: k % 2 === 1, sleeve: 0.3 })); h.userData.manual = true; h.position.set(x, 0.16, z); h.rotation.y = ry + (Math.random() - 0.5) * 0.6; g.add(h); if (!setClip(h, ["Idle_Loop", "Idle_Talking_Loop", "Idle_Loop", "Idle_Talking_Loop", "Fixing_Kneeling", "Idle_Loop", "Idle_Talking_Loop"][k], 0.8 + Math.random() * 0.3)) setClip(h, "Idle_Loop", 0.9); JW.musPpl.push(h); });
+      JW.musPpl = []; if (!LIGHT) [[-11, -5.2, Math.PI], [11.2, -5.2, Math.PI], [-3, 3.4, Math.PI], [2.4, 3.6, Math.PI], [-13.2, 5.4, Math.PI], [5.2, -10.5, 0], [-6, -10.4, 0]].forEach(([x, z, ry], k) => { hqPpl(() => { if (!(HQ.clips && HQ.clips.m)) return;  const h = bodyVar(makeHuman({ shirt: pick([0xffffff, 0x9fd8ff, 0x2f4f3a, 0xc8b79a, 0x111114, 0xff8fc8]), pants: pick(PANTS), skin: pick(SKINS), hair: pick(HAIRS), lite: true, female: k % 2 === 1, sleeve: 0.3 })); h.userData.manual = true; h.position.set(x, 0.16, z); h.rotation.y = ry + (Math.random() - 0.5) * 0.6; g.add(h); if (!setClip(h, ["Idle_Loop", "Idle_Talking_Loop", "Idle_Loop", "Idle_Talking_Loop", "Fixing_Kneeling", "Idle_Loop", "Idle_Talking_Loop"][k], 0.8 + Math.random() * 0.3)) setClip(h, "Idle_Loop", 0.9); JW.musPpl.push(h); }); });
       // bandes lumineuses au plafond
       for (let k = -2; k <= 2; k++) add(new THREE.MeshBasicMaterial({ color: 0xfff6e8 }), new THREE.BoxGeometry(30 - Math.abs(k) * 6, 0.12, 0.5), 0, 14.6, -6 + k * 3.5); }
     add(glass, new THREE.CylinderGeometry(24, 24, 15, 40, 1, true, -Math.PI / 2, Math.PI), 0, 7.5, -14);
@@ -8748,8 +8745,8 @@ function buildJurassicWorld() {
     for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2, r = 38; if (Math.cos(a) < -0.3 && Math.abs(Math.sin(a)) < 0.6) continue; const wx = hx + Math.cos(a) * r, wz = hz + Math.sin(a) * r; jpalm(wx, wz, Math.random, Math.max(1, GH(wx, wz)) - 0.1, k % 3 === 0); }
     /* V306.6 · performance : place du parc (musée, kiosques, marches) fusionnée par matériau · portes, fontaine et visiteurs restent animés */ try { const keep = new Set([].concat((JW.doors || []).map(d => d && d.m || d), JW.fw || [])); g.children.forEach(c => { if (c.isGroup && !c.userData.manual && !c.children.some(x => keep.has(x))) mergeByMat(c, keep); }); mergeByMat(g, keep); } catch (e) {}
     // la foule des visiteurs (des avatars) qui flâne sur la place
-    if (HQ.clips && HQ.clips.m && !LIGHT) for (let k = 0; k < 14; k++) { const h = bodyVar(makeHuman({ shirt: pick([0xffffff, 0xff8fc8, 0x9fd8ff, 0xfff1b8, 0x2f4f3a, 0xc8b79a, 0x111114]), pants: pick(PANTS), skin: pick(SKINS), hair: pick(HAIRS), lite: true, female: k % 2 === 0, sleeve: 0.3 }));
-      const walk = k < 9; h.userData.manual = true; scene.add(h); /* V305.2 : des gestes variés (marche normale ou pressée, discussions, salut de la main, accroupi pour une photo) */ const cl = walk ? (k % 3 === 2 ? "Walk_Formal_Loop" : "Walk_Loop") : ["Idle_Talking_Loop", "Waving", "Idle_Talking_Loop", "Fixing_Kneeling", "Idle_Loop"][k % 5]; if (!setClip(h, cl, 0.85 + Math.random() * 0.3)) setClip(h, walk ? "Walk_Loop" : "Idle_Loop", 0.9 + Math.random() * 0.2); JW.ppl.push({ h, walk, a: Math.random() * 6.28, r: 11 + (k % 4) * 2.5, s: (0.1 + Math.random() * 0.04) * (k % 2 ? 1 : -1), x: (k % 2 ? 1 : -1) * (4 + Math.random() * 9), z: 35.5 + Math.random() * 3 }) /* V305.2 : la foule tourne autour de la fontaine, jamais à travers la verrière ni le bassin */; } }
+    if (!LIGHT) for (let k = 0; k < 14; k++) { hqPpl(() => { if (!(HQ.clips && HQ.clips.m)) return;  const h = bodyVar(makeHuman({ shirt: pick([0xffffff, 0xff8fc8, 0x9fd8ff, 0xfff1b8, 0x2f4f3a, 0xc8b79a, 0x111114]), pants: pick(PANTS), skin: pick(SKINS), hair: pick(HAIRS), lite: true, female: k % 2 === 0, sleeve: 0.3 }));
+      const walk = k < 9; h.userData.manual = true; scene.add(h); /* V305.2 : des gestes variés (marche normale ou pressée, discussions, salut de la main, accroupi pour une photo) */ const cl = walk ? (k % 3 === 2 ? "Walk_Formal_Loop" : "Walk_Loop") : ["Idle_Talking_Loop", "Waving", "Idle_Talking_Loop", "Fixing_Kneeling", "Idle_Loop"][k % 5]; if (!setClip(h, cl, 0.85 + Math.random() * 0.3)) setClip(h, walk ? "Walk_Loop" : "Idle_Loop", 0.9 + Math.random() * 0.2); JW.ppl.push({ h, walk, a: Math.random() * 6.28, r: 11 + (k % 4) * 2.5, s: (0.1 + Math.random() * 0.04) * (k % 2 ? 1 : -1), x: (k % 2 ? 1 : -1) * (4 + Math.random() * 9), z: 35.5 + Math.random() * 3 }) /* V305.2 : la foule tourne autour de la fontaine, jamais à travers la verrière ni le bassin */; }); } }
   // 2. Monorail sur pylônes : une boucle au-dessus de la jungle, d'un enclos à l'autre (on le voit depuis la colline)
   { const ctrl = [[95, -2740], [200, -2735], [320, -2725], [415, -2790], [375, -2880], [225, -2985], [60, -3040], [-110, -2985], [-255, -2945], [-350, -2845], [-270, -2745], [-120, -2735]].map(([x, z]) => new THREE.Vector3(x, 0, z));
     const cv = new THREE.CatmullRomCurve3(ctrl, true, "catmullrom", 0.5), N = 600, P = cv.getSpacedPoints(N); P.pop(); const gy = P.map(p => Math.max(0, GH(p.x, p.z))), ys = gy.map((_, i) => { let m = 0; for (let k = -12; k <= 12; k++) m = Math.max(m, gy[(i + k + N) % N]); return m + 15; });
@@ -10089,7 +10086,7 @@ const LIFE4 = { swim: [], beav: [], duck: [], kay: [], croc: [], built: false };
 function buildLife4(r) { if (LIFE4.built) return; LIFE4.built = true; const C = HQ.clips && HQ.clips.m, [lx, lz, lr] = REGL.wl, SW = [0xff3fa4, 0x34e0ff, 0xffc94a, 0x7ee08a, 0xffffff];
   const lakeR = a => lr * (0.95 + 0.12 * Math.sin(a * 3 + 1)), inLake = (x, z) => landH(x, z) < -0.8;
   // baigneurs : brasse tranquille dans le lac
-  if (C && C.Swim_Fwd_Loop) for (let k = 0; k < (LIGHT ? 4 : 8); k++) { const h = bodyVar(makeHuman({ shirt: SW[k % 5], pants: 0x2d5aa8, skin: pick(SKINS), hair: pick(HAIRS), lite: true, sleeve: 0.2, shorts: true, female: k % 2 === 1 })); scene.add(h); setClip(h, k % 3 === 2 ? "Swim_Idle_Loop" : "Swim_Fwd_Loop", 0.8); h.userData.manual = true; LIFE4.swim.push({ h, a: r() * 6.28, rr: 0.25 + r() * 0.45, sp: k % 3 === 2 ? 0 : (0.012 + r() * 0.01) * (k % 2 ? 1 : -1) }); }
+  if (HQ.att || C && C.Swim_Fwd_Loop) for (let k = 0; k < (LIGHT ? 4 : 8); k++) { const a0 = r() * 6.28, r0 = 0.25 + r() * 0.45, s0 = k % 3 === 2 ? 0 : (0.012 + r() * 0.01) * (k % 2 ? 1 : -1); hqPpl(() => { if (!(HQ.clips && HQ.clips.m && HQ.clips.m.Swim_Fwd_Loop)) return;  const h = bodyVar(makeHuman({ shirt: SW[k % 5], pants: 0x2d5aa8, skin: pick(SKINS), hair: pick(HAIRS), lite: true, sleeve: 0.2, shorts: true, female: k % 2 === 1 })); scene.add(h); setClip(h, k % 3 === 2 ? "Swim_Idle_Loop" : "Swim_Fwd_Loop", 0.8); h.userData.manual = true; LIFE4.swim.push({ h, a: a0, rr: r0, sp: s0 }); }); }
   // castors : corps brun, queue plate, et leur barrage de branches au bord du lac
   const fur = new THREE.MeshLambertMaterial({ color: 0x5a3a22 }), tailM = new THREE.MeshLambertMaterial({ color: 0x2e2018 }), logM = new THREE.MeshLambertMaterial({ color: 0x6b4a2e });
   const beaver = () => { const g = new THREE.Group(), b = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 8), fur); b.scale.set(1, 0.75, 1.45); b.position.y = 0.3; g.add(b); const hd = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 6), fur); hd.position.set(0, 0.42, 0.62); g.add(hd);
@@ -10684,8 +10681,8 @@ function buildSafari() {
       const ed = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.18, 0.18), ringP); ed.position.set(vx, vy + 7.05, vz + 20); scene.add(ed); }
     const l = label("Centre des visiteurs", "#ff8fd0"); l.position.set(vx, vy + 20, vz + 17); l.scale.set(14, 3.5, 1); scene.add(l);
     // visiteurs à l'intérieur des bulles
-    if (HQ.clips && HQ.clips.m) for (let q = 0; q < 10; q++) { const a = q / 10 * 6.28 + 0.3, rr = 4 + (q % 3) * 3, h = bodyVar(makeHuman({ shirt: pick([0xffffff, 0xff6fb5, 0x34e0ff, 0xf6c945, 0x111114]), pants: pick(PANTS), skin: pick(SKINS), hair: pick(HAIRS), lite: true, female: q % 2 === 0 }), q % 4 === 0);
-      h.position.set(vx + Math.cos(a) * rr, vy + 2.62, vz + Math.sin(a) * rr); h.rotation.y = a + Math.PI; scene.add(h); setClip(h, q % 3 ? "Idle_Loop" : "Idle_Talking_Loop", 0.8 + Math.random() * 0.4); h.userData.manual = true; (JUNGLE.vcPpl = JUNGLE.vcPpl || []).push(h); } }
+    for (let q = 0; q < 10; q++) { hqPpl(() => { if (!(HQ.clips && HQ.clips.m)) return;  const a = q / 10 * 6.28 + 0.3, rr = 4 + (q % 3) * 3, h = bodyVar(makeHuman({ shirt: pick([0xffffff, 0xff6fb5, 0x34e0ff, 0xf6c945, 0x111114]), pants: pick(PANTS), skin: pick(SKINS), hair: pick(HAIRS), lite: true, female: q % 2 === 0 }), q % 4 === 0);
+      h.position.set(vx + Math.cos(a) * rr, vy + 2.62, vz + Math.sin(a) * rr); h.rotation.y = a + Math.PI; scene.add(h); setClip(h, q % 3 ? "Idle_Loop" : "Idle_Talking_Loop", 0.8 + Math.random() * 0.4); h.userData.manual = true; (JUNGLE.vcPpl = JUNGLE.vcPpl || []).push(h); }); } }
   // boucle de safari dans le parc, autour des enclos
   const WP = [[40, -2800], [150, -2810], [260, -2700], [420, -2700], [430, -2880], [300, -2990], [160, -3060], [-60, -3060], [-200, -2970], [-330, -2950], [-500, -2860], [-480, -2680], [-330, -2700], [-160, -2760], [-40, -2780]], crv = new THREE.CatmullRomCurve3(WP.map(([x, z]) => new THREE.Vector3(x, 0, z)), true), loop = crv.getSpacedPoints(180).slice(0, 180).map(v => [v.x, v.z]);
   SAFARI.loop = PK2.on ? pk2Loop() : loop; SAFARI.WP = WP; const cols = [0xf4f1ea, 0xf4f1ea, 0xf4f1ea];
@@ -10696,11 +10693,11 @@ function buildSafari() {
     scene.add(m); SAFARI.jeeps.push({ m, u: k / 3, sp: (0.0045 + k * 0.0006) * (PK2.on ? 0.5 : 1) }); if (PK2.on) m.userData.noSolid = true; /* une Jeep roule : pas de mur invisible à son point de départ */ }
 }
 function buildRangers() {
-  if (!MODELS.dino_sleep || !(HQ.clips && HQ.clips.m)) return; const x = 440, z = -2738, y = Math.max(0.8, jgH(x, z));
+  if (!MODELS.dino_sleep || !HQ.att && !(HQ.clips && HQ.clips.m)) return; const x = 440, z = -2738, y = Math.max(0.8, jgH(x, z));
   const d = modelInstance("dino_sleep"); d.position.set(x, y - 0.2, z); d.rotation.y = 0.6; scene.add(d); JUNGLE.sleep = d;
   const rifle = () => { const g = new THREE.Group(), m = new THREE.MeshPhongMaterial({ color: 0x1b1d20, shininess: 60 }), st = new THREE.MeshLambertMaterial({ color: 0xff8a1a }); const b = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.09, 1.05), m); g.add(b); const sc = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.32, 8), m); sc.rotation.x = Math.PI / 2; sc.position.set(0, 0.08, 0.1); g.add(sc); const tp = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.12), st); tp.position.z = 0.55; g.add(tp); return g; };
-  [[x - 6, z + 7, 2.6], [x + 7, z + 5, 3.6], [x - 2, z - 8, 0.4]].forEach(([hx, hz, ry], k) => { const h = bodyVar(makeHuman({ shirt: 0x6b6a3a, pants: 0x3a3a2a, skin: pick(SKINS), hair: pick(HAIRS), lite: true, female: k === 1 })); h.position.set(hx, Math.max(0.8, jgH(hx, hz)), hz); h.rotation.y = ry; scene.add(h); setClip(h, k === 2 ? "Idle_Talking_Loop" : "Idle_Loop", 0.8); h.userData.manual = true;
-    const r = rifle(); r.position.set(0.18, 1.18, 0.32); r.rotation.set(-0.35, 0.15, 0); h.add(r); (JUNGLE.rangers = JUNGLE.rangers || []).push(h); });
+  [[x - 6, z + 7, 2.6], [x + 7, z + 5, 3.6], [x - 2, z - 8, 0.4]].forEach(([hx, hz, ry], k) => { hqPpl(() => { if (!(HQ.clips && HQ.clips.m)) return;  const h = bodyVar(makeHuman({ shirt: 0x6b6a3a, pants: 0x3a3a2a, skin: pick(SKINS), hair: pick(HAIRS), lite: true, female: k === 1 })); h.position.set(hx, Math.max(0.8, jgH(hx, hz)), hz); h.rotation.y = ry; scene.add(h); setClip(h, k === 2 ? "Idle_Talking_Loop" : "Idle_Loop", 0.8); h.userData.manual = true;
+    const r = rifle(); r.position.set(0.18, 1.18, 0.32); r.rotation.set(-0.35, 0.15, 0); h.add(r); (JUNGLE.rangers = JUNGLE.rangers || []).push(h); }); });
   if (MODELS.car_suv) { const j = makeCar({ id: "trafic", color: 0x2f3b2a }, { model: "car_suv" }); j.position.set(x + 12, Math.max(0.8, jgH(x + 12, z - 4)) + 0.05, z - 4); j.rotation.y = -0.9; scene.add(j);
     const bar = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.16, 0.3), new THREE.MeshBasicMaterial({ color: 0xff8a1a })); bar.position.y = (MODELS.car_suv.size.y || 1.8) + 0.1; j.add(bar); JUNGLE.rjeep = { j, bar }; }
   const sg = label("Animal endormi · gardes en intervention", "#ffb84a"); sg.position.set(x, y + 8.5, z + 2); sg.scale.set(13, 3.25, 1); scene.add(sg); JUNGLE.rsign = sg;
@@ -11268,7 +11265,7 @@ async function buildCountryside(r) { /* V310.204 : par morceaux */
       const add = (mat, g, px, py, pz) => { const m = new THREE.Mesh(g, mat); m.position.set(px, py, pz); scene.add(m); }; add(whiteM, new THREE.BoxGeometry(22, 0.6, 14), x, h + 6.5, z); [-8, 8].forEach(dx => [-5, 5].forEach(dz => add(postM, new THREE.BoxGeometry(0.5, 6.4, 0.5), x + dx, h + 3.2, z + dz))); add(houseM, new THREE.BoxGeometry(12, 4.5, 9), x + 18, h + 2.25, z); });
     csBox(x + 18, z, 12, 9, 0); (GRASS_EX || (GRASS_EX = [])).push([x + 4, z, 22]); // V305 : la piste de la station reste nette (pas d'herbe sur le béton)
     { const putCar = () => { const key = MODELS.car_pickup3 ? "car_pickup3" : MODELS.car_city3 ? "car_city3" : MODELS.car_suv ? "car_suv" : null; if (!key) return false; const car = makeCar({ id: "trafic", color: 0x3a6ea5 }, { model: key, keepPaint: true }); car.userData.isCar = false; car.position.set(x - 2, csH(x - 2, z + 3), z + 3); car.rotation.y = Math.PI / 2; scene.add(car); return true; }; /* V305 : la voiture arrive dès que son modèle 3D est chargé */ if (!putCar()) { let n = 0; const iv = setInterval(() => { if (putCar() || ++n > 90) clearInterval(iv); }, 1000); }
-      if (HQ.clips && HQ.clips.m) { const hm = bodyVar(makeHuman({ shirt: 0x8a3a2a, pants: 0x2b2b33, skin: pick(SKINS), hair: pick(HAIRS), lite: true, sleeve: 0.5 })); hm.position.set(x - 2.2, csH(x - 2.2, z + 0.9), z + 0.9); hm.rotation.y = Math.PI; hm.userData.manual = true; scene.add(hm); setClip(hm, "Idle_Loop", 0.9); } }
+      hqPpl(() => { if (HQ.clips && HQ.clips.m) { const hm = bodyVar(makeHuman({ shirt: 0x8a3a2a, pants: 0x2b2b33, skin: pick(SKINS), hair: pick(HAIRS), lite: true, sleeve: 0.5 })); hm.position.set(x - 2.2, csH(x - 2.2, z + 0.9), z + 0.9); hm.rotation.y = Math.PI; hm.userData.manual = true; scene.add(hm); setClip(hm, "Idle_Loop", 0.9); } }); }
     { /* V305 : totem des prix, lisible depuis la nationale */ const c = document.createElement("canvas"); c.width = 256; c.height = 512; const g = c.getContext("2d"); g.fillStyle = "#14161c"; g.fillRect(0, 0, 256, 512); g.fillStyle = "#d8302f"; g.fillRect(0, 0, 256, 110); g.fillStyle = "#fff"; g.font = "900 46px Inter, Arial, sans-serif"; g.textAlign = "center"; g.fillText("LES TERRES", 128, 72);
       [["SP95-E10", "1,84"], ["SP98", "1,93"], ["GAZOLE", "1,76"], ["E85", "0,89"]].forEach(([n, pr], i) => { const y = 170 + i * 92; g.fillStyle = "#9aa3b5"; g.font = "700 24px Inter, Arial, sans-serif"; g.textAlign = "left"; g.fillText(n, 18, y); g.fillStyle = "#ffd23f"; g.font = "800 44px 'Courier New', monospace"; g.textAlign = "right"; g.fillText(pr, 240, y + 4); });
       const tm = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c) }), tx = x - 14, tz = z - 12; addGeo(new THREE.MeshLambertMaterial({ color: 0x2a2d35 }), new THREE.BoxGeometry(3.4, 7.2, 0.5), tx, csH(tx, tz) + 3.6, tz);
@@ -11689,8 +11686,8 @@ async function buildWorld() {
   destBeacon = makeBeacon(new THREE.Color(COL.business)); destBeacon.visible = false; scene.add(destBeacon);
 
   // PNJ fixes : Mamie et le Mentor
-  const mamie = mamieMesh = makeHuman({ shirt: 0x9fd8b0, pants: 0x6a6a7a, skin: 0xf0c8a8, hair: 0xdedede }); mamie.position.set(LM.mamie.x - 4, 0.25, bMax(0) - 2); mamie.rotation.y = 0; scene.add(mamie); if (mamie.userData.q) setClip(mamie, "Idle_Talking_Loop");
-  const mentor = makeHuman({ shirt: 0x1d2a44, pants: 0x1d2a44, skin: 0xc68a5e, hair: 0x111111 }); mentor.position.set(HALF + 34, 0.6, bC(5)); mentor.rotation.y = -Math.PI / 2; scene.add(mentor); if (mentor.userData.q) { mentor.position.y = 0.6; setClip(mentor, "Idle_Talking_Loop"); }
+  const mamie = mamieMesh = makeHuman({ shirt: 0x9fd8b0, pants: 0x6a6a7a, skin: 0xf0c8a8, hair: 0xdedede }); mamie.position.set(LM.mamie.x - 4, 0.25, bMax(0) - 2); mamie.rotation.y = 0; scene.add(mamie); mamie.userData.clip0 = "Idle_Talking_Loop"; if (mamie.userData.q) setClip(mamie, "Idle_Talking_Loop");
+  const mentor = makeHuman({ shirt: 0x1d2a44, pants: 0x1d2a44, skin: 0xc68a5e, hair: 0x111111 }); mentor.position.set(HALF + 34, 0.6, bC(5)); mentor.rotation.y = -Math.PI / 2; scene.add(mentor); mentor.userData.clip0 = "Idle_Talking_Loop"; if (mentor.userData.q) { mentor.position.y = 0.6; setClip(mentor, "Idle_Talking_Loop"); }
 
   await bwYield();
   bwp(0.7, 0.72); buildTrafficLights(); buildTraffic(); await bwSlice(); bwp(0.72, 0.74); buildPeds(); await bwSlice(); bwp(0.74, 0.76); buildLife(); await bwSlice(); bwp(0.76, 0.79); buildRentals(); buildRoofNeons(); await bwSlice(); /* V310.157 (sprint 2/12, ville découpée) */
@@ -12033,7 +12030,7 @@ function pedBaby(h) { try { if (!h.userData.mixer) return null; let ch = null; h
   bb.scale.set(bb.scale.x * k / ws.x, bb.scale.y * k / ws.y, bb.scale.z * k / ws.z); bb.position.copy(ch.worldToLocal(new THREE.Vector3(0, 0.98 * hy, 0.2 * (h.scale.z || 1)))); bb.quaternion.copy(wq.invert());
   ch.add(bb); h.position.copy(s0); h.rotation.y = r0; h.updateMatrixWorld(true); h.userData.baby = bb; return bb; } catch (e) { return null; } }
 function buildPeds() {
-  for (let k = 0; k < (PHONE ? 34 : 50); k++) {
+  for (let k = 0; k < (PHONE ? 34 : 50); k++) { hqPpl(() => { 
     const opt = winterLook({ skin: pick(SKINS), shirt: pick(SHIRTS), pants: pick(PANTS), hair: pick(HAIRS), lite: true, female: Math.random() < .5 }), h = bodyVar(makeHuman(opt)); scene.add(h); lodFor(h, opt);
     const i = Math.floor(rand(0, NB)); let j = Math.floor(rand(0, NB)); if (j === RIVER_J) j = RIVER_J - 1;
     peds.push({ mesh: h, i, j, t: rand(0, 144), speed: rand(1.3, 2.2) * (Math.random() < .5 ? 1 : -1), dodge: 0, nh: k % 5 < 3, cup: k % 5 >= 3 && k % 2 === 0 ? giveDrink(h) : null });
@@ -12043,7 +12040,7 @@ function buildPeds() {
       const kl = lodFor(kh, ko); if (kl) kl.scale.copy(kh.scale); peds.push({ mesh: kh, i, j, t: lead.t, speed: lead.speed, dodge: 0, nh: false, cup: null, lead, kid: true }); if (h.userData.mixer && kh.userData.mixer) { h.userData.hold = { other: kh, k: 0.62 }; kh.userData.hold = { other: h, k: 0.38 }; } }
     /* V310.157 : un parent sur six porte son bébé contre lui (porte-bébé), assis face à la rue */
     if (k % 6 === 4) { const pd = peds[peds.length - 1], bb = pedBaby(h); if (bb) { pd.baby = bb; pd.cup = null; pd.speed = rand(1.2, 1.6) * Math.sign(pd.speed); } }
-  }
+  }); }
 }
 function pedPos(p) {
   const x0 = bMin(p.i) + 1.8, z0 = bMin(p.j) + 1.8, L = BLOCK - 3.6, P4 = L * 4;
@@ -12164,10 +12161,10 @@ function buildBeachStatic(r) {
     const side = k % 3, t = rand(-HALF + 20, HALF - 20), off = HALF + 22 + r() * 11;
     const x = side === 0 ? off : side === 1 ? -off : t, z = side === 2 ? off : t, ry = r() * Math.PI; if (!beachOK(x, z)) continue;
     addGeo(pick(towelCols), towel, x, 0.05, z, ry);
-    if (k % 3 && HQ.clips && HQ.clips.m.Laying_On_Back && k < 30) { // vrai plagiste allongé qui bouge un peu
+    if (k % 3 && (HQ.att || HQ.clips && HQ.clips.m.Laying_On_Back) && k < 30) hqPpl(() => { if (!(HQ.clips && HQ.clips.m.Laying_On_Back)) return; // vrai plagiste allongé qui bouge un peu
       const p = makeHuman({ shirt: pick([0xff2d55, 0x34e0ff, 0x111114, 0xffffff]), pants: pick([0x111114, 0xff6b9a, 0x2d5aa8]), skin: pick(SKINS), hair: pick(HAIRS), lite: true, female: k % 2 === 0, sleeve: 0.2, shorts: true });
       p.position.set(x, 0.08, z); p.rotation.y = ry; scene.add(p); setClip(p, "Laying_On_Back", 0.6); p.userData.manual = true;
-    } else if (k % 3 && !(HQ.clips && HQ.clips.m.Laying_On_Back)) { // une personne allongée sur la serviette
+    }); else if (k % 3 && !HQ.att && !(HQ.clips && HQ.clips.m.Laying_On_Back)) { // une personne allongée sur la serviette
       const sk = pick(skinM), su = pick(suitM), dx = Math.sin(ry), dz = Math.cos(ry);
       addGeo(su, torso, x, 0.35, z, ry, 1, 1, 1, Math.PI / 2);
       addGeo(sk, head, x + dx * 0.95, 0.35, z + dz * 0.95);
@@ -12177,10 +12174,10 @@ function buildBeachStatic(r) {
     if (k % 2 === 0) { addGeo(M_POLE, pole, x + 1.4, 1.5, z); addGeo(pick(towelCols), cloth, x + 1.4, 3.1, z); }
   }
   // danseurs de salsa près de la marina, sportifs au street workout
-  if (HQ.clips && HQ.clips.m.Salsa_Female) {
-    [["Salsa_Female", HALF + 22, bC(4) - 3, true], ["Salsa_Side", HALF + 24, bC(4) - 1, false], ["Salsa_Side", HALF + 21, bC(4) + 1, true], ["Push_Up", -HALF - 28, bC(3) + 3, false], ["Situps", -HALF - 16, bC(3) - 5, true]].forEach(([clip, x, z, f], i) => {
-      const p = makeHuman({ shirt: pick(SHIRTS), pants: pick(PANTS), skin: pick(SKINS), hair: pick(HAIRS), lite: true, female: f, shorts: true }); p.position.set(x, 0.05, z); p.rotation.y = -Math.PI / 2 + i; scene.add(p); setClip(p, clip); p.userData.manual = true; if (i >= 3) buff(p, 1); });
-    [[-HALF - 19, bC(3) - 3, 0.6], [-HALF - 18.4, bC(3) - 1.6, 3.6], [-HALF - 20, bC(3) - 1.2, -2]].forEach(([x, z, ry], q) => { const p = makeHuman({ shirt: q === 1 ? 0x111114 : 0xffffff, pants: 0x111114, skin: pick(SKINS), hair: pick(HAIRS), lite: true, shorts: true, sleeve: q === 2 ? 0.05 : 0.15 }); p.position.set(x, 0.05, z); p.rotation.y = ry; scene.add(p); setClip(p, q === 1 ? "Idle_Loop" : "Idle_Talking_Loop", 0.8); p.userData.manual = true; buff(p, 1.15); });
+  if (HQ.att || HQ.clips && HQ.clips.m.Salsa_Female) {
+    [["Salsa_Female", HALF + 22, bC(4) - 3, true], ["Salsa_Side", HALF + 24, bC(4) - 1, false], ["Salsa_Side", HALF + 21, bC(4) + 1, true], ["Push_Up", -HALF - 28, bC(3) + 3, false], ["Situps", -HALF - 16, bC(3) - 5, true]].forEach(([clip, x, z, f], i) => { hqPpl(() => { if (!(HQ.clips && HQ.clips.m.Salsa_Female)) return;
+      const p = makeHuman({ shirt: pick(SHIRTS), pants: pick(PANTS), skin: pick(SKINS), hair: pick(HAIRS), lite: true, female: f, shorts: true }); p.position.set(x, 0.05, z); p.rotation.y = -Math.PI / 2 + i; scene.add(p); setClip(p, clip); p.userData.manual = true; if (i >= 3) buff(p, 1); }); });
+    [[-HALF - 19, bC(3) - 3, 0.6], [-HALF - 18.4, bC(3) - 1.6, 3.6], [-HALF - 20, bC(3) - 1.2, -2]].forEach(([x, z, ry], q) => { hqPpl(() => { if (!(HQ.clips && HQ.clips.m.Salsa_Female)) return;  const p = makeHuman({ shirt: q === 1 ? 0x111114 : 0xffffff, pants: 0x111114, skin: pick(SKINS), hair: pick(HAIRS), lite: true, shorts: true, sleeve: q === 2 ? 0.05 : 0.15 }); p.position.set(x, 0.05, z); p.rotation.y = ry; scene.add(p); setClip(p, q === 1 ? "Idle_Loop" : "Idle_Talking_Loop", 0.8); p.userData.manual = true; buff(p, 1.15); }); });
   }
   // parc de street workout sur la plage ouest
   const px = -HALF - 22, pz = bC(3), bar = new THREE.CylinderGeometry(0.07, 0.07, 3, 6), post = new THREE.CylinderGeometry(0.12, 0.12, 3, 6);
@@ -12210,10 +12207,10 @@ function buildLife() {
   // V302 : beaucoup plus de bateaux autour de la carte · nombreux près de la ville et de la ceinture périurbaine, de plus en plus rares au large
   [[780, 1200, LIGHT ? 6 : 14], [1200, 1800, LIGHT ? 4 : 9], [1800, 2600, LIGHT ? 2 : 5]].forEach(([r0, r1, n], ri) => { for (let k = 0; k < n; k++) { const r = rand(r0, r1); let a0 = rand(0, 6.28); for (let t = 0; t < 40 && !isWater(Math.cos(a0) * r, Math.sin(a0) * r); t++) a0 = rand(0, 6.28); if (!isWater(Math.cos(a0) * r, Math.sin(a0) * r)) continue; const b = makeBoat(); scene.add(b); const v = rand(5, 11) * (ri ? 0.8 : 1); boats.push({ mesh: b, a: a0, r, s: v / r * (Math.random() < 0.5 ? 1 : -1) }); } });
   if (MODELS.c_cargo_ship) for (let k = 0; k < (LIGHT ? 2 : 4); k++) { const g = new THREE.Group(), m = modelInstance("c_cargo_ship"); if (!m) break; const sz = MODELS.c_cargo_ship.size, kk = 70 / Math.max(sz.x, sz.z); m.scale.multiplyScalar(kk); m.position.y = -1; g.add(m); scene.add(g); const r = rand(2500, 3300); boats.push({ mesh: g, a: rand(0, 6.28), r, s: 4 / r * (k % 2 ? 1 : -1) }); }
-  for (let k = 0; k < 10; k++) {
+  for (let k = 0; k < 10; k++) { hqPpl(() => {
     const opt = { skin: pick(SKINS), shirt: pick([0xff2d55, 0x111114, 0x34e0ff, 0xffffff]), pants: 0x111114, hair: pick(HAIRS), lite: true, female: k % 2 === 0 }, h = makeHuman(opt); scene.add(h); lodFor(h, opt);
     try { joggerGear(h); } catch (e) {} joggers.push({ mesh: h, t: rand(0, 4), r: HALF + 9 + (k % 2) * 4, s: rand(0.0055, 0.0075) * 241 / (HALF + 9) * (k % 3 ? 1 : -1) }); // environ 3 m/s
-  }
+  }); }
   const s = label("Street Workout", COL.physique); s.position.set(-HALF - 22, 6, bC(3)); scene.add(s);
 }
 function squarePath(t, R) { // position sur un carré de « rayon » R, t dans [0,4)
@@ -12910,7 +12907,7 @@ function snowFree(x, z, mg = 2.2) { /* pas collé à un palmier, un banc ou un r
 function chaletNight(g, k, x, z, r) { const N = SNW.night = SNW.night || [], y0 = GH(x, z), fx = Math.sin(g.rotation.y), fz = Math.cos(g.rotation.y), it = { k, items: [], steam: [] };
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: 0xffb35a, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending })); glow.scale.set(4.2, 2.6, 1); glow.position.set(x + fx * (r * 0.6), y0 + 1.7, z + fz * (r * 0.6)); scene.add(glow); it.items.push(glow);
   if (/choco/.test(k)) for (let i = 0; i < 4; i++) { const st = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: 0xf4f0ea, transparent: true, opacity: 0, depthWrite: false })); st.userData.ph = i / 4; st.userData.b = [x + fx * (r * 0.75), y0 + 1.25, z + fz * (r * 0.75)]; scene.add(st); it.items.push(st); it.steam.push(st); }
-  try { const C = HQ.clips && HQ.clips.m; if (C) { const h = bodyVar(makeHuman({ skin: pick(SKINS), hair: pick(HAIRS), lite: true, shirt: pick([0xb3263a, 0x2d5aa8, 0xe8e4dc, 0x3a6b4a]), pants: 0x1d1d24, female: Math.random() < 0.5 })); const hx = x + fx * (r + 1.4), hz = z + fz * (r + 1.4); h.position.set(hx, GH(hx, hz), hz); h.rotation.y = g.rotation.y + Math.PI; scene.add(h); setClip(h, C.Idle_Talking_Loop ? "Idle_Talking_Loop" : "Idle_Loop", 0.8); h.userData.manual = true; it.items.push(h); it.who = h; } } catch (e) {}
+  try { hqPpl(() => { const C = HQ.clips && HQ.clips.m; if (C) { const h = bodyVar(makeHuman({ skin: pick(SKINS), hair: pick(HAIRS), lite: true, shirt: pick([0xb3263a, 0x2d5aa8, 0xe8e4dc, 0x3a6b4a]), pants: 0x1d1d24, female: Math.random() < 0.5 })); const hx = x + fx * (r + 1.4), hz = z + fz * (r + 1.4); h.position.set(hx, GH(hx, hz), hz); h.rotation.y = g.rotation.y + Math.PI; scene.add(h); setClip(h, C.Idle_Talking_Loop ? "Idle_Talking_Loop" : "Idle_Loop", 0.8); h.userData.manual = true; h.visible = false; it.items.push(h); it.who = h; } }); } catch (e) {}
   it.items.forEach(o => { o.visible = false; }); N.push(it); }
 function chaletNightTick(dt) { const N = SNW.night; if (!N || !N.length) return; const h = hourNow(), on = h >= 18 || h < 7, T = performance.now() / 1000;
   for (const it of N) { if (it.on !== on) { it.on = on; it.items.forEach(o => { o.visible = on; }); if (on && !SNW.nightSt) { SNW.nightSt = 1; try { stat("chalets-nuit"); } catch (e) {} } }
@@ -21814,12 +21811,12 @@ if (!renderer || typeof THREE === "undefined" || !THREE.BufferGeometryUtils) {
   // la ville se construit pendant l'écran « Touchez pour entrer » : après le toucher, plus rien de lourd, l'intro reste fluide
   const introPlayed = gate.then(() => new Promise(ok => setTimeout(ok, (() => { try { return SOCIAL_DIRECT() ? 1000 : 3100; } catch (e) { return 3100; } })()))); /* V310.158 (BUSINESS 21h15 : constancy.fr, la moitié des joueurs partent entre le toucher et le miroir) : venu d'un réseau, 1 s au lieu de 3,1 s avant le voile du rêve */
   /* V310.33 · R4 partie 2 (GO de l'expert du 23/11, 3 conditions) : venu d'un réseau social sans partie sur l'appareil, la ville se construit après 7 s de téléchargement au plus (au lieu de 15 s), les personnages, leurs animations et la musique du thème partent après (ils ne servent qu'au miroir, 20 s plus tard, qui les attend 3 s au plus) · venu sans réseau social : rien ne change */
-  const DLD = (() => { try { return SOCIAL_DIRECT(); } catch (e) { return false; } })(), /* V310.324 (ARRIVEE1) : premier venu sans partie, les personnages après la ville */ ARRV_ON = !DLD && !PORTAL && !CREATOR && !/[?&]arrivee=0/.test(location.search) && !/noreve|autostart/.test(location.search) && (() => { try { return !store.load(); } catch (e) { return false; } })(), HTD = DLD || ARRV_ON; G.directLoad = HTD; if (DLD) stat("chargement-direct");
+  const DLD = (() => { try { return SOCIAL_DIRECT(); } catch (e) { return false; } })(), /* V310.324 (ARRIVEE1) : premier venu sans partie, les personnages après la ville */ ARRV_ON = !DLD && !PORTAL && !CREATOR && !/[?&]arrivee=0/.test(location.search) && !/noreve|autostart/.test(location.search) && (() => { try { return !store.load(); } catch (e) { return false; } })(), HTD = DLD || ARRV_ON; G.directLoad = HTD; HQ.att = HTD ? 1 : 0; if (DLD) stat("chargement-direct");
   /* V310.97 · Poki : la ville, les modèles et les sons ne partent qu'après le premier toucher sur l'écran « Play » (moins de 8 Mo avant de jouer) */
   const PKH = (PORTAL === "pk" && !CREATOR) /* V310.133 : plus sur CrazyGames (leur outil compte tout jusqu'au début du jeu, toucher compris) */ ? new Promise(ok => { /* V310.131 : aussi sur CrazyGames */ window.__pkWait = 1; const d = document.createElement("div"); d.id = "pkTitle"; d.style.cssText = "position:fixed;inset:0;z-index:2147483600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 38%,#3b1166 0%,#14062a 62%,#08020f 100%);color:#fff;font-family:'EB Garamond',Georgia,serif;cursor:pointer;-webkit-tap-highlight-color:transparent"; d.innerHTML = `<div style="font-size:clamp(48px,11vw,96px);letter-spacing:.01em;text-shadow:0 0 30px rgba(255,45,149,.55)">Constancy</div><div style="font:600 13px Inter,system-ui,sans-serif;letter-spacing:.32em;color:#ff8fd0">FREE OPEN-WORLD CITY</div><button type="button" style="margin-top:18px;border:0;border-radius:999px;padding:16px 46px;font:800 20px Inter,system-ui,sans-serif;color:#14062a;background:linear-gradient(90deg,#ff2d95,#ffb3dd);box-shadow:0 10px 40px rgba(255,45,149,.45);cursor:pointer">▶ PLAY</button><div style="font:500 12px Inter,system-ui,sans-serif;opacity:.6">Drive, deliver, buy your dream car.</div>`; const put = () => { if (document.body) { document.body.appendChild(d); window.__pkTitle = 1; stat(PORTAL + "-titre"); try { PSDK.pk && PSDK.pk.gameLoadingFinished(); } catch (e) {} if (PORTAL === "cg") { window.__cgTitle = Date.now(); try { if (PSDK.cg && !PSDK.ready) { PSDK.ready = true; PSDK.cg.game.loadingStop(); } } catch (e) {} } } else setTimeout(put, 30); }; put(); const go = e => { if (go.d) return; go.d = 1; try { e && e.preventDefault && e.preventDefault(); } catch (er) {} try { audioInit(); } catch (er) {} window.__pkWait = 0; window.__pkT = Date.now(); stat(PORTAL + "-play"); d.style.transition = "opacity .35s"; d.style.opacity = "0"; setTimeout(() => d.remove(), 380); ok(); }; d.addEventListener("click", go); d.addEventListener("touchend", go); addEventListener("keydown", go, { once: true }); }) : Promise.resolve();
   const mediaP = PKH.then(() => loadMedia(DLD)); try { if (RGNL.ok()) PKH.then(() => setTimeout(() => gridsEarly().catch(() => {}), 300)); } catch (e) {} /* V310.201 */ if (HTD) mediaP.then(() => { try { loadHumans().catch(() => false); } catch (e) {} });
   const built = PKH.then(() => Promise.all([HTD ? Promise.resolve(false) : loadHumans().catch(() => false), mediaP, fontsReady])).then(() => new Promise(ok => requestAnimationFrame(() => setTimeout(ok, 30)))).then(async () => { await buildWorld(); /* V310.157 (sprint 2/12, ville découpée) */ bwp(0.79, 0.8); await bwSlice(); try { await prepStaticS(); } catch (e) { console.warn("mémoire", e); } bwp(0.8, 0.84); await bwYield(); farFogAll(); await bwSlice(); if (RGNL.r) { RGNL.map = true; setTimeout(() => { try { drawMapBase(true); } catch (e) {} }, 0); /* V310.236k : version rapide (mer, montagne, côte, ville) tout de suite */ } else await drawMapBase(); bwp(0.84, 0.85); await bwYield(); buildCockpit(); await bwSlice(); buildPlaneCockpit(); await bwSlice(); envInit(); await bwSlice(); fxInit(); resize(); bwp(0.85, 0.86); await bwYield(); try { await compileSliced(); } catch (e) { try { renderer.compile(scene, camera); } catch (e2) {} } if (!CHG.up) try { await upNear(); } catch (e) {} bwp(1); });
-  built.then(() => { bootReady = true; try { if (!PORTAL && window.__sitePretSend) window.__sitePretSend(); } catch (e) {} /* V310.241a */ try { if (!PORTAL && RGNL.r) setTimeout(() => { try { RGNL.map = false; regionsLater(); } catch (e) {} }, 250); } catch (e) {} /* V310.241a : les terres pendant « Touchez pour entrer » */ ldS("splash-" + ldB(performance.now() / 1000)); if (document.visibilityState !== "hidden") ldMark(); if (!bootP.isConnected) return; bootP.classList.remove("wait"); bootP.classList.add("ready"); const t = bootP.querySelector(".bgT"); if (t) t.textContent = SOCIAL_DIRECT() ? "Touchez pour jouer" : "Touchez pour entrer"; if (bootPend && window.__bootGo) setTimeout(() => window.__bootGo(), 30); });
+  built.then(() => { bootReady = true; G.villeOk = 1; try { if (!PORTAL && window.__sitePretSend) window.__sitePretSend(); } catch (e) {} /* V310.241a */ try { if (!PORTAL && RGNL.r) setTimeout(() => { try { RGNL.map = false; regionsLater(); } catch (e) {} }, 250); } catch (e) {} /* V310.241a : les terres pendant « Touchez pour entrer » */ ldS("splash-" + ldB(performance.now() / 1000)); if (document.visibilityState !== "hidden") ldMark(); if (!bootP.isConnected) return; bootP.classList.remove("wait"); bootP.classList.add("ready"); const t = bootP.querySelector(".bgT"); if (t) t.textContent = SOCIAL_DIRECT() ? "Touchez pour jouer" : "Touchez pour entrer"; if (bootPend && window.__bootGo) setTimeout(() => window.__bootGo(), 30); });
   Promise.all([built, introPlayed]).then(() => new Promise(ok => setTimeout(ok, 60)))
     .then(() => { const go = () => { titleScreen(); requestAnimationFrame(loop); if (window.__tap0 === "login" && !PORTAL) setTimeout(() => { const t = document.getElementById("tlogin"); if (t && G.mode === "title") t.click(); }, 60); if (window.__tap0 === "install" && !PORTAL) setTimeout(() => { try { if (G.mode === "title") installGuide(); } catch (e) {} }, 60); /* V310.164 */ if (SRC_NOW === "mail" && !CREATOR && !/autostart/.test(location.search)) { let sv = null; try { sv = store.load(); } catch (e) {} if (sv) { stat("retour-j1-mail"); G.fromMail = 1; setTimeout(() => { const c = document.getElementById("cont"); if (c && G.mode === "title") c.click(); }, 30); } else { stat("retour-mail-connexion"); G.fromMail = 1; setTimeout(() => { if (G.mode === "title") openLogin(null); }, 30); } } /* V310.27 · R7 de l'expert : le lien de l'e-mail du lendemain (?s=mail) va droit à l'écran du retour (ou à la connexion sur un appareil inconnu), sans accueil ni rêve */
       if (SOCIAL_DIRECT()) { stat("debut-direct"); stat("debut-direct-" + SRC); const sec = performance.now() / 1000; stat("debut-lance-" + (sec < 10 ? "10s" : sec < 15 ? "15s" : sec < 20 ? "20s" : sec < 30 ? "30s" : "plus")); { const qk = () => { const q = document.getElementById("quick"); if (q && G.mode === "title") q.click(); }; if (G.pfast && PORTAL && !CREATOR && TOUCH_DEV()) Promise.resolve().then(qk); else setTimeout(qk, 30); } /* V310.157 (sprint 2/12, ville découpée) : nouveau joueur d'une plateforme sur téléphone, le départ suit l'écran titre sans attendre une image (la vue titre n'est jamais vue, l'écran de chargement la couvre, et ses 1 à 2 images lourdes retardaient gameplayStart) · sur ordinateur rien ne change (la première image du départ y serait plus lourde) */ } /* V310.27 · réserve R4 de l'expert : venu d'un réel, pas d'accueil, le rêve part au toucher */ { let sv0 = false; try { sv0 = !!store.load(); } catch (e) {} if (sv0 || navigator.webdriver || G.pfast || /noreve/.test(location.search)) { if (navigator.webdriver || G.pfast || /noreve/.test(location.search)) runDeferred("all"); /* V310.36 (Thomas, 23/11 20h35 : « sur l'écran d'accueil, l'image reste figée, des fois il y a des écrans noirs ») : partie sauvegardée, plus aucune construction pendant l'accueil (chaque quartier figeait l'image 1 à 2 s) · elle se fait au toucher de « Continuer », sous le voile « Constancy City » */ } /* V310.34 : partie sauvegardée, les quartiers se construisent après le fondu du flash (avant : pendant, d'où le long écran blanc et rose) */ else DEFER.idleT = setTimeout(() => runDeferred("all"), 45000); } setTimeout(loadLateModels, 5000); let rp = false; try { rp = sessionStorage.getItem("cst-reprise") === "1"; sessionStorage.removeItem("cst-reprise"); } catch (e) {} if (rp) setTimeout(() => { const c = $("cont"); if (c) c.click(); }, 400); }; if (autoGo) return go();

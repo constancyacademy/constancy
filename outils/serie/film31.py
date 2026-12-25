@@ -1,7 +1,7 @@
 # TikTok 27.12 · 1 : montage « Freiner avant le bonhomme » (vitesses et distances : journal de la physique, lg_*.json)
 import json,subprocess,sys
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
-W,H=1080,1920; R='/root/w/n30/'; FN='/tmp/fnt/inter600.ttf'; ID='freiner_b2'
+W,H=1080,1920; R='/root/w/n30/'; FN='/tmp/fnt/inter600.ttf'; ID='freiner_b3'
 CAR=[('citadine','0 $',24,148),('coupe','12 000 $',0,168),('gt','45 000 $',0,146),('hyper','180 000 $',0,148),('nacre','1 000 000 $',0,156)]; ST=18; PR={}; LEAD=dict(citadine=.75,coupe=.4,gt=.55,hyper=.65,nacre=.75)
 LG={c:[q for q in json.load(open(R+('f3/' if c=='nacre' else 'f/')+f'lg_{"S" if c=="nacre" else "C"}_{c}.json')) if q[0]>.05] for c,_,_,_ in CAR}; ZF={}; VA={}; HIT={}
 Z0={}; TB=lambda c:LEAD[c]+PR.get(c,6)/60; TI=lambda c,i:(i+1+PR.get(c,6))/60
@@ -23,7 +23,7 @@ def over(k):
     for j,(c,p,_,_) in enumerate(CAR[:n]):
       y=(790+j*66) if n<5 else 392+j*62; X=0 if n<5 else 400; L.append((p,f_s,50+X,y,WH)); L.append((f'{ZF[c]:.0f} m',f_s,(340 if n<5 else 372)+X,y,OK if HIT[c] is None else KO))
     if n<5: L+= [(CAR[n][1],f_p,None,350,WH),(f'{v} km/h'+(f'  ·  {d} m' if d is not None else ''),f_v,None,536,WH)]
-    else: L+=[('La seule qui s’arrête :',f_c,None,1400,WH),('0 $',F(130),None,1475,OK)] if v else []
+    else: L+=[('La seule qui s’arrête avant :',f_c,None,1400,WH),('0 $',F(130),None,1475,OK)] if v else []
     C[k]=txt(L)
   return C[k]
 SEQ=[]

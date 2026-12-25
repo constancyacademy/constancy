@@ -60,7 +60,13 @@ def rex():  # rugissement du T-Rex (jungleSound « trex » du jeu)
     y_*=.65+.35*np.sin(2*np.pi*23*q); e=np.where(q<L*.12,q/(L*.12),np.where(q<L*.55,1,0.001**((q-L*.55)/(L*.45)))); y_=np.tanh(y_*e*1.4); return y_/np.abs(y_).max()
 def parasite():  # coupure de caméra : souffle court haché
     n=int(.13*SR); q=np.arange(n)/SR; s=bp(1200,7000,rng.standard_normal(n))*(np.sin(2*np.pi*50*q)>-.2); return s/np.abs(s).max()
-FN=dict(parasite=parasite,geant=geant,rex=rex,grelot=grelot,pas=pas,frein=frein,pouf=pouf,boum=boum,siffle=siffle,porte=porte,clic=cliq,voile=voile,accroc=accroc)
+def alerte():  # avis du téléphone : deux notes douces
+    n=int(.55*SR); q=np.arange(n)/SR; s=np.zeros(n)
+    for t0,fr in ((0,740),(.13,554)): u=np.maximum(0,q-t0); s+=(q>=t0)*np.sin(2*np.pi*fr*u)*np.exp(-u*9)*np.minimum(1,u*200)
+    return s/np.abs(s).max()
+def extinction():  # écran qui s'éteint
+    n=int(.45*SR); q=np.arange(n)/SR; fr=620*(70/620)**(q/.45); s=np.sin(2*np.pi*np.cumsum(fr)/SR)*np.exp(-q*5)*np.minimum(1,q*300); s[:int(.004*SR)]+=.5; return s/np.abs(s).max()
+FN=dict(alerte=alerte,extinction=extinction,parasite=parasite,geant=geant,rex=rex,grelot=grelot,pas=pas,frein=frein,pouf=pouf,boum=boum,siffle=siffle,porte=porte,clic=cliq,voile=voile,accroc=accroc)
 for e in P.get('ev',[]): add(FN[e[1]](),e[0],e[2],e[3] if len(e)>3 else 0)
 y/=np.abs(y).max(); y*=0.8
 raw=out+'.raw.wav'

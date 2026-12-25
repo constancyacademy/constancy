@@ -59,3 +59,5 @@ patch_v310_324_arrivee.py
 patch_v310_324_traductions.py
 patch_v310_324_foule.py
 patch_producteur_habitacles.py
+patch_graphiste_lr2.py
+patch_v310_323_lr2tel.py

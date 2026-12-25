@@ -1,0 +1,7 @@
+• Graphiste · Pièces photo derrière les fenêtres · prototype du 25.12.2026, PAS À ASSEMBLER sans l'avis de Thomas
+Branche graphiste-pieces-324, partie de lot-324 2dd9e2d. LR2 version 2 posée, pièces photo allumées seulement avec ?pieces=1.
+Pose : python3 tools/patch_graphiste_lr2.py index.html puis python3 tools/patch_v310_323_lr2tel.py index.html
+Texture : python3 tools/graphiste_pieces/planche.py (reference.png vers assets/lr2/pieces.webp, 67 Ko, 960 x 1280, environ 6,5 Mo en mémoire graphique).
+Référence : ChatGPT, GPT-6.3 Astra, effort Élevé, 1er essai, relevée à l'écran (original 1536 x 1024 dans la conversation « Créer une planche d'intérieurs »).
+Mesure (rendu logiciel au cloud, 1280 x 720, nuit, même image figée, 5 passages, médiane en ms, en ligne / version 2 / pièces) : Immeuble de près 760 / 759 / 818, rue 906 / 896 / 875, avenue 964 / 1026 / 1005. Mêmes dessins, mêmes triangles. L'écart d'une mesure à l'autre atteint 10 %.
+Pas mesuré : Images par seconde sur une vraie carte graphique, vrai téléphone, scintillement en roulant.

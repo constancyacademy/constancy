@@ -1,5 +1,5 @@
 # TikTok « Le même test » (28.12) · LVL 1. LVL 5. LVL 100. : la voiture à 0 $ contre 1, 5 puis 100 bonshommes de neige (gerbe et freinage du jeu)
-exec(open('/root/rushes/outils/serie/ep31.py').read().split('def FR(')[0])
+exec(open('/root/w/n30/ep31.py').read().split('def FR(')[0])
 Z0=float(E_("Z0","-222")); V=40.
 def POS(k):
   if k==1: return [[0,58]]

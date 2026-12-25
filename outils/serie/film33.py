@@ -4,7 +4,7 @@ from PIL import Image,ImageDraw,ImageFont,ImageFilter
 W,H=1080,1920; R='/root/w/n30/'; FN='/tmp/fnt/inter600.ttf'; ID='lvl_b1'; A=18
 LG={k:[q for q in json.load(open(R+f'v/lv_C_{k}.json')) if q[0]>.02] for k in (1,5,100)}
 for k,L in LG.items(): b=[q for q in L if q[3]>0][0]; print(k,'choc 1',b[0],'fin',L[-1])
-F=lambda s:ImageFont.truetype(FN,s); f_l,f_s,f_c,f_p=F(170),F(72),F(76),F(46)
+F=lambda s:ImageFont.truetype(FN,s); f_l,f_s,f_c,f_p=F(170),F(76),F(84),F(58)
 def txt(L):
   im=Image.new('RGBA',(W,H),(0,0,0,0)); sh=im.copy(); a=ImageDraw.Draw(sh); b=ImageDraw.Draw(im)
   for t,f,x,y,col in L:
@@ -14,15 +14,15 @@ def txt(L):
 WH,OK,CY=(255,255,255,255),(126,255,176,255),(140,235,255,255); C={}
 def over(k):
   if k not in C:
-    lv,n,fin=k; L=[(f'LVL {lv}',f_l,None,190,WH),(f'{n} / {lv}',f_s,None,392,OK if n==lv else CY),('Voiture à 0 $',f_p,None,490,WH)]
+    lv,n,fin=k; L=[(f'LVL {lv}',f_l,None,190,WH),(f'{n} / {lv}',f_s,None,392,OK if n==lv else CY),('Voiture à 0 $',f_p,None,496,WH)]
     if fin: L.append(('Il en reste un.',f_c,None,1420,WH))
     C[k]=txt(L)
   return C[k]
-SEQ=[(1,i) for i in range(A,int(sys.argv[2]) if len(sys.argv)>2 else 150)]+[(5,i) for i in range(int(sys.argv[3]) if len(sys.argv)>3 else 180)]+[(100,i) for i in range(560)]+[(1,i) for i in range(A)]
+SEQ=[(1,i) for i in range(A,int(sys.argv[2]) if len(sys.argv)>2 else 150)]+[(5,i) for i in range(int(sys.argv[3]) if len(sys.argv)>3 else 180)]+[(100,i) for i in range(530)]+[(100,530+i//2) for i in range(60)]+[(1,i) for i in range(A)]
 def etat(k,i):
   t=(i+3)/60; return [x for x in LG[k] if x[0]<=t+.004][-1]
 def frame(q):
-  k,i=q; im=Image.open(R+f'v/VC_{k}_{i:03d}.png').convert('RGB'); s=etat(k,i); o=over((k,s[3],k==100 and s[2]<1.2 and i>300)); im.paste(o,(0,0),o); return im
+  k,i=q; im=Image.open(R+f'v/VC_{k}_{i:03d}.png').convert('RGB'); s=etat(k,i); o=over((k,s[3],k==100 and s[2]<10 and i>300)); im.paste(o,(0,0),o); return im
 if len(sys.argv)>1 and sys.argv[1]!='tout':
   for w in sys.argv[1].split(','): frame(SEQ[int(w)]).resize((360,640)).save(R+f'k3_{int(w):04d}.jpg')
 elif len(sys.argv)>1:

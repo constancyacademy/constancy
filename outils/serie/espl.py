@@ -1,0 +1,5 @@
+exec(open('/root/rushes/outils/serie/ep26.py').read().split('if __name__')[0])
+CB=T_("c.x,cy+3.1,c.z-8.5","c.x,cy+1.2,c.z+6","60")
+def E9(nm,ex): return DSHOT(nm,"nacre",(-2.4,425,0),30,[[-2.4,700]],CB,3,vt=33,wait=4000,every=2,extra=OFF+ex,pre=6)
+D2=DOUX.replace('.38','%s')
+run([E9("e0",""),E9("e1",D2%('.38','.38')),E9("e2",D2%('.12','.12'))],'/root/w/n28/s',w=540,h=960)

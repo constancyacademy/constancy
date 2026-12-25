@@ -2,7 +2,7 @@ const boot=require('./boot.js');const fs=require('fs');
 const OUT=process.argv[2]||'/root/gp/probe'; const NF=+(process.argv[3]||600); const EVERY=+(process.argv[4]||15); const FULL=process.argv[5]==='full';
 fs.mkdirSync(OUT,{recursive:true});
 (async()=>{const {b,ctx,p}=await boot();const t0=Date.now();
-await p.waitForSelector('#quick',{timeout:300000});await p.waitForTimeout(3000);await p.tap('#quick');
+await p.waitForSelector('#quick',{timeout:300000});await p.waitForTimeout(3000);await p.tap('#quick',{timeout:600000});
 for(let i=0;i<40;i++){await p.waitForTimeout(3000);
  const s=await p.evaluate(()=>{try{const G=window.__W().G;return {st:G.started,mode:G.mode,foot:G.onFoot};}catch(e){return {};}});
  if(s.st&&s.mode==='play'&&s.foot){console.log('onfoot',(Date.now()-t0)/1000);break;}
@@ -29,6 +29,7 @@ for(let f=0;f<NF;f++){
   if(TB0>0&&!tbGo&&f>=TB0&&Math.abs(s.h||0)<0.06){tbGo=true;TB0=f;TB1=f+TBL;console.log('TURBO',f);tbb=await p.evaluate(()=>{const r=document.getElementById('turboBtn').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2];});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.evaluate(()=>window.__fgS(0,0,0,0));await p.evaluate(([x,y])=>window.__fg2S(x,y,1),tbb);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:tbb[0],y:tbb[1],id:3}]});}
   if(tbGo&&f===TB1&&tbb){await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.evaluate(()=>window.__fg2S(0,0,0));tbb=null;fx=jx;fy=jy;await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:jx,y:jy,id:1}]});k0=f-20;}
   if(tbGo&&f>=TB0&&f<TB1){ }else{const VT=+(process.env.VT||34);const up=Math.min(1,(f-k0)/20)*(s.v>VT?0.02:s.v>VT-3?0.5:1);const nx=jx+38*st, ny=jy-52*up; fx+= (nx-fx)*0.35; fy+=(ny-fy)*0.35; await touch('touchMove',fx,fy); await p.evaluate(([x,y])=>window.__fgS(x,y,1,1),[fx,fy]);}}
+ if(process.env.DOUX&&f>=+process.env.DOUX){const k=Math.min(1,(f-process.env.DOUX)/26);await p.evaluate(k=>{const W=window.__W();if(!window.__LS){window.__LS=[];W.scene.traverse(o=>{if(o.isLight&&(o.isPointLight||o.isSpotLight))window.__LS.push(o);});const r=W.scene.onBeforeRender;W.scene.onBeforeRender=function(){const m=window.__LK;window.__LS.forEach(o=>{if(o.intensity>m)o.intensity=m;});if(r)r.apply(this,arguments);};}window.__LK=0.38+2.6*Math.pow(1-k,2);},k);}
  await p.evaluate(()=>window.__step(1000/60));
  if(f%EVERY===0&&f>=+(process.env.F0||0)){ if(FULL) await p.screenshot({path:OUT+'/f_'+String(f).padStart(4,'0')+'.jpg',type:'jpeg',quality:92}); else await p.screenshot({path:OUT+'/f_'+String(f).padStart(4,'0')+'.jpg',type:'jpeg',quality:80,scale:'css'});}
  if(f%30===0)console.log(f,ph,JSON.stringify(s),(Date.now()-t0)/1000|0);

@@ -9,10 +9,10 @@ export default {
     if (p === "/robots.txt") return new Response("User-agent: *\nDisallow: /\n");
     if (p === "/" || p === "/index.html") p = "/essai-duo.html";
     else if (!/^\/(assets|icons)\/[\w./-]+$/.test(p) && p !== "/manifest.webmanifest" || p.includes("..")) return new Response("introuvable", { status: 404 });
-    const page = p === "/essai-duo.html", type = TYPES[p.split(".").pop().toLowerCase()]; if (!type) return new Response("introuvable", { status: 404 });
+    const page = p === "/essai-duo.html", type = TYPES[p.split(".").pop().toLowerCase()] || "application/octet-stream";
     const h = {}, plage = req.headers.get("Range"); if (plage) h.Range = plage; /* sons et vidéos sur iPhone */
     const prend = a => fetch(a, { method: req.method, headers: h, cf: { cacheEverything: true, cacheTtl: 86400 } });
-    let r = await prend(BASE + env.COMMIT + p); if (!r.ok && r.status !== 416 && !page) r = await prend("https://constancy.fr" + p);
+    let r = await prend(BASE + env.COMMIT + p); if (!r.ok && r.status !== 416 && !page) try { r = await prend("https://constancy.fr" + p); } catch (e) {}
     const s = new Headers({ "Content-Type": type, "X-Robots-Tag": "noindex, nofollow", "Cache-Control": page ? "no-cache" : r.ok ? "public, max-age=86400" : "no-store", "Accept-Ranges": "bytes" });
     for (const k of ["Content-Range", "Content-Length", "ETag"]) { const v = r.headers.get(k); if (v && !(k === "Content-Length" && r.headers.get("Content-Encoding"))) s.set(k, v); }
     return new Response(r.body, { status: r.status, headers: s });

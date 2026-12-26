@@ -1,0 +1,19 @@
+#!/usr/bin/env python3
+"""• Développeur, 27.12.2026 · Téléphones à écran 120 Hz : le jeu reste à 60 images par seconde (?cad60=0 pour couper).
+Sur ces écrans (Android), le navigateur demande jusqu'à 120 images par seconde : deux fois plus de travail et de chauffe pour rien. Une demande sur deux est laissée passer.
+Écrans 60 et 90 Hz, iPhone (Safari est calé à 60) et ordinateurs : rien ne change.
+Usage : python3 tools/patch_v310_325_cadence.py index.html · rejouable."""
+import sys
+f = sys.argv[1] if len(sys.argv) > 1 else "index.html"
+s = open(f, encoding="utf-8").read()
+if "function cad60(" in s:
+    print("déjà posé"); sys.exit(0)
+a = "function loop(now) {\n  requestAnimationFrame(loop);"
+assert s.count(a) == 1
+s = s.replace(a, r'''/* V310.325 · écran 120 Hz : au moins 40 % des 90 dernières demandes arrivent à moins de 10,5 ms l'une de l'autre · une demande venue moins de 14 ms après la dernière image est alors laissée passer */
+const CAD60 = { on: TOUCH_DEV() && !/[?&]cad60=0(&|$)/.test(location.search), l: 0, r: 0, n: 0, c: 0, vite: false, saut: 0 };
+function cad60(now) { const C = CAD60; if (!C.on) return false; const d = now - C.l; C.l = now; if (d > 0 && d < 10.5) C.c++; if (++C.n >= 90) { C.vite = C.c >= 36; C.n = 0; C.c = 0; } if (C.vite && now - C.r < 14) { C.saut++; return true; } C.r = now; return false; }
+function loop(now) {
+  if (cad60(now)) { requestAnimationFrame(loop); loop.beat = performance.now(); return; }
+  requestAnimationFrame(loop);''')
+open(f, "w", encoding="utf-8").write(s); print("posé")

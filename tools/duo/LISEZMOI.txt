@@ -20,3 +20,9 @@ ESSAIS
 · Lissage de la voiture de l'ami, 5 réseaux simulés : node tools/duo/essai_lissage.mjs.
 · Deux vrais navigateurs : tests/duo.js (se voir, rouler, choc, coupure) et tests/duo_course.js <v|o> (tuile, lien, heure, course, revanche, refus, convoi · v = deux téléphones, o = ordinateur et téléphone). PW=<playwright> et IMG=<dossier des images>. Page instrumentée « duo.html » servie sur le port 8765, relais sur le port 8787, accesseurs window.__DUO = () => DUO et window.__EXT.
 · Véhicules, habits et arrivée : tests/duo_engins.js [liste], tests/duo_habits.js, tests/duo_nouveau.js <secondes> '#go,#start,#ok,#quick'. La page est à compléter avec tools/duo/page_essai.py.
+ESSAI EN LIGNE, À PART (26.12.2026) · constancy.fr n'est jamais modifié
+· Deux programmes Cloudflare, offre gratuite : « constancy-duo » (tools/duo/relais) et « constancy-essai » (tools/duo/essai/page.mjs, réglage COMMIT = commit de cette branche à servir).
+· Page servie : essai-duo.html, refaite par python3 tools/duo/essai/page.py index.html essai-duo.html auto. Statistiques, e-mails et achats coupés. Aucune clé dans le dépôt.
+· Page instrumentée pour les essais : page.py avec ws://127.0.0.1:8787, instrumenteur du banc, tools/duo/essai/accesseurs.py, puis tools/duo/page_essai.py.
+· Relais coupé ou introuvable : node tests/duo_coupe.js.
+· index.html de cette branche : V310.324 (67f231a) avec les crochets de tools/patch_duo.py.

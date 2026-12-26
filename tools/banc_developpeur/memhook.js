@@ -1,0 +1,12 @@
+(()=>{const W=WebGL2RenderingContext.prototype,M=window.__mem={tex:0,buf:0,rb:0,nt:0,top:new Map()};const T=new WeakMap(),B=new WeakMap(),R=new WeakMap(),bt={},bb={};let unit=0,br=null;
+const w=(k,f)=>{const o=W[k];W[k]=function(...a){const r=o.apply(this,a);try{f.call(this,a,r);}catch(e){}return r;};};
+w('activeTexture',a=>unit=a[0]);w('bindTexture',a=>{bt[unit+'_'+a[0]]=a[1];});const cur=t=>bt[unit+'_'+((t>=0x8515&&t<=0x851A)?0x8513:t)];
+const bpp=(f)=>({0x8058:4,0x8C43:4,0x1908:4,0x1907:3,0x881A:8,0x8814:16,0x8229:1,0x81A5:2,0x81A6:4,0x88F0:4}[f]||4);
+const add=(t,k,b,lab)=>{if(!t)return;let e=T.get(t);if(!e){e={m:{},s:0};T.set(t,e);M.nt++;}const d=b-(e.m[k]||0);e.m[k]=b;e.s+=d;M.tex+=d;};
+w('texImage2D',a=>{let W0=a[3],H=a[4];if(a.length===6){W0=a[5]&&(a[5].width||a[5].videoWidth)||0;H=a[5]&&(a[5].height||a[5].videoHeight)||0;}add(cur(a[0]),a[0]+'_'+a[1],W0*H*bpp(a[2]));});
+w('compressedTexImage2D',a=>add(cur(a[0]),a[0]+'_'+a[1],a[6]?a[6].byteLength:0));w('texStorage2D',a=>add(cur(a[0]),'s',a[3]*a[4]*bpp(a[2])*(a[1]>1?1.33:1)));w('texImage3D',a=>add(cur(a[0]),'3'+a[1],a[3]*a[4]*a[5]*bpp(a[2])));
+w('generateMipmap',a=>{const t=cur(a[0]),e=T.get(t);if(e)add(t,'mip',(e.s-(e.m.mip||0))/3);});
+const oD=W.deleteTexture;W.deleteTexture=function(t){const e=T.get(t);if(e){M.tex-=e.s;M.nt--;T.delete(t);}return oD.call(this,t);};
+w('bindBuffer',a=>bb[a[0]]=a[1]);w('bufferData',a=>{const b=bb[a[0]];if(!b)return;const n=typeof a[1]==='number'?a[1]:(a[1]?a[1].byteLength:0);M.buf+=n-(B.get(b)||0);B.set(b,n);});const oB=W.deleteBuffer;W.deleteBuffer=function(b){if(b&&B.has(b)){M.buf-=B.get(b);B.delete(b);}return oB.call(this,b);};
+w('bindRenderbuffer',a=>br=a[1]);const rs=(b)=>{if(!br)return;M.rb+=b-(R.get(br)||0);R.set(br,b);};w('renderbufferStorage',a=>rs(a[2]*a[3]*4));w('renderbufferStorageMultisample',a=>rs(a[3]*a[4]*4*Math.max(1,a[1])));const oR=W.deleteRenderbuffer;W.deleteRenderbuffer=function(b){if(b&&R.has(b)){M.rb-=R.get(b);R.delete(b);}return oR.call(this,b);};
+})();

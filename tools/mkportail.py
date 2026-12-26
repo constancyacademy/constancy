@@ -3,7 +3,7 @@
 # Sortie : /home/claude/work/portails/Constancy · <plateforme> · <version>.zip (index.html à la racine, three.js embarqué, assets/ et icons/ du dépôt)
 import sys, os, re, shutil, zipfile
 src, por, ver = sys.argv[1], sys.argv[2], sys.argv[3]
-NAMES = {"gp": "GamePush", "itch": "itch.io", "ng": "Newgrounds", "gj": "Game Jolt", "y8": "Y8", "cg": "CrazyGames", "pk": "Poki", "pg": "Playgama", "dc": "Discord", "gx": "GamePix", "kg": "Kongregate", "gs": "GameSnacks", "gm": "GameMonetize", "gd": "GameDistribution"}
+NAMES = {"gp": "GamePush", "itch": "itch.io", "ng": "Newgrounds", "gj": "Game Jolt", "y8": "Y8", "cg": "CrazyGames", "pk": "Poki", "pg": "Playgama", "dc": "Discord", "gx": "GamePix", "kg": "Kongregate", "gs": "GameSnacks", "gm": "GameMonetize", "gd": "GameDistribution", "sg": "Silvergames", "gf": "GameFlare", "idev": "iDev.Games"}
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); T3 = "/tmp/three128/package"; OUT = os.environ.get("OUT", "/home/claude/work/portails"); os.makedirs(OUT, exist_ok=True)
 d = os.path.join(OUT, "build_" + por)
 shutil.rmtree(d, ignore_errors=True); os.makedirs(d + "/lib")
@@ -24,7 +24,7 @@ s = s.replace('<html lang="fr">', '<html lang="en">', 1)
 s = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="Constancy: the city where your consistency is the score. Free to play in your browser.">', s, count=1)
 s = re.sub(r'<meta property="og:description" content="[^"]*">', '<meta property="og:description" content="The city where your consistency is the score.">', s, count=1)
 assert '<html lang="en">' in s and "Free to play" in s
-if por in ("cg", "pg", "y8", "pk", "ng", "gx", "dc", "kg", "gs", "gm", "gd"):  # V310.203 : plateformes sans lien = zéro code de paiement dans le zip (GamePix a refusé 2 fois) · chaque bloc /*@ACHAT*/…/*@SANS-ACHAT:<remplaçant>:@*/ posé par tools/patch_sans_achat.py devient son remplaçant · itch, gj et constancy.fr gardent tout
+if por in ("cg", "pg", "y8", "pk", "ng", "gx", "dc", "kg", "gs", "gm", "gd", "sg", "gf", "idev"):  # V310.203 : plateformes sans lien = zéro code de paiement dans le zip (GamePix a refusé 2 fois) · chaque bloc /*@ACHAT*/…/*@SANS-ACHAT:<remplaçant>:@*/ posé par tools/patch_sans_achat.py devient son remplaçant · itch, gj et constancy.fr gardent tout
     n_ = s.count("/*@ACHAT*/"); assert n_ >= 5, "balises ACHAT absentes : lancer tools/patch_sans_achat.py index.html"
     s = re.sub(r"/\*@ACHAT\*/[\s\S]*?/\*@SANS-ACHAT:([\s\S]*?):@\*/", lambda m: m.group(1), s)
     assert "/*@ACHAT*/" not in s and not re.search(r"paypal|SHOP_PAY|buyPack|Secure payment|client-id|NEON_EUR", s, re.I), "code de paiement restant"
@@ -53,7 +53,19 @@ if por == "dc":  # V310.204 : Activité Discord (application 1579199184031187005
 if por == "gx":  # GamePix (4/12) : leur SDK v3 avant le jeu, cycle manuel · polices servies depuis le zip (aucune requête externe hors leur SDK)
     s = re.sub(r'<link rel="preconnect" href="https://fonts\.(googleapis|gstatic)\.com"[^>]*>\s*', '', s)
     s, k = re.subn(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com/css2[^"]*">', '<link rel="stylesheet" href="assets/fonts/fonts.css">', s); assert k == 1, k
-    GX = '<script>window.GamePixConfig = { lifecycle: "manual" };</script>\n<script src="https://integration.gamepix.com/sdk/v3/gamepix.sdk.js"></script>\n'
+    # V310.323.2 (refus GamePix du 15.12, son pendant les pubs) : interrupteur général du son, posé avant tout le reste · contextes audio et balises audio du jeu, jamais les vidéos du SDK
+    GXS = """<script>(function(){var R={pub:0,pause:0,son:0},off=0,iv=0,CT=[],ME=[],N=window.AudioContext||window.webkitAudioContext,MP=HTMLMediaElement.prototype,p0=MP.play,z0=MP.pause;
+function cut(){return !!(R.pub||R.pause||R.son);}function mien(a){try{if(!(a instanceof HTMLAudioElement))return false;var u=a.currentSrc||a.src;return !u||new URL(u,location.href).origin===location.origin||/^(data|blob):/.test(u);}catch(e){return true;}}
+if(N){var r0=N.prototype.resume,s0=N.prototype.suspend;N.prototype.resume=function(){this.__jeu=0;if(cut()&&CT.indexOf(this)>=0)return Promise.resolve();return r0.apply(this,arguments);};N.prototype.suspend=function(){this.__jeu=1;return s0.apply(this,arguments);};
+var W=function(o){var c=o?new N(o):new N();CT.push(c);c.addEventListener("statechange",function(){if(cut()&&c.state==="running")s0.call(c).catch(function(){});});if(cut())s0.call(c).catch(function(){});return c;};W.prototype=N.prototype;window.AudioContext=W;if(window.webkitAudioContext)window.webkitAudioContext=W;}
+MP.play=function(){if(mien(this)){if(ME.indexOf(this)<0)ME.push(this);if(cut()){this.__gxr=1;return Promise.resolve();}}return p0.apply(this,arguments);};MP.pause=function(){this.__gxr=0;return z0.apply(this,arguments);};
+function coupe(){CT.forEach(function(c){if(c.state!=="closed"&&(c.state==="running"||!c.__gxc)){c.__gxc=1;s0.call(c).catch(function(){});}});ME.forEach(function(a){if(!a.paused){a.__gxr=1;z0.call(a);}});}
+function rend(){if(cut()||document.hidden)return;CT.forEach(function(c){if(c.__gxc){c.__gxc=0;if(!c.__jeu&&c.state!=="closed")r0.call(c).catch(function(){});}});ME.forEach(function(a){if(a.__gxr){a.__gxr=0;var q=p0.call(a);if(q&&q.catch)q.catch(function(){});}});ME=ME.filter(function(a){return !a.ended;});}
+function maj(){if(cut()){if(!off){off=1;iv=setInterval(coupe,100);}coupe();}else if(off){off=0;clearInterval(iv);rend();}}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(rend,50);});
+window.__gxSon={R:R,coupe:cut,met:function(k,v){R[k]=v?1:0;maj();},etat:function(){return{coupe:cut(),ctx:CT.map(function(c){return c.state;}),jouent:ME.filter(function(a){return !a.paused;}).length};}};})();</script>
+"""
+    GX = GXS + '<script>window.GamePixConfig = { lifecycle: "manual" };</script>\n<script src="https://integration.gamepix.com/sdk/v3/gamepix.sdk.js"></script>\n'
     s = s.replace('<script>window.CONSTANCY_PORTAIL = "gx";</script>', '<script>window.CONSTANCY_PORTAIL = "gx";</script>\n' + GX, 1); assert "integration.gamepix.com/sdk/v3/gamepix.sdk.js" in s and "fonts.googleapis" not in s
 if por == "gp":  # V310.206i : GamePush (Yandex Games, VK Play, OK…) · SDK officiel avant </body> (code d'installation du panneau, projet 34578) · polices servies depuis le zip
     s = re.sub(r'<link rel="preconnect" href="https://fonts\.(googleapis|gstatic)\.com"[^>]*>\s*', '', s)
@@ -105,7 +117,7 @@ if os.environ.get("MINI", "1") != "0":  # V310.200 : index.html minifié (−0,2
     import subprocess; env = dict(os.environ); env["NODE_PATH"] = env.get("NODE_PATH", "") + ":/tmp/tz/node_modules:/home/claude/work/node_modules"
     r = subprocess.run(["node", os.path.join(REPO, "tools", "minifie.js"), d + "/index.html", d + "/index.html"], capture_output=True, text=True, env=env); print(r.stdout.strip() or r.stderr.strip()[:200]); assert r.returncode == 0, "minification"
 for sub_ in ["assets", "icons"]: shutil.copytree(os.path.join(REPO, sub_), os.path.join(d, sub_))
-if por in ("cg", "pg", "y8", "pk", "ng", "dc", "gx", "gp", "gs", "gm", "gd"):  # V310.133 (V310.157 : toutes les plateformes sans e-mail) : textures des modèles et photos allégées (leur outil compte les Mo jusqu'au début du jeu)
+if por in ("cg", "pg", "y8", "pk", "ng", "dc", "gx", "gp", "gs", "gm", "gd", "sg", "gf", "idev"):  # V310.133 (V310.157 : toutes les plateformes sans e-mail) : textures des modèles et photos allégées (leur outil compte les Mo jusqu'au début du jeu)
     import subprocess; print(subprocess.run([sys.executable, os.path.join(REPO, "tools", "cg_assets.py"), os.path.join(d, "assets")], capture_output=True, text=True, check=True).stdout.strip())
 if por in ("gx", "gp", "gs", "gm"): shutil.copytree(os.path.join(REPO, "tools", "gx_fonts"), os.path.join(d, "assets", "fonts"))
 if por == "dc": shutil.copytree(os.path.join(REPO, "tools", "gx_fonts"), os.path.join(d, "assets", "fonts")); shutil.copy(os.path.join(REPO, "tools", "discord-sdk.js"), os.path.join(d, "lib", "discord-sdk.js"))

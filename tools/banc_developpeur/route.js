@@ -1,0 +1,6 @@
+module.exports=async({p,log,ev,PH})=>{ if(!PH)await p.setViewportSize({width:480,height:270}); await p.waitForTimeout(5000);
+ await ev("(()=>{const g=document.getElementById('guide');if(g)g.remove();if(G.mode!=='play')G.mode='play';if(G.onFoot){G.inside=false;finishEnter({own:true});}})()"); await p.waitForTimeout(2000);
+ const go=async(n,x,z,h)=>{ await ev(`(()=>{G.car.x=${x};G.car.z=${z};G.car.h=${h};G.car.v=0;})()`); await p.waitForTimeout(8000); log(n,await ev("({x:G.car.x|0,z:G.car.z|0,sol:+GH(G.car.x,G.car.z).toFixed(1),voit:carMesh?+carMesh.position.y.toFixed(1):0})")); await p.screenshot({path:'/home/user/t/ro_'+process.env.NOM+'_'+n+'.jpg',type:'jpeg',quality:70,timeout:100000}); };
+ await go('pont',0,-430,Math.PI); await go('pont2',0,-600,Math.PI);
+ log('mont', await ev("(()=>{let hit=0,tot=0,hors=0;const L=[];for(let k=1;k<MROAD.length;k++){const a=MROAD[k-1],b=MROAD[k];for(let t=0;t<1;t+=0.1){const x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;tot++;if(mRoadX(x,z)>=7)hors++;}}return {tot,hors,n:MROAD.length,fin:MROAD[MROAD.length-1]}})()"));
+ const m=JSON.parse(await ev("[MROAD[8],MROAD[9],MROAD[20],MROAD[21]]")); await go('mont1',m[0][0],m[0][1],Math.atan2(m[1][0]-m[0][0],m[1][1]-m[0][1])); await go('mont2',m[2][0],m[2][1],Math.atan2(m[3][0]-m[2][0],m[3][1]-m[2][1])); };

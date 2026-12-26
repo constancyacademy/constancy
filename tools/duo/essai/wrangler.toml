@@ -1,0 +1,7 @@
+# Page d'essai du jeu à deux : « wrangler dev --local --port 8766 » pour l'essayer sans compte
+name = "constancy-essai"
+main = "page.mjs"
+compatibility_date = "2026-12-01"
+
+[vars]
+COMMIT = "jeu-a-deux"

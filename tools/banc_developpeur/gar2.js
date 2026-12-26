@@ -1,0 +1,1 @@
+module.exports=async({p,log,ev})=>{ log('g',await ev("[...Array(10)].map((_,k)=>{const o=(k+.25)/10*Math.PI*2,R=REX.R+6,a=gardeAng(o,REX.c[0],REX.c[1],R),f=b=>[REX.c[0]+Math.cos(b)*R,REX.c[1]+Math.sin(b)*R];const q=f(a),q0=f(o);return [k,((a-o)*R).toFixed(1),q[0].toFixed(1),q[1].toFixed(1),pkaAl(...q0).toFixed(1),pkaAl(...q).toFixed(1)].join(' ')})")); };

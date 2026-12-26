@@ -79,4 +79,4 @@ function gstCoast(dt) { const C = GST.co; if (!C) return; const r = C.r, m = r.m
   C.v = Math.max(0, C.v - (stop ? 26 : 3.6 + C.v * 0.12) * dt); const o = C.o; o.x = r.x + fx * (C.v * dt + hl - 0.6); o.z = r.z + fz * (C.v * dt + hl - 0.6); o._lx = r.x; o._lz = r.z; const x0 = o.x, z0 = o.z; collide(o, 1, true); if (Math.hypot(o.x - x0, o.z - z0) > 0.05) C.v = 0;
   if (C.v < 0.15) { gstCoastEnd(); return; } r.x += fx * C.v * dt; r.z += fz * C.v * dt; m.position.x = r.x; m.position.z = r.z; m.position.y = C.y + GH(r.x, r.z) - C.g; try { spinWheels(m, C.v, 0, dt); } catch (e) {} }
 function gstCoastEnd() { GST.co = null; if (G.doorClose && G.doorClose.t < -0.2) G.doorClose.t = -0.2; }
-function gstTick(dt) { if (!G.started) return; if (GST.D.length) gdTick(dt); else if (GST.porte) gdPrep(dt); if (GST.ok < 2) { gstLoad(); return; } gstCoast(dt); if (GST.ped || GST.L.length) gstPeds(dt); }
+function gstTick(dt) { if (!G.started) return; if (GST.D.length) gdTick(dt); else if (GST.porte) gdPrep(dt); if (GST.ani) gaTick(dt); if (GST.ok < 2) { gstLoad(); return; } gstCoast(dt); if (GST.ped || GST.L.length) gstPeds(dt); }

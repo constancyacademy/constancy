@@ -1,0 +1,6 @@
+module.exports={run:async({p,ev,W,shot,T,PH})=>{
+ p.on('framenavigated',f=>console.log(T(),'NAV',f.url()));
+ await ev('window.__rr=renderer.render.bind(renderer);renderer.render=()=>{};0'); await W(1200); await ev('G.mission=null;window.__x0=[G.car.x,G.car.z,G.car.h];window.__m=[1,0];P.day;0');
+ for(const ral of [1,0,1,0]){ await ev(`P.ral=${ral};LVR.cd=0;__m=[1,0];window.__auto=()=>({fwd:1,side:0,brake:false});traffic.forEach(a=>{a.x=9999});G.car.x=__x0[0];G.car.z=__x0[1];G.car.h=__x0[2];G.car.v=20;ROLL.force=true;window.__rnd=Math.random;Math.random=()=>0.4;rollStart(0.9);Math.random=__rnd;0`); for(let i=0;i<200&&await ev('ROLL.on');i++){ await W(40); await ev('__m[0]=Math.min(__m[0],RAL.k);__m[1]=Math.max(__m[1],Math.abs(LVR.y));0'); } console.log(T(),'tonneau ralenti',ral,await ev('JSON.stringify([ROLL.on,ROLL.t.toFixed(1),(G.car.x-__x0[0]).toFixed(1),(G.car.z-__x0[1]).toFixed(1),__m[0].toFixed(2),__m[1].toFixed(2),G.mode,G.bumps,P.cash])')); await W(200); }
+ await W(1200); console.log('retour', await ev('JSON.stringify([RAL.k,LVR.y,LVR.det,LVR.n])'));
+ await ev('P.ral=1;renderer.render=__rr;openMenu();0'); await W(2000); await shot('lv1-menu'+(PH?'-tel':'')); console.log(await ev('$("ralT").innerText')); await ev('$("ralT").click();0'); console.log(await ev('JSON.stringify([$("ralT").innerText,P.ral,store.load().ral])')); }};

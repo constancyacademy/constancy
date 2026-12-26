@@ -1,0 +1,8 @@
+// comparaison appariée : même trajet compté en images (PAS m par image), passages alternés entre deux états
+// CAS=nom : 'vuq' · VX, Z0 · sort la médiane du temps de rendu, du calcul total et des dessins, image par image
+module.exports=async o=>{const {p,log}=o; process.env.DUR='10'; await require('./modeste.js')(o); await p.waitForTimeout(+(process.env.ATT||40)*1000);
+ const r=await p.evaluate(async([PAS,NF,TOURS])=>{const E=window.__EV,R=E('renderer'),c=E('G.car'),B=window.__B; const set={vuq:on=>E(`(()=>{VUQ.on=${on};if(!${on})vuqClear();return 1})()`)}.vuq; const out=[]; window.__trj=()=>{};
+  const raf=()=>new Promise(r=>requestAnimationFrame(()=>{const mc=new MessageChannel();mc.port1.onmessage=()=>{mc.port1.close();r();};mc.port2.postMessage(0);}));
+  for(const [x,z0] of [[4,230],[60,230],[116,60]]){ const A=[[],[]]; for(let t=0;t<TOURS;t++)for(const on of [1,0]){ set(on); const L=[]; for(let i=-12;i<NF;i++){ c.x=x;c.z=z0-(i+12)*PAS;c.h=Math.PI;c.v=14; const r0=B.ren,d0=B.d,n0=B.n; const t0=performance.now(); await raf(); if(i>=0)L.push([B.ren-r0,B.d-d0,performance.now()-t0,E('VUQ.n'),E('VUQ.nt'),E('OCC.n')]); } A[on].push(L); }
+   const med=(on,k)=>{const v=[];for(let i=0;i<NF;i++){const q=A[on].map(L=>L[i][k]).sort((a,b)=>a-b);v.push(q[q.length>>1]);}return +(v.reduce((a,b)=>a+b,0)/NF).toFixed(1);}; out.push(x+' : '+[0,1].map(on=>(on?'avec':'sans')+' rendu '+med(on,0)+' ms, dessins '+med(on,1)+', image '+med(on,2)+' ms, cachées '+med(on,3)+', testées '+med(on,4)+', immeubles '+med(on,5)).join(' | ')); }
+  return out; },[+(process.env.PAS||2),+(process.env.NF||30),+(process.env.TOURS||2)]); log('\n'+r.join('\n')); };

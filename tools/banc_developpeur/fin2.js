@@ -1,0 +1,3 @@
+module.exports=async({p,log,ev})=>{await ev("(deferGateOk=()=>true,window.__norender=true,1)");for(let i=0;i<120;i++){if(await ev("!!(PK2.ok&&JUNGLE.neonF)&&!DEFER.q.length"))break;await p.waitForTimeout(1500);}
+log(await ev("({UFO_OK,RES_OK,pkb:typeof PKB!=='undefined'&&(PKB.on??Object.keys(PKB).join()),ramp:!!RES.rampG,pont:RDX.list.find(r=>r.D.id==='D2').deck.some((d,i,a)=>d&&Math.abs(RDX.list.find(r=>r.D.id==='D2').P[i][0]+85)<25&&RDX.list.find(r=>r.D.id==='D2').P[i][1]<-2550)})"));
+log('FR',await p.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>e.children.length===0&&e.getClientRects().length&&/[éèàêç]|\b(le|la|les|des|une|pour|avec)\b/i.test(e.textContent)).map(e=>e.textContent.slice(0,60)).slice(0,6).join(' | ')));};

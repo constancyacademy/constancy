@@ -1,0 +1,4 @@
+// écran e-mail ouvert puis « plus tard » : noms envoyés au tableau (fetch remplacé, rien ne part)
+module.exports=async o=>{const {p,log,ev}=o; await ev("(()=>{window.__env=[];const f=window.fetch;window.fetch=(u,x)=>/action=ev/.test(String(u))?(window.__env.push(String(u).replace(/^.*e=/,'').replace(/&.*/,'')),Promise.resolve(new Response(''))):f(u,x);const s0=window.__stats.length;window.__s0=s0;G.mode='play';G.emailGate=false;openEmailGate(()=>{},undefined,'livraison');return 1})()"); await p.waitForTimeout(1500);
+ log('vu',await ev("(()=>{const e=document.getElementById('emLater');const v=!!(e&&e.offsetParent);if(e)e.click();return v})()")); await p.waitForTimeout(800);
+ log(JSON.stringify(await ev("(()=>{const L=window.__stats.slice(window.__s0);L.forEach(mesHit);L.forEach(mesHit);return {noms:L,envoyes:window.__env,ferme:!G.emailGate}})()"))); };

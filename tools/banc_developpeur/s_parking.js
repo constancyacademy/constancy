@@ -1,0 +1,16 @@
+const o=[]; const S=async n=>o.push(n+' '+JSON.stringify(await ev("({x:+G.car.x.toFixed(1),z:+G.car.z.toFixed(1),v:+G.car.v.toFixed(1),in:PKG.in,k:PKB.k,op:PKB.op,pk:P.pk,cash:P.cash,help:$('help').innerText.slice(0,110),foot:G.onFoot,y:+(G.onFoot?meMesh:carMesh).position.y.toFixed(1),me:[G.me.x|0,G.me.z|0]})")));
+await ev("(G.mode!=='play'&&setMode('play'),P.dayT=60,P.cash=1000,G.mission=null,window.__norender=true,1)");
+await ev(`window.__go2=(pts,foot,vmax)=>{const S=window.__pl={i:0,fin:0,t:0,st:0,lx:0,lz:0};clearInterval(window.__pi);window.__pi=setInterval(()=>{if(S.fin)return;const c=G.onFoot?G.me:G.car,q=pts[S.i],d=Math.hypot(q[0]-c.x,q[1]-c.z);if(d<(G.onFoot?1.5:3)){S.i++;if(S.i>=pts.length){S.fin=1;keys.clear();return;}}const w=Math.atan2(pts[S.i][0]-c.x,pts[S.i][1]-c.z);keys.clear();if(G.onFoot){c.h=w;G.camYaw=w;keys.add('ArrowUp');}else{const e=Math.atan2(Math.sin(w-c.h),Math.cos(w-c.h));if(Math.abs(c.v)<(vmax||6))keys.add('ArrowUp');if(e>0.04)keys.add('ArrowLeft');else if(e<-0.04)keys.add('ArrowRight');}S.t++;if(S.t>700)S.fin=2,keys.clear();},60);return 1;}`);
+const run=async(pts,n,foot)=>{await ev(`__go2(${JSON.stringify(pts)},${!!foot})`);let prev='';for(let k=0;k<60;k++){await p.waitForTimeout(900);const h=await ev("$('help').innerText.slice(0,120)");if(h!==prev&&h){o.push('   « '+h+' »');prev=h;}if(await ev("__pl.fin"))break;}await S(n+' fin='+await ev("__pl.fin")+' i='+await ev("__pl.i"));};
+await ev("(()=>{if(G.onFoot){G.entering=null;finishEnter({own:true});}const c=G.car;c.x=-64;c.z=-2596;c.h=0;c.v=0;PKG.in=false;return 1})()"); await S('départ');
+const cars=await ev("(()=>{const cz=-2586;const st=pkgStalls().filter(q=>PKG_FREE.some(f=>f[0]===q.row&&f[1]===q.i&&f[2]===q.sd));return st.map(q=>[q.x,q.z,q.row,q.sd])})()"); const C=typeof cars==='string'?JSON.parse(cars):cars; o.push('libres '+JSON.stringify(C));
+await run([[-64,-2589],[-74,-2589],[-84,-2589],[-100,-2588],[-112,-2588]],'descendu');
+const st=C.filter(q=>q[2]===0).sort((a,b)=>b[0]-a[0])[0]; await run([[st[0]+3,-2588],[st[0],st[1]]],'garé');
+await ev("(G.car.v=0,toggleCar(),1)"); await p.waitForTimeout(3500); await S('sorti de voiture');
+await run([[st[0],-2587],[-100,-2588],[-84,-2589],[-74,-2589],[-66,-2589]],'à pied dehors',1);
+await ev("(P.dayT+=150,1)");
+await run([[-74,-2589],[-84,-2589],[-100,-2588],[st[0],-2587],[st[0],st[1]+(st[3]>0?-2.6:2.6)]],'à pied revenu',1);
+await ev("(toggleCar(),1)"); await p.waitForTimeout(5000); await S('remonté');
+await ev(`(()=>{G.car.h=${st[3]>0?'Math.PI':'0'};return 1})()`);
+await run([[st[0]+4,-2585],[-104,-2584],[-90,-2583.2],[-70,-2583]],'ressorti');
+return o.join('\n')+'\n'+await ev("__err");

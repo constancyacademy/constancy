@@ -1,0 +1,9 @@
+import sys;from ev import *
+from PIL import Image
+INIT="""window.__M=null;if(!document.getElementById('gh')){const st=document.createElement('style');st.id='gh';st.textContent='body > *:not(#game):not(script):not(style){visibility:hidden !important}';document.head.appendChild(st);}const G=__W().G;window.__hold=true;await window.__step(4);return [G.ride&&G.ride.kind,G.car.x,G.car.z,innerWidth,innerHeight]"""
+def heure(P,h): ev({'J':"const W=__W();W.P.nightStart=false;W.creatorSetHour(13);",'N':"const W=__W();W.P.nightStart=1;W.creatorSetHour(8.3);"}[h]+"await window.__step(3);return 1",P)
+def voiture(P,car): return ev("""const T=__T(),W=__W(),G=W.G;W.P.car='%s';W.setCarW('%s');G.camView=3;G.fpv=true;G.lookYaw=0;G.lookPitch=0;try{T.cockpitTheme();}catch(e){}await window.__step(3);await new Promise(r=>setTimeout(r,2500));G.camView=3;G.fpv=true;await window.__step(3);return [W.P.car,G.fpv]"""%(car,car),P)
+def dedans(P,out,yaw=0,pitch=0,pre=''):
+    r=ev("""const T=__T(),W=__W(),G=W.G;G.camView=3;G.fpv=true;G.lookYaw=%f;G.lookPitch=%f;(T.traffic||[]).forEach(t=>{const m=t.mesh||t.m||t.g;if(m)m.visible=false;});%s;const f=document.getElementById('xFrost');if(f)f.style.display='none';await window.__step(3);const i=T.renderer.info;return [i.render.calls,i.render.triangles,i.memory.geometries,i.memory.textures,T.HAB?T.HAB.id:'']"""%(yaw,pitch,pre),P);shot(out,P);return r
+def dehors(P,out,a=0.7,d=5.6,h=1.7,fov=None):
+    r=ev("""const T=__T(),W=__W(),G=W.G;G.camView=0;G.fpv=false;await window.__step(4);const c=G.car,cam=T.cam,y=c.jy!=null?c.jy:W.GH(c.x,c.z),a=c.h+%f;cam.position.set(c.x+Math.sin(a)*%f,y+%f,c.z+Math.cos(a)*%f);cam.up.set(0,1,0);cam.lookAt(c.x,y+0.75,c.z);const o=cam.fov;if(%s){cam.fov=%s;cam.updateProjectionMatrix();}cam.updateMatrixWorld(true);T.rf();if(%s){cam.fov=o;cam.updateProjectionMatrix();}return [T.carMesh.visible]"""%(a,d,h,d,'true' if fov else 'false',fov or 0,'true' if fov else 'false'),P);shot(out,P);return r

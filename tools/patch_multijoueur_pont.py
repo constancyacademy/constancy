@@ -8,8 +8,14 @@ Usage : python3 tools/patch_multijoueur_pont.py index.html
 import sys
 f = sys.argv[1] if len(sys.argv) > 1 else "index.html"
 s = open(f, encoding="utf-8").read()
+# 24.12.2026 : la barrière de la plateforme du sommet se sert de la matière des piles, partie dans buildPont (le sommet du Mont s'arrêtait là : ni barrière, ni longue-vue, ni drapeau)
+PIL = '  const pillarM = new THREE.MeshLambertMaterial({ color: 0xcfcac2 }); /* barrière du sommet */\n'
 if "const PNTN = {" in s:
-    print("déjà posé"); sys.exit(0)
+    if PIL in s:
+        print("déjà posé"); sys.exit(0)
+    assert s.count("function buildMountain(r) {\n") == 1
+    open(f, "w", encoding="utf-8").write(s.replace("function buildMountain(r) {\n", "function buildMountain(r) {\n" + PIL))
+    print("sommet réparé"); sys.exit(0)
 
 def rep(a, b, n=1):
     global s
@@ -32,7 +38,7 @@ function buildPont() { PNTN.fait = true; const lb = LAMPI.built, n0 = lampPos.le
 """ + corps + """  LAMPI.built = lb; if (!lb) PNTN.lp = lampPos.splice(n0);
 }
 function buildMountain(r) {
-""")
+""" + PIL)
 # 2. appelée au chargement, juste avant que la zone du Mont soit mise en attente
 rep('if (DEFER.on) { makeTrail(); DEFER.q.push(["mont", ', 'if (DEFER.on) { if (PNTN.on) { const t0 = performance.now(); try { buildPont(); } catch (e) { console.warn("pont", e); } PNTN.ms = performance.now() - t0; } makeTrail(); DEFER.q.push(["mont", ')
 # 3. ses solides sont posés comme ceux des zones

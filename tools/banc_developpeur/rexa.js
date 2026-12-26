@@ -1,0 +1,5 @@
+// LM9 : en ville, histoire au Rex : il se charge et l'appel peut venir · titre de quartier : pas pendant une activité, la police ou le convoyage · phrase traduite
+module.exports=async o=>{const {p,log,ev}=o; await ev("(()=>{const g=document.getElementById('guide');if(g)g.remove();G.mode='play';G.mission=null;if(G.onFoot){G.inside=false;finishEnter({own:true});} noirTest=function(){};P.day=3;P.lcs=Object.assign(P.lcs||{},{i:7});G.car.x=4;G.car.z=100;return 1;})()");
+ for(let k=0;k<9;k++){await p.waitForTimeout(5000);const r=await ev("({rex4:!!REX4.p,rexd:!!(REX.d&&REX.d.g),porte:!!JUNGLE.gate,on:lcsOn(),i:lcsI(),du:lcsDue(),x:Math.round(G.car.x)})");log(r);if(/"du":true/.test(r))break;}
+ log(await ev("({t:trText(\"Nage jusqu'au bord.\"),t2:trText('Ta voiture coule !')})"));
+ for(const [n,a,b] of [['etoiles','G.stars=2','G.stars=0'],['act','ACT.on=true','ACT.on=false'],['rien','1','1']]){ await ev(`(()=>{${a};ZT.cur='';ZT.cand='';ZT.ct=5;ZT.t=0;let s='';for(let i=0;i<40;i++){${n==='rien'?'':a+';'}updateZoneTitle(0.1);if(ZT.cur)break;}window.__z=ZT.cur;${b};return 1})()`); log(n,await p.evaluate(()=>window.__z||'pas de titre')); } };

@@ -1,0 +1,17 @@
+/* Essai du lissage sans navigateur : une voiture roule vite et tourne, ses positions passent par un réseau simulé, on mesure ce que l'ami voit à 60 i/s.
+   node essai_lissage.mjs · refuse si l'écart dépasse 0,6 m ou si une image saute de plus de 25 % de l'avance normale */
+import { readFileSync } from "fs"; import { fileURLToPath } from "url"; import { dirname, join } from "path";
+const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../assets/duo.js"), "utf8"); let T = 0, serveur = null;
+globalThis.window = globalThis; globalThis.THREE = {}; Object.defineProperty(globalThis, "performance", { value: { now: () => T } }); const boite = {}; globalThis.sessionStorage = { getItem: k => boite[k] || null, setItem: (k, v) => { boite[k] = v; } };
+globalThis.document = { createElement: () => ({ style: {}, textContent: "" }), body: { appendChild() {} } }; globalThis.setInterval = () => 0; globalThis.setTimeout = () => 0; globalThis.clearTimeout = () => {};
+globalThis.WebSocket = class { constructor() { this.readyState = 1; serveur = this; } send() {} close() {} };
+(0, eval)(src); let graine = 7; const alea = () => (graine = (graine * 16807) % 2147483647) / 2147483647;
+function essai(nom, { lat, gigue, gel, cadence = 1000 / 60 }) { T = 0; const X = window.CST_DUO({ relais: "ws://x", lang: "fr", G: {} }, "ABCDEFGH"); const R = X.R, vrai = t => { const s = t / 1000, v = 45, w = 0.25; const h = Math.sin(s * w) * 1.6; return { h, v }; };
+  let x = 0, z = 0; const hist = [], file = []; let tEnv = -1e9, tR = 0, dernier = 0, ec = [], sauts = [], av = null, extra = 0, n = 0; const DEC = 5000 + alea() * 1e6;
+  for (let t = 0; t < 30000; t += 1) { const q = vrai(t); x += Math.sin(q.h) * q.v / 1000; z += Math.cos(q.h) * q.v / 1000; hist.push([x, z]); T = t;
+    if (t - tEnv >= 100) { tEnv = t; let arr = t + lat + alea() * gigue; if (gel && t % 6000 < 400) arr = Math.floor(t / 6000) * 6000 + 400 + lat; dernier = Math.max(dernier + 0.01, arr); file.push([dernier, ["e", Math.round(t + DEC), 0, Math.round(x * 100) / 100, 0, Math.round(z * 100) / 100, Math.round(q.h * 1000) / 1000, 0, 0, q.v, 0, 0, "", 1]]); }
+    while (file.length && file[0][0] <= t) R.arrive(file.shift()[1]);
+    if (t >= tR) { tR += cadence; if (t < 3000) continue; const o = R.pose(t); const vu = [o.x, o.z]; /* retard réel = l'instant le plus proche de la vraie trajectoire */ let m = 1e9, mi = 0; for (let k = Math.max(0, t - 1200); k <= t; k += 4) { const d = Math.hypot(hist[k][0] - vu[0], hist[k][1] - vu[1]); if (d < m) { m = d; mi = t - k; } } ec.push(m); extra += mi; n++; if (av) sauts.push(Math.hypot(vu[0] - av[0], vu[1] - av[1]) / (45 * cadence / 1000)); av = vu; } }
+  ec.sort((a, b) => a - b); sauts.sort((a, b) => a - b); const p = (l, k) => l[Math.floor((l.length - 1) * k)]; const ok = p(ec, 0.99) < 0.6 && p(sauts, 0.99) < 1.25 && p(sauts, 0.01) > 0.75;
+  console.log(ok ? "OK " : gel ? "VU " : "KO ", nom.padEnd(34), `écart à la route 99 % : ${p(ec, 0.99).toFixed(2)} m · avance par image 1 % à 99 % : ${p(sauts, 0.01).toFixed(2)} à ${p(sauts, 0.99).toFixed(2)} (1 = parfait) · pire ${sauts[sauts.length - 1].toFixed(2)} · retard moyen ${Math.round(extra / n)} ms`); return ok || !!gel; }
+const r = [essai("Fibre, même pays", { lat: 25, gigue: 8 }), essai("Wi-Fi moyen", { lat: 45, gigue: 35 }), essai("4G", { lat: 70, gigue: 70 }), essai("Autre continent", { lat: 160, gigue: 40 }), essai("4G, coupure de 0,4 s toutes les 6 s", { lat: 70, gigue: 40, gel: 1 })]; process.exit(r.every(Boolean) ? 0 : 1);

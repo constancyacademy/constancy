@@ -1,0 +1,28 @@
+JEU À DEUX (23.12.2026) · Rien en ligne, aucun compte, aucun service payant.
+· assets/duo.js : Tout le côté joueur (textes en 6 langues, lien, voiture de l'ami, heure et météo communes, course, convoi, panneau). Chargé seulement avec ?duo=<code de 8 signes> ou en touchant « Jouer à deux ».
+· tools/patch_duo.py : Pose les crochets dans un index.html (python3 tools/patch_duo.py index.html). C'est la référence : Se rejoue sur la version suivante du jeu.
+· index.html de cette branche : Version fb3d651 du jeu avec les crochets, pour essayer. Ne pas l'assembler, rejouer le script.
+· tools/duo/relais : Le relais (salon.mjs, regles.mjs). Essai : npx wrangler dev --local --port 8787 (sans compte). Mise en ligne : Jamais sans le oui de Thomas.
+· DUO.relais (dans index.html) est vide : La tuile « Jouer à deux » n'apparaît pas et, même avec ?duo=, rien ne se passe en ligne. ?relais=ws://127.0.0.1:8787 n'est accepté que sur la machine elle-même.
+MESSAGES EN PLUS DE LA POSITION
+· ["h", heure, pluie] : Envoyé par l'hôte seulement, toutes les 5 s.
+· ["c", acte, id, x, z, valeur] : Course et convoi (0 propose, 1 accepte, 2 refuse, 3 arrivé, 4 arrête, 5 départ, 6 tornade).
+FUITE DEVANT LA TORNADE (mode k = 2, k = 3 quand elle éclate toute seule)
+· Départ : Tuile « Fuite » du panneau, ou toute seule, une fois par salon, après 45 s à rouler ensemble en ville. Arrivée : Drapeau rouge au bas du mont (point 287 de la route), déclenchée par le lieu, jamais par un minuteur. Prime : 1 500 $ chacun. L'invité s'inscrit 7 s après, hors portails seulement (pas essayé hors portail).
+· Acte 6 du message ["c", …] : Position de la tornade, valeur 1 = arrivé.
+· Essai : PORT, IMG, DUREE puis node tests/duo_tornade.js <v|o>. VITE=1 pour les images seulement.
+· À poser aussi : tools/patch_multijoueur_montagne.py et tools/patch_multijoueur_pont.py, sinon rochers sur la route et pont absent en début de partie.
+FICHE DE L'AMI (["f", {...}], envoyée seulement quand elle change, contrôlée champ par champ par le relais)
+· n nom · auto voiture · engin (own, voiture, moto, bateau, avion…) · mod modèle exact ou « mien.<achat> » · col peinture · gv gadgets du véhicule · gm gadgets portés (« g01.2-g21.6 » : gadget et couleur) · siege place du conducteur · gr voiture garée · look personnage.
+· Les traînées, la fumée, le klaxon, le drone et l'aura ne sont pas envoyés.
+ESSAIS
+· Relais seul : NM=<dossier>/package.json node tools/duo/relais/essai_relais.mjs (paquet « ws »).
+· Lissage de la voiture de l'ami, 5 réseaux simulés : node tools/duo/essai_lissage.mjs.
+· Deux vrais navigateurs : tests/duo.js (se voir, rouler, choc, coupure) et tests/duo_course.js <v|o> (tuile, lien, heure, course, revanche, refus, convoi · v = deux téléphones, o = ordinateur et téléphone). PW=<playwright> et IMG=<dossier des images>. Page instrumentée « duo.html » servie sur le port 8765, relais sur le port 8787, accesseurs window.__DUO = () => DUO et window.__EXT.
+· Véhicules, habits et arrivée : tests/duo_engins.js [liste], tests/duo_habits.js, tests/duo_nouveau.js <secondes> '#go,#start,#ok,#quick'. La page est à compléter avec tools/duo/page_essai.py.
+ESSAI EN LIGNE, À PART (26.12.2026) · constancy.fr n'est jamais modifié
+· Deux programmes Cloudflare, offre gratuite : « constancy-duo » (tools/duo/relais) et « constancy-essai » (tools/duo/essai/page.mjs, réglage COMMIT = commit de cette branche à servir).
+· Page servie : essai-duo.html, refaite par python3 tools/duo/essai/page.py index.html essai-duo.html auto. Statistiques, e-mails et achats coupés. Aucune clé dans le dépôt.
+· Page instrumentée pour les essais : page.py avec ws://127.0.0.1:8787, instrumenteur du banc, tools/duo/essai/accesseurs.py, puis tools/duo/page_essai.py.
+· Relais coupé ou introuvable : node tests/duo_coupe.js.
+· index.html de cette branche (jeu-a-deux-325) : branche conduite-325 (V310.325 en cours, retours de Thomas du 27.12) avec les crochets de tools/patch_duo.py. L'ancienne page d'essai (1bc69db, V310.324) reste sur jeu-a-deux.

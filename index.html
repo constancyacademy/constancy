@@ -12170,13 +12170,15 @@ function giveDrink(h) {
   cup.visible = false; h.userData.cup = cup; return cup;
 }
 /* V310.157 (Thomas, sprint 2/12) : « des gens qui tiennent des bébés » · bébé assis contre le torse du parent, il suit l'os du buste pendant la marche */
+/* V310.325 (BEBE1) · ?bebe=0 */ const BEB = !/[?&]bebe=0\b/.test(location.search);
 function pedBaby(h) { try { if (!h.userData.mixer) return null; let ch = null; h.traverse(b => { if (!ch && b.isBone && /spine_?0?3$|chest|spine2$/i.test(b.name)) ch = b; }); if (!ch) return null;
   const bb = kidify(makeHuman({ shirt: pick([0xfff2a8, 0xbfe6ff, 0xffd1e8, 0xffffff, 0xc8f2c2]), pants: pick([0xfff2a8, 0xbfe6ff, 0xffd1e8, 0xffffff]), skin: h.userData.skin || pick(SKINS), hair: pick(HAIRS), lite: true, sleeve: 0.6 }));
   if (!bb.userData.mixer || !setClip(bb, "Sitting_Idle_Loop", 0.6)) return null; bb.userData.manual = true;
   const s0 = h.position.clone(), r0 = h.rotation.y; h.position.set(0, 0, 0); h.rotation.y = 0; h.updateMatrixWorld(true);
   const ws = ch.getWorldScale(new THREE.Vector3()), wq = ch.getWorldQuaternion(new THREE.Quaternion()), hy = h.scale.y || 1, k = 0.3 / (bb.scale.y || 0.58);
   bb.scale.set(bb.scale.x * k / ws.x, bb.scale.y * k / ws.y, bb.scale.z * k / ws.z); bb.position.copy(ch.worldToLocal(new THREE.Vector3(0, 0.98 * hy, 0.2 * (h.scale.z || 1)))); bb.quaternion.copy(wq.invert());
-  ch.add(bb); h.position.copy(s0); h.rotation.y = r0; h.updateMatrixWorld(true); h.userData.baby = bb; return bb; } catch (e) { return null; } }
+  if (BEB) { const S = h.scale; bb.scale.set(bb.scale.x * ws.x / (S.x || 1), bb.scale.y * ws.y / (S.y || 1), bb.scale.z * ws.z / (S.z || 1)); bb.position.set(0, 0.98, 0.25); bb.quaternion.identity(); h.add(bb); bb.userData.porte = ch; } else ch.add(bb);
+  h.position.copy(s0); h.rotation.y = r0; h.updateMatrixWorld(true); h.userData.baby = bb; return bb; } catch (e) { return null; } }
 function buildPeds() {
   for (let k = 0; k < (PHONE ? 34 : 50); k++) { hqPpl(() => { 
     const opt = winterLook({ skin: pick(SKINS), shirt: pick(SHIRTS), pants: pick(PANTS), hair: pick(HAIRS), lite: true, female: Math.random() < .5 }), h = bodyVar(makeHuman(opt)); scene.add(h); lodFor(h, opt);
@@ -14376,7 +14378,7 @@ function updateWorldLife(dt) {
   const fewPeds = false; // le soir, la ville se remplit : tout le monde sort (les verres apparaissent)
   if (Math.abs(me.x) < HALF + 40 && Math.abs(me.z) < HALF + 40) { PEDR.t = (PEDR.t || 0) - dt; if (PEDR.t <= 0) { PEDR.t = 0.5; const far = peds.find(p => !p.lead && !(p.photo > 0) && Math.hypot(p.mesh.position.x - me.x, p.mesh.position.z - me.z) > 140);
     if (far) { const i = clamp(Math.floor((me.x + HALF) / STEP) + Math.floor(rand(-2, 3)), 0, NB - 1); let j = clamp(Math.floor((me.z + HALF) / STEP) + Math.floor(rand(-2, 3)), 0, NB - 1); if (j === RIVER_J) j = RIVER_J - 1; if (!loinSeen(bMin(i) + STEP / 2, bMin(j) + STEP / 2)) { far.i = i; far.j = j; far.t = rand(0, 144); } else PEDR.t = 0.1; } } }
-  peds.forEach(p => { if (p.lead) return; p.mesh.visible = !(p.nh && fewPeds) && Math.hypot(p.mesh.position.x - me.x, p.mesh.position.z - me.z) < 95; if (p.baby) p.baby.visible = p.mesh.visible; if (p.cup) p.cup.visible = nightK > 0.45; });
+  peds.forEach(p => { if (p.lead) return; p.mesh.visible = !(p.nh && fewPeds) && Math.hypot(p.mesh.position.x - me.x, p.mesh.position.z - me.z) < 95; if (p.baby) { p.baby.visible = p.mesh.visible; if (BEB) p.baby.position.y = 0.98 + Math.sin(performance.now() / 1000 * 7 + p.i) * 0.012; } if (p.cup) p.cup.visible = nightK > 0.45; });
   joggers.forEach(j => { j.mesh.visible = Math.hypot(j.mesh.position.x - me.x, j.mesh.position.z - me.z) < 110; });
   traffic.forEach(a => {
     // s'arrête si le joueur est juste devant

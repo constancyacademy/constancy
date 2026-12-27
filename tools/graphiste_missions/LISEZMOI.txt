@@ -1,0 +1,31 @@
+• Graphiste · Personnages et gestes des missions principales (27.12.2026)
+
+ORDRE DE POSE, après patch_v310_325_propose.py
+1. python3 tools/patch_graphiste_vis1.py index.html      témoin ?vis1=0
+2. python3 tools/patch_graphiste_persos.py index.html    témoin ?persos1=0
+Fichiers à mettre dans les zips : assets/3d/client_vendeur.glb, client_gardienne.glb, gestes_*.glb (468 Ko en tout). Chargés seulement quand une mission les demande.
+
+VIS1 · Rien à appeler. Dès que SCN.on vaut 1, les visages se lisent en 0,7 s, puis tout s'éteint en 0,7 s après la scène.
+
+MODE D'EMPLOI
+prsVeut(clé, objet)            charge en fond, à appeler dès l'annonce de la mission (objet facultatif : le prépare aussi)
+prsPret(clé)                   vrai quand tout est arrivé
+prsActeur(clé, x, z, geste, taille)   { w, mx, k } comme lcsActor, ou null tant qu'il n'est pas prêt. Il n'est PAS dans LCS.act : C'est la scène qui le fait vivre
+prsPas(A, dt)                  à chaque pas de la scène, à la place de A.mx.update(dt) : fait aussi suivre l'objet tenu
+prsGeste(A, geste, { une: 1, suite: "idle", fondu: 0.3 })   change de geste en fondu. une : joué une fois, et tenu à la fin. suite : le geste d'après
+prsTient(A, "cles" | "telephone" | "colis" | null)   dans ses mains, 1 dessin. Le téléphone va seul à l'oreille, quel que soit le geste. A.don = 0 ramène le colis contre lui
+prsOte(A)                      le retire
+
+QUI SAIT FAIRE QUOI (en plus de ses gestes d'avant)
+client_vendeur (neuf, mission 4)      presente (montre la voiture, une), cles (tend les clés, une), talk, greet_big, thumb, idle, wait, walk
+client_gardienne (neuve, mission 3)   montre (indique la route, une), approche (fait signe de venir, en boucle), phone, run, talkie, talk, greet_big, thumb, idle, walk
+client_repartitrice (Iris)            montre (une), cles (une), phone. Avec prsTient(A, "telephone"), prendre plutôt talk ou idle
+client_chefcrew                       defi (bras croisés, coup de menton, en boucle de 3,2 s ou une), montre (une), talk
+client_responsable                    remet (une) avec prsTient(A, "colis")
+client_josette                        montre (une), talk
+client_touriste, client_grandpere, client_conductrice   abri (se baisse et se protège), run
+
+ikDeux(épaule, coude, poignet, point, côtéDuCoude, force) : pose une main sur un point du monde. Sert aussi à la salle.
+
+FABRICATION : Modèles et gestes Tripo du 27.12.2026 (crédits déjà payés). Un export Tripo regarde +x : tourne.mjs d'abord. Puis tout.sh (gestes), puis defi.mjs. info.mjs dit dans quel sens regarde un modèle.
+ESSAIS (banc tools/banc_developpeur/missions, m.js) : gal.js (rangée), obj.js, pres.js (gros plans), cout.js (dessins et programmes).

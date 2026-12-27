@@ -4,7 +4,7 @@ Thomas, 27.12 à 17h53 : Voitures qui roulent encore à l'envers.
 Cause : en ville, les voitures roulent à droite. Sur les ponts (DK.cars) et les routes hors ville (RDX.cars), le côté était calculé à l'opposé : elles roulaient à gauche dans les deux sens, donc de face pour le joueur. La correction V310.8 des routes avait mis le mauvais signe, celle des ponts n'avait réglé que le sens du nez.
 · Le côté change de signe aux deux endroits. Trajets, vitesses, nombre de voitures et modèles : inchangés.
 · Au bout d'un pont, le demi-tour se fait toujours par la gauche (avant : une fois sur deux, la voiture pivotait à droite en glissant à gauche).
-?envers=0 pour revenir. Usage : python3 tools/patch_v310_325_envers.py index.html · rejouable, se pose sur 67f231a comme sur telephone-325."""
+?envers=0 pour revenir. Usage : python3 tools/patch_v310_324_envers.py index.html · rejouable, se pose sur 67f231a comme sur telephone-325."""
 MARQUE = "const DROITE = "
 import sys
 f = sys.argv[1] if len(sys.argv) > 1 else "index.html"

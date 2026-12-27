@@ -1,3 +1,5 @@
+patch_v310_324_tornade.py
+patch_v310_324_envers.py
 patch_v310_325_calcul.py
 patch_v310_325_caches.py
 patch_v310_325_paves.py
@@ -15,3 +17,5 @@ patch_v310_325_mail.py
 patch_v310_325_garage.py
 patch_v310_325_modele.py
 patch_v310_325_cachees.py
+patch_v310_325_series.py
+patch_v310_325_vol.py

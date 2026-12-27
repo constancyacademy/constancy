@@ -17,6 +17,10 @@ function abri(car) { if (ABRI.on && car) car.traverse(o => { if (o.isMesh && o.m
 function buildShowroom(cx, cz, F, h) {''')
 rep('const car = makeCar(c); car.position.set(x, 0.75 + PH, z);', 'const car = abri(makeCar(c)); car.position.set(x, 0.75 + PH, z);')
 rep('const i = SHOWROOM.indexOf(car), n = makeCar(c);', 'const i = SHOWROOM.indexOf(car), n = abri(makeCar(c));')
+# une voiture de l'expo arrivée après le chargement prépare ses programmes en fond, pour ne rien figer quand on approche de la concession
+rep('if (i >= 0) SHOWROOM[i] = n; setTimeout(() => envCar(n), 0);', 'if (i >= 0) SHOWROOM[i] = n; setTimeout(() => { envCar(n); if (ABRI.on) warmPlay(n).catch(() => 0); }, 0);')
+rep('async function warmPlay() {', 'async function warmPlay(qui) {')
+rep('  scene.traverse(o => { if (!o.material) return; const ms = Array.isArray(o.material) ? o.material : [o.material]; try { if (ms.some(m => m && !pr.get(m).programs)) L.push(o);', '  (qui || scene).traverse(o => { if (!o.material) return; const ms = Array.isArray(o.material) ? o.material : [o.material]; try { if (ms.some(m => m && !pr.get(m).programs)) L.push(o);')
 rep('function snapshot(key, build, w = 220, h = 160, dist = 1) {\n  if (snapCache[key]) return snapCache[key];\n', '''function snapshot(key, build, w = 220, h = 160, dist = 1) {
   if (snapCache[key]) return snapCache[key];
   if (ABRI.on && !ABRI.ph && /^car-/.test(key)) { const a = SNOW.u.value, b = SNOW.car.value; ABRI.ph = 1; SNOW.u.value = SNOW.car.value = 0; try { return snapshot(key, build, w, h, dist); } finally { ABRI.ph = 0; SNOW.u.value = a; SNOW.car.value = b; } }

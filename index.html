@@ -21028,7 +21028,7 @@ const LR6 = { on: !/[?&]lr6=0(&|$)/.test(location.search), K: { value: new THREE
 const LR6_FRAG_HEAD = `
 uniform sampler2D uLcA; uniform sampler2D uLcB; uniform vec4 uLcK;
 const vec2 LCA = vec2(1024.0, 2048.0), LCB = vec2(1024.0, 1440.0);   /* tailles nominales des planches (celles du téléphone gardent les mêmes proportions) */
-const float LCX0 = -0.35, LCX1 = 3.22, LCD = 4.6, LCH = 3.2;         /* la pièce, en mètres : murs, profondeur, plafond */
+float LCX0 = -0.35, LCX1 = 3.22; const float LCD = 4.6, LCH = 3.2;         /* la pièce, en mètres : murs, profondeur, plafond */
 vec4 lcAcc; vec2 lcDx, lcDy;   /* couleur accumulée (déjà multipliée par l'opacité) et opacité · taille d'un pixel sur la vitre, en mètres de la pièce */
 /* un plan debout à la profondeur z : g = point de la vitre, k = pente du rayon, gd = distance de l'œil à la vitre, c = centre, d = taille (m), q = coin haut gauche et taille dans la planche */
 void lcPlan(sampler2D T, vec2 TS, vec2 g, vec2 k, float z, float gd, vec2 c, vec2 d, vec4 q) {
@@ -21105,6 +21105,56 @@ const LR6_FRAG_PIECE = `
             lcAcc.rgb = mix(lcAcc.rgb, vec3(0.05, 0.045, 0.045) + lcE * vec3(0.12, 0.08, 0.05), lcF); lMode = 3;
 `;
 /* LR6:fin */
+/* LR7:debut */
+/* • Graphiste · LR7 · Varente, Livoro, Alterra et Velox en vraies pièces (tools/patch_graphiste_lr7.py, tools/graphiste_lr6/luxe.py). ?lr7=0 : ces boutiques comme avant. */
+const LR7 = { on: LR6.on && !/[?&]lr7=0(&|$)/.test(location.search), K: { value: new THREE.Vector4(0, 1, 1.45, 1) }, A: { value: null } };   /* K : comme LR6.K, le dernier nombre dit « bande des tours » */
+const LR7_FRAG_PIECE = `
+            LCX0 = -0.8; LCX1 = 2.4;   /* la vitre va de 0 à 1,60 m */
+            float lgd = max(lDist * 4.3 / abs(lHh), 0.5), qx = uf * 1024.0, qy = vUv.y * 512.0; vec2 lcs = vec2(8.815, 4.3);
+            vec2 qv = sid < 0.5 ? vec2(48.0, 235.0) : (sid < 1.5 ? vec2(301.0, 485.0) : (sid < 2.5 ? vec2(548.0, 732.0) : vec2(795.0, 976.0)));   /* bords de la vitre dans la peinture (1024 × 512) */
+            vec2 g = (P0 - vec2(qv.x / 1024.0, uLrG.y)) * lcs, kk = vec2(kT.x * 2.05, kT.y);
+            lcDx = lgx * lcs; lcDy = lgy * lcs; lcAcc = vec4(0.0);
+            float sd = floor(vLrW.x / 56.0) * 3.1 + floor(vLrW.z / 56.0) * 7.7 + tile * 1.37 + sid * 5.3 + floor(lN.x * 1.5 + 0.5) * 2.0 + floor(lN.z * 1.5 + 0.5) * 4.0 + 1.9, ph = lrH(sd), tt = uLrT;
+            /* le cadre noir et ses deux montants (aucun chez Livoro) */
+            vec4 qm = sid < 0.5 ? vec4(90.0, 95.0, 198.0, 203.0) : (sid < 1.5 ? vec4(-90.0) : (sid < 2.5 ? vec4(590.0, 595.0, 690.0, 694.5) : vec4(829.5, 834.5, 932.0, 938.0)));
+            float qk = kk.x * 116.2, qky = kk.y * 119.1, qpx = max(length(vec2(lgx.x, lgy.x)) * 1024.0, 0.5), qpy = max(length(vec2(lgx.y, lgy.y)) * 512.0, 0.5);
+            float lcF = max(lcBarre(qx, qk, qv.x - 30.0, qv.x, qpx), lcBarre(qx, qk, qv.y, qv.y + 30.0, qpx));
+            if (sid < 0.5 || sid > 1.5) lcF = max(lcF, max(lcBarre(qx, qk, qm.x, qm.y, qpx), lcBarre(qx, qk, qm.z, qm.w, qpx)));
+            lcF = max(lcF, max(lcBarre(qy, qky, 372.5, 410.0, qpy), lcBarre(qy, qky, -20.0, 33.0, qpy)));
+            float lcE = lcF * (1.0 - max(max(step(qm.x, qx) * step(qx, qm.y), step(qm.z, qx) * step(qx, qm.w)), max(step(qx, qv.x) + step(qv.y, qx), step(qy, 33.0) + step(372.5, qy))));   /* le chant, éclairé par la pièce */
+            if (mod(tile, 2.0) > 0.5 && (sid < 1.5 || sid > 2.5)) { g.x = LCX0 + LCX1 - g.x; kk.x = -kk.x; lcDx.x = -lcDx.x; lcDy.x = -lcDy.x; }   /* une rangée sur deux en miroir, sauf les cadrans des montres */
+            /* plans rognés de 3 points : rien ne déborde des cases voisines */ const vec2 LCL = vec2(1024.0, 1664.0); const vec4 LQP = vec4(226.0, 682.0, 113.0, 133.0), LQM = vec4(0.0, 682.0, 113.0, 133.0), LQB = vec4(113.0, 682.0, 113.0, 133.0);   /* plafond, sol de marbre, parquet */
+            if (sid < 0.5) {          /* Varente, les robes */
+              lcPlan(uLcA, LCL, g, kk, 0.42, lgd, vec2(0.19, 0.74), vec2(0.4643, 1.0343), vec4(846.0, 1139.0, 78.0, 174.0));
+              lcPlan(uLcA, LCL, g, kk, 0.70, lgd, vec2(0.84, 0.97), vec2(1.4807, 1.9207), vec4(3.0, 1139.0, 226.0, 293.0));
+              lcMarche(g, kk, 1.5, sd, ph);
+              lcPlan(uLcA, LCL, g, kk, 2.0, lgd, vec2(0.88, 2.62), vec2(0.8585, 1.0585), vec4(846.0, 1319.0, 124.0, 153.0));
+              lcAnim(uLcA, LCL, g, kk, 3.1, lgd, vec2(1.0, 0.90), vec2(1.44, 1.8), vec4(0.0, 816.0, 128.0, 160.0), 8.0, mod(tt * 2.4 + ph * 8.0, 8.0));
+              lcBoite(uLcA, LCL, g, kk, lgd, vec4(0.0, 0.0, 341.0, 341.0), vec4(341.0, 341.0, 341.0, 237.0), 1.0, vec4(341.0, 341.0, 341.0, 237.0), LQM, LQP);
+            } else if (sid < 1.5) {   /* Livoro, les sacs */
+              lcPlan(uLcA, LCL, g, kk, 0.65, lgd, vec2(0.79, 1.14), vec2(1.4989, 2.2389), vec4(235.0, 1139.0, 219.0, 327.0));
+              lcMarche(g, kk, 1.6, sd, ph);
+              lcAnim(uLcB, LCB, g, kk, 2.45, lgd, vec2(0.9, 0.90), vec2(1.44, 1.8), vec4(0.0, 714.0, 128.0, 160.0), 8.0, mod(tt * 2.5 + ph * 8.0, 8.0));
+              lcPlan(uLcA, LCL, g, kk, 3.0, lgd, vec2(0.55, 0.66), vec2(1.8898, 1.3099), vec4(602.0, 1479.0, 226.0, 157.0));
+              lcBoite(uLcA, LCL, g, kk, lgd, vec4(341.0, 0.0, 341.0, 341.0), vec4(682.0, 341.0, 341.0, 237.0), 1.0, vec4(682.0, 341.0, 341.0, 237.0), LQM, LQP);
+            } else if (sid < 2.5) {   /* Alterra, les montres */
+              lcPlan(uLcA, LCL, g, kk, 0.45, lgd, vec2(0.825, 0.66), vec2(1.5590, 1.3590), vec4(3.0, 1439.0, 228.0, 199.0));
+              lcPlan(uLcA, LCL, g, kk, 0.95, lgd, vec2(0.86, 1.11), vec2(0.6392, 2.1991), vec4(602.0, 1139.0, 94.0, 323.0));
+              lcMarche(g, kk, 1.6, sd, ph);
+              lcAnim(uLcA, LCL, g, kk, 2.3, lgd, vec2(0.75, 0.90), vec2(1.44, 1.8), vec4(0.0, 976.0, 128.0, 160.0), 8.0, mod(tt * 2.3 + ph * 8.0, 8.0));
+              lcPlan(uLcA, LCL, g, kk, 3.1, lgd, vec2(1.05, 0.66), vec2(1.8876, 1.3077), vec4(237.0, 1479.0, 216.0, 150.0));
+              lcBoite(uLcA, LCL, g, kk, lgd, vec4(682.0, 0.0, 341.0, 341.0), vec4(341.0, 578.0, 341.0, 237.0), 1.0, vec4(341.0, 578.0, 341.0, 237.0), LQB, LQP);
+            } else {                  /* Velox, les baskets */
+              lcPlan(uLcA, LCL, g, kk, 0.50, lgd, vec2(1.45, 1.0), vec2(0.9583, 2.0184), vec4(702.0, 1139.0, 138.0, 291.0));
+              lcPlan(uLcA, LCL, g, kk, 0.70, lgd, vec2(0.76, 1.22), vec2(0.8428, 2.4228), vec4(460.0, 1139.0, 136.0, 391.0));
+              lcMarche(g, kk, 1.5, sd, ph);
+              lcPlan(uLcA, LCL, g, kk, 2.7, lgd, vec2(0.85, 0.34), vec2(1.5107, 0.6709), vec4(834.0, 1479.0, 184.0, 82.0));
+              lcAnim(uLcB, LCB, g, kk, 3.4, lgd, vec2(0.9, 0.90), vec2(1.44, 1.8), vec4(0.0, 874.0, 128.0, 160.0), 8.0, mod(tt * 2.6 + ph * 8.0, 8.0));
+              lcBoite(uLcA, LCL, g, kk, lgd, vec4(0.0, 341.0, 341.0, 341.0), vec4(682.0, 578.0, 341.0, 237.0), 1.0, vec4(682.0, 578.0, 341.0, 237.0), LQB, LQP);
+            }
+            lcAcc.rgb = mix(lcAcc.rgb, vec3(0.045, 0.042, 0.042) + lcE * vec3(0.12, 0.08, 0.05), lcF); lMode = 3;
+`;
+/* LR7:fin */
 const LR1_FRAG_HEAD = `
 uniform sampler2D uLrR; uniform sampler2D uLrF; uniform sampler2D uLrP;
 uniform vec4 uLrS[4]; uniform vec4 uLrG; uniform vec4 uLrK; uniform vec4 uLrA; uniform float uLrT;
@@ -21122,7 +21172,7 @@ vec3 lrDay = vec3(1.0), lrNight = vec3(1.0); float lrRef = 0.0;
   vec2 lUv = vUv; int lMode = 0; float lShade = 1.0; vec4 lPeep = vec4(0.0);   /* lMode : 0 image d'origine, 1 décor reconstruit, 2 passant */
   if (lFade > 0.004 && abs(lN.y) < 0.5) {
     vec4 r0 = textureGrad(uLrR, vUv, lrx, lry);
-    if (uLcK.x > 0.5) { vec2 q = vec2(fract(vUv.x) * 1536.0, vUv.y * 768.0); r0.b = q.y > 15.0 && q.y < 548.0 && ((q.x > 9.0 && q.x < 458.0) || (q.x > 546.0 && q.x < 998.0) || (q.x > 1087.0 && q.x < 1528.0)) ? 1.0 : 0.0; }   /* LR6 : toute la vitre, montants compris */
+    if (uLcK.x > 0.5) { vec2 q = vec2(fract(vUv.x) * 1536.0, vUv.y * 768.0); if (uLcK.w > 0.5) r0.b = q.y > 49.5 && q.y < 558.75 && ((q.x > 72.0 && q.x < 352.5) || (q.x > 451.5 && q.x < 727.5) || (q.x > 822.0 && q.x < 1098.0) || (q.x > 1192.5 && q.x < 1464.0)) ? 1.0 : 0.0; else r0.b = q.y > 15.0 && q.y < 548.0 && ((q.x > 9.0 && q.x < 458.0) || (q.x > 546.0 && q.x < 998.0) || (q.x > 1087.0 && q.x < 1528.0)) ? 1.0 : 0.0; }   /* LR6 : toute la vitre, montants compris */
     if (r0.b > 0.5) {
       vec3 lT = normalize(cross(vec3(0.0, 1.0, 0.0), lN));
       bool bx = abs(lgx.x) > abs(lgy.x), by = abs(lgx.y) > abs(lgy.y);
@@ -21143,7 +21193,8 @@ vec3 lrDay = vec3(1.0), lrNight = vec3(1.0); float lrRef = 0.0;
           vec2 Ig = P0 + dk * (LZG * LZ0 / (LZ0 + LZG));
           vec4 rg = textureGrad(uLrR, vec2(tile + Ig.x, Ig.y), lrx, lry);
           if (rg.b < 0.5 && uLcK.x < 0.5) { lUv = vec2(tile + Ig.x, Ig.y); lShade = 0.6; }
-          else if (uLcK.x > 0.5) {${LR6_FRAG_PIECE}            float fres = pow(1.0 - clamp(-dot(lV, lN), 0.0, 1.0), 4.0); lrRef = lFade * (0.03 + 0.55 * fres);   /* LR6 : vitre */
+          else if (uLcK.x > 0.5) { if (uLcK.w > 0.5) {${LR7_FRAG_PIECE}            } else {${LR6_FRAG_PIECE}            }
+            float fres = pow(1.0 - clamp(-dot(lV, lN), 0.0, 1.0), 4.0); lrRef = lFade * (0.03 + 0.55 * fres);   /* LR6 : vitre */
           }
           else {
             /* 2. la pièce : sol, plafond, murs, fond */
@@ -21231,17 +21282,20 @@ function lr1Load() { LR1.p = 1; try { const TL = new THREE.TextureLoader(); let 
     const ld = (u, rep, mip) => { left++; const t = TL.load(u, () => { if (!--left) done(); }, undefined, () => { bad = 1; if (!--left) done(); }); t.wrapS = rep ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.wrapT = THREE.ClampToEdgeWrapping; if (!mip) { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; } t.anisotropy = 4; return t; };
     const done = () => { if (bad) { LR1.on = 0; return; } for (const m of mats) { m.onBeforeCompile = lr1Obc; m.needsUpdate = true; } LR1.ok = 1; };
     const P = ld("assets/lr1/passants.webp", false, false);
-    LR6.A.value = LR6.B.value = P; if (LR6.on) { let n = 2, ko = 0; const fin = () => { if (!--n) { if (!ko) LR6.K.value.x = 1; else { LR6.on = false; DM.shopRow.userData.lr1.uLrF.value = ld("assets/lr1/vitrine1_fond.jpg", true, true); } } if (!--left) done(); };   /* LR6 : une image manque = les boutiques de LR1 */
-      for (const [u, f] of [[LR6.A, "cafe"], [LR6.B, "boutiques"]]) { left++; u.value = TL.load("assets/lr6/" + f + (typeof PHONE !== "undefined" && PHONE ? "_tel" : "") + ".webp", fin, undefined, () => { ko = 1; fin(); }); u.value.wrapS = u.value.wrapT = THREE.ClampToEdgeWrapping; u.value.anisotropy = 4; } }
+    LR6.A.value = LR6.B.value = LR7.A.value = P; const vrai = k => k === "shopRow" ? LR6.on : LR7.on;   /* bande en vraies pièces : ni relief ni décor de LR1 à charger */
+    if (LR6.on) { const ko = {}, F = [["cafe", LR6.A], ["boutiques", LR6.B]]; if (LR7.on) F.push(["luxe", LR7.A]); let n = F.length;
+      const secours = k => { const u = DM[k].userData.lr1, f = "assets/lr1/" + LR1.def[k].f; u.uLrR.value = ld(f + "_relief.webp", true, true); u.uLrF.value = ld(f + "_fond.jpg", true, true); };   /* une planche manque : la bande redevient celle de LR1 */
+      const fin = () => { if (!--n) { if (ko.cafe || ko.boutiques) { LR6.on = false; secours("shopRow"); } else LR6.K.value.x = 1; if (LR7.on) { if (ko.luxe || ko.boutiques) { LR7.on = false; secours("shopRow2"); } else LR7.K.value.x = 1; } } if (!--left) done(); };
+      for (const [f, u] of F) { left++; u.value = TL.load("assets/lr6/" + f + (typeof PHONE !== "undefined" && PHONE ? "_tel" : "") + ".webp", fin, undefined, () => { ko[f] = 1; fin(); }); u.value.wrapS = u.value.wrapT = THREE.ClampToEdgeWrapping; u.value.anisotropy = 4; } }
     for (const k in LR1.def) { const m = typeof DM !== "undefined" && DM && DM[k], d = LR1.def[k]; if (!m || !m.map || !m.emissiveMap) continue;
-      m.userData.lr1 = { uLrR: { value: ld("assets/lr1/" + d.f + "_relief.webp", true, true) }, uLrF: { value: LR6.on && k === "shopRow" ? P : ld("assets/lr1/" + d.f + "_fond.jpg", true, true) } /* LR6 : le décor reconstruit de cette bande ne sert plus */, uLrP: { value: P },
-        uLrS: { value: d.S.map(a => new THREE.Vector4(a[0], a[1], a[2], a[3])) }, uLrG: { value: new THREE.Vector4(d.G[0], d.G[1], d.G[2], d.G[3]) }, uLrK: LR1.K, uLrA: LR1.A, uLrT: LR1.T, uLcA: LR6.A, uLcB: LR6.B, uLcK: k === "shopRow" ? LR6.K : { value: new THREE.Vector4(0, 1, 1, 0) } /* LR6 */ };
+      m.userData.lr1 = { uLrR: { value: vrai(k) ? P : ld("assets/lr1/" + d.f + "_relief.webp", true, true) }, uLrF: { value: vrai(k) ? P : ld("assets/lr1/" + d.f + "_fond.jpg", true, true) } /* LR6 : le décor reconstruit de cette bande ne sert plus */, uLrP: { value: P },
+        uLrS: { value: d.S.map(a => new THREE.Vector4(a[0], a[1], a[2], a[3])) }, uLrG: { value: new THREE.Vector4(d.G[0], d.G[1], d.G[2], d.G[3]) }, uLrK: LR1.K, uLrA: LR1.A, uLrT: LR1.T, uLcA: k === "shopRow" ? LR6.A : LR7.A, uLcB: LR6.B, uLcK: k === "shopRow" ? LR6.K : LR7.K /* LR6 */ };
       mats.push(m); }
     if (!mats.length) LR1.on = 0; } catch (e) { LR1.on = 0; } }
 function lr1Tick() { if (!LR1.on) return; try { const now = performance.now();
     if (!LR1.p) { if (typeof renderer === "undefined" || !renderer || !renderer.capabilities.isWebGL2) { LR1.on = 0; return; }
       if (typeof G === "undefined" || !G || G.mode !== "play") return; if (!LR1.t0) LR1.t0 = now; if (now - LR1.t0 > 2500) lr1Load(); return; }
-    LR1.T.value = (now / 1000) % 3600; LR1.K.value.x = LR1.far[0]; LR6.K.value.y = 1 - 0.8 * nightK; /* LR6 */ LR1.K.value.y = LR1.far[1]; } catch (e) {} }
+    LR1.T.value = (now / 1000) % 3600; LR1.K.value.x = LR1.far[0]; LR6.K.value.y = LR7.K.value.y = 1 - 0.8 * nightK; /* LR6 */ LR1.K.value.y = LR1.far[1]; } catch (e) {} }
 /* LR1:fin */
 /* LR3:debut */
 /* ===== • Graphiste · LR3 passants réalistes [De vraies personnes à la place des corps actuels, et des silhouettes réalistes au loin en 1 seul dessin] =====

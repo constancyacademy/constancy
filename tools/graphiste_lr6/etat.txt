@@ -1,4 +1,4 @@
-• LR6 · Vitrines du café en vraies pièces [27.12.2026]
+• LR6 et LR7 · Vitrines en vraies pièces [27.12.2026]
 Fil • Graphiste. Branche graphiste-vitrines-325, partie de telephone-325 (699115b). RIEN EN LIGNE. La 324 n'est pas touchée.
 
 DEMANDE
@@ -29,11 +29,17 @@ LIMITES VUES
 La nuit : Éclaircie le 27.12 (LR6.K.z de 0,95 à 1,45), luminosité proche de l'ancienne photo, teinte plus orangée.
 De tout près au téléphone, les gens sont un peu flous (planche de 640 points pour la mémoire).
 
-MÉMOIRE [Coordinateur, 27.12] : Les 6 Mo en plus au téléphone sont le plafond pour TOUTES les vitrines, pas par lot (plantage iPhone, mémoire = piste probable).
+MÉMOIRE [Coordinateur, 27.12] : Les 6 Mo en plus au téléphone sont le plafond pour TOUTES les vitrines, pas par lot (plantage iPhone, mémoire = piste probable). Tenu : Voir LR7.
 
-AUTRES VITRINES ENCORE PLATES (relevées, pas traitées)
-1. DM.shopRow2 (Varente, Livoro, Alterra, Velox) : Pieds des tours du centre, un peu moins de la moitié des 24 bandes hautes. Même méthode, prochaine à faire.
-2. LR5 dans la file : Constancy Mall, place de la fontaine, plage, fête foraine, pas contrôlés un par un ici.
+LR7 · VARENTE, LIVORO, ALTERRA, VELOX (pied des tours, DM.shopRow2)
+Pose : python3 tools/patch_graphiste_lr7.py index.html, après LR6 (rejouable). Images NOUVELLES pour les zips : assets/lr6/luxe.webp et luxe_tel.webp. Témoin : ?lr7=0 = ces quatre boutiques comme avant. ?lr6=0 coupe les deux lots.
+Même méthode. Robes, sacs, montres et baskets découpés dans la peinture d'origine, dessins de marque effacés. Les clients de Livoro et Velox viennent de la planche « boutiques ».
+Mémoire calculée des DEUX lots ensemble, par rapport au jeu sans eux : +2,6 Mo au téléphone (LR6 seul : +6), +19,7 Mo sur ordinateur (LR6 seul : +17,7). Pourquoi : Les 4 images de relief et de décor de LR1 (assets/lr1/vitrine1 et vitrine2, _relief et _fond) ne sont plus chargées. 🔴 Elles restent dans les zips : Secours si une planche manque, et témoins.
+Dessins et triangles, même image figée avec et sans : Identiques (384 et 384, 167 et 167, 213 et 213). Temps de rendu au cloud, 1350 x 624 : Entre 3 % de moins et 7 % de plus.
+Scintillement en avançant, avant puis après : De près 30,2 puis 19,0 · Rue 13,9 puis 7,4 · Loin 8,5 puis 4,9. 0 erreur.
+Vus : Couché, debout, ordinateur, nuit, jour, image manquante. Non vérifié : Vrai téléphone, iMac, Safari, mémoire mesurée.
+Refaire : decoupe2.py, luxe.py, planche2.py.
+
 Déjà en 3D : Boulangerie, café, barbier, pharmacie, tacos (shopFront3D).
 Signalé, pas corrigé (image validée) : Les baskets peintes dans assets/shopfront1.jpg portent une virgule qui rappelle une marque. Elle n'est plus visible de près avec LR6, elle l'est encore au loin et avec ?lr6=0.
 

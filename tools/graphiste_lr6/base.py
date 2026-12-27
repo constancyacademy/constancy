@@ -86,3 +86,16 @@ def voir(gs):
         for o in L: o.visible_camera = gs is None or k in gs
 def rend(f, rx, ry): S.render.resolution_x = rx; S.render.resolution_y = ry; S.render.filepath = os.path.abspath('r/' + f) + '.png'; bpy.ops.render.render(write_still=True)
 def ortho(loc, rot, sc): cam.type = 'ORTHO'; cam.ortho_scale = sc; co.location = loc; co.rotation_euler = rot; cam.clip_end = 50; cam.clip_start = .01
+# ---- communs aux boutiques : découpes de la peinture, spots, penderies
+def img(n, h, x, y, z, lum=.9, ax='y', sens=1):   # découpe de la peinture, plan debout de hauteur h posé en z (ax : axe de la normale)
+    I = bpy.data.images.load(os.path.abspath('d/' + n + '.png')); w = h * I.size[0] / I.size[1]; bpy.ops.mesh.primitive_plane_add(size=1); o = bpy.context.object; o.scale = (w, h, 1); o.rotation_euler = (R(90), 0, 0 if ax == 'y' else R(-90) * sens); o.location = (x, y, z + h / 2)
+    m = bpy.data.materials.new(n); m.use_nodes = True; T = m.node_tree; b = T.nodes['Principled BSDF']; t = T.nodes.new('ShaderNodeTexImage'); t.image = I; b.inputs['Base Color'].default_value = (0, 0, 0, 1); b.inputs['Specular IOR Level'].default_value = 0; T.links.new(t.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = lum; T.links.new(t.outputs[1], b.inputs['Alpha']); o.data.materials.append(m); G.setdefault(cur[0], []).append(o); return o
+def spots(L):
+    for x, y in L: cyl(x, y, H - .02, .055, .02, 'black'); cyl(x, y, H - .03, .038, .012, 'bulb')
+def vetements(a0, a1, z, f, coul):   # penderie : une barre et des vêtements vus par la tranche · f(u, v) place un point (u le long de la barre)
+    u = a0 + .04
+    while u < a1 - .04:
+        c = random.choice(coul); nm = 'v%.2f%.2f%.2f' % c
+        if nm not in M: M[nm] = mat(nm, c, .9, tex='noise', scale=14, col2=tuple(q * .72 for q in c))
+        e = random.uniform(.035, .06); l = random.uniform(.75, 1.25); f(u, e, z - .06 - l, l, nm); u += e + random.uniform(.004, .02)
+COUL = [(.80, .42, .36), (.86, .66, .52), (.88, .80, .68), (.55, .22, .22), (.76, .52, .38), (.30, .33, .24), (.85, .74, .60), (.62, .40, .30)]

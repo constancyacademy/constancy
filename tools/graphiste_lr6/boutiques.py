@@ -4,25 +4,12 @@ import os, sys; QUI = sys.argv[1]; sys.argv = [sys.argv[0]] + sys.argv[2:]
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'base.py'), encoding='utf-8').read())
 M['creme'] = mat('creme', (.62, .46, .32), .9, tex='noise', scale=2.5, col2=(.70, .54, .39)); M['chene'] = mat('chene', (.50, .30, .15), .4, tex='brick', scale=2.6, col2=(.60, .38, .20)); M['beton'] = mat('beton', (.42, .34, .27), .35, tex='noise', scale=2, col2=(.55, .45, .35)); M['tapis'] = mat('tapis', (.66, .50, .36), 1)
 M['boucle'] = mat('boucle', (.80, .70, .58), 1, tex='noise', scale=60, col2=(.62, .52, .41)); M['clair'] = mat('clair', (.68, .53, .38), .9); M['miroir'] = mat('miroir', (.55, .47, .40), .08, metal=1)
-def img(n, h, x, y, z, lum=.9, ax='y', sens=1):   # découpe de la peinture, plan debout de hauteur h posé en z (ax : axe de la normale)
-    I = bpy.data.images.load(os.path.abspath('d/' + n + '.png')); w = h * I.size[0] / I.size[1]; bpy.ops.mesh.primitive_plane_add(size=1); o = bpy.context.object; o.scale = (w, h, 1); o.rotation_euler = (R(90), 0, 0 if ax == 'y' else R(-90) * sens); o.location = (x, y, z + h / 2)
-    m = bpy.data.materials.new(n); m.use_nodes = True; T = m.node_tree; b = T.nodes['Principled BSDF']; t = T.nodes.new('ShaderNodeTexImage'); t.image = I; b.inputs['Base Color'].default_value = (0, 0, 0, 1); b.inputs['Specular IOR Level'].default_value = 0; T.links.new(t.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = lum; T.links.new(t.outputs[1], b.inputs['Alpha']); o.data.materials.append(m); G.setdefault(cur[0], []).append(o); return o
-R = math.radians
 LUMA = QUI == 'luma'
 cur[0] = 'fond'; box(X0, D, 0, X1 - X0, .1, H, 'creme', 0)
 cur[0] = 'gauche'; box(X0 - .1, -.6, 0, .1, D + .6, H, 'creme', 0); box(X0, -.5, 0, .02, D + .5, .12, 'clair')
 cur[0] = 'droite'; box(X1, -.6, 0, .1, D + .6, H, 'creme', 0); box(X1 - .02, -.5, 0, .02, D + .5, .12, 'clair')
 cur[0] = 'sol'; box(X0, -.6, -.1, X1 - X0, D + .6, .1, 'chene' if LUMA else 'beton', 0)
 cur[0] = 'plafond'; box(X0, -.6, H, X1 - X0, D + .6, .1, 'clair', 0)
-def spots(L):
-    for x, y in L: cyl(x, y, H - .02, .055, .02, 'black'); cyl(x, y, H - .03, .038, .012, 'bulb')
-def vetements(a0, a1, z, f, coul):   # penderie : une barre et des vêtements vus par la tranche · f(u, v) place un point (u le long de la barre)
-    u = a0 + .04
-    while u < a1 - .04:
-        c = random.choice(coul); nm = 'v%.2f%.2f%.2f' % c
-        if nm not in M: M[nm] = mat(nm, c, .9, tex='noise', scale=14, col2=tuple(q * .72 for q in c))
-        e = random.uniform(.035, .06); l = random.uniform(.75, 1.25); f(u, e, z - .06 - l, l, nm); u += e + random.uniform(.004, .02)
-COUL = [(.80, .42, .36), (.86, .66, .52), (.88, .80, .68), (.55, .22, .22), (.76, .52, .38), (.30, .33, .24), (.85, .74, .60), (.62, .40, .30)]
 if LUMA:
     cur[0] = 'fond'; ax, ar = 1.43, .55
     box(ax - ar, D - .012, 0, 2 * ar, .012, 1.75, 'miroir', 0); o = cyl(ax, D - .008, 1.74, ar, .012, 'miroir', v=64); o.rotation_euler = (R(90), 0, 0); o.location = (ax, D - .008, 1.75)

@@ -5862,7 +5862,7 @@ function serieHit() { const now = performance.now(); G.serie = G.serieT && now -
   setTimeout(() => { try { addCash(Math.round(600 * (mu - 1))); serieTag(mu); } catch (e) {} }, 900); }
 function serieTag(mu) { let d = document.getElementById("serieTag"); if (!d) { d = document.createElement("div"); d.id = "serieTag"; d.style.cssText = "position:fixed;left:50%;top:36%;transform:translateX(-50%) scale(1);z-index:70;pointer-events:none;white-space:nowrap;font:900 clamp(20px,4.2vw,32px) Inter,system-ui,sans-serif;letter-spacing:.04em;color:#fff;background:linear-gradient(90deg,#ff2d95,#ffb347);padding:6px 22px;border-radius:999px;box-shadow:0 0 28px rgba(255,45,149,.75);text-shadow:0 2px 6px rgba(0,0,0,.45);opacity:0;transition:opacity .25s,transform .25s"; document.body.appendChild(d); }
   d.textContent = mu >= 2 ? "SÉRIE ×2" : "SÉRIE · +" + Math.round((mu - 1) * 100) + " %"; d.style.opacity = "1"; d.style.transform = "translateX(-50%) scale(1.15)"; setTimeout(() => { d.style.transform = "translateX(-50%) scale(1)"; }, 220); clearTimeout(serieTag.t); serieTag.t = setTimeout(() => { d.style.opacity = "0"; }, 2400); try { jackpot(3); } catch (e) {} }
-function sbBusy() { return actOn() || misHold() || pgHold() || G.mode !== "play" || !G.started || !!G.mission || G.inside || G.entering || G.map3d || G.race || G.msgOn || G.lookWait || !!G.j1Arm || !!G.eclairArm || (typeof CINE !== "undefined" && CINE.on) || (typeof TX !== "undefined" && TX.on) || (typeof FIRE !== "undefined" && FIRE.on && FIRE.st !== "done") || (typeof REXE !== "undefined" && REXE.on) || (typeof CY !== "undefined" && CY.on) || (typeof J1S !== "undefined" && J1S.on) || (G.proloWait && performance.now() - G.proloWait < 20000) || !!document.querySelector("#guide,#lookCard,.chestc,#plLoad,#txBar,#pkTitle,#screen:not(.hidden) .card"); }
+function sbBusy() { return filAttend() || actOn() || misHold() || pgHold() || G.mode !== "play" || !G.started || !!G.mission || G.inside || G.entering || G.map3d || G.race || G.msgOn || G.lookWait || !!G.j1Arm || !!G.eclairArm || (typeof CINE !== "undefined" && CINE.on) || (typeof TX !== "undefined" && TX.on) || (typeof FIRE !== "undefined" && FIRE.on && FIRE.st !== "done") || (typeof REXE !== "undefined" && REXE.on) || (typeof CY !== "undefined" && CY.on) || (typeof J1S !== "undefined" && J1S.on) || (G.proloWait && performance.now() - G.proloWait < 20000) || !!document.querySelector("#guide,#lookCard,.chestc,#plLoad,#txBar,#pkTitle,#screen:not(.hidden) .card"); }
 function sbTick() { try { if (!PORTAL || CREATOR || !P || !P.r3) return; if (sbBusy()) { SB.t = 0; return; } const now = performance.now(); if (!SB.t) SB.t = now; const after = now - SB.end < 15000, lim = after ? 2500 : 5000; if (now - SB.t < lim) return; SB.t = 0;
     if (!after && !SB.once) { SB.once = 1; stat("sans-but-5s"); }
     if (coupeGoalOn()) { G.j1Arm = now - 1300; return; } /* la chaîne du Jour 1 garde la main (taxi, incendie, coffre) */
@@ -7959,6 +7959,7 @@ function exhaustPop(v) {
 }
 // rappels réguliers : si le joueur se balade, on lui rappelle sa mission (et on règle le GPS)
 function updateReminders(dt) {
+  if (FIL.on) return; /* V310.325 : le fil est toujours à l'écran, plus de bulle toutes les 50 s */
   if (G.mode !== "play" || !P || G.mission || G.inside) { G.remT = 0; return; }
   G.remT = (G.remT || 0) + dt; if (G.remT < (G.remFirst ? 80 : 50)) return; G.remT = 0; G.remFirst = true;
   const k = storyStep();
@@ -11799,7 +11800,7 @@ async function buildWorld() {
   const boatM = new THREE.MeshPhongMaterial({ color: 0xffffff, shininess: 60 });
   addGeo(boatM, new THREE.BoxGeometry(6, 2.2, 15), HALF + 52, .4, bC(5) + 10); addGeo(boatM, new THREE.BoxGeometry(4, 1.6, 6), HALF + 52, 2.2, bC(5) + 8);
   addGeo(boatM, new THREE.BoxGeometry(5, 2, 12), HALF + 58, .4, bC(5) - 11);
-  const ml = label("Marina", LM.mentor.color); ml.position.set(HALF + 30, 9, bC(5)); scene.add(ml);
+  const ml = label(FIL.on ? "Le Mentor" : "Marina", LM.mentor.color); ml.position.set(HALF + 30, 9, bC(5)); scene.add(ml);
   [[HALF + 66, bC(5) + 16, Math.PI / 2], [HALF + 66, bC(5) + 20, Math.PI / 2], [-HALF - 60, bC(8) + 10, -Math.PI / 2]].forEach(([x, z, h]) => { const mesh = makeRide("jetski"); mesh.position.set(x, -0.2, z); mesh.rotation.y = h; scene.add(mesh); rentals.push({ kind: "jetski", mesh, x, z, h }); });
   [[HALF + 68, bC(5) + 6, Math.PI / 2], [HALF + 68, bC(5) - 6, Math.PI / 2], [-HALF - 62, bC(8), -Math.PI / 2]].forEach(([x, z, h]) => { const mesh = makeRide("bateau"); mesh.position.set(x, -0.2, z); mesh.rotation.y = h; scene.add(mesh); rentals.push({ kind: "bateau", mesh, x, z, h }); });
   bwp(0.28, 0.3); buildBeachStatic(r); await bwSlice(); buildShoreWaves(); await bwSlice(); /* V310.157 (sprint 2/12, ville découpée) */
@@ -13228,7 +13229,7 @@ function fireEnd(ok) { const sp = FIRE.sp; FIRE.st = "done"; if (FIRE.gps) { FIR
   try { const c = SND.ctx; if (c) for (let k = 0; k < 6; k++) stadeClap(c, c.currentTime + k * 0.12, 0.45); } catch (e) {}
   help(FIRE.boom ? `<b>Mamie Josette est sauvée.</b> La citerne a sauté juste derrière vous. Personne n'est blessé. <b style="color:var(--cash);white-space:nowrap">+$1 500</b>` : `<b>Mamie Josette est sauvée.</b> « C'est toi qui passes tous les matins ! » <b style="color:var(--cash)">+$1 500</b>`, 7); feedPost("mamie", "Mamie Josette sauvée par le livreur du quartier. Merci mon grand. ❤️", { toast: true }); saveNow(); FIRE.fade = 14; }
 /* V310.58 · règle « jamais rien à faire » en entier (claude/constancy-fun-priorite-2.txt, point 4) : après 45 s de jeu libre (pas de mission, pas d'écran, pas de scène), une interaction arrive, jamais deux à la fois · dans l'ordre : l'incendie du jour, sinon en voiture la poursuite du taxi, sinon à pied le déménagement express du voisin · stat interaction-proposee-<feu|taxi|voisin>, rien-a-faire-45s-vide si rien n'était possible */
-function freeOffer() { if (MET.on && MET.st !== "fin") return null; try { if (actEligible() && ACT.cool <= 0 && Math.random() < 0.7) { actStart(); if (ACT.on) return "action-" + ACT.k; } } catch (e) {} /* V310.268 */ try { if (metEligible() && Math.random() < 0.25) { metStart(); if (MET.on) return "meteore"; } } catch (e) {} /* V310.160 : le météore du jour, une fois sur quatre quand il est possible */ if (REXE.on || CY.on || VOL.on || CT.on || QK.on) return null; try { if (sqEligible() && Math.random() < 0.35) { sqStart(); if (QK.on) return "seisme"; } } catch (e) {} /* V310.159 : le séisme du jour, une fois sur trois quand il est possible */ try { if (fireEligible()) { fireStart(); if (FIRE.on) return "feu"; } } catch (e) {} try { if (cyEligible()) { cyStart(); if (CY.on) return "cyclone"; } } catch (e) {} try { if (volEligible()) { volStart(); if (VOL.on) return "volcan"; } } catch (e) {} try { if (ctEligible()) { ctStart(); if (CT.on) return "citerne"; } } catch (e) {} /* V310.116 : la citerne qui fuit */ /* V310.115 : l'éruption du jour près de l'île-volcan */ /* V310.112 : le cyclone du jour, après l'incendie */ try { if (!G.onFoot && txEligible()) { txStart(); if (TX.on) return "taxi"; } } catch (e) {} try { if (G.onFoot && !G.mission) { G.voisT = 0; offerVoisin(); if (G.mission && G.mission.type === "voisin") return "voisin"; } } catch (e) {} return null; }
+function freeOffer() { if (filAttend()) return null; if (MET.on && MET.st !== "fin") return null; try { if (actEligible() && ACT.cool <= 0 && Math.random() < 0.7) { actStart(); if (ACT.on) return "action-" + ACT.k; } } catch (e) {} /* V310.268 */ try { if (metEligible() && Math.random() < 0.25) { metStart(); if (MET.on) return "meteore"; } } catch (e) {} /* V310.160 : le météore du jour, une fois sur quatre quand il est possible */ if (REXE.on || CY.on || VOL.on || CT.on || QK.on) return null; try { if (sqEligible() && Math.random() < 0.35) { sqStart(); if (QK.on) return "seisme"; } } catch (e) {} /* V310.159 : le séisme du jour, une fois sur trois quand il est possible */ try { if (fireEligible()) { fireStart(); if (FIRE.on) return "feu"; } } catch (e) {} try { if (cyEligible()) { cyStart(); if (CY.on) return "cyclone"; } } catch (e) {} try { if (volEligible()) { volStart(); if (VOL.on) return "volcan"; } } catch (e) {} try { if (ctEligible()) { ctStart(); if (CT.on) return "citerne"; } } catch (e) {} /* V310.116 : la citerne qui fuit */ /* V310.115 : l'éruption du jour près de l'île-volcan */ /* V310.112 : le cyclone du jour, après l'incendie */ try { if (!G.onFoot && txEligible()) { txStart(); if (TX.on) return "taxi"; } } catch (e) {} try { if (G.onFoot && !G.mission) { G.voisT = 0; offerVoisin(); if (G.mission && G.mission.type === "voisin") return "voisin"; } } catch (e) {} return null; }
 function updateFire(dt) { if (!FIRE.on) { /* règle « jamais rien à faire » (mini-mission 4, première partie) : 45 s de jeu libre sans mission ni écran, l'incendie du jour se déclare */ if (G.mode === "play" && !G.mission && !G.race && !G.inside && !(typeof TX !== "undefined" && TX.on) && !actOn() && !CINE.on) { G.freeT = (G.freeT || 0) + dt; if (G.freeT > 45) { G.freeT = 0; stat("rien-a-faire-45s"); const k = freeOffer(); stat(k ? "interaction-proposee-" + k : "rien-a-faire-45s-vide"); } } else G.freeT = 0; return; } const sp = FIRE.sp, T = performance.now() / 1000; FIRE.t += dt; if (G.fireSir > 0) G.fireSir -= dt;
   const kf = FIRE.fade != null ? Math.max(0, FIRE.fade / 6) : 1; if (FIRE.fade != null) { FIRE.fade -= dt; if (FIRE.fade <= 0) { scene.remove(FIRE.grp); FIRE.grp.traverse(o => { if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); if (FIRE.mamie) { scene.remove(FIRE.mamie); FIRE.mamie = null; } if (FIRE.truck) { scene.remove(FIRE.truck); FIRE.truck = null; } (FIRE.tGeo || []).forEach(g => { try { g.dispose(); } catch (e) {} }); FIRE.tGeo = null; FIRE.tank = null; FIRE.boom = null; FIRE.on = false; return; } }
   FIRE.smoke.forEach((m, k) => { const u = (m.ph + T * 0.06) % 1, y = sp.top + 2 + u * 70; m.s.position.set(sp.cx + Math.sin(T * 0.3 + k) * (2 + u * 9), y, sp.cz + Math.cos(T * 0.25 + k * 1.7) * (2 + u * 7)); m.s.scale.setScalar(6 + u * 22); m.s.material.opacity = 0.85 * (1 - u) * kf; });
@@ -14682,7 +14683,7 @@ function updateHud(dt) {
   const M = G.mission, box = $("mission");
   $("quitBtn").classList.toggle("hidden", !M);
   if (M) {
-    box.classList.remove("hidden");
+    box.classList.remove("hidden"); if (FIL.html) { FIL.html = ""; box.classList.remove("fil", "filn"); }
     const mk = M.type + Math.ceil(M.time) + (M.eclair ? "e" + Math.max(0, Math.ceil(M.eclair.t)) : "") + Math.round(M.catch || 0) + "|" + (M.i || 0) + "|" + Math.round(M.prog || 0) + "|" + (M.stage || 0) + "|" + (M.done || 0) + (M.carry ? "c" : "") + cmdKey(M) + (M.cv ? "v" + M.cvN : ""); /* V310.321 (LM1) : la jauge du colis */
     if (mk !== lastMissionKey) {
       lastMissionKey = mk;
@@ -14694,7 +14695,7 @@ function updateHud(dt) {
         ? `<div class="k">Mission · ${M.eclair ? "livraison express" : M.cv ? "convoyage" : M.chain ? "livraison" : M.courses ? "courses de Mamie" : M.r3 ? "ta première livraison" : M.kebab ? "livraison du kebab" : M.courses ? "courses de Mamie" : "livraison"}</div><div class="t">${M.eclair ? (M.eclair.t > 0 ? "⏱ " + Math.ceil(M.eclair.t) + " s · ×2" : "+600 $") : M.r3 ? (j1Prime() ? "+" + fmtSp(1800) + " $ · ×3" : "+600 $") : M.time > 0 ? "bonus " + Math.ceil(M.time) + " s" : "à ton rythme"}</div><div class="s">${cmdTxt(M) /* V310.321 (LM1) : le colis en une ligne */ || (M.cv ? cvTxt(M) : M.courses ? "Mamie t'attend · Suis le point violet" : M.r3 ? (l0bArrow(M) ? "Un client t'attend · Suis la flèche violette" /* V310.316 (PR4d) */ : "Un client t'attend · Suis le point violet") : "Livre le colis au point violet")}</div>${cmdBar(M)}`
         : `<div class="k">Mission · Mamie en danger</div><div class="t">colle-le</div><div class="s">Colle le voleur pour récupérer le sac</div><div class="catch"><i style="width:${clamp(M.catch / 2.5 * 100, 0, 100)}%"></i></div>`;
     }
-  } else box.classList.add("hidden");
+  } else if (!filHud(box)) box.classList.add("hidden");
   // sous-titre
   let sub;
   if (M && M.type === "livraison" && ((M.r3 && (P.day || 1) === 1) || R3A.on)) sub = ""; /* V310.145 (BUSINESS 18h56) : pendant le bandeau de la 1re livraison, une seule consigne en bas (le rappel) */ /* V310.33 · tâche 2 : le bandeau, la flèche et MONTER le disent déjà */
@@ -14721,9 +14722,79 @@ function updateHud(dt) {
   const tbB = $("turboBtn"); tbB.classList.toggle("hidden", G.onFoot || !!G.inside); tbB.classList.toggle("on", !!G.tbOn); $("nitroBar").style.width = (G.nitro == null ? 100 : G.nitro) + "%";
   const jb = $("jokerBtn"); jb.classList.toggle("hidden", !(G.stars > 0 && P.jokers > 0)); jb.textContent = "JOKER · " + P.jokers;
 }
+/* V310.325 · DEPART1 · LE FIL · hors mission, une seule réponse à « je fais quoi ? », la même pour le texte, le GPS et la carte · ?fil=0 */
+const FIL = { on: !/[?&]fil=0\b/.test(location.search), e: null, te: -1e9, html: "", best: 0, tb: 0, id: "", mine: 0, tv: 0, trav: 0, rap: 0 };
+/* Jour 1, tant que la coupé néon n'est pas à lui (même dans un menu) */
+function filJ1() { return !!P && (P.day || 1) === 1 && !!P.r3 && !(P.cars || []).includes("coupe") && !CREATOR; }
+function filSous(n) { return fmtSp(Math.max(0, Math.ceil(n / 10) * 10)) + "\u202f$"; }
+/* rien d'autre n'a la parole */
+function filLibre() { return !!P && G.mode === "play" && !!G.started && !P.dream && !G.mission && !G.inside && !G.entering && !G.para && !G.ufoRide && !G.map3d && !(G.gpsDest && typeof G.gpsDest === "object") && !G.race && !CINE.on && !TX.on && !actOn() && !(FIRE.on && FIRE.st !== "done") && !REXE.on && !CY.on && !VOL.on && !(CT.on && CT.fin == null) && !J1S.cur && !misHold() && !(QK.on && QK.st !== "fin") && !(MET.on && MET.st !== "fin") && !G.stars; }
+/* le but, sans la manière d'y aller : { id, t, s, k: lieu de LM, tap } */
+function filBut() {
+  const r = G.r3Goal; if (r && !G.j1Arm) return r[0] === "mentor" ? { id: "mentor", t: "Va voir le Mentor", s: "Il t'attend sur le ponton", k: "mentor" } : { id: "salle", t: "Va à la Salle", s: "Ta première séance t'attend", k: r[0] };
+  if (coupeGoalOn()) { if (P.cash >= 12000 - 1500 && !j1sLock()) return { id: "coupe", t: "Prends ta coupé néon", s: "L'argent est là. Touche ici", tap: coupeBuy };
+    if (PORTAL || G.j1Arm) return null; /* la commande suivante arrive toute seule */
+    return { id: "liv", t: "Gagne ta coupé néon", s: `Il te manque ${filSous(12000 - 1500 - P.cash)}. Livre depuis le Dépôt`, k: "depot" }; }
+  if (restDay()) return { id: "repos", t: "Jour de repos", s: "Rien d'obligé, balade-toi" };
+  const k = P.storyAt === P.storyI ? storyStep() : null;
+  if (k === "dealer") { const own = (P.cars || []).some(c => c !== "citadine"), prix = Math.min(...CARS.filter(c => c.price > 0 && !c.ex).map(c => c.price)), miss = own ? 0 : prix - P.cash, loue = !G.onFoot && G.ride && G.ride.kind === "voiture" && !G.ride.mine;
+    if (miss > 0) return { id: "liv", t: "Gagne ta première vraie voiture", s: `Il te manque ${filSous(miss)}. Livre depuis le Dépôt`, k: "depot" };
+    return { id: "dealer", t: own ? "Prends ta nouvelle voiture" : "Achète ta première vraie voiture", s: loue ? "Celle-ci est empruntée. La tienne est à la Concession" : own ? "Elle t'attend à la Concession" : "L'argent est là. Va à la Concession", k: "shop" }; }
+  if (k === "rush") return { id: "liv", t: "Enchaîne 3 livraisons", s: `${clamp((P.deliveries || 0) - (P.storyBase || 0), 0, 3)} sur 3. Pars du Dépôt`, k: "depot" };
+  if (k === "kebab" || k === "courses") return { id: k, t: k === "kebab" ? "Livre ton premier kebab" : "Livre les courses de Mamie", s: "Touche ici pour repartir", tap: () => STORY_STEPS[k].go() };
+  if (k) { const T = { gym: ["Fais ta première séance", "La Salle t'attend"], mentor: ["Va voir le Mentor", "Il t'attend sur le ponton"], market: ["Fais tes courses", "À la Supérette. Budget : 30 $"], sleep: ["Rentre dormir", "Ton Appart t'attend"], park: ["Entraîne-toi face à la mer", "Au Street Workout, sur la plage"], mamie: ["Protège Mamie", "Le voleur rôde près de chez elle"] }[k]; if (T) return { id: k, t: T[0], s: T[1], k: STORY_STEPS[k].gps }; }
+  const t = objJour(); for (const q of Object.keys(t)) { const c = P.counts[q] || 0; if (c >= t[q]) continue;
+    if (q === "livraison") return { id: "liv", j: 1, t: "Fais tes livraisons", s: `${c} sur ${t[q]}. Pars du Dépôt`, k: "depot" };
+    if (q === "salle") { const o = target(), a = LM.park, b = LM.gym; return { id: "salle", j: 1, t: "Fais ta séance", s: "Une séance par jour suffit", k: Math.hypot(o.x - a.x, o.z - a.z) < Math.hypot(o.x - b.x, o.z - b.z) ? "park" : "gym" }; }
+    if (q === "mentor") return { id: "mentor", j: 1, t: "Va voir le Mentor", s: "Il t'attend sur le ponton", k: "mentor" };
+    if (q === "mamie" && G.alerts.mamieActive) return { id: "mamie", j: 1, t: "Aide Mamie", s: "Elle vient de t'appeler", k: "mamie" }; }
+  return { id: "fini", j: 1, t: "Journée réussie", s: "Continue, ou rentre dormir à l'Appart", k: "home" }; }
+/* une destination choisie par le joueur : elle reste, un toucher ramène à la mission */
+function filPerso() { const d = G.gpsUser ? G.gpsDest : null; if (typeof d !== "string" || (G.r3Goal && d === G.r3Goal[0])) { FIL.mine = 0; return null; }
+  if (d === "mine") { const n = performance.now(); if (FIL.mid !== G.mineDeliv) { FIL.mid = G.mineDeliv; FIL.mine = n; } if (n - FIL.mine > 40000) { G.gpsDest = null; G.gpsUser = 0; return null; } }
+  return d; }
+/* l'étape complète, avec la distance et le bon geste · recalculée 4 fois par seconde au plus */
+function filEtape() { if (!FIL.on) return null; const n = performance.now(); if (n - FIL.te < 250) return FIL.e; FIL.te = n; FIL.e = null; if (!filLibre()) return null;
+  const o = target(), m = (x, z) => Math.hypot(x - o.x, z - o.z), dm = d => `${fmtSp(d < 100 ? Math.round(d / 5) * 5 : Math.round(d / 10) * 10)} m`, u = filPerso();
+  if (u) { const p = gpsDestPoint(u); if (p) { const g = GPS_DEST[u], v = u === "mine" && VEH.find(x => x.id === G.mineDeliv); return FIL.e = { id: "perso", u: 1, k0: "Ta destination", t: v ? v.name : g ? g.name : "Repère", s: "Touche ici pour revenir à ta mission", d: dm(m(p.x, p.z)), p, k: g && g.key }; } }
+  const b = filBut(); if (!b) return null; const e = { id: b.id, k0: b.j ? "Objectif du jour" : "Ta mission", t: b.t, s: b.s, d: "", k: b.k || null, p: null, tap: b.tap }; const L = b.k && LM[b.k]; if (!L || L.x == null) return FIL.e = e;
+  const d = m(L.x, L.z); e.p = { x: L.x, z: L.z, color: L.color }; e.d = dm(d);
+  if (G.onFoot) { const c = G.parked; if (c && d > 60 && m(c.x, c.z) < d) { e.s = "Remonte d'abord dans ta voiture"; e.p = { x: c.x, z: c.z, color: "#ff3fa4" }; e.k = null; e.d = dm(m(c.x, c.z)); } else if (L.foot && d < 40) e.s = "Avance jusqu'au point"; }
+  else if (L.foot && d < 26) e.s = "Descends, la suite est à pied";
+  return FIL.e = e; }
+/* GPS : undefined = le fil n'a rien à dire, on garde la règle d'avant */
+function filGps() { if (!FIL.on || filPerso() || (G.gpsDest && typeof G.gpsDest === "object")) return undefined; const e = filEtape(); return e && e.p ? e.p : null; }
+/* le bandeau : la place de la mission, quand il n'y en a pas */
+function filHud(box) { const e = filEtape(), n = performance.now(); if (n - FIL.tv > 300) { FIL.tv = n; filPhares(e); }
+  if (!e) { if (FIL.html) { FIL.html = ""; box.classList.remove("fil", "filn"); } return false; }
+  if (!FIL.css) { FIL.css = 1; const st = document.createElement("style"); st.id = "filCss"; st.textContent = "#mission.fil{width:max-content;pointer-events:auto;cursor:pointer;padding:3px 18px 5px;border-radius:16px;background:rgba(12,10,18,.42);-webkit-tap-highlight-color:transparent}@media (orientation:portrait) and (max-width:600px){#mission.fil{left:12px;transform:none;text-align:left;max-width:calc(100vw - 128px)!important;padding:4px 12px 6px}#mission.fil .t{font-size:17px!important}}#mission.fil .s b{color:#fff;font-weight:800;white-space:nowrap}#mission.filn .t{animation:filn .9s ease-out 2}@keyframes filn{0%,100%{color:inherit}40%{color:#ff8ccb}}@media (prefers-reduced-motion:reduce){#mission.filn .t{animation:none}}"; document.head.appendChild(st);
+    box.addEventListener("click", ev => { if (G.mission || !box.classList.contains("fil")) return; ev.stopPropagation(); filTouche(); }); }
+  const h = `<div class="k">${e.k0}</div><div class="t">${e.t}</div><div class="s"><span>${e.s}</span>${e.d ? ` · <b>${e.d}</b>` : ""}</div>`;
+  if (h !== FIL.html) { FIL.html = h; box.innerHTML = h; lastMissionKey = "fil"; } const c = e.id + e.t; box.classList.remove("hidden"); box.classList.add("fil");
+  if (c !== FIL.id) { FIL.id = c; FIL.best = 1e9; FIL.tb = n; filBat(box); try { stat("fil-" + e.id); } catch (x) {} }
+  if (e.p) { const o = target(), d = Math.hypot(e.p.x - o.x, e.p.z - o.z); if (d < FIL.best - 20) { FIL.best = d; FIL.tb = n; } }
+  if (n - Math.max(FIL.tb, FIL.rap) > 50000) { FIL.rap = n; filBat(box); } /* 50 s sans avancer : il se rappelle, sans bulle ni son */
+  return true; }
+function filBat(box) { box.classList.remove("filn"); void box.offsetWidth; box.classList.add("filn"); }
+function filTouche() { const e = filEtape(); if (!e) return; try { stat("fil-touche-" + e.id); } catch (x) {} if (e.tap) { FIL.te = -1e9; e.tap(); return; }
+  G.gpsDest = null; G.gpsUser = 0; G.gpsQuiet = false; FIL.te = -1e9; FIL.tb = performance.now(); try { sfx.ping(); } catch (x) {} const q = filEtape(); if (q && q.p) help(`<b>GPS réglé.</b> Suis le trait sur la carte.`, 4); }
+/* une commande automatique n'arrive pas par-dessus une étape de l'histoire tant que le joueur s'en approche (90 s sans avancer) */
+function filAttend(liv) { const e = filEtape(); return !!(e && !e.u && !e.tap && e.k0 === "Ta mission" && (liv || e.id !== "liv") && !/^(fini|repos)$/.test(e.id) && performance.now() - FIL.tb < 90000); }
+/* Jour 1, avant la coupé : un seul point appelle */
+function filPhares(e) { const j = filJ1(), o = target(); if (!j && !FIL.ph) return; FIL.ph = j; for (const k in beacons) { const l = LM[k]; beacons[k].visible = !j || (e && e.k === k) || (G.onFoot && !!l && k !== "marine" && k !== "airline" && Math.hypot(o.x - l.x, o.z - l.z) < 25); } }
+/* agences et concession : on s'arrête, on n'est plus arrêté en passant · renvoie true si rien ne s'ouvre */
+function filPorte(k) { if (!FIL.on || CREATOR) return false; const e = filEtape(), voulu = (e && e.k === k) || (G.gpsUser && G.gpsDest === k); if (!voulu && !G.onFoot && Math.abs(G.car.v || 0) > 2.5) { G.lastZone = null; return true; }
+  if ((k === "marine" || k === "airline") && filJ1()) { G.car.v = 0; help(k === "marine" ? "<b>Agence Marine.</b> Elle ouvre dès que la coupé néon est à toi." : "<b>Airline Agency.</b> Elle ouvre dès que la coupé néon est à toi.", 5); return true; } return false; }
+/* article trop cher : le toucher répond · L = [[bouton, ce qui manque]] */
+function filCher(L) { if (!FIL.on) return; L.forEach(([b, miss]) => { if (!b || !(miss > 0)) return; b.disabled = false; b.style.opacity = ".55"; b.addEventListener("click", ev => { ev.stopImmediatePropagation();
+    if (b.dataset.cher) { G.gpsDest = "depot"; G.gpsUser = 1; resume(); help("GPS réglé sur le <b>Dépôt</b>. Chaque livraison te rapproche.", 5); return; }
+    b.dataset.cher = 1; b.style.opacity = "1"; b.textContent = "Aller au Dépôt"; const sm = b.parentNode.querySelector("small"); if (sm) sm.innerHTML = `<b style="font:700 12px Inter,system-ui,sans-serif;letter-spacing:0;color:#ff8ccb">Il te manque ${filSous(miss)}. Gagne-les en livrant.</b>`; try { sfx.fail(); } catch (e) {} stat("trop-cher"); }, true); }); }
+/* bateau, jet-ski : acheté ou sorti, on est dessus */
+function filEmbarque(id) { const v = VEH.find(x => x.id === id), r = rentals.find(a => a.mine === id); if (!FIL.on || !v || v.cat !== "mer" || !r) return; fade(() => { try { if (G.mode !== "play" || !rentals.includes(r) || G.entering) return; if (!G.onFoot) { G.car.v = 0; toggleCar(); } if (!G.onFoot) return; finishEnter({ own: false, kind: r.kind, r }); G.snapCam = true; G.gpsDest = null; G.gpsUser = 0; FIL.te = -1e9;
+    help(`<b>${v.name}</b> : à toi, tu es dessus. Ta voiture t'attend à la marina.`, 6); stat("achat-embarque-" + id); } catch (e) { console.warn("embarque", e); } }); }
 // lieu de la prochaine étape (il clignote sur la carte)
 function hintTarget() {
-  const M = G.mission; if (M) return null;
+  const M = G.mission; if (M) return null; if (FIL.on) { const e = filEtape(); return e ? e.k || null : null; }
   const t = objJour();
   for (const k of Object.keys(t)) if ((P.counts[k] || 0) < t[k]) {
     if (k === "livraison") return "depot";
@@ -14935,6 +15006,7 @@ const GPS_DEST = {
   jungle: { name: "Jungle · dinosaures", x: () => (JUNGLE.gate || [0, -2700])[0], z: () => (JUNGLE.gate || [0, -2700])[1], color: "#7ee08a" }, ...(PKB.on && PKG.on ? { parkpark: { name: "Parking du parc", x: () => PKG.xr + 5, z: () => PKB.z - 3, color: "#1769ff" } } : {}), tower: { name: "Tour Constancy", x: () => TOWER.x, z: () => TOWER.z + 22, color: "#f2f0ec" }, fair: { name: "Fête foraine", x: () => PIER.x0 + 8, z: () => PIER.z, color: "#ff4fa3" }, stunt: { name: "Stunt Park · tremplins", x: () => STUNT.x, z: () => STUNT.z - 72, color: "#ff4fa3" }, hospital: { name: "Hôpital", x: () => bC(2) - 9, z: () => bC(5) + 22, color: "#ff1a35" }, marina: { name: "Marina · bateaux", x: () => HALF + 45, z: () => bC(5), color: "#34e0ff" }, airport: { name: "Aéroport · hangar", x: () => 185, z: () => AP.z0 + 30, color: "#cfd8e6" }, aerodrome: { name: "Aérodrome du Mont", x: () => (PAD.x0 + PAD.x1) / 2, z: () => PAD.z1 - 6, color: "#cfd8e6" }
 };
 function gpsDestPoint(k) {
+  if (k && typeof k === "object") return FIL.on && k.x != null ? { x: k.x, z: k.z, color: "#ffffff" } : null; /* V310.325 : missions d'action, course à deux */
   if (k === "mine") { const r = rentals.find(a => a.mine && a.mine === G.mineDeliv); return r ? { x: r.mesh.position.x, z: r.mesh.position.z, color: "#ff3fa4" } : null; } /* V310.256d : GPS jusqu'au véhicule qu'on vient de se faire livrer */
   const d = GPS_DEST[k]; if (!d) return null;
   if (d.key) { const l = LM[d.key]; return { x: l.x, z: l.z, color: l.color }; }
@@ -14947,6 +15019,7 @@ function gpsTarget() {
   if (M && M.type === "livraison") return { x: M.dx, z: M.dz, color: COL.business };
   if (M && M.type === "mamie") return { x: M.agent.x, z: M.agent.z, color: COL.env };
   if (M) return destBeacon && destBeacon.visible ? { x: destBeacon.position.x, z: destBeacon.position.z, color: "#ffffff" } : null;
+  { const q = filGps(); if (q !== undefined) return q; }
   if (G.gpsDest) { G.gpsQuiet = false; const p = gpsDestPoint(G.gpsDest); if (p) return p; G.gpsDest = null; }
   if (G.gpsQuiet) return null;
   const ht = hintTarget(); if (!ht) return null; const l = LM[ht];
@@ -14956,7 +15029,7 @@ const nearRoad = v => clamp(Math.round((v + HALF - ROAD / 2) / STEP), 0, NB);
 function gpsRoute() {
   if (!P || G.inside || P.dream) return null;
   const t = gpsTarget(); if (!t) return null;
-  const o = target(); if (Math.hypot(t.x - o.x, t.z - o.z) < 14) { if (G.gpsDest) { G.gpsDest = null; G.gpsUser = 0; G.gpsQuiet = true; help("Tu es arrivé."); } return null; }
+  const o = target(); if (Math.hypot(t.x - o.x, t.z - o.z) < 14) { if (FIL.on ? filPerso() : G.gpsDest) { G.gpsDest = null; G.gpsUser = 0; G.gpsQuiet = true; help("Tu es arrivé."); } return null; }
   const tMt = t.z < -SHORE - 40, oMt = o.z < -SHORE - 40;
   if (tMt !== oMt) { // passer par la voie rapide (entrée au bout de l'avenue centrale, au nord)
     const entry = { x: HW.x, z: HW.z0 + 4 }, exit = { x: HW.x, z: HW.z1 + 6 };
@@ -17291,6 +17364,7 @@ function checkZones() {
 function onZone(k) {
   const l = LM[k], M = G.mission;
   if (M || (typeof actOn === "function" && actOn())) return; /* V310.307 : ni pendant une mission ni pendant une action (voleur, renne…) */ // pendant une mission, rien ne t'arrête en route (ni concession ni autres lieux)
+  if ((k === "shop" || k === "marine" || k === "airline") && filPorte(k)) return;
   if (k === "shop") { G.car.v = 0; openShop(); return; }
   if (k === "marine" || k === "airline") { G.car.v = 0; openAgency(k === "marine" ? "mer" : "air"); return; } /* V310.73 */
   if (k === "market" && G.onFoot) { if (P.marketDay === P.day) { help("Tes courses sont faites pour aujourd'hui. Reviens demain.", 4); return; } P.marketDay = P.day; openMarket(); return; }
@@ -17317,7 +17391,7 @@ const STORY = { cash: ["kebab", "dealer", "rush"], muscle: ["gym", "market", "sl
 const STORY_STEPS = {
   kebab:   { t: "Livre ton premier kebab", s: "Ta vieille voiture démarre (à peine). Un client affamé t'attend.", go: () => startKebab(false) },
   courses: { t: "Les courses de Mamie", s: "Mamie n'a plus rien dans son frigo. Fais ses courses et apporte-les-lui.", go: () => startKebab(true) },
-  dealer:  { t: "Change de voiture", s: "Avec ce pourboire, tu peux t'offrir mieux que ta poubelle. Direction la concession.", gps: "shop", done: () => P.car !== "citadine" },
+  dealer:  { get t() { return FIL.on ? "Ta première vraie voiture" : "Change de voiture"; }, get s() { return FIL.on ? "Chaque livraison t'en rapproche. Quand l'argent est là, direction la Concession." : "Avec ce pourboire, tu peux t'offrir mieux que ta poubelle. Direction la concession."; }, gps: "shop", done: () => P.car !== "citadine" },
   gym:     { t: "Ta première séance", s: "Pas besoin d'être sportif pour commencer. Il faut juste commencer.", gps: "gym", done: () => (P.sessions || 0) > 0 },
   mentor:  { t: "Rencontre le Mentor", s: "Il a commencé livreur, comme toi. Aujourd'hui, la marina est à lui.", gps: "mentor", done: () => (P.mentorDone || 0) > 0 },
   market:  { t: "Fais tes courses à la Supérette", s: "Le muscle se construit aussi dans l'assiette. Budget : 30 $. Attention aux pièges en rayon.", gps: "market", done: () => (P.marketDone || 0) > 0 },
@@ -17333,7 +17407,7 @@ function storyStart() {
   const k = storyStep(); if (!k) return; const st = STORY_STEPS[k];
   if (P.storyAt !== P.storyI) { P.storyAt = P.storyI; P.storyDay = P.day; P.storyBase = P.deliveries || 0; }
   notify("blue", `<b>Mission ${(P.storyI || 0) + 1} · ${st.t}.</b> ${st.s}`, 9);
-  if (st.gps && !(G.gpsUser && G.gpsDest)) { G.gpsDest = st.gps; }
+  if (!FIL.on && st.gps && !(G.gpsUser && G.gpsDest)) { G.gpsDest = st.gps; }
   // la mission démarre dès que le joueur est en jeu (après le guide, un menu ou une carte de mission)
   if (st.go && !G.mission) { const tryGo = () => { if (G.mission || storyStep() !== k || !G.started) return; if (G.mode === "play") st.go(); else setTimeout(tryGo, 1000); }; setTimeout(tryGo, 1800); }
 }
@@ -19208,7 +19282,8 @@ function openAgency(cat) { const C = VEH_CAT[cat], L = VEH.filter(v => v.cat ===
   show(`<div class="panel"><div class="kicker">${C.where} · ton compte : $${fmt(P.cash)}</div><h2>${C.t}</h2>
     ${L.map(v => { const own = P.veh.includes(v.id); return `<div class="shop-item">${img(v) || `<div style="width:96px;height:62px;display:grid;place-items:center;font-size:30px;background:#16151b;border-radius:6px">${v.ic}</div>`}<div><b>${v.name}</b><small>Vitesse max ${v.max}${own ? " · à toi" : P.cash < v.price ? " · il te manque $" + fmt(v.price - P.cash) : ""}</small></div><button type="button" data-v="${v.id}" ${!own && P.cash < v.price ? "disabled" : ""}>${own ? "Le sortir" : "$" + fmt(v.price)}</button></div>`; }).join("")}
     <p class="note">Tout ce que tu achètes va dans ton garage. Tu le fais livrer où tu veux depuis l'appli Concession de ton téléphone.</p><button class="btn alt" id="close" data-focus type="button">Reprendre la route</button></div>`);
-  screen.querySelectorAll("[data-v]").forEach(b => b.addEventListener("click", () => { const id = b.dataset.v; if (!P.veh.includes(id)) { vehBuy(id); if (!P.veh.includes(id)) return; } resume(); vehDeliver(id); }));
+  screen.querySelectorAll("[data-v]").forEach(b => b.addEventListener("click", () => { const id = b.dataset.v; if (!P.veh.includes(id)) { vehBuy(id); if (!P.veh.includes(id)) return; } resume(); vehDeliver(id); filEmbarque(id); }));
+  filCher([...screen.querySelectorAll("[data-v]")].map(b => { const v = VEH.find(x => x.id === b.dataset.v); return [b, P.veh.includes(v.id) ? 0 : v.price - P.cash]; }));
   on("close", resume); }
 function agencyPavilion(l, ry) { /* petit pavillon vitré : socle, verre, toit, enseigne et liseré néon, 6 objets en tout */ const g = new THREE.Group(), w = 11, d = 6.5, col = new THREE.Color(l.color);
   const glass = new THREE.MeshPhongMaterial({ color: 0x9fd8ff, transparent: true, opacity: 0.38, shininess: 120, specular: 0xffffff, depthWrite: false }), dark = new THREE.MeshLambertMaterial({ color: 0x17161c }), white = new THREE.MeshLambertMaterial({ color: 0xf2f0ec });
@@ -19246,6 +19321,7 @@ function openShop() {
     if (!P.cars.includes(c.id)) { if (P.cash < c.price) return; P.cash -= c.price; G.shownCash = P.cash; P.cars.push(c.id); P.statut += c.statut; sfx.win(); }
     P.car = c.id; setCar(c.id); saveNow(); openShop(); storyCheck();
   }));
+  filCher([...screen.querySelectorAll("[data-id]")].map(b => { const c = CARS.find(x => x.id === b.dataset.id); return [b, P.cars.includes(c.id) ? 0 : c.price - P.cash]; }));
   on("close", resume);
 }
 /* Abandon de mission : ça coûte */
@@ -22235,7 +22311,7 @@ function loop(now) {
     updateReminders(dt);
     if (P.email && G.mode === "play" && !CREATOR) P.playS = (P.playS || 0) + dt; emailMoment(dt); if ((G.socT = (G.socT || 0) + dt) > 5) { G.socT = 0; socialTick(); }
     G.feedT = (G.feedT || 0) + dt; if (G.feedT > 125) { G.feedT = 0; feedAuto(); }
-    G.offerT = (G.offerT || 0) + dt; G.vtcT = (G.vtcT == null ? 90 : G.vtcT) - dt; G.voisT = (G.voisT == null ? 60 : G.voisT) - dt; if (G.offerT > 5 && !misHold()) { G.offerT = 0; if (!storyStep() || P.day > 1) offerDaily(); offerVtc(); offerVoisin(); }
+    G.offerT = (G.offerT || 0) + dt; G.vtcT = (G.vtcT == null ? 90 : G.vtcT) - dt; G.voisT = (G.voisT == null ? 60 : G.voisT) - dt; if (G.offerT > 5 && !misHold()) { G.offerT = 0; if ((!storyStep() || P.day > 1) && !filAttend(1)) offerDaily(); offerVtc(); offerVoisin(); }
     updateDoorClose(dt);
     if (G.inside) checkInterior(); else { checkZones(); try { r3FootTick(); } catch (e) {} updatePolice(dt); try { aptDoorCheck(); } catch (e) {} }
     updateMission(dt); if (G.mode === "play") checkGoal();

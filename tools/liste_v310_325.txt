@@ -19,3 +19,4 @@ patch_v310_325_joystick.py
 patch_v310_325_envers.py
 patch_v310_325_turbo.py
 patch_v310_325_choc2.py
+patch_v310_325_choc1.py

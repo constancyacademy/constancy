@@ -2,7 +2,7 @@
 """• Développeur · Multijoueur, 27.12.2026 · CHOC1, une voiture percutée réagit pour de vrai.
 Thomas, 27.12 à 17h53 : Chocs plus réalistes, les voitures touchées se déplacent, ripent, font parfois des tonneaux, sans violence envers les personnes.
 · Choc à plus de 20 km/h contre une voiture qui circule (ville, ponts, routes) : elle part dans le sens du choc, ripe, pivote selon l'endroit touché, rebondit sur les murs, pousse la voiture suivante. Sur la neige, elle glisse plus loin.
-· Choc fort sur le côté (70 km/h et plus) : une fois sur deux, elle fait un ou deux tonneaux et retombe sur ses roues.
+· Choc fort sur le côté (70 km/h et plus) : environ une fois sur quatre, elle fait un ou deux tonneaux et retombe sur ses roues.
 · Tôle froissée du côté touché, éclats et bruit déjà en place. Puis elle regagne sa voie toute seule : la rue n'est jamais bouchée.
 · Personne n'est touché : elle s'arrête devant les passants, les joggeurs et le joueur à pied. Aucun conducteur éjecté.
 Vitesse perdue par le joueur : inchangée. Voitures garées et voiture de police à l'arrêt : inchangées.
@@ -34,7 +34,7 @@ function cho1Tape(o, m, type, vx, vz, px, pz, k) { let q = o.chk; const neuf = !
   const J = Math.min(16, Math.max(2, (vx - q.vx) * dx + (vz - q.vz) * dz) * (o.bus || q.hl > 4 ? 0.16 : 0.42)); q.vx += dx * J; q.vz += dz * J; const vm = Math.hypot(q.vx, q.vz); if (vm > 17) { q.vx *= 17 / vm; q.vz *= 17 / vm; }
   const rx = clamp(-cx, -2.2, 2.2), rz = clamp(-cz, -2.2, 2.2); q.w = clamp(q.w + (rz * dx - rx * dz) * J / 2.5, -4.2, 4.2); if (J > 5 && Math.abs(q.w) < 0.7) q.w = (Math.sign(q.w) || (Math.random() < 0.5 ? -1 : 1)) * (0.8 + Math.random() * 0.6); /* elle ripe toujours un peu */
   const lat = dx * Math.cos(q.h) - dz * Math.sin(q.h); /* + : poussée vers le flanc +x */
-  if (!q.tn && !o.bus && q.hl < 3.2 && Math.abs(lat) * J > 8 && vl > 19 && (CHO1.force || Math.random() < 0.5)) { q.tn = J > 13 ? 2 : 1; q.rs = -Math.sign(lat); q.rt = 0; q.rk = 0; CHO1.ton++; }
+  if (!q.tn && !o.bus && q.hl < 3.2 && Math.abs(lat) * J > 8 && vl > 19 && (CHO1.force || Math.random() < 0.25)) { q.tn = J > 13 ? 2 : 1; q.rs = -Math.sign(lat); q.rt = 0; q.rk = 0; CHO1.ton++; }
   const lz = (rx * Math.sin(q.h) + rz * Math.cos(q.h)), lx = rx * Math.cos(q.h) - rz * Math.sin(q.h); q.bos = [lz >= 0 ? 1 : -1, clamp(lx / 0.9, -0.95, 0.95), Math.random(), clamp(k, 0.4, 1)]; q.bt = 2; return true; }
 /* le joueur vient de percuter la voiture posée en (x, z) */
 function cho1Choc(x, z, v0) { if (!CHO1.on || G.onFoot) return false; const a = cho1Qui(x, z), c = G.car; if (!a) return false; const sg = Math.sign(v0) || 1, h = c.vh == null ? c.h : c.vh, fx = Math.sin(h) * sg, fz = Math.cos(h) * sg, av = Math.abs(v0); return cho1Tape(a[0], a[1], a[2], fx * av, fz * av, c.x + fx * 2.1, c.z + fz * 2.1, av / 28); }
@@ -42,7 +42,7 @@ function cho1Fin(q) { q.o.chk = null; const i = CHO1.L.indexOf(q); if (i >= 0) C
 /* place dans sa voie un peu plus loin : [x, z, cap, y, suite] */
 function cho1Voie(q) { const o = q.o; if (q.type === "ville") { if (!o.to) { o.to = pick(nb(o.from)); o.nextTo = null; } const ax = rc(o.from[0]), az = rc(o.from[1]), dx = rc(o.to[0]) - ax, dz = rc(o.to[1]) - az, L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L, t = clamp(((q.x - ax) * ux + (q.z - az) * uz + 13) / L, 0.2, 0.8); return [ax + dx * t - uz * o.lane, az + dz * t + ux * o.lane, Math.atan2(dx, dz), 0, () => { o.x = q.x; o.z = q.z; o.h = q.h; o.t = t; o.turnIn = null; o.nextTo = null; o.sig = o.sigOut = 0; o.speed = 4; o.vEff = 4; }]; }
   const P = q.R.pts, dir = q.type === "route" ? o.dir : o.lane > 0 ? 1 : -1, a = cho1Axe(q.R.pts ? q.R : null, q.x, q.z); let i = a.i, r = a.t * a.l + dir * 13; const lg = j => Math.hypot(P[j + 1][0] - P[j][0], P[j + 1][1] - P[j][1]) || 1; while (r < 0 && i > 0) { i--; r += lg(i); } while (r > lg(i) && i < P.length - 2) { r -= lg(i); i++; } const t = clamp(r / lg(i), 0, 1), A = P[i], B = P[i + 1], h = Math.atan2(B[0] - A[0], B[1] - A[1]), off = (q.type === "route" ? o.Q.w / 4 : Math.abs(o.lane)) * dir * DROITE;
-  return [A[0] + (B[0] - A[0]) * t - Math.cos(h) * off, A[1] + (B[1] - A[1]) * t + Math.sin(h) * off, h + (dir < 0 ? Math.PI : 0), 0, () => { if (q.type === "route") o.u = i + t; else { const S = P; o.u = (S[i][3] + (S[i + 1][3] - S[i][3]) * t) / S[S.length - 1][3]; o.lv = o.lane; o.yw = q.h; } }]; }
+  return [A[0] + (B[0] - A[0]) * t - Math.cos(h) * off, A[1] + (B[1] - A[1]) * t + Math.sin(h) * off, h + (dir < 0 ? Math.PI : 0), 0, () => { if (q.type === "route") { o.u = i + t; o.dm = 0; } else { const S = P; o.u = (S[i][3] + (S[i + 1][3] - S[i][3]) * t) / S[S.length - 1][3]; o.lv = o.lane; o.yw = q.h; } }]; }
 function cho1Tick(dt) { if (!CHO1.L.length && !CHO1.bos.length) return; dt = Math.min(dt, 0.05);
   const me = G.onFoot ? G.me : G.car, glisse = 1 - 0.25 * (SNOW.k || 0);
   for (const q of CHO1.L.slice()) { const o = q.o, m = q.m; q.t += dt;

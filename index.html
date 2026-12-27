@@ -22342,6 +22342,17 @@ $("mainGoal").addEventListener("click", () => { if (G.mode === "play") help(next
 function resize() { if (!renderer || !camera) return; /* V310.148 : un redimensionnement avant la création de la caméra plantait (« setting aspect ») */ const w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 74 : 62; camera.updateProjectionMatrix(); fxSize(); }
 /* V308.8 (Thomas : « quand je passe à l'horizontale en pleine partie, le jeu coupe ») : pendant la rotation Safari envoie une rafale de redimensionnements, et chacun réallouait toutes les images de rendu (pic de mémoire) · on attend la fin de la rotation */
 let RSZ = 0; window.addEventListener("resize", () => { clearTimeout(RSZ); RSZ = setTimeout(resize, 220); }); window.addEventListener("orientationchange", () => { clearTimeout(RSZ); RSZ = setTimeout(resize, 420); });
+/* V310.325 (BORDS1) · iPhone : après une rotation, la page peut rester plus petite que l'écran (défaut d'iOS, WebKit 313800 et 336512) · on redemande le plein écran, et la bande qui reste n'est plus noire · ?bords=0 */
+const BRD = { on: !/[?&]bords=0\b/.test(location.search) && /iPhone/.test(navigator.userAgent), app: !!navigator.standalone, t: 0, n: 0, dit: false };
+function brdManque() { const L = Math.max(window.screen.width, window.screen.height), S = Math.min(window.screen.width, window.screen.height), w = window.innerWidth, h = window.innerHeight, d = w > h, ok = v => v > 20 && v < 160 ? Math.round(v) : 0; return { w: ok((d ? L : S) - w), h: BRD.app ? ok((d ? S : L) - h) : 0 }; }   /* dans un onglet Safari, la hauteur est prise par ses barres : rien à corriger */
+function brdVoir() { BRD.t = 0; const a = document.activeElement; if (ZPG.z || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;   /* clavier ouvert ou page zoomée : pas maintenant */
+  if (renderer && camera && Math.abs(camera.aspect - window.innerWidth / window.innerHeight) > 0.004) resize();
+  const g = brdManque(), m = document.querySelector('meta[name="viewport"]'); document.documentElement.classList.toggle("bande", !!(g.w || g.h)); if (!g.w && !g.h) return;
+  if (m && BRD.n < 3) { BRD.n++; const c = m.content; m.content = c.replace("viewport-fit=cover", "viewport-fit=auto"); requestAnimationFrame(() => { m.content = c; brdDans(500); }); return; }
+  if (!BRD.dit) { BRD.dit = true; try { stat("bande-" + (BRD.app ? "app" : "web") + "-" + g.w + "x" + g.h); } catch (e) {} } }
+function brdDans(ms) { clearTimeout(BRD.t); BRD.t = setTimeout(brdVoir, ms); }
+if (BRD.on) { const st = document.createElement("style"); st.textContent = "html.bande,html.bande body{background:#1a0b36}"; document.head.appendChild(st);
+  const re = () => { BRD.n = 0; brdDans(900); }; window.addEventListener("orientationchange", re); window.addEventListener("pageshow", re); document.addEventListener("visibilitychange", () => { if (!document.hidden) re(); }); re(); }
 
 /* ============ Démarrage ============ */
 try { if (window.__boot0Site) { stat("accueil-image0"); if (window.__b0ia) stat("accueil-conseil-navigateur"); window.__boot0Ms = Math.round(window.__boot0); } if (!PORTAL && SRC === "ig" && !/Instagram|FBAN|FBAV/.test(navigator.userAgent || "")) stat("ouvert-hors-instagram"); } catch (e) {} try { const b0 = document.getElementById("boot0"); if (b0) b0.remove(); } catch (e) {} /* V310.139 (expert) : l’écran HTML immédiat laisse la place au chargement animé, dans la même image */

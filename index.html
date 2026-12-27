@@ -17392,6 +17392,7 @@ function checkZones() {
 function onZone(k) {
   const l = LM[k], M = G.mission;
   if (M || (typeof actOn === "function" && actOn())) return; /* V310.307 : ni pendant une mission ni pendant une action (voleur, renne…) */ // pendant une mission, rien ne t'arrête en route (ni concession ni autres lieux)
+  if (FIL.on && filUrgence()) return; /* une urgence en cours : aucun autre lieu ne propose sa mission */
   if ((k === "shop" || k === "marine" || k === "airline") && filPorte(k)) return;
   if (k === "shop") { G.car.v = 0; openShop(); return; }
   if (k === "marine" || k === "airline") { G.car.v = 0; openAgency(k === "marine" ? "mer" : "air"); return; } /* V310.73 */

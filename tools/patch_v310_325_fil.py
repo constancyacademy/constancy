@@ -118,7 +118,7 @@ else:
     rep('if (!storyStep() || P.day > 1) offerDaily();', 'if ((!storyStep() || P.day > 1) && !filAttend(1)) offerDaily();')
     rep('function freeOffer() { if (', 'function freeOffer() { if (filAttend()) return null; if (')
     # lieux
-    rep('  if (k === "shop") { G.car.v = 0; openShop(); return; }\n  if (k === "marine" || k === "airline") {', '  if ((k === "shop" || k === "marine" || k === "airline") && filPorte(k)) return;\n  if (k === "shop") { G.car.v = 0; openShop(); return; }\n  if (k === "marine" || k === "airline") {')
+    rep('  if (k === "shop") { G.car.v = 0; openShop(); return; }\n  if (k === "marine" || k === "airline") {', '  if (FIL.on && filUrgence()) return; /* une urgence en cours : aucun autre lieu ne propose sa mission */\n  if ((k === "shop" || k === "marine" || k === "airline") && filPorte(k)) return;\n  if (k === "shop") { G.car.v = 0; openShop(); return; }\n  if (k === "marine" || k === "airline") {')
     rep('resume(); vehDeliver(id); }));\n  on("close", resume); }\nfunction agencyPavilion', 'resume(); vehDeliver(id); filEmbarque(id); }));\n  filCher([...screen.querySelectorAll("[data-v]")].map(b => { const v = VEH.find(x => x.id === b.dataset.v); return [b, P.veh.includes(v.id) ? 0 : v.price - P.cash]; }));\n  on("close", resume); }\nfunction agencyPavilion')
     rep('    P.car = c.id; setCar(c.id); saveNow(); openShop(); storyCheck();\n  }));\n  on("close", resume);\n', '    P.car = c.id; setCar(c.id); saveNow(); openShop(); storyCheck();\n  }));\n  filCher([...screen.querySelectorAll("[data-id]")].map(b => { const c = CARS.find(x => x.id === b.dataset.id); return [b, P.cars.includes(c.id) ? 0 : c.price - P.cash]; }));\n  on("close", resume);\n')
     # au ponton, le panneau dit qui attend

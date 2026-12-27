@@ -6,5 +6,6 @@ patch_v310_325_reve.py
 patch_v310_325_accueil.py
 patch_v310_325_tiroir.py
 patch_v310_325_neige.py
+patch_v310_325_coupure.py
 patch_v310_325_bords.py
 patch_v310_325_soucoupe.py

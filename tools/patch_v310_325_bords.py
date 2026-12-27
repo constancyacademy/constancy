@@ -18,8 +18,8 @@ def rep(a, b, n=1):
     assert s.count(a) == n, (s.count(a), a[:90])
     s = s.replace(a, b)
 
-rep("""clearTimeout(RSZ); RSZ = setTimeout(resize, 420); });
-""", r"""clearTimeout(RSZ); RSZ = setTimeout(resize, 420); });
+rep("""clearTimeout(RSZ); RSZ = setTimeout(rszUtile, 420); });
+""", r"""clearTimeout(RSZ); RSZ = setTimeout(rszUtile, 420); });
 /* V310.325 (BORDS1) · iPhone : après une rotation, la page peut rester plus petite que l'écran (défaut d'iOS, WebKit 313800 et 336512) · on redemande le plein écran, et la bande qui reste n'est plus noire · ?bords=0 */
 const BRD = { on: !/[?&]bords=0\b/.test(location.search) && /iPhone/.test(navigator.userAgent), app: !!navigator.standalone, t: 0, n: 0, dit: false };
 function brdManque() { const L = Math.max(window.screen.width, window.screen.height), S = Math.min(window.screen.width, window.screen.height), w = window.innerWidth, h = window.innerHeight, d = w > h, ok = v => v > 20 && v < 160 ? Math.round(v) : 0; return { w: ok((d ? L : S) - w), h: BRD.app ? ok((d ? S : L) - h) : 0 }; }   /* dans un onglet Safari, la hauteur est prise par ses barres : rien à corriger */

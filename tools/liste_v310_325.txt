@@ -20,3 +20,4 @@ patch_v310_325_cachees.py
 patch_v310_325_series.py
 patch_v310_325_vol.py
 patch_v310_325_renvoi.py
+patch_v310_325_toits.py

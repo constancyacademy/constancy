@@ -7900,6 +7900,11 @@ const ROOFP = { list: null, t: 0, beatT: 0 };
 const RPOOL = { list: null, u: null };
 /* V310.17 (Monteur, commit 0de9c5d : « un toit flottant d'un immeuble coupé par la distance ») : les piscines et les fêtes sur les toits restaient affichées jusqu'à 420-480 m alors que l'immeuble qui les porte disparaît dès la limite du brouillard (cullChunks) · elles suivent maintenant la même limite que lui */
 function roofFar() { const cp = camera.position; if (cp.y > 60) return PHONE ? Math.min(1350, 520 + cp.y * 1.7) - 25 : 1e9; return fogCullFar() * 1.06 + 20 - 25; }
+/* V310.325 · gens des toits : vus de plus bas que le toit, son bord les cache · la ligne de la caméra au sommet de la tête passe au bord du toit à une hauteur connue, ce qui dépasse est compté en points à l'écran · moins d'un point et demi : ni animé ni dessiné · ombres à plat sur le toit : jamais visibles d'en dessous · ?toits=0 */
+const TOITG = { on: !/[?&]toits=0\b/.test(location.search), n: 0 };
+function toitGens(p) { if (!TOITG.on) return; const c = camera.position, bas = c.y < p.y - 0.5; if (!p.om) { p.om = []; p.g.traverse(o => { if (o.isMesh && o.userData.carShadow) p.om.push(o); }); } if (p.bas !== bas) { p.bas = bas; for (const o of p.om) o.visible = !bas; }
+  const px = bas ? renderer.domElement.height * camera.projectionMatrix.elements[5] / 2 : 0; for (const h of p.ppl) { let v = true; if (bas) { const q = h.position, dx = c.x - p.x - q.x, dz = c.z - p.z - q.z, D = Math.hypot(dx, dz) || 1, ux = dx / D, uz = dz / D, sx = ux > 0 ? (p.w / 2 - q.x) / ux : ux < 0 ? (-p.w / 2 - q.x) / ux : 1e9, sz = uz > 0 ? (p.d / 2 - q.z) / uz : uz < 0 ? (-p.d / 2 - q.z) / uz : 1e9, s = Math.min(sx, sz);
+      if (s > 0 && s < D - 1) { const m = q.y + 2.3 * (h.scale.y || 1) - s * (p.y - c.y) / (D - s); v = m * px / D > 1.5; } } if (h.visible !== v) h.visible = v; if (!v) TOITG.n++; } }
 function updateRoofPools(dt) {
   if (!RPOOL.list) { if (!ROOFP.list || !HQ.clips || !HQ.clips.m || !BLOCK_BOXES.size) return; RPOOL.list = [];
     const cand = []; BLOCK_BOXES.forEach(L => L.forEach(b => { if (b[5] != null && (!b[6] || b[7])) return; const rs = b[5] != null ? b[6] : 1, w = (b[2] - b[0]) * rs, d = (b[3] - b[1]) * rs, h = b[5] != null ? b[5] : (b[4] || 12), cx = (b[0] + b[2]) / 2, cz = (b[1] + b[3]) / 2; if (w > 15 && d > 15 && h > 34 && h < 150 && Math.hypot(cx, cz) < HALF * 0.85 && ROOFP.list.every(p => Math.hypot(p.x - cx, p.z - cz) > 40) && Math.hypot(cx - TOWER.x, cz - TOWER.z) > 40) cand.push([cx, cz, h, w, d]); }));
@@ -7927,9 +7932,9 @@ function updateRoofPools(dt) {
       { const x = -PW / 2 + 1.2 + 2 * (PW - 2.4) / 3, z = pz + PD / 2 + 2.2, hm = mk({}, "Laying_On_Back"); hm.position.set(x, 0.5, z); hm.rotation.y = Math.PI / 2; hm.userData.lay = 1; }
       for (let k = 0; k < 2; k++) { const hm = mk({ female: k === 0 }, "Idle_Talking_Loop"); hm.position.set(PW / 2 + 1.6 + k * 0.9, 0.12, pz + PD / 2 + 3.5); hm.rotation.y = k ? -1.6 : 1.5; giveDrink(hm); }
       { const hm = mk({}, "Idle_Loop"); hm.position.set(PW * 0.15, -0.95, pz); hm.rotation.y = 0.6; }
-      RPOOL.list.push({ g, ppl, x: cx, z: cz, y: h }); }); }
+      RPOOL.list.push({ g, ppl, x: cx, z: cz, y: h, w, d }); }); }
   RPOOL.u.uT.value += dt; RPOOL.u.nk.value = nightK; const cam = camera.position;
-  const rf = roofFar(); RPOOL.list.forEach(p => { const vis = Math.hypot(p.x - cam.x, p.z - cam.z) < Math.min(480, rf); if (p.g.visible !== vis) { p.g.visible = vis; p.ppl.forEach(h => h.visible = vis); } }); }
+  const rf = roofFar(); RPOOL.list.forEach(p => { const vis = Math.hypot(p.x - cam.x, p.z - cam.z) < Math.min(480, rf); if (p.g.visible !== vis) { p.g.visible = vis; p.ppl.forEach(h => h.visible = vis); } if (vis) toitGens(p); }); }
 function updateRoofParties(dt) { if (!LIGHT) updateRoofPools(dt); updateRoofParties0(dt); }
 function updateRoofParties0(dt) {
   if (!ROOFP.list) { if (!HQ.clips || !HQ.clips.m || !BLOCK_BOXES.size) return; ROOFP.list = [];
@@ -7945,9 +7950,9 @@ function updateRoofParties0(dt) {
       for (let i = 0; i < 48; i++) { const t = i / 48 * 4, side = Math.floor(t), f = t - side, x = side === 0 ? -W2 + f * 2 * W2 : side === 1 ? W2 : side === 2 ? W2 - f * 2 * W2 : -W2, z = side === 0 ? -D2 : side === 1 ? -D2 + f * 2 * D2 : side === 2 ? D2 : D2 - f * 2 * D2; pos.push(x, 2.4 - Math.sin(f * Math.PI) * 0.4, z); col.push(...C[i % 3]); }
       const pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); pg.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
       const pts = new THREE.Points(pg, new THREE.PointsMaterial({ size: 0.9, map: glowTexture(), vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); g.add(pts);
-      ROOFP.list.push({ g, ppl, pts, x: cx, z: cz, y: h }); }); }
+      ROOFP.list.push({ g, ppl, pts, x: cx, z: cz, y: h, w, d }); }); }
   const nk = nightK, cam = camera.position; let near = 1e9; ROOFP.t += dt;
-  const rf = roofFar(); ROOFP.list.forEach(p => { const d = Math.hypot(p.x - cam.x, p.z - cam.z); const vis = nk > 0.35 && d < Math.min(420, rf); if (p.g.visible !== vis) { p.g.visible = vis; p.ppl.forEach(h => h.visible = vis); } if (!vis) return; near = Math.min(near, Math.hypot(d, p.y - cam.y)); p.pts.material.opacity = 0.6 + 0.4 * Math.abs(Math.sin(ROOFP.t * 4.4 + p.x)); });
+  const rf = roofFar(); ROOFP.list.forEach(p => { const d = Math.hypot(p.x - cam.x, p.z - cam.z); const vis = nk > 0.35 && d < Math.min(420, rf); if (p.g.visible !== vis) { p.g.visible = vis; p.ppl.forEach(h => h.visible = vis); } if (!vis) return; toitGens(p); near = Math.min(near, Math.hypot(d, p.y - cam.y)); p.pts.material.opacity = 0.6 + 0.4 * Math.abs(Math.sin(ROOFP.t * 4.4 + p.x)); });
   const c = SND.ctx; if (!c || !SND.on || near > 90) return; ROOFP.beatT -= dt; if (ROOFP.beatT > 0) return; ROOFP.beatT = 60 / 124; const v = 0.16 * Math.pow(1 - near / 90, 1.4), t = c.currentTime, o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter();
   o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.18); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3); lp.type = "lowpass"; lp.frequency.value = 220; o.connect(lp); lp.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.32); }
 function barkHit(k) {

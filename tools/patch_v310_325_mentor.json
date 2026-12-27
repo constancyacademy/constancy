@@ -1,0 +1,72 @@
+{
+ "Parler au Mentor": {
+  "en": "Talk to the Mentor",
+  "de": "Mit dem Mentor sprechen",
+  "es": "Hablar con el Mentor",
+  "pt": "Falar com o Mentor",
+  "ru": "Поговорить с Наставником"
+ },
+ "Te voilà. J'ai trois questions pour toi.": {
+  "en": "There you are. I have three questions for you.",
+  "de": "Da bist du ja. Ich habe drei Fragen an dich.",
+  "es": "Aquí estás. Tengo tres preguntas para ti.",
+  "pt": "Aí está você. Tenho três perguntas para você.",
+  "ru": "Вот и ты. У меня к тебе три вопроса."
+ },
+ "Exactement.": {
+  "en": "Exactly.",
+  "de": "Genau.",
+  "es": "Exacto.",
+  "pt": "Exatamente.",
+  "ru": "Именно."
+ },
+ "Toi": {
+  "en": "You",
+  "de": "Du",
+  "es": "Tú",
+  "pt": "Você",
+  "ru": "Ты"
+ },
+ "Moi aussi, j'ai commencé en bas. La différence, c'est que je n'ai jamais arrêté.": {
+  "en": "I started at the bottom too. The difference is that I never stopped.",
+  "de": "Auch ich habe ganz unten angefangen. Der Unterschied: Ich habe nie aufgehört.",
+  "es": "Yo también empecé desde abajo. La diferencia es que nunca paré.",
+  "pt": "Eu também comecei de baixo. A diferença é que nunca parei.",
+  "ru": "Я тоже начинал с нуля. Разница в том, что я ни разу не остановился."
+ },
+ "Reviens me voir.": {
+  "en": "Come back and see me.",
+  "de": "Komm wieder zu mir.",
+  "es": "Vuelve a verme.",
+  "pt": "Volte para me ver.",
+  "ru": "Приходи ко мне ещё."
+ },
+ "Mindset +# · Business +#": {
+  "en": "Mindset +# · Business +#",
+  "de": "Mindset +# · Business +#",
+  "es": "Mentalidad +# · Negocio +#",
+  "pt": "Mentalidade +# · Negócios +#",
+  "ru": "Мышление +# · Бизнес +#"
+ },
+ "J'attends que l'envie revienne.": {
+  "en": "I wait until I feel like it again.",
+  "de": "Ich warte, bis die Lust zurückkommt.",
+  "es": "Espero a que vuelvan las ganas.",
+  "pt": "Espero a vontade voltar.",
+  "ru": "Жду, пока желание вернётся."
+ },
+ "Récompense : Mindset + business": {
+  "en": "Reward: Mindset + business",
+  "de": "Belohnung: Mindset + Business",
+  "es": "Recompensa: Mentalidad + negocio",
+  "pt": "Recompensa: Mentalidade + negócios",
+  "ru": "Награда: Мышление + бизнес"
+ },
+ "# questions.": {
+  "en": "# questions.",
+  "de": "# Fragen.",
+  "es": "# preguntas.",
+  "pt": "# perguntas.",
+  "ru": "# вопроса."
+ }
+}

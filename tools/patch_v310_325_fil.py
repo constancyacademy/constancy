@@ -49,8 +49,11 @@ function filBut() {
 function filPerso() { const d = G.gpsUser ? G.gpsDest : null; if (typeof d !== "string" || (G.r3Goal && d === G.r3Goal[0])) { FIL.mine = 0; return null; }
   if (d === "mine") { const n = performance.now(); if (FIL.mid !== G.mineDeliv) { FIL.mid = G.mineDeliv; FIL.mine = n; } if (n - FIL.mine > 40000) { G.gpsDest = null; G.gpsUser = 0; return null; } }
   return d; }
+/* l'incendie : son but reste écrit jusqu'au bout (avant : une bulle de 7 s, puis plus rien) */
+function filUrgence() { if (!FIRE.on || FIRE.st !== "go" || !FIRE.sp || G.mode !== "play" || G.mission || G.inside) return null; const o = target(), p = { x: FIRE.sp.dx, z: FIRE.sp.dz }, d = Math.hypot(p.x - o.x, p.z - o.z);
+  return { id: "feu", k0: "Urgence", t: "Sauve Mamie Josette du feu", s: d > 30 ? "Suis la fumée noire" : G.onFoot ? "Entre dans l'immeuble" : "Descends et entre à pied", d: `${fmtSp(d < 100 ? Math.round(d / 5) * 5 : Math.round(d / 10) * 10)} m`, k: null, p }; }
 /* l'étape complète, avec la distance et le bon geste · recalculée 4 fois par seconde au plus */
-function filEtape() { if (!FIL.on) return null; const n = performance.now(); if (n - FIL.te < 250) return FIL.e; FIL.te = n; FIL.e = null; if (!filLibre()) return null;
+function filEtape() { if (!FIL.on) return null; const n = performance.now(); if (n - FIL.te < 250) return FIL.e; FIL.te = n; FIL.e = filUrgence(); if (FIL.e || !filLibre()) return FIL.e;
   const o = target(), m = (x, z) => Math.hypot(x - o.x, z - o.z), dm = d => `${fmtSp(d < 100 ? Math.round(d / 5) * 5 : Math.round(d / 10) * 10)} m`, u = filPerso();
   if (u) { const p = gpsDestPoint(u); if (p) { const g = GPS_DEST[u], v = u === "mine" && VEH.find(x => x.id === G.mineDeliv); return FIL.e = { id: "perso", u: 1, k0: "Ta destination", t: v ? v.name : g ? g.name : "Repère", s: "Touche ici pour revenir à ta mission", d: dm(m(p.x, p.z)), p, k: g && g.key }; } }
   const b = filBut(); if (!b) return null; const e = { id: b.id, k0: b.j ? "Objectif du jour" : "Ta mission", t: b.t, s: b.s, d: "", k: b.k || null, p: null, tap: b.tap }; const L = b.k && LM[b.k]; if (!L || L.x == null) return FIL.e = e;

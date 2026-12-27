@@ -397,5 +397,40 @@
 "es": "Cada entrega te acerca. Cuando tengas el dinero, ve al Concesionario.",
 "pt": "Cada entrega te aproxima. Quando tiver o dinheiro, vá à Concessionária.",
 "ru": "Каждая доставка приближает к цели. Накопишь — езжай в автосалон."
+},
+"Urgence": {
+"en": "Emergency",
+"de": "Notfall",
+"es": "Emergencia",
+"pt": "Emergência",
+"ru": "Срочно"
+},
+"Sauve Mamie Josette du feu": {
+"en": "Save Grandma Josette from the fire",
+"de": "Rette Oma Josette aus dem Feuer",
+"es": "Salva a la abuela Josette del fuego",
+"pt": "Salve a vovó Josette do fogo",
+"ru": "Спаси бабушку Жозетту из огня"
+},
+"Suis la fumée noire": {
+"en": "Follow the black smoke",
+"de": "Folge dem schwarzen Rauch",
+"es": "Sigue el humo negro",
+"pt": "Siga a fumaça preta",
+"ru": "Следуй за чёрным дымом"
+},
+"Entre dans l'immeuble": {
+"en": "Go into the building",
+"de": "Geh in das Gebäude",
+"es": "Entra en el edificio",
+"pt": "Entre no prédio",
+"ru": "Войди в здание"
+},
+"Descends et entre à pied": {
+"en": "Get out and go in on foot",
+"de": "Steig aus und geh zu Fuß hinein",
+"es": "Baja y entra a pie",
+"pt": "Desça e entre a pé",
+"ru": "Выйди и зайди пешком"
 }
 }

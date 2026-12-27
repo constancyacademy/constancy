@@ -1,0 +1,9 @@
+// tornade lointaine : node tor.js <extra> <nom> <cas bas|fin>
+const {open,play,log}=require('./lib.js');const fs=require('fs');(async()=>{const [,,extra,nom,cas]=process.argv;const p=await open('http://127.0.0.1:8765/zz_t.html?lang=fr&noblur=1&nostat=1&portail=sg&menace=1'+extra,{w:640,h:360,mob:1});await play(p);
+await p.waitForFunction(()=>!document.getElementById('plLoad'),null,{timeout:40000}).catch(()=>{});log('prêt');fs.mkdirSync('/tmp/film/'+nom,{recursive:true});
+const r=await p.evaluate(async cas=>{const E=window.__E,H=E('HOR'),W=window.__W(),G=W.G,c=G.car,cam=E('camera'),out=[],im=[];window.__norender=true;window.__virtOn=true;window.__auto=()=>({fwd:0,side:0,brake:true});const nx=()=>new Promise(r=>setTimeout(r,16));await nx();
+ /* temps posé à la main : 1/20 s par pas, images par seconde imposées */
+ const pas=(dt,f)=>{H.f=f;H.pt=performance.now()-1000/f;c.v=5;H.tick(dt)};G.idle=0;for(let i=0;i<400&&H.k<1;i++)pas(.05,60);for(let i=0;i<200;i++)pas(.05,60);if(H.st!==1)return {out:['jamais formée st='+H.st+' mode '+G.mode],im};
+ if(cas==='fin')H.t=91.9;const f=cas==='bas'?35:60;let t=0;const photo=()=>{cam.position.set(c.x+60,120,c.z);cam.far=3000;cam.lookAt(H.x,190,H.z);cam.fov=62;cam.updateProjectionMatrix();cam.updateMatrixWorld();const R=E('renderer');H.m.visible=true;H.m.updateMatrixWorld(true);R.setRenderTarget(null);R.render(E('scene'),cam);im.push(R.domElement.toDataURL('image/jpeg',.8))};
+ let n=0;while(t<16&&H.st===1){if(n++%2===0)photo();pas(.05,f);t+=.05}out.push('partie à '+t.toFixed(1)+' s');return {out,im}},cas);
+r.out.forEach(o=>console.log('  ',JSON.stringify(o)));r.im.forEach((d,i)=>fs.writeFileSync('/tmp/film/'+nom+'/'+String(i).padStart(3,'0')+'.jpg',Buffer.from(d.split(',')[1],'base64')));log(p.errs.filter(e=>!/performance/.test(e)));await p.b.close();process.exit(0)})().catch(e=>{console.log('ERR',e.message.slice(0,300));process.exit(1)});

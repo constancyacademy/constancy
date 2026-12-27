@@ -1,0 +1,23 @@
+// JOY1 · node joy.js <0|1 (correctif)> : mêmes gestes, avant et après
+const {open,play,touch,log}=require('./lib.js');const ON=process.argv[2]==='1',U='http://127.0.0.1:8765/index.html?lang=fr&noblur=1&nostat=1&portail=sg'+(ON?'':'&joy1=0');
+const prep=p=>p.evaluate(()=>{window.__norender=true;window.__virtOn=true;const W=window.__W();W.traffic.length=0;const G=W.G;setInterval(()=>{G.idle=0},300)});
+const pose=(p,v=0)=>p.evaluate(v=>{const c=window.__W().G.car;c.x=-3;c.z=-380+40;c.h=0;c.vh=0;c.v=v;c.s=0;c._lx=c._lz=null;c.jy=null},v);
+const et=p=>p.evaluate(()=>{const G=window.__W().G;return {v:+G.car.v.toFixed(1),x:G.car.x,z:G.car.z,h:G.car.h,joy:G.joy?[+G.joy.x.toFixed(2),+G.joy.y.toFixed(2)]:0,rond:!document.getElementById('joy').classList.contains('hidden'),mode:G.mode}});
+const D=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z).toFixed(1)+' m';const w=(p,t)=>p.waitForTimeout(t);
+(async()=>{const tel=async()=>{const p=await open(U,{w:440,h:800,mob:1});await play(p);await prep(p);await pose(p);const X=220,Y=690;const T=(t,...q)=>touch(p,t,q);
+ let a=await et(p);await w(p,14000);let b=await et(p);log('A repos 14 s, voiture déplacée de',D(a,b),'cap',(b.h-a.h).toFixed(2));
+ const go=async()=>{await T('touchStart',[X,Y]);for(let i=1;i<=5;i++)await T('touchMove',[X,Y-i*14])};
+ await pose(p,30);await go();await w(p,600);a=await et(p);await T('touchEnd');await T('touchStart',[X,Y]);await w(p,300);b=await et(p);log('B pouce reposé 0,3 s au centre :',a.v,'->',b.v);await w(p,700);b=await et(p);log('B bis, 1 s au centre (frein voulu) :',b.v);await T('touchEnd');
+ await pose(p,30);await go();await w(p,500);a=await et(p);for(const d of [20,45,68,80,86,90,98])await T('touchMove',[X+70*Math.sin(d*Math.PI/180),Y-70*Math.cos(d*Math.PI/180)]);await w(p,900);b=await et(p);log('C pouce qui glisse sur le côté 0,9 s :',a.v,'->',b.v);
+ await T('touchMove',[X,Y+70]);await w(p,300);b=await et(p);log('C bis, pouce vers le bas (frein voulu) :',b.v);await T('touchEnd');
+ await pose(p,20);await go();await w(p,500);await p.evaluate(()=>{const W=window.__W();W.openMenu?W.openMenu():document.getElementById('menuBtn').click()});await w(p,400);await p.evaluate(()=>window.__W().resume());await w(p,200);await pose(p,20);await w(p,1200);b=await et(p);log('D menu ouvert puis fermé, doigt immobile : 20 ->',b.v,'joy',b.joy,'rond',b.rond);await T('touchEnd');b=await et(p);log('D bis, doigt levé : joy',b.joy);
+ await go();await p.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));delete document.hidden});await w(p,300);await p.evaluate(()=>{window.__W().resume()});await w(p,300);b=await et(p);log('E appel pendant le geste, retour : joy',b.joy,'rond',b.rond);await T('touchCancel');
+ log('erreurs tel',p.errs);await p.b.close()};
+ const ordi=async()=>{const p=await open(U,{w:1280,h:720,init:()=>{window.__gp=null;navigator.getGamepads=()=>[window.__gp,null,null,null]}});await play(p);await prep(p);await pose(p,20);
+ const M=(type,x,y,buttons)=>p.cdp.send('Input.dispatchMouseEvent',{type,x,y,button:type==='mouseMoved'?'none':'left',buttons,clickCount:type==='mouseMoved'?0:1});
+ await M('mousePressed',640,600,1);await M('mouseMoved',640,560,1);await M('mouseMoved',640,540,1);await w(p,400);let a=await et(p);await M('mouseMoved',700,620,0);await M('mouseMoved',560,610,0);await w(p,300);let b=await et(p);log('F souris relâchée hors de vue : joy',a.joy,'->',b.joy,'rond',b.rond);await M('mouseReleased',560,610,0);
+ const pad=(x,y)=>p.evaluate(([x,y])=>{window.__gp={index:0,id:'boitier',connected:true,mapping:'standard',axes:[x,y,0,0],buttons:Array.from({length:17},()=>({value:0,pressed:false}))}},[x,y]);
+ await pad(0.3,0.25);await w(p,300);await pad(0.9,0.25);await w(p,200);await pad(0.3,0.25);await w(p,300);await pose(p,20);a=await et(p);await w(p,1500);b=await et(p);log('G boîtier décalé au repos, aucun geste 1,5 s : cap',(b.h-a.h).toFixed(2),'vitesse',a.v,'->',b.v);
+ await pose(p,20);await p.keyboard.down('ArrowUp');await w(p,1500);b=await et(p);log('G bis, flèche haut tenue : cap',b.h.toFixed(2),'vitesse 20 ->',b.v);await p.keyboard.up('ArrowUp');
+ log('erreurs ordi',p.errs);await p.b.close()};
+ await Promise.all([tel(),ordi()]);process.exit(0)})().catch(e=>{console.log('ERR',e.message);process.exit(1)});

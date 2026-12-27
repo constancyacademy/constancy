@@ -3,7 +3,7 @@
 ORDRE DE POSE, après patch_v310_325_propose.py
 1. python3 tools/patch_graphiste_vis1.py index.html      témoin ?vis1=0
 2. python3 tools/patch_graphiste_persos.py index.html    témoin ?persos1=0
-Fichiers à mettre dans les zips : assets/3d/client_vendeur.glb, client_gardienne.glb, gestes_*.glb (468 Ko en tout). Chargés seulement quand une mission les demande.
+Fichiers à mettre dans les zips : assets/3d/client_vendeur.glb, client_gardienne.glb, gestes_*.glb (700 Ko en tout). Chargés seulement quand une mission les demande.
 
 VIS1 · Rien à appeler. Dès que SCN.on vaut 1, les visages se lisent en 0,7 s, puis tout s'éteint en 0,7 s après la scène.
 

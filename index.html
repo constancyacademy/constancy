@@ -14633,7 +14633,10 @@ function cashFly(n) { const tg = $("money"); if (!tg || document.body.classList.
 function restDay() { return !!P && P.day >= 3 && P.day % 3 === 0; }
 function restBrief() { const k = storyStep(), st = k ? STORY_STEPS[k] : null;
   notify("blue", `<b>Jour ${P.day} · jour de repos.</b> Pas de mission imposée aujourd'hui : balade-toi, la plage, la montagne, la jungle. Le corps se construit aussi au repos. La police de l'inertie, elle, ne se repose jamais : ne reste pas planté.${st ? ` <br>Envie d'avancer quand même ? Ta mission : <b>${st.t}</b>.` : ""}`, 11); }
-function goalsDone() { if (restDay()) return true; const t = OBJ[P.objective].t; return Object.keys(t).every(k => (P.counts[k] || 0) >= t[k]); }
+/* V310.325 (JOUR1) · au Jour 1, les 3 livraisons suffisent, et le Mentor n'est plus compté sans avoir été annoncé · ?jour1=0 */
+const J1OK = !/[?&]jour1=0\b/.test(location.search);
+function objJour() { const t = OBJ[P.objective].t; if (!J1OK || !P || P.day !== 1) return t; return P.objective === "cash" || (P.counts.livraison || 0) >= 3 ? { livraison: 3 } : t; }
+function goalsDone() { if (restDay()) return true; const t = objJour(); return Object.keys(t).every(k => (P.counts[k] || 0) >= t[k]); }
 const multTxt = m => "x" + (+m.toFixed(2)).toString().replace(".", ",");
 /* V310.324 : un texte d'écran identique au précédent n'est plus réécrit (il était remplacé puis retraduit à chaque image) · témoin ?ecrit=0 */
 const ECRIT = { on: !/[?&]ecrit=0/.test(location.search), ok: 0, saut: 0 };
@@ -14650,7 +14653,7 @@ function updateHud(dt) {
   $("clock").textContent = String(hh).padStart(2, "0") + ":" + String(mm).padStart(2, "0") + (LANG === "en" ? " · DAY " : " · JOUR ") + P.day + ((P.streakDays || 1) >= 2 ? " · 🔥 " + P.streakDays : ""); /* V310.221b */
   $("mult").textContent = "CONSTANCE " + multTxt(P.mult);
   if (G.stars !== lastStars) { lastStars = G.stars; $("stars").innerHTML = G.stars ? Array.from({ length: 5 }, (_, i) => starSvg(i < G.stars)).join("") : ""; }
-  const t = OBJ[P.objective].t, key = JSON.stringify(P.counts) + P.objective;
+  const t = objJour(), key = JSON.stringify(P.counts) + P.objective;
   if (key !== lastGoalsKey) {
     lastGoalsKey = key;
     $("goals").innerHTML = "<b>OBJECTIF DU JOUR</b>" + Object.keys(t).map(k => { const c = Math.min(P.counts[k] || 0, t[k]); return `<div class="g ${c >= t[k] ? "ok" : ""}"><span><i style="background:${GOALS[k].color}"></i>${GOALS[k].label}</span><span>${c}/${t[k]}</span></div>`; }).join("");
@@ -14718,7 +14721,7 @@ function updateHud(dt) {
 // lieu de la prochaine étape (il clignote sur la carte)
 function hintTarget() {
   const M = G.mission; if (M) return null;
-  const t = OBJ[P.objective].t;
+  const t = objJour();
   for (const k of Object.keys(t)) if ((P.counts[k] || 0) < t[k]) {
     if (k === "livraison") return "depot";
     if (k === "salle") { const o = target(); return Math.hypot(o.x - LM.park.x, o.z - LM.park.z) < Math.hypot(o.x - LM.gym.x, o.z - LM.gym.z) ? "park" : "gym"; }
@@ -14728,7 +14731,7 @@ function hintTarget() {
   return "home";
 }
 function nextHint() {
-  const t = OBJ[P.objective].t;
+  const t = objJour();
   for (const k of Object.keys(t)) if ((P.counts[k] || 0) < t[k]) {
     if (k === "livraison") return `Va au <b style="color:${COL.business}">Dépôt (violet)</b> pour une livraison.`;
     if (k === "salle") return hintTarget() === "park" ? `Va au <b>Street Workout</b> sur la plage ouest (point qui clignote).` : G.onFoot ? `Entre dans la <b>Salle</b> par la porte (point qui clignote).` : `Va à la <b>Salle</b> (point qui clignote), sors et entre à pied.`;
@@ -19657,7 +19660,7 @@ function endDay(arrestedFlag) {
   setMode("bilan");
   if (G.mission) { if (G.mission.agent) scene.remove(G.mission.agent.mesh); G.mission = null; destBeacon.visible = false; }
   removePolice(); G.stars = 0; G.idle = 0; G.onFoot = false; if (meMesh) meMesh.visible = false;
-  const t = OBJ[P.objective].t, ok = !arrestedFlag && goalsDone(), oldMult = P.mult; let bonus = 0;
+  const t = objJour(), ok = !arrestedFlag && goalsDone(), oldMult = P.mult; let bonus = 0;
   if (ok) { bonus = Math.round(300 * P.mult); addCash(bonus); P.mult = Math.min(2, +(P.mult + 0.25).toFixed(2)); P.bestMult = Math.max(P.bestMult || 1, P.mult); P.jokers = Math.min(3, (P.jokers || 0) + 1); sfx.win(); } else P.mult = 1;
   const rows = Object.keys(t).map(k => `<span>${GOALS[k].label}</span><span style="color:${(P.counts[k] || 0) >= t[k] ? "var(--cash)" : "var(--danger)"}">${Math.min(P.counts[k] || 0, t[k])}/${t[k]}</span>`).join("");
   const dayN = P.day; P.history = P.history || []; P.history.push({ d: dayN, ok: !!ok, date: todayStr(), cash: P.cash, lvl: playerLevel().lvl }); if (P.history.length > 60) P.history.shift();

@@ -6073,14 +6073,34 @@ const OBST_R = { pine: 0.34, fir: 0.32, broad: 0.44, palm: 0.36, autumn: 0.38, c
 function obstNear(x, z, r) { const gx = Math.floor(x / 16), gz = Math.floor(z / 16); for (let a = gx - 1; a <= gx + 1; a++) for (let b = gz - 1; b <= gz + 1; b++) { const l = PROPC.get(a + "," + b); if (l) for (let i = 0; i < l.length; i++) { const e = l[i], m = r + e[2]; if (e[3] != null || m <= 0) continue; const dx = x - e[0], dz = z - e[1]; if (dx * dx + dz * dz < m * m) return true; } } return false; }
 /* à grande vitesse on avance de plusieurs mètres par image : le trajet est vérifié tous les 0,8 m, un tronc n'est jamais sauté */
 function obstSweep(c, x0, z0, two) { const dx = c.x - x0, dz = c.z - z0, L = Math.hypot(dx, dz); if (L < 0.9 || L > 14 || DK.onDeck) return; const n = Math.ceil(L / 0.8), k = two ? 0 : 1.43 * Math.sign(c.v || 1), r = two ? 0.8 : 1.15, fx = Math.sin(c.h) * k, fz = Math.cos(c.h) * k; if (obstNear(x0 + fx, z0 + fz, r)) return; for (let i = 1; i < n; i++) { const x = x0 + dx * i / n, z = z0 + dz * i / n; if (obstNear(x + fx, z + fz, r)) { c.x = x; c.z = z; return; } } }
+/* V310.325 · CHOC2 : on reprend la main tout de suite après un choc · ?choc2=0 */
+const CHO2 = { on: !/[?&]choc2=0\b/.test(location.search), t: 0, t0: 0, s: 0, fait: 0, inp: null, dt: 0, bl: 0, rec: 0, nx: 0, nz: 0, x: null, z: 0 };
+/* (nx, nz) part de l'obstacle vers la voiture · gaz tenus contre lui depuis 0,2 s : le nez tourne jusqu'à le longer. Renvoie la part du mouvement qui va vers l'obstacle (0 à 1) */
+function choDeg(nx, nz) { const c = G.car, now = performance.now(), i = CHO2.inp, mx = Math.sin(c.h), mz = Math.cos(c.h), into = -(mx * nx + mz * nz);
+  if (now - CHO2.t > 900) { CHO2.t0 = now; CHO2.s = CHO2.nx = CHO2.nz = 0; } CHO2.t = now; CHO2.nx = CHO2.nx * 0.95 + nx; CHO2.nz = CHO2.nz * 0.95 + nz;
+  if (!CHO2.on || CHO2.fait || !i || !(i.fwd > 0 || G.tbOn) || i.brake || c.v < -0.5 || c.v > 9 || into <= 0.03 || now - CHO2.t0 < 200) return into;
+  CHO2.fait = 1; if (Math.abs(i.side) > 0.35) CHO2.s = -Math.sign(i.side); else if (!CHO2.s) CHO2.s = nx * mz - nz * mx < 0 ? -1 : 1;
+  c.h += CHO2.s * CHO2.dt * (1.2 + 1.8 * into); c.vh = c.h; return into; }
+/* début d'image : la vitesse affichée suit le chemin vraiment fait contre l'obstacle (sinon la marche arrière tarde) · coincé 0,35 s gaz tenus, entre un arbre et un mur par exemple : petit recul de 3 m en tournant, puis on repart */
+function choPas(c, dt, inp) { if (!CHO2.on) return; CHO2.inp = inp; CHO2.dt = Math.min(dt, 0.05); CHO2.fait = 0; const now = performance.now(), px = CHO2.x, pz = CHO2.z; CHO2.x = c.x; CHO2.z = c.z; if (px == null || dt <= 0 || ROLL.on) { CHO2.bl = CHO2.rec = 0; return; }
+  const gaz = inp.fwd > 0 && !inp.brake;
+  if (CHO2.rec > 0) { CHO2.rec -= dt; if (!gaz) { CHO2.rec = 0; return; } c.v = -7; c.h += CHO2.s * CHO2.dt * 1.9; c.vh = c.h; if (CHO2.rec <= 0) { c.v = 0; CHO2.t = 0; } return; }
+  const vrai = Math.hypot(c.x - px, c.z - pz) / dt, touche = now - CHO2.t < 200; if (!touche || !(c.v > 0)) { CHO2.bl = Math.max(0, CHO2.bl - dt); return; }
+  if (now - CHO2.t0 > 200 && c.v > vrai + 2) c.v = vrai + 2;
+  if (gaz && vrai < 1.2) { CHO2.bl += dt; if (CHO2.bl > 0.35) { CHO2.bl = 0; CHO2.rec = 0.55; /* le nez tourne vers le côté libre, le même tant qu'on n'est pas sorti */ if (Math.abs(inp.side) > 0.35) CHO2.s = -Math.sign(inp.side); else if (now - (CHO2.dr || -1e5) < 4000) CHO2.s = CHO2.ds; else CHO2.s = CHO2.nx * Math.cos(c.h) - CHO2.nz * Math.sin(c.h) < 0 ? -1 : 1; CHO2.ds = CHO2.s; CHO2.dr = now; } } else CHO2.bl = Math.max(0, CHO2.bl - 2 * dt); }
+/* obstacle rond posé par un lieu (camion à tacos, mécanicien, clôture) : un seul coup de frein au choc, puis on glisse le long */
+function choRond(nx, nz) { const c = G.car, neuf = performance.now() - CHO2.t > 450, into = choDeg(nx, nz); if (!CHO2.on || neuf) c.v *= 0.3; else if (into * Math.sign(c.v || 1) > 0) c.v *= 1 - 0.7 * Math.abs(into); }
+/* une personne : la voiture s'arrête toujours devant elle, puis la contourne si on garde les gaz (avant : arrêtée tant qu'on restait face à elle) */
+function choGens(nx, nz) { const c = G.car, neuf = performance.now() - CHO2.t > 450, into = choDeg(nx, nz) * Math.sign(c.v || 1); if (!CHO2.on || neuf || into > 0.5) c.v = 0; else if (into > 0) c.v *= 1 - into; }
 /* choc : tronc, poteau, rocher = arrêt franc et léger rebond · barrière = on glisse le long · mur = comme avant */
 function obstHit(c, dt) { const now = performance.now(), av = Math.abs(c.v), first = now - OBST.t > 450, H = collideProps, el = H.el || "mur"; OBST.t = now;
   const son = () => { if (!first || av < 1.5) return; G.hitEl = el; const k = clamp(av / 28, 0.08, 1); if (av > 10) G.bumps = (G.bumps || 0) + 1; crash(k); if (av > 10) try { dmgHit(k); } catch (e) {} }; /* son, dégâts comme un mur, mais jamais de tonneau par-dessus un tronc : la voiture s'arrête */
   if (H.bar) { son(); railSlide.dt = dt; railSlide(c, H.bar[0], H.bar[1]); return; }
   if (H.metal && av > 3) clang(av / 22);
-  if (H.nx == null) { if (av > 10) { G.hitEl = "mur"; sfx.bump(); } c.v *= Math.pow(0.02, dt); return; }
+  if (H.nx == null) { if (av > 10) { G.hitEl = "mur"; sfx.bump(); } let q = 1; if (CHO2.on && H.px != null && c.v > 0) q = clamp(choDeg(H.px, H.pz), 0.05, 1); c.v *= Math.pow(0.02, dt * q); return; }
   son(); const h = c.vh == null ? c.h : c.vh, sg = Math.sign(c.v || 1), into = -(Math.sin(h) * sg * H.nx + Math.cos(h) * sg * H.nz);
-  if (into > 0.6) c.v *= -0.12; else if (into > 0.05) c.v *= 1 - into; }
+  if (CHO2.on && c.v > 0) choDeg(H.nx, H.nz);
+  if (into > 0.6 && !(CHO2.on && av < 3 && CHO2.fait)) c.v *= -0.12; else if (into > 0.05) c.v *= 1 - into; }
 function addProp(x, z, rr) { const e = [x, z, rr];
   /* V308.10 (Thomas, répété : « je passe toujours à travers le centre des visiteurs ») : un gros objet (coupoles de 15 m) n'était rangé que dans la case de son centre, et on ne cherche qu'une case autour du joueur · il est maintenant rangé dans toutes les cases qu'il couvre */
   const r2 = rr > 4 ? rr + 2 : 0; for (let a = Math.floor((x - r2) / 16); a <= Math.floor((x + r2) / 16); a++) for (let b = Math.floor((z - r2) / 16); b <= Math.floor((z + r2) / 16); b++) { const k = a + "," + b; let l = PROPC.get(k); if (!l) PROPC.set(k, l = []); l.push(e); } return e; }
@@ -11097,7 +11117,7 @@ function updateJungle(dt) { try { updateResort(dt); } catch (e) {}
         if (hit) { const gate = false, gap = false;
         if (!gate && !gap) { o.x = o._jx; o.z = o._jz; if (!G.onFoot && G.car.v) G.car.v *= -0.2; if (!JUNGLE.wallT || T - JUNGLE.wallT > 15) { JUNGLE.wallT = T; help("<b>Enceinte de Constancy Park.</b> On entre par le grand portique.", 4); } } } }
     o._jx = o.x; o._jz = o.z; }
-  if (near && G.mode === "play" && JUNGLE.fence && !gyroOn) { const o = G.onFoot ? G.me : G.car; JUNGLE.fence.forEach(([fx, fz, R, F]) => { const dd = Math.hypot(o.x - fx, o.z - fz); if (F && dd < R + 1.4) R = F(Math.atan2(o.z - fz, o.x - fx)); if (dd < R + 1.4 && dd > 0.01) { /* V305.2 : impossible d'entrer dans un enclos (même en roulant vite), seule la gyrosphère payante y va */ o.x = fx + (o.x - fx) / dd * (R + 1.4); o.z = fz + (o.z - fz) / dd * (R + 1.4); if (!G.onFoot && G.car.v) G.car.v *= 0.3; if (!JUNGLE.fenceT || T - JUNGLE.fenceT > 20) { JUNGLE.fenceT = T; help("<b>Clôture électrifiée.</b> Les dinosaures restent dans leur enclos. Regarde-les depuis les points de vue.", 4); } } }); }
+  if (near && G.mode === "play" && JUNGLE.fence && !gyroOn) { const o = G.onFoot ? G.me : G.car; JUNGLE.fence.forEach(([fx, fz, R, F]) => { const dd = Math.hypot(o.x - fx, o.z - fz); if (F && dd < R + 1.4) R = F(Math.atan2(o.z - fz, o.x - fx)); if (dd < R + 1.4 && dd > 0.01) { /* V305.2 : impossible d'entrer dans un enclos (même en roulant vite), seule la gyrosphère payante y va */ o.x = fx + (o.x - fx) / dd * (R + 1.4); o.z = fz + (o.z - fz) / dd * (R + 1.4); if (!G.onFoot && G.car.v) choRond((o.x - fx) / (R + 1.4), (o.z - fz) / (R + 1.4)); if (!JUNGLE.fenceT || T - JUNGLE.fenceT > 20) { JUNGLE.fenceT = T; help("<b>Clôture électrifiée.</b> Les dinosaures restent dans leur enclos. Regarde-les depuis les points de vue.", 4); } } }); }
   if (near && JUNGLE.neon) { const nk = nightK, fl = 0.92 + Math.sin(performance.now() * 0.011) * 0.05; JUNGLE.neon.forEach(N => N.mat.color.copy(N.col).multiplyScalar(0.25 + 0.95 * nk * fl));
     JUNGLE.dinos.forEach(d => { const N = JUNGLE.neon[d.ci]; if (!N || !d.g.userData.mats) return; const R = (JUNGLE.fence[d.ci] || [0, 0, 1])[2], p = d.g.position, edge = clamp(Math.hypot(p.x - d.cx, p.z - d.cz) / R, 0, 1), e = nk * (0.12 + 0.3 * edge * edge); d.g.userData.mats.forEach(m => m.emissive.copy(N.col).multiplyScalar(e)); }); }
   try { updateRex(T, nightK); } catch (e) {}
@@ -12507,7 +12527,7 @@ function dogAnim(dg, dt) { if (dg.mesh.userData.gstA) return; const p = dg.mesh.
   if (want !== dg.cur) { const clip = MODELS.dog.anims.find(c => c.name === want) || MODELS.dog.anims.find(c => c.name.endsWith(want)); if (clip) { const a = ud.mixer.clipAction(clip); a.reset().play(); if (ud.act && ud.act !== a) ud.act.crossFadeTo(a, 0.3, false); ud.act = a; dg.cur = want; } }
   if (ud.act && dg.cur === "Walk") ud.act.timeScale = clamp(dg.v / 1.25, 0.6, 1.8); }
 /* V310.34 (Thomas, 23/11 15h36 : « quand on cogne une voiture, impossible de s'en défaire, on est collé ») : la voiture ne freine plus que si elle avance VERS l'obstacle. Avant : vitesse × 0,15 à chaque image tant qu'on touchait, même en repartant à côté ou en marche arrière. */
-function carBump(x, z, h, hw, hl, rad) { const o = G.car, x0 = o.x, z0 = o.z; /* V310.36 (tests/sud2.js : voiture de l'avenue de l'Aéroport prise de face, centres à 2,4 m) : la voiture du joueur est testée en 3 points (avant, milieu, arrière) et plus en un seul rond au centre · son capot ne rentre plus dans l'autre voiture */ let hit = false; { const fx = Math.sin(o.h), fz = Math.cos(o.h), r0 = Math.min(rad, 1.05); for (const k of [1.45, -1.45, 0]) { const t = { x: o.x + fx * k, z: o.z + fz * k }, tx = t.x, tz = t.z; if (pushRect(t, x, z, h, hw, hl, r0)) { hit = true; o.x += t.x - tx; o.z += t.z - tz; } } } if (!hit) return false; const nx = o.x - x0, nz = o.z - z0, nl = Math.hypot(nx, nz), v = o.v || 0; if (nl < 1e-4 || Math.abs(v) < 0.05) return true; const mx = Math.sin(o.h) * Math.sign(v), mz = Math.cos(o.h) * Math.sign(v), into = -(mx * nx + mz * nz) / nl; if (into > 0.35) { if (Math.abs(v) > 6) sfx.bump(); o.v *= 0.15 + 0.85 * (1 - into) * 0.6; } return true; }
+function carBump(x, z, h, hw, hl, rad) { const o = G.car, x0 = o.x, z0 = o.z; /* V310.36 (tests/sud2.js : voiture de l'avenue de l'Aéroport prise de face, centres à 2,4 m) : la voiture du joueur est testée en 3 points (avant, milieu, arrière) et plus en un seul rond au centre · son capot ne rentre plus dans l'autre voiture */ let hit = false; { const fx = Math.sin(o.h), fz = Math.cos(o.h), r0 = Math.min(rad, 1.05); for (const k of [1.45, -1.45, 0]) { const t = { x: o.x + fx * k, z: o.z + fz * k }, tx = t.x, tz = t.z; if (pushRect(t, x, z, h, hw, hl, r0)) { hit = true; o.x += t.x - tx; o.z += t.z - tz; } } } if (!hit) return false; const nx = o.x - x0, nz = o.z - z0, nl = Math.hypot(nx, nz), v = o.v || 0; if (nl < 1e-4 || Math.abs(v) < 0.05) return true; if (v > 0) choDeg(nx / nl, nz / nl); const mx = Math.sin(o.h) * Math.sign(v), mz = Math.cos(o.h) * Math.sign(v), into = -(mx * nx + mz * nz) / nl; if (into > 0.35) { if (Math.abs(v) > 6) sfx.bump(); o.v *= 0.15 + 0.85 * (1 - into) * 0.6; } return true; }
 function pushRect(o, x, z, h, hw, hl, rad) { // repousse o hors d'un rectangle orienté (voiture), arrondi de rad
   const s = Math.sin(h), c = Math.cos(h), dx = o.x - x, dz = o.z - z, lx = dx * c - dz * s, lz = dx * s + dz * c;
   const px = clamp(lx, -hw, hw), pz = clamp(lz, -hl, hl), ex = lx - px, ez = lz - pz, d = Math.hypot(ex, ez);
@@ -14057,7 +14077,7 @@ function updateStreetScenes(dt) {
         sc.pair.forEach((h, q) => { const sx = Math.cos(a) * 0.62 * (q ? 1 : -1), sz = -Math.sin(a) * 0.62 * (q ? 1 : -1); h.position.set(sc.x + sx, 0.25, sc.z + sz); h.rotation.y = Math.atan2(-sx, -sz) + (Math.random() - .5) * 0.4;
           if (!setClip(h, talk ? "Idle_Talking_Loop" : (q === 0 ? "Arm_Stretching" : "Idle_Loop"), 0.85 + Math.random() * 0.3)) setClip(h, "Idle_Loop"); }); } }
     sc.pair.forEach(h => { const dd = Math.hypot(h.position.x - o.x, h.position.z - o.z); h.visible = inCity && dd < 95 && sc.x < 5e4; /* V307 : une scène pas encore placée restait au point (0, 0), au milieu du carrefour central (« les gens au milieu de la route ») */ lodSync(h, dd, 0, dt, 55);
-      if (!G.onFoot && carMesh && h.visible) { const dx = G.car.x - h.position.x, dz = G.car.z - h.position.z, dc = Math.hypot(dx, dz); if (dc < 2.4 && !gstNoStop()) { const n = dc || 1; G.car.x += dx / n * (2.4 - dc); G.car.z += dz / n * (2.4 - dc); G.car.v = 0; } }
+      if (!G.onFoot && carMesh && h.visible) { const dx = G.car.x - h.position.x, dz = G.car.z - h.position.z, dc = Math.hypot(dx, dz); if (dc < 2.4 && !gstNoStop()) { const n = dc || 1; G.car.x += dx / n * (2.4 - dc); G.car.z += dz / n * (2.4 - dc); choGens(dx / n, dz / n); } }
       else if (G.onFoot && h.visible) { const dx = G.me.x - h.position.x, dz = G.me.z - h.position.z, dc = Math.hypot(dx, dz); if (dc < 0.75) { const n = dc || 1; G.me.x += dx / n * (0.75 - dc); G.me.z += dz / n * (0.75 - dc); } } });
   });
 }
@@ -14137,7 +14157,7 @@ function updateDispute(dt) {
       const calm = DISP.i >= DISP.script.length - 2; DISP.pair.forEach(h => setClip(h, calm ? "Idle_Loop" : "Idle_Talking_Loop", calm ? 1 : 1.7));
       if (DISP.i === DISP.script.length - 1 && !G.dispSeen) { G.dispSeen = true; stat("dispute-reconciliation"); } }
     const k = DISP.i; if (k >= 0 && k < DISP.script.length) { const sp = DISP.bub[k % 2], h = DISP.pair[k % 2]; bubbleText(sp, DISP.script[k], k < DISP.script.length - 2, h.userData.who); sp.position.set(h.position.x, 2.55, h.position.z); sp.visible = true; } }
-  if (!G.onFoot && carMesh && !gstNoStop()) DISP.pair.forEach(h => { const dx = G.car.x - h.position.x, dz = G.car.z - h.position.z, dc = Math.hypot(dx, dz); if (dc < 2.4) { const n = dc || 1; G.car.x += dx / n * (2.4 - dc); G.car.z += dz / n * (2.4 - dc); G.car.v = 0; } });
+  if (!G.onFoot && carMesh && !gstNoStop()) DISP.pair.forEach(h => { const dx = G.car.x - h.position.x, dz = G.car.z - h.position.z, dc = Math.hypot(dx, dz); if (dc < 2.4) { const n = dc || 1; G.car.x += dx / n * (2.4 - dc); G.car.z += dz / n * (2.4 - dc); choGens(dx / n, dz / n); } });
   else if (G.onFoot) DISP.pair.forEach(h => { const dx = G.me.x - h.position.x, dz = G.me.z - h.position.z, dc = Math.hypot(dx, dz); if (dc < 0.75) { const n = dc || 1; G.me.x += dx / n * (0.75 - dc); G.me.z += dz / n * (0.75 - dc); } });
 }
 // ---------- food truck sur la plage ouest : un vendeur fidèle au poste, une petite file d'attente
@@ -14178,7 +14198,7 @@ function updateCafes(dt) { if (!CAFES.length || !HQ.clips || !HQ.clips.m) return
 function updateFoodTruck() {
   if (!HQ.ready) return; if (!FT.g) buildFoodTruck(); const o = target(), d = Math.hypot(o.x - FT.x, o.z - FT.z), vis = d < 160 && !G.inside; FT.g.visible = vis; FT.people.forEach(h => { h.visible = vis && d < 80; }); sizzleUpdate(d); updateCafes(1 / 60);
   if (!vis) return;
-  [[0, -2.2], [0, 0.2], [0, 2.4]].forEach(([dx, dz]) => { const cx = FT.x + dx, cz = FT.z + dz; if (!G.onFoot && carMesh) { const ex = G.car.x - cx, ez = G.car.z - cz, dc = Math.hypot(ex, ez); if (dc < 2.8) { const n = dc || 1; G.car.x += ex / n * (2.8 - dc); G.car.z += ez / n * (2.8 - dc); if (Math.abs(G.car.v) > 6) sfx.bump(); G.car.v *= 0.3; } }
+  [[0, -2.2], [0, 0.2], [0, 2.4]].forEach(([dx, dz]) => { const cx = FT.x + dx, cz = FT.z + dz; if (!G.onFoot && carMesh) { const ex = G.car.x - cx, ez = G.car.z - cz, dc = Math.hypot(ex, ez); if (dc < 2.8) { const n = dc || 1; G.car.x += ex / n * (2.8 - dc); G.car.z += ez / n * (2.8 - dc); if (Math.abs(G.car.v) > 6) sfx.bump(); choRond(ex / n, ez / n); } }
     else if (G.onFoot) { const ex = G.me.x - cx, ez = G.me.z - cz, dc = Math.hypot(ex, ez); if (dc < 1.6) { const n = dc || 1; G.me.x += ex / n * (1.6 - dc); G.me.z += ez / n * (1.6 - dc); } } });
   if (G.onFoot && Math.hypot(G.me.x - (FT.x + 2), G.me.z - FT.z) < 3 && (!G.ftT || performance.now() - G.ftT > 60000)) { G.ftT = performance.now(); stat("food-truck");
     help(pick(["<b>Le vendeur :</b> « 9 ans au même endroit, tous les jours, même quand il pleut. Les clients reviennent pour ça. »", "<b>Le vendeur :</b> « Le secret de ma sauce ? La même recette, tous les jours. Pas d'improvisation. »", "<b>Le vendeur :</b> « Les gens pensent que j'ai eu de la chance. J'ai juste ouvert tous les matins. »"]), 7); }
@@ -14208,7 +14228,7 @@ function updateMechanics(dt) {
     // obstacle : la voiture garée (deux cercles le long de la caisse) et le mécanicien
     const fx = Math.sin(m.h), fz = Math.cos(m.h);
     [[m.x + fx * 1.3, m.z + fz * 1.3, 1.35], [m.x - fx * 1.3, m.z - fz * 1.3, 1.35], [m.h0[0], m.h0[1], 0.5]].forEach(([cx, cz, r]) => {
-      if (!G.onFoot && carMesh) { const dx = G.car.x - cx, dz = G.car.z - cz, dc = Math.hypot(dx, dz), R = r + 1.2; if (dc < R) { const n = dc || 1; G.car.x += dx / n * (R - dc); G.car.z += dz / n * (R - dc); if (Math.abs(G.car.v) > 6) sfx.bump(); G.car.v *= 0.3; } }
+      if (!G.onFoot && carMesh) { const dx = G.car.x - cx, dz = G.car.z - cz, dc = Math.hypot(dx, dz), R = r + 1.2; if (dc < R) { const n = dc || 1; G.car.x += dx / n * (R - dc); G.car.z += dz / n * (R - dc); if (Math.abs(G.car.v) > 6) sfx.bump(); choRond(dx / n, dz / n); } }
       else if (G.onFoot) { const dx = G.me.x - cx, dz = G.me.z - cz, dc = Math.hypot(dx, dz), R = r + 0.35; if (dc < R) { const n = dc || 1; G.me.x += dx / n * (R - dc); G.me.z += dz / n * (R - dc); } } });
     if (G.onFoot && d < 3.5 && (!G.mechT || performance.now() - G.mechT > 60000)) { G.mechT = performance.now(); help(pick(["<b>Mécanicien :</b> « Une vidange tous les 10 000 km. Pas une fois tous les 50 000. C'est pareil pour tout. »", "<b>Mécanicien :</b> « Les moteurs qui durent, ce sont ceux qu'on entretient un peu, souvent. »", "<b>Mécanicien :</b> « Elle ne tombe pas en panne d'un coup. Elle prévient pendant des mois. Faut écouter. »"]), 6); }
   });
@@ -14253,7 +14273,7 @@ function updateCrossers(dt) {
       if (c.k >= 1) { c.st = "done"; setClip(h, "Idle_Loop"); } }
     h.visible = inCity && d < (LOIN.on ? 200 : 95) && c.st !== "new"; lodSync(h, d, c.st === "walk" ? 2.1 : 0, dt);
     if (!h.visible) return;
-    if (!G.onFoot && carMesh) { const dx = G.car.x - h.position.x, dz = G.car.z - h.position.z, dc = Math.hypot(dx, dz); if (dc < 2.4 && !gstNoStop()) { const n = dc || 1; G.car.x += dx / n * (2.4 - dc); G.car.z += dz / n * (2.4 - dc); if (Math.abs(G.car.v) > 3 && !G.heyT) { G.heyT = 2; help("<b>Piéton :</b> « Le feu est rouge pour toi ! »", 2); } G.car.v = 0; } }
+    if (!G.onFoot && carMesh) { const dx = G.car.x - h.position.x, dz = G.car.z - h.position.z, dc = Math.hypot(dx, dz); if (dc < 2.4 && !gstNoStop()) { const n = dc || 1; G.car.x += dx / n * (2.4 - dc); G.car.z += dz / n * (2.4 - dc); if (Math.abs(G.car.v) > 3 && !G.heyT) { G.heyT = 2; help("<b>Piéton :</b> « Le feu est rouge pour toi ! »", 2); } choGens(dx / n, dz / n); } }
     else if (G.onFoot) { const dx = G.me.x - h.position.x, dz = G.me.z - h.position.z, dc = Math.hypot(dx, dz); if (dc < 0.75) { const n = dc || 1; G.me.x += dx / n * (0.75 - dc); G.me.z += dz / n * (0.75 - dc); } }
   });
 }
@@ -14432,7 +14452,7 @@ function updateWorldLife(dt) {
   const blockBy = (x, z) => {
     if (G.onFoot || !carMesh || gstNoStop()) return; const rx = x - G.car.x, rz = z - G.car.z; if (Math.abs(rx) > 4 || Math.abs(rz) > 4) return; /* V310.139 : la carrosserie seulement, plus de mur invisible */
     const fx = Math.sin(G.car.h), fz = Math.cos(G.car.h), lonA = rx * fx + rz * fz, lat = rx * fz - rz * fx; if (Math.abs(lat) > 1.25 || Math.abs(lonA) > 2.6) return; const lon = lonA * Math.sign(G.car.v || 1);
-    const pl = (1.25 - Math.abs(lat)) * 0.5 * Math.sign(lat || 1); G.car.x -= fz * pl; G.car.z += fx * pl; if (lon > 0.6) { if (Math.abs(G.car.v) > 3 && !G.heyT) { G.heyT = 2; help("<b>Passant :</b> « Hé ! Doucement ! »", 2); } G.car.v = 0; }
+    const pl = (1.25 - Math.abs(lat)) * 0.5 * Math.sign(lat || 1); G.car.x -= fz * pl; G.car.z += fx * pl; if (lon > 0.6) { if (Math.abs(G.car.v) > 3 && !G.heyT) { G.heyT = 2; help("<b>Passant :</b> « Hé ! Doucement ! »", 2); } { const n = Math.hypot(rx, rz) || 1; choGens(-rx / n, -rz / n); } }
   };
   if (G.heyT) G.heyT = Math.max(0, G.heyT - dt);
   peds.forEach(p => { if (p.mesh.visible) blockBy(p.mesh.position.x, p.mesh.position.z); });
@@ -15654,6 +15674,7 @@ function updateCar(dt) {
   if (G.ride && isPlane(G.ride.kind)) return updatePlane(dt);
   if (G.ride && RIDES[G.ride.kind] && RIDES[G.ride.kind].boat) return updateBoat(dt);
   const c = G.car, def = carDef(), inp = input();
+  choPas(c, dt, inp);
   if (ROLL.on) { rollTick(c, Math.min(dt, 0.05)); return; } /* V310.296 */
   const inTownC = Math.abs(c.x) < HALF + 2 && Math.abs(c.z) < HALF + 2, onRoadC = inTownC || onHighway(c.x, c.z) || onAirport(c.x, c.z) || (c.z < -470 && (nearNat(c.x, c.z) < 8 || mRoadX(c.x, c.z) < 7 || padMask(c.x, c.z) > 0.5 || (c.z < -1500 && (nearJT(c.x, c.z) < 6.5 || pk2Rd(c.x, c.z) < 4.2))));
   const offRoad = !onRoadC && !PKG.in; c.offRoad = offRoad; const ok4 = OFFROAD[G.ride.kind === "own" ? P.car : G.ride.kind] || G.ride.offroad;
@@ -15682,7 +15703,7 @@ function updateCar(dt) {
   if (!DK.onDeck && !(c.jy != null && c.jy > 2.5) && !(G.ride && G.ride.kind === "gyro") && (isWater(c.x, c.z) || onPonton(c.x, c.z) || wetUnder(c.x, c.z, c.jy)) && !isWater(wx0, wz0) && !wetUnder(wx0, wz0, c.jy) && !(DK.ready && (h => h != null && Math.abs(h - (c.jy || 0)) < 1.6)(skyDeckH(c.x, c.z, c.jy || 0, 0))) && !deckFootNear(c.x, c.z) /* V310.22 (tests/tabliers.js : l'entrée de l'A10 restait bloquée 3 m avant le tablier, au-dessus de l'eau) */ /* V310.21 (Thomas 16h14 : « impossible de rouler sur l'autoroute ») : le pied d'une bretelle posé sur le sable ou l'eau bloquait la voiture comme un rivage (entrée de l'A10 depuis la ville) */) { if (carMesh && G.ride && (G.ride.kind === "own" || G.ride.kind === "voiture") && Math.abs(c.v) > 3 && isWater(c.x, c.z) && !onPonton(c.x, c.z) && !wetUnder(c.x, c.z, c.jy) && !SINK.list.length) { carSink(wx0, wz0); return; } c.x = wx0; c.z = wz0; if (Math.abs(c.v) > 8) sfx.bump(); c.v *= -0.12; if (!G.waterHint || performance.now() - G.waterHint > 20000) { G.waterHint = performance.now(); help("Bord de l'eau : les voitures s'arrêtent ici. Pour la mer, prends un <b>bateau</b> ou un <b>jet-ski</b> au port.", 4); } }
   const two = RIDES[G.ride.kind] && !RIDES[G.ride.kind].car;
   if (!two) updateSkid(dt, c, inp, sp, c.s * grip * clamp(c.v / 7, -1, 1), tb, onRoadC); else skidSound(0);
-  collideProps.metal = false; collideProps.el = collideProps.nx = collideProps.bar = null; if (OBST.on && !PKG.in) obstSweep(c, wx0, wz0, two); collideProps.brk = Math.abs(c.v) > 4 ? c : null; if (two && !PKG.in) hitPosts(c, c.v, c.h, 0.8); const _hit = two ? collide(c, def.rad || 1.2) : collideCar(c, def.rad || 2.1); collideProps.brk = null; if (_hit && OBST.on) obstHit(c, dt); else if (_hit) { if (collideProps.metal && Math.abs(c.v) > 3) clang(Math.abs(c.v) / 22); if (Math.abs(c.v) > 10) sfx.bump(); c.v *= Math.pow(0.02, dt); }
+  collideProps.metal = false; collideProps.el = collideProps.nx = collideProps.bar = null; if (OBST.on && !PKG.in) obstSweep(c, wx0, wz0, two); collideProps.brk = Math.abs(c.v) > 4 ? c : null; if (two && !PKG.in) hitPosts(c, c.v, c.h, 0.8); const _hit = two ? collide(c, def.rad || 1.2) : collideCar(c, def.rad || 2.1); collideProps.brk = null; if (_hit && OBST.on) { const px = c.x - wx0 - Math.sin(c.vh) * c.v * dt, pz = c.z - wz0 - Math.cos(c.vh) * c.v * dt, pl = Math.hypot(px, pz); collideProps.px = pl > 1e-4 ? px / pl : null; collideProps.pz = pz / (pl || 1); obstHit(c, dt); } else if (_hit) { if (collideProps.metal && Math.abs(c.v) > 3) clang(Math.abs(c.v) / 22); if (Math.abs(c.v) > 10) sfx.bump(); c.v *= Math.pow(0.02, dt); }
   if (two && _hit && sp > 14 && ((c.x - wx0) * Math.sin(c.vh) + (c.z - wz0) * Math.cos(c.vh)) * Math.sign(c.v || 1) < sp * dt * 0.35 && chuteGo(sp)) return; /* choc de face en deux-roues */
   DK.onDeck = DK.ready && c.jy != null && c.jy > 0.45 && skyDeckH(c.x, c.z, c.jy, 0.6, 0.7) != null; /* V310.36 (Thomas, 23/11 20h07 : « on passe à travers les voitures » dans la nouvelle zone) : « sur un pont » veut dire posé sur le tablier (à 0,7 m près), plus « à moins de 3,6 m » · avant, au sol de Constancy Sud (3 m) près d'un pont, le jeu croyait la voiture sur le pont et coupait toutes les collisions (voitures, immeubles) */ /* V310.10 : le bas des bretelles passe au-dessus du sable et de l'eau (avant : bloqué à l'entrée de l'A10) */ DK.y = c.jy == null ? null : c.jy; const gh = GH(c.x, c.z), ghF = GH(c.x + Math.sin(c.h) * 2.2, c.z + Math.cos(c.h) * 2.2), ghB = GH(c.x - Math.sin(c.h) * 2.2, c.z - Math.cos(c.h) * 2.2); DK.y = null; /* V308.5 : sur un échangeur, la voiture suit le tablier où elle roule */
   const rh = RAMPS.length ? rampH(c.x, c.z) : 0, gnd = gh + rh; let pitch = -Math.atan2(ghF - ghB, 4.4);
@@ -19797,7 +19818,7 @@ function spdK() { /* 0 à l'arrêt ou en ville tranquille, 1 à fond : seulement
   SPD.k += (w2 - SPD.k) * 0.12; if (SPD.k < 0.002) SPD.k = 0; return SPD.b; }
 /* V310.296 : tonneaux */
 const ROLL = { on: false, t: 0, dur: 1.35, sd: 1, n: 1, hc: 0.7, lift: 1.2, force: /[?&]roll=1/.test(location.search), cnt: 0 }; window.__ROLL = ROLL;
-function rollStart(k) { if (ROLL.on || G.fpv || G.onFoot || G.inside || !carMesh || !G.ride || G.ride.kind !== "own" || (typeof DREAM !== "undefined" && DREAM.on)) return false; if (k < 0.75 || (!ROLL.force && Math.random() > 0.45)) return false;
+function rollStart(k) { if (ROLL.on || G.fpv || G.onFoot || G.inside || !carMesh || !G.ride || G.ride.kind !== "own" || (typeof DREAM !== "undefined" && DREAM.on)) return false; if (k < 0.75 || (!ROLL.force && Math.random() > 0.45)) return false; if (CHO2.on && performance.now() - (ROLL.fin || -1e5) < 6000) return false;
   rollPhys(k); ROLL.cnt++; G.car.v = 0; try { stat("tonneau"); } catch (e) {} return true; }
 function rollDims() { const id = P && P.car, D = ROLL.dims || (ROLL.dims = {}); if (D[id]) return D[id]; let W = 1.8, H = 1.4, cy = 0.7;
   try { const r0 = carMesh.rotation.clone(), p0 = carMesh.position.clone(); carMesh.rotation.set(0, 0, 0); carMesh.position.set(0, 0, 0); carMesh.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(carMesh); carMesh.rotation.copy(r0); carMesh.position.copy(p0); carMesh.updateMatrixWorld(true);
@@ -19817,11 +19838,16 @@ function rollSim(c, dt) { const R = ROLL, n = Math.max(1, Math.min(8, Math.ceil(
   if (touch && Math.abs(R.vy) < 0.6 && Math.abs(R.w) < 0.8 && Math.hypot(R.vl, R.vf) < 1) R.rest += dt; else R.rest = 0;
   return R.rest > 0.3 || R.t > 7; }
 function rollTick(c, dt) { ROLL.t += dt; c.v = 0; const R = ROLL;
-  if (R.ph === 1 && rollSim(c, dt)) { R.r = Math.atan2(Math.sin(R.r), Math.cos(R.r)); if (Math.cos(R.r) > 0.9) R.ph = 3; else { R.ph = 2; R.ft = R.t; R.r0 = R.r; R.y0 = R.y; } }
+  if (CHO2.on && R.ph === 1 && (rollSim(c, dt) || R.t > 0.36)) { const T = Math.PI * 2, a = Math.abs(R.r); R.ph = 4; R.ft = R.t; R.r0 = R.r; R.y0 = R.y; R.r1 = a % T < Math.PI / 2 ? Math.sign(R.r) * (a - a % T) : Math.sign(R.r) * (a - a % T + T); R.w0 = clamp(R.w, -9, 9); if (R.w0 * (R.r1 - R.r0) < 0) R.w0 = 0; }
+  if (R.ph === 4) { const D = 0.38, u = clamp((R.t - R.ft) / D, 0, 1), u2 = u * u, u3 = u2 * u, x0 = c.x, z0 = c.z, k = Math.exp(-1.6 * dt); /* le tour commencé se termine sur les roues, la voiture avance encore */
+    R.r = R.r0 + (R.r1 - R.r0) * (3 * u2 - 2 * u3) + R.w0 * D * (u3 - 2 * u2 + u); R.y = Math.max(R.gy + Math.abs(Math.sin(R.r)) * R.W / 2 + Math.abs(Math.cos(R.r)) * R.cy, R.y0 + (R.gy + R.cy - R.y0) * u + 1.2 * u * (1 - u));
+    R.vl *= k * k; R.vf *= k; const ch = Math.cos(c.h), sh = Math.sin(c.h); c.x += (ch * R.vl + sh * R.vf) * dt; c.z += (-sh * R.vl + ch * R.vf) * dt; try { const xb = c.x, zb = c.z; if (collideCar(c, carDef().rad || 2.1)) { R.vf *= 0.5; R.vl *= -0.3; } else { c.x = xb; c.z = zb; } } catch (e) { c.x = x0; c.z = z0; }
+    if (u >= 1) { R.r = 0; R.y = R.gy + R.cy; R.ph = 3; ROLL.fin = performance.now(); } }
+  if (!CHO2.on && R.ph === 1 && rollSim(c, dt)) { R.r = Math.atan2(Math.sin(R.r), Math.cos(R.r)); if (Math.cos(R.r) > 0.9) R.ph = 3; else { R.ph = 2; R.ft = R.t; R.r0 = R.r; R.y0 = R.y; } }
   if (R.ph === 2) { const u = clamp((R.t - R.ft - 0.8) / 0.8, 0, 1), e2 = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; R.r = R.r0 * (1 - e2); R.y = R.y0 + (R.gy + R.cy - R.y0) * e2 + 0.7 * Math.sin(Math.PI * u); if (u >= 1) R.ph = 3; }
   const sr = Math.sin(R.r), ch = Math.cos(c.h), sh = Math.sin(c.h); carMesh.rotation.order = "YXZ"; carMesh.position.set(c.x + ch * R.cy * sr, R.y - R.cy * Math.cos(R.r), c.z - sh * R.cy * sr); carMesh.rotation.set(0, c.h, R.r);
   if (typeof meMesh !== "undefined" && meMesh) meMesh.visible = false;
-  if (R.ph === 3) { ROLL.on = false; carMesh.rotation.z = 0; carMesh.position.set(c.x, c.jy || 0, c.z); c.vh = c.h; try { crash(0.55); } catch (e) {} try { if (typeof thump === "function") thump(0.5); } catch (e) {} try { navigator.vibrate && navigator.vibrate([30, 40, 60]); } catch (e) {}
+  if (R.ph === 3) { ROLL.on = false; if (CHO2.on) { c.v = clamp(R.vf || 0, 0, 9); OBST.t = performance.now(); } carMesh.rotation.z = 0; carMesh.position.set(c.x, c.jy || 0, c.z); c.vh = c.h; try { crash(0.55); } catch (e) {} try { if (typeof thump === "function") thump(0.5); } catch (e) {} try { navigator.vibrate && navigator.vibrate([30, 40, 60]); } catch (e) {}
     try { help(shT("<b>Tonneau !</b> La voiture retombe sur ses roues.", "<b>Rollover!</b> The car lands back on its wheels."), 3); } catch (e) {} } }
 function rollTick0(c, dt) { ROLL.t += dt; const u = Math.min(1, ROLL.t / ROLL.dur), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2, r = ROLL.sd * Math.PI * 2 * ROLL.n * e;
   c.v = 0; const Lx = ROLL.hc * Math.sin(r), y = ROLL.hc * (1 - Math.cos(r)) + ROLL.lift * Math.sin(Math.PI * u) + 0.3 * Math.abs(Math.sin(r)), ch = Math.cos(c.h), sh = Math.sin(c.h);

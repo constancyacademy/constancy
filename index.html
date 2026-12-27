@@ -19444,7 +19444,7 @@ function startGuide(force) {
   const ring = box.querySelector(".ring"), arr = box.querySelector(".arr"), bub = box.querySelector(".bub");
   const first = !P.guided, end = () => { box.remove(); P.guided = true; saveNow(); $("joyHint").classList.toggle("hidden", P.day > 1); setMode("play"); if (first && storyStep() && !G.mission) setTimeout(storyStart, 700); };
   const draw = () => {
-    const st = GUIDE[i]; let el = $(st.el); if (st.el === "joyHint" && fine) el = $("game");
+    const st = GUIDE[i]; if (st.el === "viewBtn" && TIR.el) TIR.el.classList.remove("plie"); let el = $(st.el); if (st.el === "joyHint" && fine) el = $("game");
     let r = el && el.getBoundingClientRect(); if (!r || !r.width) r = { left: innerWidth / 2 - 50, top: innerHeight - 160, width: 100, height: 100 };
     if (st.el === "joyHint" && fine) r = { left: innerWidth / 2 - 60, top: innerHeight / 2 - 60, width: 120, height: 120 };
     if (st.el === "sky") r = { left: innerWidth / 2 - 70, top: innerHeight * 0.24, width: 140, height: 140 };
@@ -21520,10 +21520,28 @@ const G6 = { on: true, p: 0.3, n: 1, L: true, k: 1, c: 0, an: 1, fn: 0, sn: 0, c
    Rien n'est retiré du jeu : les éléments sont seulement invisibles, les touches du clavier marchent, chacun revient à son tour. */
 const M18 = { off: /[?&]pr18=0\b/.test(location.search), on: false, done: false, t: 0, k: 0, next: 0, still: 0,
   L: [["#mainGoal", "#goals"], ["#clock", "#lvlBadge", "#mult"], ["#feedBtn"], ["#radioBtn", "#photoBtn"], ["#shopBtn", "#viewBtn"], ["#mission .k", "#turboBtn"], ["#exitBtn", "#quitBtn"]] };
+/* V310.325 (OEIL1) · l'œil et les néons dès la prise de contrôle · au téléphone, une languette les déroule · ?tiroir=0 */
+const TIR = { on: !/[?&]tiroir=0\b/.test(location.search), el: null, vu: false, k: "constancy-tiroir" };
+if (TIR.on) M18.L = M18.L.filter(g => !g.includes("#viewBtn"));
+function tirPose() { const v = $("viewBtn"), sh = $("shopBtn"), h = $("hornBtn"); if (!v || !sh || !TOUCH_DEV()) { TIR.el = 0; return; }
+  const st = document.createElement("style"); st.id = "tircss"; st.textContent = `#tir{position:relative;display:flex;align-items:center;gap:8px;max-width:240px;margin-left:3px;transition:max-width .42s cubic-bezier(.3,1.15,.45,1)}
+#tir::before{content:"";position:absolute;inset:-5px -4px -5px -6px;border-radius:999px;background:linear-gradient(90deg,rgba(255,45,149,.30),rgba(120,40,160,.24) 60%,rgba(63,240,255,.16));border:1px solid rgba(255,122,198,.62);box-shadow:0 0 16px rgba(255,45,149,.35);transform-origin:0 50%;transition:transform .42s cubic-bezier(.3,1.3,.5,1);pointer-events:none}
+#tir .menu-btn{flex:none;transition:transform .42s cubic-bezier(.3,1.45,.5,1),opacity .22s,background .2s}#tir #shopBtn{transition-delay:.06s}#tir #hornBtn{transition-delay:.12s}
+#tirBtn{position:relative;flex:none;width:30px;height:38px;margin:0 2px 0 -2px;padding:0;border:0;background:none;color:#ffb3dc;pointer-events:auto;cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+#tirBtn::after{content:"";position:absolute;inset:-8px -8px -8px -2px}#tirBtn svg{width:16px;height:16px;transition:transform .42s cubic-bezier(.3,1.3,.5,1);filter:drop-shadow(0 0 5px #ff2d95)}
+#tir.plie{max-width:34px}#tir.plie .menu-btn{position:absolute;left:0;opacity:0;pointer-events:none;transform:translateX(-30px) scale(.3) rotate(-60deg);transition-delay:0s}#tir.plie #tirBtn{margin-left:2px}#tir.plie #tirBtn svg{transform:rotate(180deg)}
+#tir.neuf::before{animation:tirLum 1.1s ease-out .3s 2}@keyframes tirLum{0%,100%{box-shadow:0 0 16px rgba(255,45,149,.35)}45%{box-shadow:0 0 30px 5px rgba(255,79,200,.85)}}
+@media (prefers-reduced-motion:reduce){#tir,#tir *,#tir::before{transition:none!important;animation:none!important}}`; document.head.appendChild(st);
+  const d = document.createElement("div"); d.id = "tir"; d.className = "plie"; v.before(d); d.append(v, sh); if (h) d.append(h);
+  const b = document.createElement("button"); b.type = "button"; b.id = "tirBtn"; b.setAttribute("aria-label", "Vue et boutique"); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>'; d.append(b); TIR.el = d;
+  b.addEventListener("click", e => { e.stopPropagation(); const p = d.classList.toggle("plie"); d.classList.remove("neuf"); try { localStorage.setItem(TIR.k, p ? "0" : "1"); } catch (x) {} stat(p ? "tiroir-plie" : "tiroir-deroule"); }); }
+/* premier instant au volant : la languette se déroule d'elle-même, sauf si le joueur l'a repliée */
+function tirTick() { if (!TIR.on || TIR.vu || TIR.el === 0 || (typeof DREAM !== "undefined" && DREAM.on) || G.mode !== "play" || !G.started) return; if (!TIR.el) { tirPose(); TIR.t = performance.now(); return; } if (performance.now() - TIR.t < 700) return; TIR.vu = true;
+  let z = "1"; try { z = localStorage.getItem(TIR.k) || "1"; } catch (e) {} if (z !== "0") { TIR.el.classList.remove("plie"); TIR.el.classList.add("neuf"); setTimeout(() => TIR.el.classList.remove("neuf"), 3200); } }
 function m18Css() { if (document.getElementById("m18css")) return; const st = document.createElement("style"); st.id = "m18css";
   st.textContent = M18.L.map((g, i) => g.map(s => "body.m18-" + i + " " + s).join(",") + "{opacity:0!important;visibility:hidden!important;pointer-events:none!important}" + g.map(s => "body.m18in-" + i + " " + s).join(",") + "{animation:m18in .6s ease-out}").join("") + "@keyframes m18in{from{opacity:0}}"; document.head.appendChild(st); }
 function m18Show(i) { const b = document.body.classList; if (!b.contains("m18-" + i)) return; b.remove("m18-" + i); b.add("m18in-" + i); setTimeout(() => b.remove("m18in-" + i), 900); }
-function m18Tick(dt) { if (M18.done) return; const last = M18.L.length - 1, exit = "m18-" + last;
+function m18Tick(dt) { if (!TIR.vu) tirTick(); if (M18.done) return; const last = M18.L.length - 1, exit = "m18-" + last;
   if (!M18.on) { if (M18.off || CREATOR || !P || (P.day || 1) !== 1 || (P.deliveries || 0) >= 2 || (P.cars || []).includes("coupe")) { M18.done = true; return; }
     M18.on = true; m18Css(); M18.L.forEach((g, i) => document.body.classList.add("m18-" + i)); stat("ecran-allege"); }
   M18.t += dt;

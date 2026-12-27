@@ -4,3 +4,4 @@ patch_v310_325_paves.py
 patch_v310_325_cadence.py
 patch_v310_325_reve.py
 patch_v310_325_accueil.py
+patch_v310_325_tiroir.py

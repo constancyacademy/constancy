@@ -3,8 +3,8 @@ import json,subprocess,sys,os
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 S=json.load(open(sys.argv[1])); W,H=1080,1920; SRC='/root/monteur/src/'; wk='/root/monteur/tmp_'+S['id']; os.makedirs(wk,exist_ok=True)
 F=ImageFont.truetype('/tmp/fnt/inter600.ttf',S.get('fsz',50))
-def png(t,p):
-    t=t.replace(' :','\u00a0:').replace(' ?','\u00a0?').replace(' !','\u00a0!'); im=Image.new('RGBA',(W,H),(0,0,0,0)); d=ImageDraw.Draw(im); L=t.split('\n'); y=int(H*S.get('cy',0.63))-len(L)*33
+def png(t,p,cy=None):
+    t=t.replace(' :','\u00a0:').replace(' ?','\u00a0?').replace(' !','\u00a0!'); im=Image.new('RGBA',(W,H),(0,0,0,0)); d=ImageDraw.Draw(im); L=t.split('\n'); y=int(H*(cy or S.get('cy',0.63)))-len(L)*33
     sh=Image.new('RGBA',(W,H),(0,0,0,0)); ds=ImageDraw.Draw(sh)
     for i,l in enumerate(L): x=(W-d.textlength(l,font=F))/2; ds.text((x,y+i*66+2),l,font=F,fill=(0,0,0,255),stroke_width=5,stroke_fill=(0,0,0,255))
     im=Image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(9)),im); im=Image.alpha_composite(im,Image.new('RGBA',(W,H),(0,0,0,0))); d=ImageDraw.Draw(im)
@@ -23,8 +23,8 @@ for i,(c,a,b,*r) in enumerate(S['segs']):
     inp+=['-ss',str(a),'-t',str(b-a),'-i',SRC+c+'.mp4']; cr=(','+r[0]) if r and r[0] else ''
     fc.append(f'[{i}:v]setpts=PTS-STARTPTS{cr},scale={W}:{H}:flags=lanczos,setsar=1,fps=60'+(','+G if G else '')+f'[s{i}]')
 fc.append(''.join(f'[s{i}]' for i in range(n))+f'concat=n={n}:v=1:a=0[c0]'); last='c0'; tot=sum(b-a for _,a,b,*_r in S['segs'])
-for j,(a,b,t) in enumerate(S['texts']):
-    p=f'{wk}/t{j}.png'; png(t,p); inp+=['-i',p]; fc.append(f"[{last}][{n+j}:v]overlay=0:0:enable='between(t,{a},{b})'[o{j}]"); last=f'o{j}'
+for j,(a,b,t,*cy) in enumerate(S['texts']):  # 4e valeur facultative : hauteur du texte pour ce plan
+    p=f'{wk}/t{j}.png'; png(t,p,*cy); inp+=['-i',p]; fc.append(f"[{last}][{n+j}:v]overlay=0:0:enable='between(t,{a},{b})'[o{j}]"); last=f'o{j}'
 nx=n+len(S['texts'])
 for q,(a,b,nom,date,hms) in enumerate(S.get('cam',[])):
     h,m,s=map(int,hms.split(':')); u=0

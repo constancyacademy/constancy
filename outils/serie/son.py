@@ -21,7 +21,15 @@ ov=env('ovni',0.); ovni=0
 if 'ovni' in P:
     fw=env('ovnif',620.)*(1+0.035*np.sin(2*np.pi*5.5*t)); pw=2*np.pi*np.cumsum(fw)/SR; hz=2*np.pi*np.cumsum(58+1.5*np.sin(2*np.pi*.7*t))/SR
     ovni=ov*(0.55*np.sin(hz)+0.40*np.sin(2.02*hz)*(1+.5*np.sin(2*np.pi*8*t))+0.16*np.sin(3.98*hz)+0.20*np.sin(pw)+0.05*np.sin(2*pw)+0.10*bp(300,1400,rng.standard_normal(N))*3)
-y=stereo(eng,0)+(stereo(ovni,0.3,.006) if 'ovni' in P else 0)+stereo(wind,0.35)+stereo(roll,0.25)
+# avion de tourisme : moteur à hélice (profil « avion », niveau) · char : chenilles qui claquent (profil « chenille », niveau)
+avi=0
+if 'avion' in P:
+    fr=env('avionf',78.)*(1+.01*np.sin(2*np.pi*.9*t)); pa=2*np.pi*np.cumsum(fr)/SR; hel=sum(np.sin(h*pa+h*h)/h**.8 for h in range(1,12))*(1+.45*np.sin(pa/2)); hel=lp(1500,hel); hel/=np.abs(hel).max(); avi=env('avion')*(hel*.9+bp(200,1800,rng.standard_normal(N))*.35*(.6+.4*np.sin(pa)))
+if 'chenille' in P:
+    cl=np.zeros(N); pk=0.; g0=bp(300,2600,rng.standard_normal(N)); 
+    while pk<D: i=int(pk*SR); n=min(int(.05*SR),N-i); cl[i:i+n]+=g0[i:i+n]*np.exp(-np.arange(n)/SR*70); pk+=.082+.01*rng.standard_normal()
+    avi=avi+env('chenille')*(cl/np.abs(cl).max()*.8+bp(35,120,rng.standard_normal(N))*1.4)
+y=stereo(eng,0)+(stereo(avi,.12,.006) if not np.isscalar(avi) else 0)+(stereo(ovni,0.3,.006) if 'ovni' in P else 0)+stereo(wind,0.35)+stereo(roll,0.25)
 def add(x,t0,g=1.,pan=0.):
     i=int(t0*SR); 
     if i>=N: return
@@ -66,7 +74,9 @@ def alerte():  # avis du téléphone : deux notes douces
     return s/np.abs(s).max()
 def extinction():  # écran qui s'éteint
     n=int(.45*SR); q=np.arange(n)/SR; fr=620*(70/620)**(q/.45); s=np.sin(2*np.pi*np.cumsum(fr)/SR)*np.exp(-q*5)*np.minimum(1,q*300); s[:int(.004*SR)]+=.5; return s/np.abs(s).max()
-FN=dict(alerte=alerte,extinction=extinction,parasite=parasite,geant=geant,rex=rex,grelot=grelot,pas=pas,frein=frein,pouf=pouf,boum=boum,siffle=siffle,porte=porte,clic=cliq,voile=voile,accroc=accroc)
+def klaxon(L=.34):  # klaxon du jeu : deux notes carrées filtrées
+    n=int(L*SR); q=np.arange(n)/SR; s=lp(2000,np.sign(np.sin(2*np.pi*392*q))+np.sign(np.sin(2*np.pi*494*q)))*np.minimum(1,q*50)*np.minimum(1,(L-q)*20); return s/np.abs(s).max()
+FN=dict(klaxon=klaxon,alerte=alerte,extinction=extinction,parasite=parasite,geant=geant,rex=rex,grelot=grelot,pas=pas,frein=frein,pouf=pouf,boum=boum,siffle=siffle,porte=porte,clic=cliq,voile=voile,accroc=accroc)
 for e in P.get('ev',[]): add(FN[e[1]](),e[0],e[2],e[3] if len(e)>3 else 0)
 y/=np.abs(y).max(); y*=0.8
 raw=out+'.raw.wav'

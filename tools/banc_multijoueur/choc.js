@@ -1,7 +1,7 @@
 // CHOC2 · node choc.js <extra> <nb> <graine> : N chocs à 30 m/s gaz tenus, délai pour reprendre la main et rouler
 const {open,play,log}=require('./lib.js');(async()=>{const [,,extra='',N='10',seed='1']=process.argv;const p=await open('http://127.0.0.1:8765/zz_t.html?lang=fr&noblur=1&nostat=1&portail=sg'+extra,{w:330,h:600,mob:1});await play(p);
 await p.waitForFunction(()=>!document.getElementById('plLoad'),null,{timeout:40000}).catch(()=>{});log('prêt');
-const r=await p.evaluate(async([N,seed])=>{window.__norender=true;window.__virtOn=true;const W=window.__W(),G=W.G,c=G.car,E=window.__E,ROLL=E('ROLL');let q=seed*7919;const R=()=>(q=(q*16807)%2147483647)/2147483647;let cmd={fwd:0,side:0,brake:false};window.__auto=()=>cmd;
+const r=await p.evaluate(async([N,seed])=>{window.__norender=true;window.__virtOn=true;const W=window.__W(),G=W.G,c=G.car,E=window.__E,ROLL=E('ROLL');let q=seed*7919;window.__sd=seed;const R=()=>(q=(q*16807)%2147483647)/2147483647;let cmd={fwd:0,side:0,brake:false};window.__auto=()=>cmd;
  setInterval(()=>{if(G.mode!=='play')try{W.resume()}catch(e){}G.idle=0},150);const T=()=>performance.now()/1000,nx=()=>new Promise(r=>setTimeout(r,16));const out=[];
  for(let k=0;k<N;k++){const i=3+Math.floor(R()*8),j=3+Math.floor(R()*8),rc=i=>-392+8+i*56;ROLL.on=false;ROLL.fin=-1e5;E('OBST').t=0;c.x=rc(i);c.z=rc(j);c.h=c.vh=[0.35,0.8,1.2,1.9,2.4,2.9,3.6,4.2,4.9,5.6][Math.floor(R()*10)];c._lx=c._lz=null;c.jy=null;c.air=0;c.air0=null;c.v=30;cmd={fwd:1,side:0,brake:false};await nx();
   const de=[Math.round(c.x),Math.round(c.z),c.h];let t0=T(),v=c.v,hit=0;while(T()-t0<3){await nx();if(ROLL.on||c.v<v*0.6){hit=1;break}v=c.v}if(!hit){out.push('pas de choc');continue}

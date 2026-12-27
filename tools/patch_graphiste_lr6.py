@@ -21,7 +21,7 @@ def pose(a, b):
 # 1. réglages et texte du shader
 pose("const LR1_FRAG_HEAD = `", r'''/* LR6:debut */
 /* • Graphiste · LR6 · Café, vêtements et baskets en vraies pièces (tools/patch_graphiste_lr6.py, tools/graphiste_lr6/). ?lr6=0 : les boutiques de LR1. */
-const LR6 = { on: !/[?&]lr6=0(&|$)/.test(location.search), K: { value: new THREE.Vector4(0, 1, 0.95, 0) },   /* K : 1 quand les images sont là, part de la lumière de la rue (moindre la nuit : la pièce a ses propres lampes), force des lampes */
+const LR6 = { on: !/[?&]lr6=0(&|$)/.test(location.search), K: { value: new THREE.Vector4(0, 1, 1.45, 0) },   /* K : 1 quand les images sont là, part de la lumière de la rue (moindre la nuit : la pièce a ses propres lampes), force des lampes */
   A: { value: null }, B: { value: null } };   /* planche du café, planche des deux autres boutiques */
 const LR6_FRAG_HEAD = `
 uniform sampler2D uLcA; uniform sampler2D uLcB; uniform vec4 uLcK;

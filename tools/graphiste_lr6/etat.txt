@@ -26,8 +26,10 @@ NON VÉRIFIÉ
 Vrai téléphone, images par seconde réelles, iMac, Safari.
 
 LIMITES VUES
-La nuit, les pièces sont plus sombres et plus orangées que l'ancienne photo. Réglage : Couleur de nuit dans LR6_FRAG_PIECE, LR6.K.y dans lr1Tick.
+La nuit : Éclaircie le 27.12 (LR6.K.z de 0,95 à 1,45), luminosité proche de l'ancienne photo, teinte plus orangée.
 De tout près au téléphone, les gens sont un peu flous (planche de 640 points pour la mémoire).
+
+MÉMOIRE [Coordinateur, 27.12] : Les 6 Mo en plus au téléphone sont le plafond pour TOUTES les vitrines, pas par lot (plantage iPhone, mémoire = piste probable).
 
 AUTRES VITRINES ENCORE PLATES (relevées, pas traitées)
 1. DM.shopRow2 (Varente, Livoro, Alterra, Velox) : Pieds des tours du centre, un peu moins de la moitié des 24 bandes hautes. Même méthode, prochaine à faire.

@@ -21023,7 +21023,7 @@ const LR1 = { on: 0, rev: 2, p: 0, ok: 0, t0: 0, z0: 1.6, zmax: 1.6, far: [55, 8
 (function () { try { if (!/[?&]lr1=0(&|$)/.test(location.search) && !(typeof PHONE !== "undefined" && PHONE && /[?&]lr1tel=0(&|$)/.test(location.search))) LR1.on = 1; } catch (e) {} })(); /* LR1TEL : boutiques en relief aussi sur téléphone, ?lr1tel=0 remet la photo plate sur téléphone */
 /* LR6:debut */
 /* • Graphiste · LR6 · Café, vêtements et baskets en vraies pièces (tools/patch_graphiste_lr6.py, tools/graphiste_lr6/). ?lr6=0 : les boutiques de LR1. */
-const LR6 = { on: !/[?&]lr6=0(&|$)/.test(location.search), K: { value: new THREE.Vector4(0, 1, 0.95, 0) },   /* K : 1 quand les images sont là, part de la lumière de la rue (moindre la nuit : la pièce a ses propres lampes), force des lampes */
+const LR6 = { on: !/[?&]lr6=0(&|$)/.test(location.search), K: { value: new THREE.Vector4(0, 1, 1.45, 0) },   /* K : 1 quand les images sont là, part de la lumière de la rue (moindre la nuit : la pièce a ses propres lampes), force des lampes */
   A: { value: null }, B: { value: null } };   /* planche du café, planche des deux autres boutiques */
 const LR6_FRAG_HEAD = `
 uniform sampler2D uLcA; uniform sampler2D uLcB; uniform vec4 uLcK;

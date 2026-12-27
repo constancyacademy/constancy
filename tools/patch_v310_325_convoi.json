@@ -1,0 +1,128 @@
+{
+"Ici Iris, du Dépôt. Pas mal. Rejoins-moi un peu plus loin : J'ai une vraie mission pour toi.": {
+"en": "Iris here, from the Depot. Not bad. Meet me just up the road: I have a real mission for you.",
+"de": "Hier Iris vom Depot. Nicht schlecht. Triff mich ein Stück weiter: Ich habe eine echte Mission für dich.",
+"es": "Soy Iris, del Depósito. Nada mal. Ven a verme un poco más adelante: Tengo una misión de verdad para ti.",
+"pt": "Aqui é a Iris, do Depósito. Nada mal. Encontra-me um pouco mais à frente: Tenho uma missão a sério para ti.",
+"ru": "Это Айрис, из Депо. Неплохо. Подъезжай ко мне чуть дальше: Есть для тебя настоящее задание."
+},
+"Mission principale": {
+"en": "Main mission",
+"de": "Hauptmission",
+"es": "Misión principal",
+"pt": "Missão principal",
+"ru": "Главное задание"
+},
+"Rejoins Iris": {
+"en": "Meet Iris",
+"de": "Fahr zu Iris",
+"es": "Ve con Iris",
+"pt": "Vai ter com a Iris",
+"ru": "Подъезжай к Айрис"
+},
+"Elle t'attend au bord de la route": {
+"en": "She's waiting by the roadside",
+"de": "Sie wartet am Straßenrand",
+"es": "Te espera al borde de la calle",
+"pt": "Ela espera-te na beira da estrada",
+"ru": "Она ждёт тебя у дороги"
+},
+"Reprends ta voiture ou marche jusqu'à elle": {
+"en": "Get back in your car or walk to her",
+"de": "Steig wieder ein oder geh zu Fuß zu ihr",
+"es": "Vuelve a tu coche o ve andando hasta ella",
+"pt": "Volta ao teu carro ou vai a pé até ela",
+"ru": "Садись в машину или подойди к ней пешком"
+},
+"Ramène la Constancy City": {
+"en": "Bring back the Constancy City",
+"de": "Bring den Constancy City zurück",
+"es": "Lleva el Constancy City",
+"pt": "Leva o Constancy City",
+"ru": "Доставь Constancy City"
+},
+"Remonte dans la Constancy City": {
+"en": "Get back in the Constancy City",
+"de": "Steig wieder in den Constancy City",
+"es": "Vuelve a subir al Constancy City",
+"pt": "Volta a entrar no Constancy City",
+"ru": "Вернись в Constancy City"
+},
+"Un client attend sa Constancy City. Ramène-la sans une rayure.": {
+"en": "A customer is waiting for their Constancy City. Bring it back without a scratch.",
+"de": "Ein Kunde wartet auf seinen Constancy City. Bring ihn ohne einen Kratzer zurück.",
+"es": "Un cliente espera su Constancy City. Llévaselo sin un solo rasguño.",
+"pt": "Um cliente espera o seu Constancy City. Leva-o sem um único risco.",
+"ru": "Клиент ждёт свой Constancy City. Доставь его без единой царапины."
+},
+"Prends le volant. Je te suis avec ta voiture.": {
+"en": "Take the wheel. I'll follow you in your car.",
+"de": "Setz dich ans Steuer. Ich folge dir mit deinem Auto.",
+"es": "Ponte al volante. Te sigo con tu coche.",
+"pt": "Pega no volante. Eu sigo-te com o teu carro.",
+"ru": "Садись за руль. Я поеду следом на твоей машине."
+},
+"Pas une rayure. Voilà tes clés.": {
+"en": "Not a scratch. Here are your keys.",
+"de": "Kein Kratzer. Hier sind deine Schlüssel.",
+"es": "Ni un rasguño. Aquí tienes tus llaves.",
+"pt": "Nem um risco. Aqui estão as tuas chaves.",
+"ru": "Ни царапины. Вот твои ключи."
+},
+"Elle est arrivée à bon port. Voilà tes clés.": {
+"en": "It got here safely. Here are your keys.",
+"de": "Er ist gut angekommen. Hier sind deine Schlüssel.",
+"es": "Ha llegado bien. Aquí tienes tus llaves.",
+"pt": "Chegou bem ao destino. Aqui estão as tuas chaves.",
+"ru": "Машина на месте. Вот твои ключи."
+},
+"Un jour, ce sera la tienne.": {
+"en": "One day, it will be yours.",
+"de": "Eines Tages gehört er dir.",
+"es": "Un día será tuyo.",
+"pt": "Um dia, será teu.",
+"ru": "Однажды она станет твоей."
+},
+"Mission réussie": {
+"en": "Mission complete",
+"de": "Mission geschafft",
+"es": "Misión cumplida",
+"pt": "Missão cumprida",
+"ru": "Задание выполнено"
+},
+"Ensuite : Ta première vraie voiture": {
+"en": "Next: Your first real car",
+"de": "Als Nächstes: Dein erstes richtiges Auto",
+"es": "Después: Tu primer coche de verdad",
+"pt": "A seguir: O teu primeiro carro a sério",
+"ru": "Дальше: Твоя первая настоящая машина"
+},
+"À livrer à # m · Sans une rayure": {
+"en": "Deliver # m away · Without a scratch",
+"de": "Abgabe in # m · Ohne einen Kratzer",
+"es": "Entrega a # m · Sin un rasguño",
+"pt": "Entrega a # m · Sem um risco",
+"ru": "Доставить за # м · Без царапин"
+},
+"Passer ›": {
+"en": "Skip ›",
+"de": "Überspringen ›",
+"es": "Saltar ›",
+"pt": "Saltar ›",
+"ru": "Пропустить ›"
+},
+"Iris a repris la Constancy City.": {
+"en": "Iris took the Constancy City back.",
+"de": "Iris hat den Constancy City wieder abgeholt.",
+"es": "Iris ha recuperado el Constancy City.",
+"pt": "A Iris levou o Constancy City de volta.",
+"ru": "Айрис забрала Constancy City."
+},
+"Ta voiture est garée tout près. Finis la livraison avec elle.": {
+"en": "Your car is parked nearby. Finish the delivery with it.",
+"de": "Dein Auto steht in der Nähe. Bring die Lieferung damit zu Ende.",
+"es": "Tu coche está aparcado cerca. Termina la entrega con él.",
+"pt": "O teu carro está estacionado perto. Termina a entrega com ele.",
+"ru": "Твоя машина рядом. Закончи доставку на ней."
+}
+}

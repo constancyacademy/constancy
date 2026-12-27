@@ -1,0 +1,6 @@
+module.exports = async ({ p, E, step, shot, txt, log, PH }) => {
+  await step(2); await E('(G.car.x=G.mission.dx-9*Math.sin(G.car.h),G.car.z=G.mission.dz-9*Math.cos(G.car.h),0)'); await step(1); for (let i = 0; i < 12; i++) { await step(0.5); if (await E('CV.on')) break; }
+  await E('(window.__o=carMesh,cvsSort(),CVS.n={kind:"voiture",r:{kind:"voiture",mesh:CV.mesh,x:CV.px,z:CV.pz,h:CV.h0}},G.entering={t:0,n:CVS.n},cvsAssis(),cvsPart(),0)'); await step(1);
+  await E('(G.car.x=G.mission.dx,G.car.z=G.mission.dz-120,G.car.v=0,G.car.h=0,0)'); await step(8); await E('(G.car.z=G.mission.dz-12,G.car.v=12,0)');
+  for (let i = 0; i < 40 && !(await E('SCN.on')); i++) await step(0.1);
+  for (let k = 0; k < 4; k++) { await step(0.8); await shot('q' + k); log(await E(`(()=>{const o=__o,L=[];o.traverse(q=>{if(q.isMesh){const e=q.matrixWorld.elements;const own=Object.keys(q).filter(k=>k.startsWith('_')&&k.length>2);const u=Object.keys(q.userData);L.push([q.visible,q.layers.mask,Math.round(e[12]),Math.round(e[14]),q.count,own.join(),u.join(),q.material.length||q.material.type,q.material.opacity,q.geometry.boundingSphere&&+q.geometry.boundingSphere.radius.toFixed(1),q.geometry.drawRange.count])}});return L})()`)); } };

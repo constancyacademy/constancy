@@ -40,6 +40,8 @@ Scintillement en avançant, avant puis après : De près 30,2 puis 19,0 · Rue 1
 Vus : Couché, debout, ordinateur, nuit, jour, image manquante. Non vérifié : Vrai téléphone, iMac, Safari, mémoire mesurée.
 Refaire : decoupe2.py, luxe.py, planche2.py.
 
+CLIENTS [27.12, 20h, après le refus du • Testeur : trop peu de gens qui bougent] : Deux clients par vitrine (lcPasse), l'un à 28 cm de la vitre, l'autre à 1 m, trajet court et décalé, donc presque toujours une personne entière dans le cadre. Planche passants de LR1, déjà chargée : 0 image, 0 dessin, 0 Mo en plus. Points de la vitrine qui bougent d'une seconde à l'autre, 7 vitrines : 1,5 à 9 % avant LR7, 0,5 à 5 % version refusée, 8,5 à 17,5 % maintenant. Coût au cloud quand les vitrines remplissent l'écran : Environ 5 à 10 % de plus que la version refusée, à mesurer sur un vrai appareil. Banc : banc/cli.js et cli2.js.
+
 Déjà en 3D : Boulangerie, café, barbier, pharmacie, tacos (shopFront3D).
 Signalé, pas corrigé (image validée) : Les baskets peintes dans assets/shopfront1.jpg portent une virgule qui rappelle une marque. Elle n'est plus visible de près avec LR6, elle l'est encore au loin et avec ?lr6=0.
 

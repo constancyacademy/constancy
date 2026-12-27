@@ -1,0 +1,20 @@
+• Graphiste · Gestes de la salle, pour la fiche 14 (27.12.2026)
+
+POSE : python3 tools/patch_graphiste_salle.py index.html (seul, ou après patch_graphiste_persos.py). Rien ne change dans le jeu tant que la séance ne l'appelle pas. Aucun fichier en plus.
+
+APPEL
+salgDebut(meMesh, exercice, x, y, z, cap)   prend la pose et crée la barre. x, y, z : Le point au sol sous lui (y = hauteur du sol). Rend false si les gestes ne sont pas encore arrivés : Garder alors l'écran d'avant
+salgMonte(k)          k de 0 (bas de l'effort) à 1 (haut). Lui donner S.fill : La barre monte à chaque toucher et redescend seule. Le mouvement est lissé
+salgCam(étroit)       [œil x, y, z, cible x, y, z, angle] : Le personnage entier et la barre dans l'image. étroit = true en vertical
+salgFin()             remet le personnage exactement comme avant et retire la barre
+
+EXERCICES
+bras : "curl" · pecs : "couche" (dessus du banc à 0,47 m) · jambes : "squat" · fessiers : "hanches" (hip thrust, banc à 0,45 m sous le haut du dos, en travers) · street workout : "traction" (barre fixe à 2,32 m) puis "dips" (barres parallèles à 1,18 m, écartées de 0,66 m)
+Les hauteurs se changent dans SALG.L (banc, fixe). "couche" : Le personnage est centré sur x, z, la tête du côté du cap. "hanches" : x, z = le haut du dos, les pieds à 0,98 m.
+Modèles déjà prêts pour le décor : Contexte › « • Jeu · Modèles 3D allégés [Tripo] » › « • Salle · … » (banc, rack à squat, haltères, tapis).
+
+RESTE À FAIRE PAR L'AGENT DE LA SALLE : Brancher startGym (à la place de gymClip3d), la vue, 5 répétitions, la dernière mise en scène 3 s, cacher les barres du décor qui gênent, les barres du parc, la supérette (gestes déjà là : PickUp_Table et Interact, avec setClip).
+
+COÛT : 1 dessin pendant la séance (la barre), 0 en dehors, aucun programme de plus mesuré.
+VU au cloud : Homme et femme, au départ, et femme musclée, bas, milieu et haut de chaque geste, 0 erreur. PAS VU : Homme musclé, téléphone, iMac.
+ESSAI : EX=curl,couche KS=0,0.5,1 PAGE=… node m.js salle.js

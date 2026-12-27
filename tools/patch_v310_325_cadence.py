@@ -3,6 +3,7 @@
 Sur ces écrans (Android), le navigateur demande jusqu'à 120 images par seconde : deux fois plus de travail et de chauffe pour rien. Une demande sur deux est laissée passer.
 Écrans 60 et 90 Hz, iPhone (Safari est calé à 60) et ordinateurs : rien ne change.
 Le bilan de fin de journée est flouté comme les menus : la ville derrière lui est dessinée 10 fois par seconde comme derrière eux, au lieu de 60 (?voile=0 pour couper, témoin déjà en place).
+Essai seulement : ?def=1.3 dans l'adresse plafonne la définition du téléphone (de 1 à 1,6), pour comparer la chauffe. Sans ce mot, la définition ne change pas.
 Usage : python3 tools/patch_v310_325_cadence.py index.html · rejouable."""
 import sys
 f = sys.argv[1] if len(sys.argv) > 1 else "index.html"
@@ -20,4 +21,8 @@ function loop(now) {
 b = 'if (!VOILE.on || !G.started || G.map3d || !(G.mode === "email" || G.mode === "menu" || G.mode === "card")'
 assert s.count(b) == 1
 s = s.replace(b, b[:-1] + ' || G.mode === "bilan")')
+c = 'fine ? 2 : LIGHT ? 1.2 : 1.6, window.devicePixelRatio || 1,'
+assert s.count(c) == 1
+s = s.replace(c, 'fine ? 2 : LIGHT ? 1.2 : DEFT || 1.6, window.devicePixelRatio || 1,').replace("function PR_MAX() {", """var DEFT = (m => m ? Math.min(1.6, Math.max(1, +m[1])) : 1.6)(/[?&]def=(1(?:\\.\\d+)?)(?:&|$)/.exec(location.search)); /* V310.325 : ?def=1.3 pour comparer, 1,6 sinon */
+function PR_MAX() {""", 1)
 open(f, "w", encoding="utf-8").write(s); print("posé")

@@ -5959,7 +5959,7 @@ function aidcShow() { if (AIDC.el) return; const tel = TOUCH_DEV(), d = document
 function aidcTick() { if (AIDC.done) return; try { if (!PORTAL || CREATOR || !P || P.dream || (P.day || 1) !== 1 || (P.deliveries || 0) > 0) { if (P && ((P.day || 1) > 1 || (P.deliveries || 0) > 0)) aidcEnd(); return; }
     if (G.joy || (typeof keys !== "undefined" && keys.size) || (typeof GPAD !== "undefined" && GPAD.state) || (!AIDC.creep && !AIDC.creepDone && Math.abs((G.car && G.car.v) || 0) > 0.8) || (G.onFoot && ((G.me && G.me.speed) || 0) > 0.5)) { aidcEnd(); return; }
     const busy = G.mode !== "play" || !G.started || document.hidden || (typeof CINE !== "undefined" && CINE.on) || !!document.querySelector("#guide,#lookCard,.chestc,#pkTitle,#plLoad,#txBar,#screen:not(.hidden) .card");
-    if (busy) { if (AIDC.on) aidcHide(); AIDC.t0 = 0; return; } const n = performance.now(); if (!AIDC.t0) AIDC.t0 = n; if (n - AIDC.t0 > (TOUCH_DEV() ? 2000 : 4000)) aidcShow(); if (n - AIDC.t0 > (TOUCH_DEV() ? 6000 : 8000) && !AIDC.creep && !AIDC.creepDone && !G.onFoot && G.mission) { AIDC.creep = n; try { stat("auto-avance"); } catch (e) {} } /* V310.220b */ /* V310.204 : 2 s sur téléphone */ } catch (e) {} }
+    if (busy) { if (AIDC.on) aidcHide(); AIDC.t0 = 0; return; } const n = performance.now(); if (!AIDC.t0) AIDC.t0 = n; if (n - AIDC.t0 > (TOUCH_DEV() ? 2000 : 4000)) aidcShow(); if (n - AIDC.t0 > (TOUCH_DEV() ? 6000 : 8000) && !JOY1.on && !AIDC.creep && !AIDC.creepDone && !G.onFoot && G.mission) { AIDC.creep = n; try { stat("auto-avance"); } catch (e) {} } /* V310.220b */ /* V310.204 : 2 s sur téléphone */ } catch (e) {} }
 setInterval(aidcTick, 200);
 addEventListener("keydown", e => { if (!AIDC.done && /^(Arrow(Up|Down|Left|Right)|Key[WASDZQ]|Space)$/.test(e.code || "")) { try { if (G.mode === "play") aidcEnd(); } catch (er) {} } }, true);
 addEventListener("pointerdown", e => { if (!AIDC.done && e.target && e.target.tagName === "CANVAS") { try { if (G.mode === "play") aidcEnd(); } catch (er) {} } }, true);
@@ -15033,13 +15033,21 @@ const keys = new Set();
 /* V310.59 (Thomas, 24/11 16h45 : « les voitures de luxe, environ 450 000 €, ne vont pas plus vite que celles à 10 000 € ») : une voiture prise dans la rue roulait toujours comme une « voiture de location » (44 m/s), même une hypercar de l'Archipel · elle roule maintenant comme le modèle de la concession qui lui correspond (Hyper 84, Minuit 104, Or 108, Nacre 112, GT 68, Coupé 52, SUV 54), avec la même tenue de route que celles qu'on achète */
 const RIDE_LUX = { hyper: "hyper", minuit: "minuit", or: "or", nacre: "nacre", sport: "gt", coupe: "coupe", suv: "suv" };
 const carDef = () => { if (G.ride && G.ride.mine) { if (!G.ride.vdef) { const v = VEH.find(x => x.id === G.ride.mine), R = RIDES[G.ride.kind] || RIDES.voiture; G.ride.vdef = v ? Object.assign({}, R, { max: v.max || R.max, rad: v.rad || R.rad, name: v.name }) : R; } return G.ride.vdef; } /* V310.73 : un véhicule acheté roule à sa vitesse (trottinette néon, moto de route, yacht) */ if (G.ride && RIDES[G.ride.kind]) { if (G.ride.kind === "voiture" && G.ride.snd && RIDE_LUX[G.ride.snd]) { if (!G.ride.def) { const cd = CARS.find(c => c.id === RIDE_LUX[G.ride.snd]); G.ride.def = cd ? Object.assign({}, RIDES.voiture, { max: cd.max, id: cd.id }) : RIDES.voiture; } return G.ride.def; } return RIDES[G.ride.kind]; } return CARS.find(c => c.id === P.car) || CARS[0]; };
+/* V310.325 · JOY1 : la voiture fait ce que fait le doigt · ?joy1=0 */
+const JOY1 = { on: !/[?&]joy1=0\b/.test(location.search), c0: 0, gaz: 0, der: null, o: null, id: null, t: 0 };
+/* frein au centre du rond seulement si le doigt y reste · pouce qui glisse sur le côté en accélérant : les gaz tiennent jusqu'à 20° sous l'horizontale */
+function joyFrein() { const r = Math.hypot(G.joy.x, G.joy.y); if (r >= 0.2) { JOY1.c0 = 0; return false; } if (!JOY1.on) return true; const t = performance.now(); if (!JOY1.c0) JOY1.c0 = t; if (t - JOY1.c0 < 350) return false; JOY1.gaz = 0; return true; }
+function joyGaz(fwd) { const r = Math.hypot(G.joy.x, G.joy.y), u = -G.joy.y / (r || 1); if (!JOY1.on || G.onFoot || r < 0.2) return fwd; if (u > 0.12) JOY1.gaz = 1; else if (u < -0.34) JOY1.gaz = 0; return JOY1.gaz && u <= 0.12 ? clamp((r - 0.15) / 0.2, 0.35, 1) : fwd; }
+/* un écran s'ouvre puis se ferme pendant que le doigt tient le rond : le geste reprend */
+function joyMode(play) { try { if (!JOY1.on) return; if (!play) { if (G.joy && joyId !== null) JOY1.der = G.joy; return; } if (joyId !== null && (G.joy || JOY1.der)) { G.joy = G.joy || JOY1.der; joyEl.classList.remove("hidden"); $("joyHint").classList.add("hidden"); } JOY1.der = null; } catch (e) {} }
+function joyLache() { JOY1.der = null; JOY1.gaz = 0; JOY1.c0 = 0; joyId = null; G.joy = null; joyEl.classList.add("hidden"); if (G.mode === "play") $("joyHint").classList.remove("hidden"); }
 const GPAD = { prev: [], on: false, nav: 0 };
 function padRead(dt) {
   /* V310.20 (Thomas, 22/11 16h15 et 16h22 : « la voiture avance toute seule », « le turbo s'active tout seul ») : un appareil vu comme une manette (casque, volant, boîtier non standard) dont un axe ou un bouton reste au repos à fond pilotait la voiture et le turbo sans que personne y touche · on mémorise l'état de repos de chaque appareil, il ne prend la main qu'après un vrai geste, et un axe ou un bouton bloqué au repos est ignoré */
   const all = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(g => g && g.connected) : [], gp = all.find(g => g.mapping === "standard") || all[0] || null; if (!gp) { GPAD.state = null; G.padTurbo = false; return; }
   GPAD.rest = GPAD.rest || {}; let RS = GPAD.rest[gp.index + "|" + gp.id]; if (!RS) RS = GPAD.rest[gp.index + "|" + gp.id] = { ax: gp.axes.map(v => v || 0), bt: gp.buttons.map(x => x.value > 0.5), moved: false };
   if (!RS.moved && (gp.axes.some((v, i) => Math.abs((v || 0) - (RS.ax[i] || 0)) > 0.35) || gp.buttons.some((x, i) => x.value > 0.5 && !RS.bt[i]))) RS.moved = true;
-  const stuckA = i => Math.abs(RS.ax[i] || 0) > 0.5, ax = i => stuckA(i) ? 0 : (gp.axes[i] || 0);
+  const stuckA = i => Math.abs(RS.ax[i] || 0) > 0.5, ax = i => stuckA(i) ? 0 : (gp.axes[i] || 0) - (JOY1.on ? RS.ax[i] || 0 : 0);
   const dz = v => Math.abs(v) < 0.16 ? 0 : (v - Math.sign(v) * 0.16) / 0.84, b = i => gp.buttons[i] && !RS.bt[i] ? gp.buttons[i].value : 0, pressed = i => b(i) > 0.5 && !(GPAD.prev[i] > 0.5);
   const lx = dz(ax(0)), ly = dz(ax(1)), rx = dz(ax(2)), ry = dz(ax(3)), r2 = b(7), l2 = b(6);
   if (!RS.moved) { GPAD.state = null; G.padTurbo = false; GPAD.prev = gp.buttons.map(x => x.value); return; }
@@ -15062,9 +15070,9 @@ function padRead(dt) {
 window.addEventListener("gamepadconnected", () => { GPAD.on = false; GPAD.rest = {}; });
 function input() {
   if (window.__auto) return window.__auto(G);
-  if (GPAD.on && GPAD.state && (GPAD.state.fwd || GPAD.state.side || GPAD.state.brake)) return GPAD.state;
+  if (GPAD.on && GPAD.state && !(JOY1.on && (G.joy || keys.size)) && (GPAD.state.fwd || GPAD.state.side || GPAD.state.brake)) return GPAD.state;
   let fwd = 0, side = 0, joyBrake = false;
-  if (G.joy) { fwd = -G.joy.y; side = G.joy.x; joyBrake = Math.hypot(G.joy.x, G.joy.y) < 0.2; if (Math.abs(fwd) < 0.12) fwd = 0; else if (fwd > 0 && !G.onFoot) { const r = Math.hypot(G.joy.x, G.joy.y); if (fwd / r > 0.12) fwd = clamp((r - 0.15) / 0.2, 0.35, 1); } /* V310.309 : pleins gaz dès que le curseur monte un peu, même en tournant */ if (Math.abs(side) < 0.14) side = 0; else if (G.onFoot && G.joyM) side = Math.sign(side) * Math.pow(Math.min(1, (Math.abs(side) - 0.14) / 0.86), 1.6) * 0.8; /* V310.263 : à pied à la souris, virage progressif */ else if (!G.onFoot) side = Math.sign(side) * Math.pow(Math.min(1, (Math.abs(side) - 0.14) / 0.86), PHONE ? 1.7 : 1.3); } /* V310.12 : à la souris, le volant répond plus tôt (courbe 1,3 au lieu de 2) */
+  if (G.joy) { fwd = -G.joy.y; side = G.joy.x; joyBrake = joyFrein(); if (Math.abs(fwd) < 0.12) fwd = 0; else if (fwd > 0 && !G.onFoot) { const r = Math.hypot(G.joy.x, G.joy.y); if (fwd / r > 0.12) fwd = clamp((r - 0.15) / 0.2, 0.35, 1); } /* V310.309 : pleins gaz dès que le curseur monte un peu, même en tournant */ fwd = joyGaz(fwd); if (Math.abs(side) < 0.14) side = 0; else if (G.onFoot && G.joyM) side = Math.sign(side) * Math.pow(Math.min(1, (Math.abs(side) - 0.14) / 0.86), 1.6) * 0.8; /* V310.263 : à pied à la souris, virage progressif */ else if (!G.onFoot) side = Math.sign(side) * Math.pow(Math.min(1, (Math.abs(side) - 0.14) / 0.86), PHONE ? 1.7 : 1.3); } /* V310.12 : à la souris, le volant répond plus tôt (courbe 1,3 au lieu de 2) */
   if (keys.size) {
     fwd = (keys.has("ArrowUp") || keys.has("KeyW") ? 1 : 0) - (keys.has("ArrowDown") || keys.has("KeyS") ? 1 : 0);
     side = (keys.has("ArrowRight") || keys.has("KeyD") ? 1 : 0) - (keys.has("ArrowLeft") || keys.has("KeyA") ? 1 : 0);
@@ -18393,10 +18401,10 @@ function setMode(m) {
   document.body.classList.toggle("inmenu", m === "menu" || m === "card"); /* V310.12 b : le titre du quartier (« Tu es à Constancy City ») ne passe plus par-dessus le téléphone ni les cartes */
   $("hud").classList.toggle("hidden", !G.started);
   $("actions").classList.toggle("hidden", !play);
-  if (!play) { G.joy = null; G.brake = false; keys.clear(); $("joy").classList.add("hidden"); }
+  if (!play) { joyMode(false); G.joy = null; G.brake = false; keys.clear(); $("joy").classList.add("hidden"); }
   $("energy").classList.toggle("hidden", !(play && G.onFoot));
   $("tip").classList.toggle("hidden", !(play && (P && P.day === 1 && P.dayT < 40)));
-  $("joyHint").classList.toggle("hidden", !play);
+  $("joyHint").classList.toggle("hidden", !play); if (play) joyMode(true);
 }
 function on(id, fn) { const el = $(id); if (el) el.addEventListener("click", fn); }
 function avatarSvg() {
@@ -22292,6 +22300,7 @@ function loop(now) {
 const joyEl = $("joy"), joyKnob = joyEl.querySelector("i"); let joyId = null, joyO = null; /* V310.147 (Thomas 19h15 : « pourquoi il n'y a plus la jauge en bas quand on avance avec la souris ? ») : le rond revient sur ordinateur (retrait V310.142 annulé) */ try { if (matchMedia("(pointer:fine)").matches) $("joyHint").querySelector("span").textContent = "Clique et glisse"; } catch (e) {}
 cv.addEventListener("pointerdown", e => {
   audioInit(); if (G.mode === "play" && G.onFoot) { const t = performance.now(); if (t - (G.lastTap || 0) < 330) { jump(); G.lastTap = 0; } else G.lastTap = t; }
+  if (JOY1.on && e.isPrimary) { if (joyId !== null) joyLache(); G.lookId = null; G.lookO = null; } /* premier doigt posé : aucun autre ne tient plus rien */
   if (G.mode !== "play" || joyId !== null) return;
   if (e.clientY < window.innerHeight * (e.pointerType === "mouse" ? 0.58 : 0.62) || (e.pointerType === "mouse" && (e.button === 2 || e.shiftKey))) { /* V308.3 (MODIFICATION, Thomas : « pourquoi je ne peux pas regarder autour de moi avec le curseur de la souris ? ») : sur ordinateur, clic droit maintenu (ou Maj + clic) n'importe où = regarder autour, sans jamais faire bouger le perso */ // haut de l'écran : regarder autour · V307 : sur ordinateur aussi, le bas de l'écran redonne le rond pour avancer à la souris (le clavier marche toujours)
     if (G.lookId == null) { G.lookId = e.pointerId; G.lookO = { x: e.clientX, y: e.clientY, yaw: G.lookYaw || 0, pitch: G.lookPitch || 0 }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} if (!P.lookTip && !((PORTAL && !CREATOR && P && (P.day || 1) === 1) && !(G.pay1 && performance.now() - G.pay1 > 25000))) { P.lookTip = true; help(e.pointerType === "mouse" ? "<b>Regarde autour de toi :</b> Clic droit maintenu n'importe où, ou clic maintenu dans le haut de l'écran. <b>Avancer :</b> Clic maintenu dans le bas (le rond) ou ZQSD et les flèches." : "<b>Regarde autour de toi.</b> Glisse le doigt en haut de l'écran. Relâche : La caméra revient derrière toi.", 6); } }
@@ -22301,14 +22310,14 @@ cv.addEventListener("pointerdown", e => {
   try { cv.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault();
 });
 cv.addEventListener("pointermove", e => {
-  if (joyId === null && G.mode === "play" && (e.buttons & 1) && e.pointerType !== "mouse" && e.pointerId !== G.lookId && e.clientY >= window.innerHeight * 0.62 && !document.getElementById("lookCard")) { joyId = e.pointerId; joyO = { x: e.clientX, y: e.clientY }; G.joy = { x: 0, y: 0 }; joyEl.style.left = e.clientX + "px"; joyEl.style.top = e.clientY + "px"; joyEl.classList.remove("hidden"); joyKnob.style.transform = ""; $("joyHint").classList.add("hidden"); try { cv.setPointerCapture(e.pointerId); } catch (_) {} if (!G.joyRe) { G.joyRe = 1; stat("joy-rearme"); } } /* V310.251d : doigt resté posé pendant un panneau */
+  if (joyId === null && G.mode === "play" && (e.buttons & 1) && e.pointerType !== "mouse" && e.pointerId !== G.lookId && e.clientY >= window.innerHeight * 0.62 && !document.getElementById("lookCard")) { joyId = e.pointerId; joyO = JOY1.on && JOY1.o && JOY1.id === e.pointerId && performance.now() - JOY1.t < 5000 ? JOY1.o : { x: e.clientX, y: e.clientY }; G.joy = { x: 0, y: 0 }; joyEl.style.left = joyO.x + "px"; joyEl.style.top = joyO.y + "px"; joyEl.classList.remove("hidden"); joyKnob.style.transform = ""; $("joyHint").classList.add("hidden"); try { cv.setPointerCapture(e.pointerId); } catch (_) {} if (!G.joyRe) { G.joyRe = 1; stat("joy-rearme"); } } /* V310.251d : doigt resté posé pendant un panneau */
   if (e.pointerId === G.lookId && G.lookO) { const m = e.pointerType === "mouse", ky = m ? 0.0042 : 0.008, kp = m ? 0.0026 : 0.004; G.lookT = { y: clamp(G.lookO.yaw - (e.clientX - G.lookO.x) * ky, -3.14, 3.14), p: clamp(G.lookO.pitch + (e.clientY - G.lookO.y) * kp, -1.25, 0.95), m }; return; }
-  if (e.pointerId !== joyId) return;
+  if (e.pointerId !== joyId) return; if (JOY1.on && e.pointerType === "mouse" && !e.buttons) { joyLache(); return; } /* bouton relâché hors de vue */
   let dx = e.clientX - joyO.x, dy = e.clientY - joyO.y; const d = Math.hypot(dx, dy), R = G.joyM && G.onFoot ? 130 : 60; /* V310.263 : rond de 130 px à la souris, à pied */
   if (d > R) { dx *= R / d; dy *= R / d; }
   G.joy = { x: dx / R, y: dy / R, over: d / R }; joyKnob.style.transform = `translate(${dx * 60 / R}px,${dy * 60 / R}px)`; // over > 1 : le doigt dépasse le rond
 });
-function joyEnd(e) { if (e.pointerId === G.lookId) { G.lookId = null; G.lookO = null; return; } if (e.pointerId !== joyId) return; joyId = null; G.joy = null; joyEl.classList.add("hidden"); if (G.mode === "play") $("joyHint").classList.remove("hidden"); }
+function joyEnd(e) { if (e.pointerId === G.lookId) { G.lookId = null; G.lookO = null; return; } if (e.pointerId !== joyId) return; joyId = null; G.joy = null; JOY1.der = null; JOY1.gaz = 0; JOY1.c0 = 0; joyEl.classList.add("hidden"); if (G.mode === "play") $("joyHint").classList.remove("hidden"); }
 ["pointerup", "pointercancel", "lostpointercapture"].forEach(ev => cv.addEventListener(ev, joyEnd));
 $("exitBtn").addEventListener("click", toggleCar); $("exitBtn").addEventListener("click", () => { try { tmwWant("exit"); } catch (e) {} });
 cv.addEventListener("contextmenu", e => e.preventDefault());
@@ -22403,8 +22412,8 @@ window.addEventListener("keydown", e => {
 });
 window.addEventListener("keyup", e => { keys.delete(e.code); if (e.code === "ShiftLeft" || e.code === "ShiftRight" || e.code === "KeyN") G.turbo = false; });
 setInterval(() => { if (GPAD.on || (navigator.getGamepads && Array.from(navigator.getGamepads()).some(g => g))) { padRead(0.016); if (GPAD.on && G.mode === "play") { if (G.padTurbo) G.turbo = true; else if (G.padTurboWas) G.turbo = false; G.padTurboWas = G.padTurbo; } } }, 16);
-window.addEventListener("blur", () => { keys.clear(); G.turbo = false; G.padTurbo = false; G.tbPtr = null; G.joy = null; joyId = null; joyEl.classList.add("hidden"); if (G.mode === "play") saveNow(); });
-document.addEventListener("visibilitychange", () => { if (document.hidden) { keys.clear(); G.turbo = false; G.padTurbo = false; G.tbPtr = null; } if (document.hidden && G.mode === "play" && PORTAL !== "gs") { saveNow(); openMenu(); } });
+window.addEventListener("blur", () => { if (joyId !== null) { JOY1.o = joyO; JOY1.id = joyId; JOY1.t = performance.now(); } JOY1.der = null; keys.clear(); G.turbo = false; G.padTurbo = false; G.tbPtr = null; G.joy = null; joyId = null; joyEl.classList.add("hidden"); if (G.mode === "play") saveNow(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) { if (JOY1.on) { joyLache(); JOY1.o = null; } keys.clear(); G.turbo = false; G.padTurbo = false; G.tbPtr = null; } if (document.hidden && G.mode === "play" && PORTAL !== "gs") { saveNow(); openMenu(); } });
 $("menuBtn").addEventListener("click", () => { if (G.mode === "play") openMenu(); });
 $("shopBtn").addEventListener("click", () => { if (G.mode === "play") openNeonShop(); }); /* V310.253a : bouton néon = boutique des néons */ $("hornBtn").addEventListener("click", () => { if (G.mode === "play") hornNext(); });
 document.addEventListener("click", e => { if (e.target && e.target.id === "confM") { checkConfirmed().then(ok => { if (ok) { confirmReward(); openMenu(); } else help("Ouvre l'e-mail « Confirme ton adresse · Constancy » (regarde aussi dans Promotions ou Spam) et touche le bouton rose. Le bonus arrive dès ton retour ici.", 6); }); } });

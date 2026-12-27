@@ -12,3 +12,4 @@ patch_v310_325_soucoupe.py
 patch_v310_325_bebe.py
 patch_v310_325_jour1.py
 patch_v310_325_mail.py
+patch_v310_325_garage.py

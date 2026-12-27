@@ -7735,24 +7735,45 @@ function ufoArrive() { const c = SND.ctx; if (!c || !SND.on) return; const t = c
   f.frequency.setValueAtTime(1800, t); f.frequency.exponentialRampToValueAtTime(380, t + 5); ng.gain.setValueAtTime(0, t); ng.gain.linearRampToValueAtTime(0.06, t + 4.4); ng.gain.linearRampToValueAtTime(0, t + 6); src.connect(f); f.connect(ng); ng.connect(c.destination); src.start(t); src.stop(t + 6); }
 function ufoWhoosh() { const c = SND.ctx; if (!c || !SND.on) return; const t = c.currentTime, o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter(); o.type = "sawtooth"; o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(1400, t + 1.6);
   f.type = "bandpass"; f.Q.value = 2; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(3200, t + 1.6); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.12, t + 0.4); g.gain.linearRampToValueAtTime(0, t + 1.9); o.connect(f); f.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 2); }
+/* V310.325 (SOUCOUPE2) · jamais dans un immeuble, et trois plans pendant l'enlèvement · ?soucoupe325=0 */
+const UFO2 = !/[?&]soucoupe325=0\b/.test(location.search);
+/* le plus haut obstacle sous toute la largeur de la soucoupe (toits, relief) */
+function ufoHaut(x, z) { let t = Math.max(buildingTop(x, z), GH(x, z)); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; t = Math.max(t, buildingTop(x + Math.cos(a) * 6, z + Math.sin(a) * 6), GH(x + Math.cos(a) * 6, z + Math.sin(a) * 6)); } return t; }
+/* dépose : au plus près du centre-ville, dégagé, hors de la chaussée et des arbres */
+function ufoDepose() { const x0 = rc(7) + 10, z0 = rc(8) - 28, rue = v => { const q = ((v + HALF) % STEP + STEP) % STEP; return q < ROAD + 1; }; let b = null, bc = 1e9;
+  if (UFO2) for (let dx = -60; dx <= 60; dx += 3) for (let dz = -60; dz <= 60; dz += 3) { const x = x0 + dx, z = z0 + dz, c = Math.hypot(dx, dz) + (rue(x) || rue(z) ? 30 : 0); if (c >= bc || Math.max(Math.abs(x), Math.abs(z)) > HALF - 12 || treeNear(x, z, 4) || !snowLibre(x, z)) continue; if (ufoHaut(x, z) <= GH(x, z) + 9) { bc = c; b = { x, z }; } }
+  return b || { x: x0, z: z0 }; }
+function snowLibre(x, z) { try { return typeof snowFree !== "function" || !snowFree || snowFree(x, z, 1.6); } catch (e) { return true; } }
+/* un point de vue autour de (x, z), au plus près de l'angle voulu, sans rien entre lui et le joueur */
+function ufoOeil(x, z, r, a0) { const gy = GH(x, z); for (const rr of [r, r * 0.75, r * 0.55]) for (let q = 0; q < 16; q++) { const a = a0 + (q % 2 ? -1 : 1) * Math.ceil(q / 2) * Math.PI / 8; let ok = true; for (let k = 1; k <= 4 && ok; k++) { const cx = x + Math.sin(a) * rr * k / 4, cz = z + Math.cos(a) * rr * k / 4; ok = buildingTop(cx, cz) <= gy + 0.5 && Math.abs(GH(cx, cz) - gy) < 2.2 && !treeNear(cx, cz, 2.5); } if (ok) return { a, r: rr }; } return { a: a0, r: r * 0.5 }; }
+/* arrivée : le côté le plus dégagé, le plus proche de celui d'avant */
+function ufoVenue(R, a0) { let b = a0, bt = 1e9; for (let q = 0; q < 12; q++) { const a = a0 + q * Math.PI / 6; let t = Math.min(q, 12 - q) * 1.5; for (let d = 12; d <= 200; d += 8) t += Math.max(0, buildingTop(R.x + Math.sin(a) * d, R.z + Math.cos(a) * d) - R.yTop - (d / 320) * 95) / 10; if (t < bt) { bt = t; b = a; } } return b; }
+/* hauteur sûre à la distance où elle se trouve */
+function ufoSur(R, x, z, y) { return UFO2 ? Math.max(y, Math.hypot(x - R.x, z - R.z) < 5 ? 0 : ufoHaut(x, z) + 6) : y; }
+function ufoPlans(R, dt) { const M = UFO.mesh.position, t = R.t, me = meMesh ? meMesh.position : { x: R.x, y: R.gy, z: R.z }, port = window.innerWidth < window.innerHeight; let fv = 62;
+  if (!R.oeil) { const h = G.me.h; R.oeil = [ufoOeil(R.x, R.z, 13, h + Math.PI), ufoOeil(R.x, R.z, 12, h + Math.PI / 2)]; }
+  if (t < 5.0) { const o = R.oeil[0], k = R.o0 ? 1 - Math.exp(-dt * 2.5) : 0.06, tx = R.x + Math.sin(o.a) * o.r, tz = R.z + Math.cos(o.a) * o.r; R.o0 = 1; camera.position.x += (tx - camera.position.x) * k; camera.position.y += (R.gy + 3.2 - camera.position.y) * k; camera.position.z += (tz - camera.position.z) * k; const w = 0.7; camera.lookAt(R.x + (M.x - R.x) * w, R.gy + 3 + (M.y - R.gy - 3) * w * 0.85, R.z + (M.z - R.z) * w); }
+  else if (t < 6.35) { const o = R.oeil[1], a = o.a + (t - 5) * 0.28; camera.position.set(R.x + Math.sin(a) * o.r, R.gy + 1.1, R.z + Math.cos(a) * o.r); camera.lookAt(R.x, R.gy + (port ? 9 : 6.5) + (me.y - R.gy) * 0.35, R.z); fv = port ? 88 : 80; }
+  else { const a = R.oeil[1].a + 0.4 + (t - 6.35) * 0.5; camera.position.set(R.x + Math.sin(a) * 2.6, M.y - 2.2, R.z + Math.cos(a) * 2.6); camera.lookAt(R.x, me.y + 0.9, R.z); fv = port ? 78 : 70; }
+  if (Math.abs(camera.fov - fv) > 0.3) { camera.fov = fv; camera.updateProjectionMatrix(); } }
 function updateUfoRide(dt) {
   if (UFO_OK && !G.onFoot) return ufoStop(); const R = G.ufoRide, U = UFO; R.t += dt; U.mesh.visible = true; ufoAliens();
   if (!R.snd) { R.snd = true; ufoSound(true); }
-  const yTop = R.gy + 24, dest = R.dest || (R.dest = { x: rc(7) + 10, z: rc(8) - 28 });
+  const yTop = R.yTop || (R.yTop = UFO2 ? Math.max(R.gy + 24, ufoHaut(R.x, R.z) + 7) : R.gy + 24), dest = R.dest || (R.dest = ufoDepose());
   U.lights.forEach((l, i) => l.material.color.setHSL(((R.t * 0.6 + i / 12) % 1), 0.9, 0.6));
   /* V310.12 b (Thomas, 18h24 : « qu'on la voie arriver de façon plus douce », « du bruit de soucoupe volante ») : elle arrive de loin en planant, ralentit, se balance, se pose au-dessus de toi, puis le rayon · sifflement qui descend et bourdonnement qui grossit */
-  if (!R.arr) { R.arr = true; const a0 = (G.me.h || 0) + Math.PI * 0.75; R.ax = R.x + Math.sin(a0) * 320; R.az = R.z + Math.cos(a0) * 320; ufoArrive(); }
+  if (!R.arr) { R.arr = true; const a0 = UFO2 ? ufoVenue(R, (G.me.h || 0) + Math.PI * 0.75) : (G.me.h || 0) + Math.PI * 0.75; R.ax = R.x + Math.sin(a0) * 320; R.az = R.z + Math.cos(a0) * 320; ufoArrive(); }
   if (R.t < UFO.ARR) { const AP = 5.0, k = Math.min(1, R.t / AP), e = 1 - Math.pow(1 - k, 3), sw = (1 - k) * 18;
-    U.mesh.position.set(R.ax + (R.x - R.ax) * e + Math.sin(R.t * 1.7) * sw * 0.3, yTop + (1 - e) * 95 + Math.sin(R.t * 2.3) * (0.6 + sw * 0.08), R.az + (R.z - R.az) * e + Math.cos(R.t * 1.3) * sw * 0.3);
+    U.mesh.position.set(R.ax + (R.x - R.ax) * e + Math.sin(R.t * 1.7) * sw * 0.3, yTop + (1 - e) * 95 + Math.sin(R.t * 2.3) * (0.6 + sw * 0.08), R.az + (R.z - R.az) * e + Math.cos(R.t * 1.3) * sw * 0.3); { const m = U.mesh.position, y = ufoSur(R, m.x, m.z, m.y); if (UFO2) { R.haut = Math.max(y - m.y, (R.haut || 0) * Math.exp(-dt * 1.6)); m.y += R.haut; } }
     U.mesh.rotation.y += dt * (1.2 + (1 - k) * 2.5); U.mesh.rotation.z = Math.sin(R.t * 1.9) * 0.12 * (1 - k * 0.7); U.mesh.rotation.x = Math.cos(R.t * 1.5) * 0.08 * (1 - k * 0.7);
     if (R.t > AP) { U.beam.visible = true; const L = U.mesh.position.y - R.gy; U.beam.scale.y = L; U.beam.position.y = -L / 2; U.beam.material.opacity = Math.min(1, (R.t - AP) * 2) * (0.2 + Math.sin(R.t * 8) * 0.05);
-      const lift = Math.min(1, (R.t - AP - 0.2) / 1.9); G.me.x = R.x; G.me.z = R.z; if (meMesh && lift > 0) { meMesh.position.set(R.x, R.gy + 0.25 + lift * lift * 21, R.z); meMesh.rotation.y += dt * 2; } }
+      const lift = Math.min(1, (R.t - AP - 0.2) / 1.9); G.me.x = R.x; G.me.z = R.z; if (meMesh && lift > 0) { meMesh.position.set(R.x, R.gy + 0.25 + lift * lift * (UFO2 ? U.mesh.position.y - R.gy - 3 : 21), R.z); meMesh.rotation.y += dt * 2; } }
     return; }
   if (!R.in) { R.in = true; U.beam.visible = false; U.mesh.rotation.x = U.mesh.rotation.z = 0; if (U.dome) { U.dome.material.opacity = 0.14; U.dome.material.emissive.setHex(0x061820); U.dome.material.depthWrite = false; } R.h = Math.atan2(dest.x - R.x, dest.z - R.z); R.y0 = U.mesh.position.y; U.crew.forEach(a => a.visible = true);
     if (meMesh) { U.mesh.add(meMesh); meMesh.position.set(0, 1.62, 0.25); meMesh.rotation.set(0, 0, 0); meMesh.visible = true; if (!setClip(meMesh, "Sitting_Idle_Loop")) { const u = meMesh.userData; u.lL.rotation.x = u.lR.rotation.x = -1.4; } }
      }
   const ft = R.t - UFO.ARR, E = k => k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k);
-  if (!R.plan) { let top = 0; for (let k = 0; k <= 80; k++) { const x = R.x + (dest.x - R.x) * k / 80, z = R.z + (dest.z - R.z) * k / 80; top = Math.max(top, z < -470 ? landH(x, z) : 0, buildingTop(x, z)); }
+  if (!R.plan) { let top = 0; for (let k = 0; k <= 80; k++) { const x = R.x + (dest.x - R.x) * k / 80, z = R.z + (dest.z - R.z) * k / 80; top = Math.max(top, UFO2 ? ufoHaut(x, z) : z < -470 ? landH(x, z) : 0, buildingTop(x, z)); }
     const dist = Math.hypot(dest.x - R.x, dest.z - R.z); dest.gy = GH(dest.x, dest.z); R.plan = { cy: Math.max(top + 50, R.y0 + 70, 150), dist, dur: clamp(dist / 50, 14, 28) }; }
   const PL = R.plan, T1 = 4.5, T2 = T1 + 6, T3 = T2 + PL.dur, T4 = T3 + 6.5, T5 = T4 + 4.4; R.T = [T1, T2, T3, T4, T5];
   let px = R.x, pz = R.z, py; const yLow = dest.gy + 17; /* V310.12 b : la soucoupe descend plus bas pour la dépose, on la voit avec le joueur dans le même cadre */
@@ -16845,13 +16866,14 @@ function updateCamera0(dt, follow) {
     const R = G.ufoRide, M = UFO.mesh, [T1, T2, T3, T4] = R.T, ft = R.t - UFO.ARR, d = R.dest; M.updateMatrixWorld(true); let fv = 60;
     const loc = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(M.matrixWorld);
     if (ft < T1) { const port = window.innerWidth < window.innerHeight; camera.position.copy(loc(0.2, 3.0, port ? 5.6 : 4.4)); camera.lookAt(loc(0, 2.0, 0.2)); fv = port ? 72 : 58; } // plan de face : toi entre les deux extraterrestres
-    else if (ft < T2) { camera.position.set(R.x + 34, R.gy + 2.5, R.z + 26); camera.lookAt(M.position); fv = 55; } // plan du sol : la soucoupe monte droit dans le ciel
+    else if (ft < T2) { if (UFO2) { const o = R.oeil2 || (R.oeil2 = ufoOeil(R.x, R.z, 42, Math.atan2(34, 26))), cx = R.x + Math.sin(o.a) * o.r, cz = R.z + Math.cos(o.a) * o.r; camera.position.set(cx, GH(cx, cz) + 2.5, cz); if (ft > T1 + 1.7) { /* puis on monte avec elle, la terre qui s'éloigne dessous */ const a = o.a + 0.9 + (ft - T1) * 0.16, D = window.innerWidth < window.innerHeight ? 34 : 25; camera.position.set(M.position.x + Math.sin(a) * D, M.position.y + 9, M.position.z + Math.cos(a) * D); } } else camera.position.set(R.x + 34, R.gy + 2.5, R.z + 26); camera.lookAt(M.position); fv = UFO2 && ft > T1 + 1.7 ? 66 : 55; } // plan du sol : la soucoupe monte droit dans le ciel
     else if (ft < T2 + 3.5) { camera.position.copy(loc(0, 2.7, -1.7)); camera.lookAt(loc(0, 2.0, 8)); fv = 72; } // vue à bord vers la destination
     else if (ft < T3) { const yaw = M.rotation.y + Math.PI + (G.lookYaw || 0), pit = clamp(0.35 - (G.lookPitch || 0) * 0.6, -0.4, 1.2), D = 30, tx = M.position.x + Math.sin(yaw) * Math.cos(pit) * D, tz = M.position.z + Math.cos(yaw) * Math.cos(pit) * D, ty = M.position.y + Math.sin(pit) * D, k = 1 - Math.exp(-dt * 4);
       if (!R.orb) { R.orb = true; camera.position.set(tx, ty, tz); } camera.position.x += (tx - camera.position.x) * k; camera.position.y += (ty - camera.position.y) * k; camera.position.z += (tz - camera.position.z) * k; camera.lookAt(M.position); fv = 62; } // caméra libre au doigt
     else { const gy = GH(d.x, d.z), cA = R.camA || { x: d.x + 11, z: d.z + 11 }; /* V310.12 b (Thomas : « on ne la voit pas nous déposer ») : caméra au trottoir à 12-15 m, cadrée entre la soucoupe et le sol, pour voir la soucoupe ET le perso descendre dans le rayon jusqu'au sol */ camera.position.set(cA.x, gy + 3.2, cA.z); let ly = ft < T4 ? M.position.y - 3 : gy + (M.position.y - gy) * 0.46; R.ly = R.ly == null ? ly : R.ly + (ly - R.ly) * Math.min(1, dt * 2.5); camera.lookAt(d.x, Math.max(gy + 1.5, R.ly), d.z); fv = 74; } // arrivée vue d'un trottoir dégagé, on suit la descente
     if (Math.abs(camera.fov - fv) > 0.3) { camera.fov = fv; camera.updateProjectionMatrix(); } sky.position.copy(camera.position); return;
   }
+  if (foot && G.ufoRide && UFO.mesh && UFO2 && G.ufoRide.yTop) { ufoPlans(G.ufoRide, dt); sky.position.copy(camera.position); return; }
   if (foot && G.ufoRide && UFO.mesh) {
     const R = G.ufoRide, tx = R.x - Math.sin(G.me.h) * 14, tz = R.z - Math.cos(G.me.h) * 14, k = 1 - Math.exp(-dt * 2.5);
     camera.position.x += (tx - camera.position.x) * k; camera.position.y += (R.gy + 4 - camera.position.y) * k; camera.position.z += (tz - camera.position.z) * k;

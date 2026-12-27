@@ -1,0 +1,11 @@
+// SOUCOUPE2 : trajet entier, collision de la soucoupe avec les immeubles à chaque image, captures. LIEU=ville|champ
+module.exports=async o=>{const {p,log,ev}=o;await ev("(P.dayT=280,creatorSetHour(4.67),1)").catch(()=>{});await ev("(runDeferred('all',0),1)");await p.waitForTimeout(8000);
+const V=process.env.LIEU==='ville';
+await ev(`(()=>{if(!G.onFoot)toggleCar();return 1})()`);await p.waitForTimeout(5000);
+await ev(V?`(G.me.x=rc(3)+10,G.me.z=rc(3)+28,1)`:`(G.me.x=60,G.me.z=-700,1)`);await p.waitForTimeout(5000);
+await ev(`(()=>{const u=updateUfoRide;window.__S={n:0,hit:0,max:0,l:[],cam:0};updateUfoRide=function(dt){const g=G.ufoRide,d=window.__cib!=null&&g?Math.max(0,Math.min(dt,0.05,window.__cib-g.t)):Math.min(dt,0.05);u(d);if(!G.ufoRide)return;const m=UFO.mesh.position,S=window.__S;S.n++;let t=0;for(let k=0;k<12;k++){const a=k*Math.PI/6;t=Math.max(t,ufoVrai(m.x+Math.cos(a)*7,m.z+Math.sin(a)*7));}if(t>m.y-1.5){S.hit++;S.max=Math.max(S.max,Math.round(t-m.y));if(S.l.length<8)S.l.push([+G.ufoRide.t.toFixed(1),Math.round(m.x),Math.round(m.y),Math.round(m.z),Math.round(t)])}if(ufoVrai(camera.position.x,camera.position.z)>camera.position.y)S.cam++;};return 1})()`);
+await ev(`(window.ufoVrai=(x,z)=>{if(Math.abs(x)>HALF||Math.abs(z)>HALF)return 0;const i=clamp(Math.floor((x+HALF)/STEP),0,NB-1),j=clamp(Math.floor((z+HALF)/STEP),0,NB-1),L=BLOCK_BOXES.get(i+","+j);let t=0;if(L)for(const b of L)if(x>b[0]&&x<b[2]&&z>b[1]&&z<b[3])t=Math.max(t,b[4]||12);return t},1)`);
+log('appel',await ev(`(callUfo(),JSON.stringify([!!G.ufoRide,G.onFoot,G.me.x,G.me.z]))`));
+const C=(process.env.TT||'2,4.6,5.6,6.2,6.6,7.1,9,12.4,15,17').split(',').map(Number);let n=0;
+for(const t of C){if(t>900)await ev(`(G.ufoRide.t=UFO.ARR+G.ufoRide.T[2]+${t-1000},1)`);const c=t>900?`(window.__cib=UFO.ARR+G.ufoRide.T[2]+${t-1000}+0.3,1)`:`(window.__cib=${t},1)`;await ev(c);for(let k=0;k<200;k++){if(await ev('!G.ufoRide||G.ufoRide.t>=window.__cib-0.002'))break;await p.waitForTimeout(100);}await p.waitForTimeout(700);await p.screenshot({path:`/home/user/t/so_${process.env.LIEU||'champ'}_${n++}.jpg`,type:'jpeg',quality:80,timeout:90000});}
+log('bilan',await ev('JSON.stringify([window.__S,G.ufoRide&&G.ufoRide.dest,G.ufoRide&&G.ufoRide.yTop,G.me.x,G.me.z])'));};

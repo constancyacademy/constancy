@@ -5819,6 +5819,7 @@ function j1sFin() { J1S.done = true; J1S.on = false; stat("j1s-fin"); const ok =
 function j1sTick() { if (!PORTAL || CREATOR || !P) return; const now = performance.now();
   if ((P.day || 1) !== 1 || (P.cars || []).includes("coupe")) { if (J1S.on) { J1S.on = false; J1S.cur = null; } return; }
   if (G.j1Arm) G.j1Live = 1; if (G.mode !== "play" || J1S.done || !G.j1Live) return;
+  if (G.j1FeuPlus && G.j1Arm) return; /* l'incendie remis passe avant la suite */
   if (!J1S.on) { if (!((G.j1N || 0) >= 3 && G.j1Arm)) { if (j1sBusy() || G.j1Arm || G.lookWait) { J1S.idle = 0; return; } if (!J1S.idle) J1S.idle = now; if (now - J1S.idle < 25000) return; stat("j1s-relance"); } /* la 4e livraison est faite, ou la chaîne s'est arrêtée (mission abandonnée) depuis 25 s */
     J1S.on = true; J1S.next = now + 1000; stat("j1s-debut"); } /* V310.188 : 1 s (2,5 s avant) */
   G.j1Arm = 0; G.eclairArm = 0; /* la suite a la main : ni « Livraison suivante » ni défi éclair en parallèle */
@@ -5853,7 +5854,8 @@ function proloAfterM1() { if (PROLO_OFF || !P || P.prologue || P.proloM1 || CREA
 /* V310.154 (expert jeu, 2/12, tâche 6 du sprint) : sur les plateformes, au Jour 1, le taxi juste après la 1re livraison, l'incendie après la 3e · la chaîne reprend à la fin (j1Rearm) */
 function j1Spec() { if (!PORTAL || CREATOR || !P) return false; const n = G.j1N || 0; if (n === 0 && !G.msgR && (G.lookWait || document.getElementById("lookCard"))) { G.j1Arm = performance.now() - 2500; return true; } /* V310.207 : en roulant, la carte ne retient plus la 2e livraison */
   if (n === (G.msgR ? (MR.on ? -1 : 1) : 1) && !G.j1TxDone /* V310.251c : après la 2e livraison */ && !(P.tx && P.tx.day === P.day)) { /* V310.207 : le taxi après la 2e livraison, jamais pendant le message */ if (!G.onFoot && carMesh) { G.j1Sp = 1; try { txStart(); } catch (e) {} G.j1Sp = 0; } if (TX.on || PROP.el) { G.j1TxDone = 1; stat("j1-taxi"); return true; } G.j1TxTry = (G.j1TxTry || 0) + 1; if (G.j1TxTry < (G.msgR ? 6 : 20)) { G.j1Arm = performance.now() - 2000; return true; } G.j1TxDone = 1; stat("j1-taxi-impossible"); } /* après la cinématique, le joueur est à pied devant chez lui : on attend qu'il remonte en voiture (30 s au plus), sinon la livraison suivante */
-  if (n === 2 && !G.j1FeuDone && !(P.fire && P.fire.day === P.day) && !(typeof CY !== "undefined" && CY.on)) { let ok = false; try { ok = fireStart(true); } catch (e) {} if (ok && FIRE.on) { G.j1FeuDone = 1; stat("j1-feu"); return true; } }
+  if (n === 2 && !G.j1FeuDone && ARR.on && propCalme()) G.j1FeuPlus = 1; /* juste après une mission d'histoire : une commande d'abord */
+  else if ((n === 2 || G.j1FeuPlus) && !G.j1FeuDone && !(P.fire && P.fire.day === P.day) && !(typeof CY !== "undefined" && CY.on)) { let ok = false; G.j1FeuPlus = 0; try { ok = fireStart(true); } catch (e) {} if (ok && FIRE.on) { G.j1FeuDone = 1; stat("j1-feu"); return true; } }
   if (n === 3 && !G.j1TrDone && (() => { try { const d = xmasDay(), hh = hourNow(); return d >= 1 && d <= 25 && (hh >= 17 || hh < 6); /* V310.317 (N1) : traîneau jusqu'au 25 */ } catch (e) { return false; } })()) { G.j1TrDone = 1; let ok = false; try { ok = actStart("traineau"); } catch (e) {} if (ok && ACT.on) { stat("j1-traineau"); return true; } } /* V310.275.1 : le traîneau à la place de la 4e mission */
   return false; }
 /* V310.220b · TOUJOURS UNE COMMANDE, TOUJOURS UNE RÉCOMPENSE */ const SB = { t: 0, end: 0, n: 0, once: 0 }, CREEP_SGN = 1;
@@ -13197,7 +13199,7 @@ function hitWoodPoles(c) { if (!WPOLE.im || c.z > -400) return; const fx = Math.
 function updateWoodPoles(dt) { if (!WPOLE.falling.length) return; for (let f = WPOLE.falling.length - 1; f >= 0; f--) { const i = WPOLE.falling[f], q = WPOLE.list[i]; q.t += dt; q.th = Math.min(1.42, 1.42 * Math.pow(q.t / 0.75, 2)); if (q.th >= 1.42) { q.st = 2; WPOLE.falling.splice(f, 1); try { noiseHit(0.22, 260, 0.5, 0.25); } catch (e) {} }
     wpoleMatrix(i); const R = WPOLE.roads[q.road]; if (q.k > 0) wpoleWire(R, q.k - 1); if (q.k < R.pts.length - 1) wpoleWire(R, q.k); R.g.attributes.position.needsUpdate = true; } WPOLE.im.instanceMatrix.needsUpdate = true; }
 const FIRE = { on: false };
-function fireEligible() { return P && !propCalme() && !CREATOR && G.mode === "play" && !CY.on && !(typeof QK !== "undefined" && QK.on) && !G.mission && !G.race && !(typeof TX !== "undefined" && TX.on) && !FIRE.on && !G.inside && !(P.fire && P.fire.day === P.day) && ((P.day || 1) >= 2 || (P.cars || []).includes("coupe")); }
+function fireEligible() { return P && !(ARR.on && (REXE.on || VOL.on || actOn() || (CT.on && CT.fin == null) || (MET.on && MET.st !== "fin"))) && !propCalme() && !CREATOR && G.mode === "play" && !CY.on && !(typeof QK !== "undefined" && QK.on) && !G.mission && !G.race && !(typeof TX !== "undefined" && TX.on) && !FIRE.on && !G.inside && !(P.fire && P.fire.day === P.day) && ((P.day || 1) >= 2 || (P.cars || []).includes("coupe")); }
 function fireTex(kind) { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), r = g.createRadialGradient(32, 32, 2, 32, 32, 31); if (kind === "smoke") { r.addColorStop(0, "rgba(40,38,42,.95)"); r.addColorStop(0.55, "rgba(30,28,32,.55)"); r.addColorStop(1, "rgba(20,20,24,0)"); } else { r.addColorStop(0, "rgba(255,255,220,1)"); r.addColorStop(0.3, "rgba(255,170,40,.9)"); r.addColorStop(0.7, "rgba(255,70,10,.45)"); r.addColorStop(1, "rgba(255,40,0,0)"); } g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); }
 function fireStart(force) { if (!force && !fireEligible()) return false; const o = G.onFoot ? G.me : G.car; let sp = null;
   for (let k = 0; k < 120 && !sp; k++) { const i = 1 + Math.floor(Math.random() * (NB - 2)), j = 1 + Math.floor(Math.random() * (NB - 2)), cx = bC(i), cz = bC(j), d = Math.hypot(cx - o.x, cz - o.z); if (d < 170 || d > 520) continue; let top = 0; try { top = buildingTop(cx, cz); } catch (e) {} if (top < 14) continue;
@@ -14624,7 +14626,7 @@ function checkGoal() {
 // V306.7 · un cadeau (sauvegarde, confirmation, bonus des commentaires, parrainage) va dans le cash mais ne compte JAMAIS dans l'objectif : seul l'effort fait avancer la barre
 /* V310.21 · tâche 5 de l'expert jeu (Thomas, 22/11 16h18) : LA COUPÉ NÉON, PREMIÈRE VRAIE VOITURE · 12 000 $ (seul prix qui change), objectif permanent en haut tant qu'elle n'est pas à lui au Jour 1, « Prime du Jour 1 · ×3. » sur ce qu'il gagne en jouant, bouton « Prendre ma coupé néon » dès que l'argent est là */
 function coupeGoalOn() { return !!P && (P.day || 1) === 1 && !!P.r3 && !(P.cars || []).includes("coupe") && !CREATOR && G.mode === "play"; }
-function coupeBuy() { const c = CARS.find(x => x.id === "coupe"); if (!c || !P || P.cars.includes("coupe")) return; const rem = coupeGoalOn() ? Math.min(1500, Math.max(0, c.price - P.cash)) : 0; if (P.cash + rem < c.price) return; /* V310.139 : remise du Jour 1 (1 500 $ au plus) */ if (rem > 0) { stat("coupe-remise"); setTimeout(() => help(`<b>Remise du Jour 1 :</b> −${fmtSp(rem)}\u202f$`, 4), 600); } P.cash -= c.price - rem; G.shownCash = P.cash; P.cars.push("coupe"); P.statut += c.statut; P.car = "coupe";
+function coupeBuy() { const c = CARS.find(x => x.id === "coupe"); if (!c || !P || P.cars.includes("coupe")) return; const rem = coupeGoalOn() ? Math.min(1500, Math.max(0, c.price - P.cash)) : 0; if (P.cash + rem < c.price) return; if (arrVeut(coupeBuy)) return; /* V310.139 : remise du Jour 1 (1 500 $ au plus) */ if (rem > 0) { stat("coupe-remise"); setTimeout(() => help(`<b>Remise du Jour 1 :</b> −${fmtSp(rem)}\u202f$`, 4), 600); } P.cash -= c.price - rem; G.shownCash = P.cash; P.cars.push("coupe"); P.statut += c.statut; P.car = "coupe";
   if (G.onFoot && G.parked) { const o = G.me; G.parked.x = o.x + Math.cos(o.h) * 3.2; G.parked.z = o.z - Math.sin(o.h) * 3.2; G.parked.h = o.h; } setCar("coupe"); saveNow(); try { storyCheck(); } catch (e) {} try { sfx.win(); } catch (e) {} try { navigator.vibrate && navigator.vibrate([20, 60, 40]); } catch (e) {}
   const s0 = G.saveT ? (performance.now() - G.saveT) / 60000 : 99; stat("coupe-gagnee-" + (P.deliveries || 0) + "-" + Math.min(30, Math.round(s0))); /* V310.220b */ stat("coupe-achetee"); stat("coupe-achetee-" + (s0 < 3 ? "3min" : s0 < 4 ? "4min" : s0 < 5 ? "5min" : s0 < 6 ? "6min" : "plus") + "-" + (P.objective || "cash")); $("coupeBtn").classList.add("hidden");
   try { coupeScene(); } catch (e) { notify("gold", "<b>Ta première vraie voiture.</b>", 6); } }
@@ -17552,9 +17554,9 @@ function phoneShop() {
   on("goShop", () => { G.gpsDest = "shop"; G.gpsUser = 1; resume(); help("GPS réglé sur la <b>Concession</b>. Suis le trait sur la carte."); }); on("phHome", openPhone);
   screen.querySelectorAll("[data-veh]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); resume(); vehDeliver(b.dataset.veh); }));
   screen.querySelectorAll("[data-vgps]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); G.gpsDest = b.dataset.vgps; G.gpsUser = 1; resume(); help(`GPS réglé sur ${b.textContent.replace("📍 GPS vers ", "")}. Suis le trait sur la carte.`, 4); }));
-  screen.querySelectorAll("[data-deliver]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); const c = CARS.find(x => x.id === b.dataset.deliver); if (!c || !P.cars.includes(c.id)) return;
-    P.car = c.id; if (G.onFoot && G.parked) { const o = G.me; G.parked.x = o.x + Math.cos(o.h) * 3.2; G.parked.z = o.z - Math.sin(o.h) * 3.2; G.parked.h = o.h; } setCar(c.id); saveNow(); resume(); sfx.door();
-    help(`<b>${c.name}</b> livrée ${G.onFoot ? "juste à côté de toi" : "sous tes roues"}. Bonne route.`, 5); }));
+  screen.querySelectorAll("[data-deliver]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); const c = CARS.find(x => x.id === b.dataset.deliver); if (!c || !P.cars.includes(c.id)) return; const livre = () => {
+    P.car = c.id; if (G.onFoot && G.parked) { const o = G.me; G.parked.x = o.x + Math.cos(o.h) * 3.2; G.parked.z = o.z - Math.sin(o.h) * 3.2; G.parked.h = o.h; } setCar(c.id); saveNow(); if (G.mode !== "play") resume(); sfx.door();
+    help(`<b>${c.name}</b> livrée ${G.onFoot ? "juste à côté de toi" : "sous tes roues"}. Bonne route.`, 5); }; if (arrVeut(livre)) resume(); else livre(); }));
 }
 /* V310.12 · STATUT ET AGENCE (Thomas, 21/11 17h16 : « la barre d'énergie s'allonge au fur et à mesure qu'on progresse… plusieurs appartements… une Agence à côté de la Concession, des appartements à visiter, le dernier tout en haut de la tour »)
    Statut 1 à 10 = argent gagné + voitures + logements + séances de sport · il allonge la barre d'énergie et fait durer le sprint */
@@ -21861,13 +21863,14 @@ function cvBack(r) { if (r === "arrivee") propHistoire(); const c = G.car, nac =
 function cvLand(d) { CV.jump = 1; stat("convoyage-saut"); try { if (typeof thump === "function") thump(0.3); } catch (e) {} }
 /* pub et cartes : jamais par-dessus le convoyage */
 function cvAd(f) { if (CV.on === 1 || CV.on === 2) return; if (CV.on === 3) { setTimeout(() => cvAd(f), 1000); return; } f(); }
-function cvTick(dt) { aplTick(dt); propTick(dt); if (CV.off) return; const c = G.car;
+function cvTick(dt) { arrTick(dt); aplTick(dt); propTick(dt); if (CV.off) return; const c = G.car;
   if (CV.rest) { const r = CV.rest; r.t -= dt; if (CVS.on ? r.t < 0 && cvsCache(r.x, r.z, 70) : r.t <= 0 || Math.hypot(c.x - r.x, c.z - r.z) > 70) { if (CVS.on) cvsIrisOff(); if (r.m.parent) r.m.parent.remove(r.m); CV.rest = null; } }
   if (!CV.on) { if (CV.force && !CV.vu && !G.onFoot && carMesh && G.playT0 && performance.now() - G.playT0 > 3000 && !G.inside && !CINE.on && cvReady()) { if (G.mission) { G.mission = null; destBeacon.visible = false; } G.j1Arm = 0; if (!cvTry(true)) CV.force = false; }
     else if (!CV.vu && !CV.mesh && G.j1Arm && (P.day || 1) === 1 && (P.deliveries || 0) === 1 && !(G.j1N > 0) && !G.onFoot) cvPrep(); return; }
   CV.t += dt; const M = CV.M;
   if (CV.on < 3 && G.mission !== M) { /* livrée, ou abandonnée */ if ((P.deliveries || 0) > CV.nd && CV.on === 2) { CV.on = 3; CV.t = 0; cvRampOff(); stat("convoyage-arrivee-" + (5 - M.cvN));
         if (!CVS.on) aplSay({ img: IRIS.img, nom: IRIS.nom, txt: M.cvN === 5 ? "Pas une rayure. Un jour, elle sera à toi." : "Un jour, elle sera à toi.", s: 5 }); }
+      else if (!CV.busy && ARR.on && CVS.on && CV.on === 2 && !G.onFoot && carMesh === CV.mesh) { if (G.mode === "play" && !(c.air > 0) && cvsFrein(dt)) { CV.busy = 1; aplHide(); arrFondu(() => { CV.busy = 0; if (CV.on === 2) { cvsIrisOff(); cvBack("abandon"); } }); } }
       else if (!CV.busy) { aplHide(); if (CVS.on) { cvsIrisOff(); if (CV.on === 1 && CV.old == null) { cvBack("abandon"); return; } } cvBack((P.deliveries || 0) > CV.nd ? "arrivee" : "abandon"); } return; }
   if (CVS.on) { if (CV.on === 1) { cvsVa(dt); return; } if (CV.on === 3) { cvsArrive(dt); return; } if (!cvsRoule(dt)) return; }
   if (CV.on === 1) { if (G.onFoot) { M.cv = 0; aplHide(); cvBack("a-pied"); return; } if (!CV.busy && (Math.hypot(c.x - CV.px, c.z - CV.pz) < 11 || CV.t > 8) && !(c.air > 0) && G.ride.kind === "own") cvTake(); return; }
@@ -22300,6 +22303,16 @@ function srUnder() { const k = srTier(), own = G.ride && G.ride.kind === "own" &
   if (!SR.u) { SR.u = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: underTex(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); SR.u.rotation.x = -Math.PI / 2; SR.u.renderOrder = 3; SR.u.userData.gShop = "serie"; }
   if (SR.u.parent !== car) { const B = carBox(car); car.add(SR.u); SR.u.scale.set((B.max.x - B.min.x) * 1.9, (B.max.z - B.min.z) * 1.4, 1); SR.u.position.set((B.min.x + B.max.x) / 2, B.min.y + 0.05, (B.min.z + B.max.z) / 2); }
   SR.u.visible = true; SR.u.material.color.setHex(k >= 30 ? 0xffc83d : 0xff3ea5); SR.u.material.opacity = 0.35 + 0.4 * nightK; }
+/* ---------- V310.325 · ARRET1 · ON S'ARRÊTE AVANT DE CHANGER DE VOITURE · ?arret=0 ---------- */
+const ARR = { on: !/[?&]arret=0\b/.test(location.search), f: null, va: 0, ok: 0, dit: 0, pret: 0 };
+function arrSien() { return !G.onFoot && !!carMesh && !!G.ride && G.ride.kind === "own"; }
+function arrStop() { return Math.abs(G.car.v || 0) < 0.8 && !(G.car.air > 0); }
+/* vrai : le changement attend l'arrêt, f sera appelée à ce moment-là · faux : il peut se faire tout de suite */
+function arrVeut(f) { if (!ARR.on || CREATOR || ARR.va || G.onFoot || (!arrSien() && G.parked)) return false; if (ARR.f) return true; ARR.f = f; if (!arrStop()) help("<b>On s'arrête d'abord.</b> Ensuite, tu changes de voiture.", 4); return true; }
+/* le changement, sous un fondu · la voiture reste à l'arrêt */
+function arrFondu(f) { ARR.ok = 1; fade(() => { ARR.ok = 0; ARR.va = 1; try { f(); } finally { ARR.va = 0; } }); }
+function arrTick(dt) { if (ARR.ok) { G.car.v = 0; return; } const f = ARR.f; if (!f || G.mode !== "play" || G.entering || G.saut || CINE.on || SCN.on) return;
+  if (G.onFoot) { ARR.f = null; f(); return; } if (!arrSien() || G.car.air > 0) return; if (cvsFrein(dt)) { ARR.f = null; arrFondu(f); } }
 /* le prêt de la Constancy City */
 function srDue() { return !SR.off && !!P && !CREATOR && !P.pret && !(P.cars || []).includes("nacre"); }
 function srTxt() { return srDue() && (P.streakDays || 1) === 1 ? `<div class="cr">La Constancy City est à toi pendant 10 minutes</div>` : ""; }
@@ -22308,16 +22321,16 @@ function srOut() { if (SR.el) { SR.el.remove(); SR.el = null; } }
 function srOffer() { misCss(); const lane = MSGL.el || document.getElementById("lane"); if (!lane) return; const d = SR.el = document.createElement("button"); d.id = "srGo"; d.type = "button"; d.style.cssText = "display:flex;align-items:center;gap:10px;width:100%;max-width:340px;box-sizing:border-box;padding:9px 13px;border-radius:14px;border:1px solid rgba(255,200,61,.6);background:linear-gradient(180deg,rgba(46,36,16,.95),rgba(16,12,8,.96));color:#f6f3ee;font:500 12.5px/1.3 Inter,system-ui,sans-serif;text-align:left;cursor:pointer;pointer-events:auto";
   d.innerHTML = `<div style="flex:1"><b style="display:block;font-size:13.5px;color:#ffc83d">La Constancy City est à toi</b><span>10 minutes, parce que tu es revenu.</span></div><b style="flex:none;padding:7px 11px;border-radius:10px;background:#ffc83d;color:#17120a">Prendre le volant</b>`;
   d.addEventListener("pointerdown", e => e.stopPropagation()); d.addEventListener("click", e => { e.stopPropagation(); srTake(); }); lane.appendChild(d); SR.t = 12; stat("pret-propose"); try { sfx.ping(); } catch (e) {} }
-function srTake() { srOut(); if (!srDue() || G.onFoot || !G.ride || G.ride.kind !== "own") return; P.pret = { t: 600, old: P.car }; P.car = "nacre"; setCar("nacre"); saveNow(); stat("pret-pris"); try { sfx.win(); } catch (e) {} }
+function srTake() { srOut(); if (!srDue() || G.onFoot || !G.ride || G.ride.kind !== "own") return; if (arrVeut(srTake)) return; P.pret = { t: 600, old: P.car }; P.car = "nacre"; setCar("nacre"); saveNow(); stat("pret-pris"); try { sfx.win(); } catch (e) {} }
 function srBack() { const R = P.pret; R.t = 0; R.fin = 1; if (SR.hud) { SR.hud.remove(); SR.hud = null; } if (P.car === "nacre" && !(P.cars || []).includes("nacre")) { P.car = R.old || "citadine"; setCar(P.car); help("<b>Les 10 minutes sont passées.</b> Reviens chaque jour, elle finira par être à toi.", 6); } saveNow(); stat("pret-rendu"); }
 function srPret(dt) { const R = P.pret; if (!R || R.fin) return; if ((P.cars || []).includes("nacre") || P.car !== "nacre") { srBack(); return; } const own = G.ride && G.ride.kind === "own" && !G.onFoot && carMesh; if (G.mode === "play") R.t -= dt;
-  if (R.t <= 0) { if (own && !G.entering && !CINE.on && (R.t < -60 || (!G.mission && !ACT.on && !(PLX.s > 0)))) srBack(); if (SR.hud) SR.hud.lastChild.textContent = "0:00"; return; }
+  if (R.t <= 0) { if (own && !G.entering && !CINE.on && (R.t < -60 || (!G.mission && !ACT.on && !(PLX.s > 0)))) { if (!ARR.on) srBack(); else if (!ARR.ok && !SCN.on && G.mode === "play") { if (arrStop()) { if ((ARR.pret += dt) > 0.6) arrFondu(srBack); } else { ARR.pret = 0; if (!ARR.dit) { ARR.dit = 1; help("<b>Les 10 minutes sont passées.</b> Arrête-toi quand tu veux : On te rend ta voiture.", 7); } } } } if (SR.hud) SR.hud.lastChild.textContent = "0:00"; return; }
   if (!SR.hud || !SR.hud.isConnected) { const lane = MSGL.el || document.getElementById("lane"); if (!lane) return; const d = SR.hud = document.createElement("div"); d.id = "srHud"; d.style.cssText = "display:flex;gap:8px;width:max-content;padding:5px 11px;border-radius:10px;border:1px solid rgba(255,200,61,.5);background:rgba(16,12,8,.92);color:#ffc83d;font:700 12px/1.2 Inter,system-ui,sans-serif;pointer-events:none"; d.innerHTML = "<span>Constancy City</span><span></span>"; lane.insertBefore(d, lane.firstChild); }
   const s = Math.ceil(R.t), x = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); if (SR.hud.lastChild.textContent !== x) SR.hud.lastChild.textContent = x; if ((SR.sT += dt) > 20) { SR.sT = 0; saveNow(); } }
 function srTick(dt) { if (SR.off || !P || !G.started) return; srUnder(); srPret(dt); if (SR.el && ((SR.t -= dt) <= 0 || G.onFoot || G.mission || ACT.on)) { srOut(); SR.next = 180; }
   if (G.mode !== "play" || misJ1()) return; if ((SR.next -= dt) > 0) return; SR.next = 1; const k = srTier();
   if (k && (P.srVu || 0) < k && !G.onFoot && !APL.el) { P.srVu = k; saveNow(); stat("serie-palier-" + k); notify("gold", `<b>${k} jours d'affilée</b> · <span>${SR.N[k]}</span>`, 6); SR.next = 12; return; }
-  if (srDue() && (srDays() >= 2 || (P.playDates || []).length >= 2) && !SR.el && !APL.el && !lcsHold() && !rdfHold() && misFree() && G.ride.kind === "own" && !(PLX.s > 0)) srOffer(); }
+  if (srDue() && (srDays() >= 2 || (P.playDates || []).length >= 2) && !SR.el && !ARR.f && !ARR.ok && !APL.el && !lcsHold() && !rdfHold() && misFree() && G.ride.kind === "own" && !(PLX.s > 0)) srOffer(); }
 /* ---------- DESSINS des missions PR12, même trait que ceux du • Graphiste ---------- */
 Object.assign(DES, {
   billets: '<ellipse cx="16" cy="10" rx="12" ry="5.6" stroke="#ff6fb5" stroke-width="1.8"/><path d="M12.6 15.4v2.8h6.8v-2.8" stroke="#f6f3ee" stroke-width="1.6" opacity=".9"/><path d="M5.6 22.2l5.4-1.4 1 3.6-5.4 1.4ZM20.2 21l5.6 1.2-.8 3.6-5.6-1.2ZM13.4 26.4h5.4" stroke="#3fd16b" stroke-width="1.6"/>',

@@ -1,0 +1,8 @@
+{
+"On s'arrête d'abord.": {"en": "Let's stop first.", "de": "Erst anhalten.", "es": "Primero, frenamos.", "pt": "Primeiro, paramos.", "ru": "Сначала остановимся."},
+"Ensuite, tu changes de voiture.": {"en": "Then you switch cars.", "de": "Dann wechselst du das Auto.", "es": "Luego cambias de coche.", "pt": "Depois, você troca de carro.", "ru": "Потом ты сменишь машину."},
+"Arrête-toi quand tu veux : On te rend ta voiture.": {"en": "Stop whenever you like: You'll get your own car back.", "de": "Halt an, wann du willst: Du bekommst dein Auto zurück.", "es": "Para cuando quieras: Te devolvemos tu coche.", "pt": "Pare quando quiser: Devolvemos o seu carro.", "ru": "Остановись, когда захочешь: Мы вернём твою машину."},
+"Au feu !": {"en": "Fire!", "de": "Es brennt!", "es": "¡Fuego!", "pt": "Fogo!", "ru": "Пожар!"},
+"« Mamie Josette est au #e ! » Suis la fumée noire, à # m.": {"en": "“Grandma Josette is on the #rd floor!” Follow the black smoke, # m away.", "de": "„Oma Josette ist im #. Stock!“ Folge dem schwarzen Rauch, # m entfernt.", "es": "«¡La abuela Josette está en el #.º piso!» Sigue el humo negro, a # m.", "pt": "“A vovó Josette está no #º andar!” Siga a fumaça preta, a # m.", "ru": "«Бабушка Жозетта на #-м этаже!» Следуй за чёрным дымом, # м отсюда."},
+"#/# missions avant les clés.": {"en": "#/# missions to unlock the keys.", "de": "#/# Missionen bis zu den Schlüsseln.", "es": "#/# misiones para conseguir las llaves.", "pt": "#/# missões até as chaves.", "ru": "#/# миссий, чтобы получить ключи."}
+}

@@ -19,3 +19,4 @@ patch_v310_325_convoi.py
 patch_v310_325_cine.py
 patch_v310_325_mentor.py
 patch_v310_325_propose.py
+patch_v310_325_arret.py

@@ -1,0 +1,42 @@
+• LR6 · Vitrines du café en vraies pièces [27.12.2026]
+Fil • Graphiste. Branche graphiste-vitrines-325, partie de telephone-325 (699115b). RIEN EN LIGNE. La 324 n'est pas touchée.
+
+DEMANDE
+Règle de Thomas, 23.12.2026 : « Aucune image collée sur les tours ni sur les boutiques, tout est en vrai relief, avec des gens qui bougent dedans. »
+Retour du 27.12 résumé par le • Gardien, ligne IMG1 : « Encore des images à la place de vrais intérieurs par endroits ».
+
+CE QUI CHANGE
+Bandes Palm Brew Café, Luma Atelier, Sole Gallery (matériau DM.shopRow, toute la carte) : La photo derrière la vitre est remplacée par une pièce calculée au point près (sol, murs, plafond, meubles et gens à leur vraie distance), un client qui marche, un cadre noir épais. Au-delà de 55 à 85 m, l'ancienne photo revient en fondu. Façade, stores, enseignes et piliers : Inchangés.
+
+POSER
+1. python3 tools/patch_graphiste_lr6.py index.html (rejouable, dit « déjà posé »), après LR1.
+2. Dossier NOUVEAU à mettre dans les zips : assets/lr6/ (cafe.webp, boutiques.webp, cafe_tel.webp, boutiques_tel.webp).
+3. assets/lr1/vitrine1_fond.jpg reste nécessaire (témoin et secours).
+Témoin : ?lr6=0 = vitrines d'avant, images non chargées. ?lr1=0 = ni l'un ni l'autre.
+
+MESURES (cloud, rendu logiciel, téléphone couché)
+Dessins et triangles, même image figée avec et sans : Identiques (464 et 464, 741 943 et 741 943).
+Temps de rendu à 1350 x 624 : 5 à 12 % plus court.
+Scintillement en avançant (plus bas = mieux) : De près 45,3 puis 8,2 · Rue 18,9 puis 6,6 · Loin 13,5 puis 5,3.
+Mémoire graphique calculée : Environ +6 Mo au téléphone, +18 Mo sur ordinateur.
+Téléchargement : +265 Ko au téléphone, +393 Ko sur ordinateur, après l'entrée en jeu.
+Vus : Couché, debout, ordinateur, nuit, jour, bandes hautes (5 m) et basses (3,2 m), 0 erreur. Images LR6 introuvables : L'ancienne vitrine reste, le jeu continue.
+
+NON VÉRIFIÉ
+Vrai téléphone, images par seconde réelles, iMac, Safari.
+
+LIMITES VUES
+La nuit, les pièces sont plus sombres et plus orangées que l'ancienne photo. Réglage : Couleur de nuit dans LR6_FRAG_PIECE, LR6.K.y dans lr1Tick.
+De tout près au téléphone, les gens sont un peu flous (planche de 640 points pour la mémoire).
+
+AUTRES VITRINES ENCORE PLATES (relevées, pas traitées)
+1. DM.shopRow2 (Varente, Livoro, Alterra, Velox) : Pieds des tours du centre, un peu moins de la moitié des 24 bandes hautes. Même méthode, prochaine à faire.
+2. LR5 dans la file : Constancy Mall, place de la fontaine, plage, fête foraine, pas contrôlés un par un ici.
+Déjà en 3D : Boulangerie, café, barbier, pharmacie, tacos (shopFront3D).
+Signalé, pas corrigé (image validée) : Les baskets peintes dans assets/shopfront1.jpg portent une virgule qui rappelle une marque. Elle n'est plus visible de près avec LR6, elle l'est encore au loin et avec ?lr6=0.
+
+REFAIRE
+Blender 5.3.1 en module Python (bpy), Cycles. base.py (pièce, lumière, caméra), cafe.py et boutiques.py (les scènes), decoupe.py (mannequins, baskets, tableau découpés dans shopfront1.jpg, virgule effacée), planche.py (assemble les webp).
+Personnages : Modèles « Passant » bruts de Tripo (• Jeu · Modèles 3D bruts [Tripo]), gestes posés avec geste.mjs, puis dec.mjs pour les ouvrir dans Blender. Les modèles d'assets/lr3 ne marchent pas (pose de repos différente), certains bruts n'ont pas de squelette.
+Chemins de travail à adapter en tête des scripts (/home/user/caf).
+Banc : banc/ (voir2.js, beau.js, mes.js, scin.js) avec le hb.js de tools/banc_developpeur.

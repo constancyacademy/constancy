@@ -16,3 +16,4 @@ patch_v310_325_garage.py
 patch_v310_325_modele.py
 patch_v310_325_cachees.py
 patch_v310_325_joystick.py
+patch_v310_325_envers.py

@@ -2,6 +2,7 @@
 """• Développeur, 27.12.2026 · Téléphones à écran 120 Hz : le jeu reste à 60 images par seconde (?cad60=0 pour couper).
 Sur ces écrans (Android), le navigateur demande jusqu'à 120 images par seconde : deux fois plus de travail et de chauffe pour rien. Une demande sur deux est laissée passer.
 Écrans 60 et 90 Hz, iPhone (Safari est calé à 60) et ordinateurs : rien ne change.
+Le bilan de fin de journée est flouté comme les menus : la ville derrière lui est dessinée 10 fois par seconde comme derrière eux, au lieu de 60 (?voile=0 pour couper, témoin déjà en place).
 Usage : python3 tools/patch_v310_325_cadence.py index.html · rejouable."""
 import sys
 f = sys.argv[1] if len(sys.argv) > 1 else "index.html"
@@ -16,4 +17,7 @@ function cad60(now) { const C = CAD60; if (!C.on) return false; const d = now - 
 function loop(now) {
   if (cad60(now)) { requestAnimationFrame(loop); loop.beat = performance.now(); return; }
   requestAnimationFrame(loop);''')
+b = 'if (!VOILE.on || !G.started || G.map3d || !(G.mode === "email" || G.mode === "menu" || G.mode === "card")'
+assert s.count(b) == 1
+s = s.replace(b, b[:-1] + ' || G.mode === "bilan")')
 open(f, "w", encoding="utf-8").write(s); print("posé")

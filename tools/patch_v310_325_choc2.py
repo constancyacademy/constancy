@@ -19,7 +19,7 @@ def rep(a, b, n=1):
     s = s.replace(a, b)
 
 rep("/* choc : tronc, poteau, rocher = arrêt franc et léger rebond", """/* V310.325 · CHOC2 : on reprend la main tout de suite après un choc · ?choc2=0 */
-const CHO2 = { on: !/[?&]choc2=0\\b/.test(location.search), t: 0, t0: 0, s: 0, fait: 0, inp: null, dt: 0, bl: 0, rec: 0, nx: 0, nz: 0, x: null, z: 0 };
+const CHO2 = { on: !/[?&]choc2=0\\b/.test(location.search), t: 0, t0: 0, s: 0, fait: 0, inp: null, dt: 0, bl: 0, rec: 0, nx: 0, nz: 0, x: null, z: 0, ar: 0, as: 0 };
 /* (nx, nz) part de l'obstacle vers la voiture · gaz tenus contre lui depuis 0,2 s : le nez tourne jusqu'à le longer. Renvoie la part du mouvement qui va vers l'obstacle (0 à 1) */
 function choDeg(nx, nz) { const c = G.car, now = performance.now(), i = CHO2.inp, mx = Math.sin(c.h), mz = Math.cos(c.h), into = -(mx * nx + mz * nz);
   if (now - CHO2.t > 900) { CHO2.t0 = now; CHO2.s = CHO2.nx = CHO2.nz = 0; } CHO2.t = now; CHO2.nx = CHO2.nx * 0.95 + nx; CHO2.nz = CHO2.nz * 0.95 + nz;
@@ -30,7 +30,10 @@ function choDeg(nx, nz) { const c = G.car, now = performance.now(), i = CHO2.inp
 function choPas(c, dt, inp) { if (!CHO2.on) return; CHO2.inp = inp; CHO2.dt = Math.min(dt, 0.05); CHO2.fait = 0; const now = performance.now(), px = CHO2.x, pz = CHO2.z; CHO2.x = c.x; CHO2.z = c.z; if (px == null || dt <= 0 || ROLL.on) { CHO2.bl = CHO2.rec = 0; return; }
   const gaz = inp.fwd > 0 && !inp.brake;
   if (CHO2.rec > 0) { CHO2.rec -= dt; if (!gaz) { CHO2.rec = 0; return; } c.v = -7; c.h += CHO2.s * CHO2.dt * 1.9; c.vh = c.h; if (CHO2.rec <= 0) { c.v = 0; CHO2.t = 0; } return; }
-  const vrai = Math.hypot(c.x - px, c.z - pz) / dt, touche = now - CHO2.t < 200; if (!touche || !(c.v > 0)) { CHO2.bl = Math.max(0, CHO2.bl - dt); return; }
+  const vrai = Math.hypot(c.x - px, c.z - pz) / dt;
+  /* marche arrière tenue avec un obstacle juste derrière : au bout de 0,45 s sans avancer, l'arrière tourne pour le longer, puis change de côté s'il ne passe pas */
+  if (inp.fwd < 0 && c.v < 1.5 && vrai < 0.6) { CHO2.ar += dt; if (CHO2.ar > 0.45) { if (Math.abs(inp.side) > 0.35) CHO2.as = Math.sign(inp.side); else if (!CHO2.as) CHO2.as = CHO2.s || 1; if (CHO2.ar > 2) { CHO2.ar = 0.45; CHO2.as = -CHO2.as; } c.h += CHO2.as * CHO2.dt * 1.5; c.vh = c.h; } } else if (!(inp.fwd < 0)) CHO2.ar = CHO2.as = 0; else CHO2.ar = Math.max(0, CHO2.ar - dt);
+  const touche = now - CHO2.t < 200; if (!touche || !(c.v > 0)) { CHO2.bl = Math.max(0, CHO2.bl - dt); return; }
   if (now - CHO2.t0 > 200 && c.v > vrai + 2) c.v = vrai + 2;
   if (gaz && vrai < 1.2) { CHO2.bl += dt; if (CHO2.bl > 0.35) { CHO2.bl = 0; CHO2.rec = 0.55; /* le nez tourne vers le côté libre, le même tant qu'on n'est pas sorti */ if (Math.abs(inp.side) > 0.35) CHO2.s = -Math.sign(inp.side); else if (now - (CHO2.dr || -1e5) < 4000) CHO2.s = CHO2.ds; else CHO2.s = CHO2.nx * Math.cos(c.h) - CHO2.nz * Math.sin(c.h) < 0 ? -1 : 1; CHO2.ds = CHO2.s; CHO2.dr = now; } } else CHO2.bl = Math.max(0, CHO2.bl - 2 * dt); }
 /* obstacle rond posé par un lieu (camion à tacos, mécanicien, clôture) : un seul coup de frein au choc, puis on glisse le long */

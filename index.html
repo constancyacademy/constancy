@@ -13297,6 +13297,7 @@ if (VITF.on) {
 }
 /* V310.323 · HOR (PR19, validé par Thomas le 23.12 à 10h04 : « la ville menace dès la 1re minute ») : dans la première minute au volant, un orage noir se forme loin derrière la ville, une tornade en descend, se tord, des éclairs l'allument de l'intérieur, puis elle se défait · à plus de 900 m, jamais sur le trajet, aucun texte, aucun son, aucune mission, aucun effet sur la conduite · 1 seul dessin, coupé tout de suite si les images par seconde baissent · une fois par partie · témoin ?menace=0, essai ?menace=1 (la relance à chaque fin) */
 const HOR = { on: !/[?&]menace=0/.test(location.search), rep: /[?&]menace=1/.test(location.search), st: 0, t: 0, k: 0, m: null, x: 0, z: 0, dx: 0, dz: 0, w: 0, f: 60, bas: 0, fl: 0, ft: 3, D: 1250, dur: 92 };
+HOR.coupe = /[?&]menacebas=1/.test(location.search); /* V310.324 (TORNADE1, 27.12) : une baisse d'images par seconde ne fait plus disparaître la tornade */
 HOR.make = () => { const N = 128, px = new Uint8Array(N * N * 4), H = []; // bruit qui se répète, deux échelles
   const g = (seed, c) => { const a = new Float32Array(c * c); let s = seed; for (let i = 0; i < a.length; i++) { s = (s * 16807) % 2147483647; a[i] = s / 2147483647; } return (u, v) => { u *= c; v *= c; const i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j, U = fu * fu * (3 - 2 * fu), V = fv * fv * (3 - 2 * fv), q = (x, y) => a[((y % c) + c) % c * c + ((x % c) + c) % c]; return (q(i, j) * (1 - U) + q(i + 1, j) * U) * (1 - V) + (q(i, j + 1) * (1 - U) + q(i + 1, j + 1) * U) * V; }; };
   for (const s of [11, 77]) H.push([g(s, 4), g(s + 1, 8), g(s + 2, 16), g(s + 3, 32)]);
@@ -13331,7 +13332,7 @@ HOR.tick = dt => { if (HOR.st === 3) { if (!HOR.rep) return; HOR.st = 0; HOR.w =
   if (HOR.st === 0) { if (!roule || Math.abs(G.car.v) < 3 || (typeof CY !== "undefined" && CY.on)) return; HOR.w += dt; if (HOR.w < 2.5) return; if (HOR.f < 45) { HOR.st = 3; return; }
     // dans l'axe de la rue où l'on roule, bien au-delà de la ville
     const a = Math.round(G.car.h / (Math.PI / 2)) * Math.PI / 2; HOR.dx = Math.sin(a); HOR.dz = Math.cos(a); HOR.x = G.car.x + HOR.dx * HOR.D + HOR.dz * 40; HOR.z = G.car.z + HOR.dz * HOR.D - HOR.dx * 40; if (!HOR.m) HOR.make(); HOR.st = 1; HOR.t = 0; HOR.k = 0; HOR.bas = 0; }
-  HOR.t += dt; if (HOR.f < 42) HOR.bas += dt; else HOR.bas = Math.max(0, HOR.bas - dt); const fin = HOR.t > HOR.dur || HOR.bas > 2 || (typeof CY !== "undefined" && CY.on) || (G.ride && isPlane(G.ride.kind) && !G.onFoot);
+  HOR.t += dt; if (HOR.coupe && HOR.f < 42) HOR.bas += dt; else HOR.bas = Math.max(0, HOR.bas - dt); const fin = HOR.t > HOR.dur || HOR.bas > 2 || (typeof CY !== "undefined" && CY.on) || (G.ride && isPlane(G.ride.kind) && !G.onFoot);
   HOR.k = clamp(HOR.k + (fin ? -dt / (HOR.bas > 2 ? 1.2 : 9) : dt / 7), 0, 1); if (fin && HOR.k <= 0) { HOR.st = 3; HOR.m.visible = false; return; }
   const m = HOR.m, U = HOR.U, cp = camera.position; m.visible = jeu && HOR.k > 0; if (!m.visible) return;
   HOR.x += HOR.dz * dt * 2.2; HOR.z -= HOR.dx * dt * 2.2; const ex = HOR.x - cp.x, ez = HOR.z - cp.z, L = Math.hypot(ex, ez) || 1, k = L < 950 ? 950 / L : L > 1400 ? 1400 / L : 1; if (k !== 1) { HOR.x = cp.x + ex * k; HOR.z = cp.z + ez * k; }

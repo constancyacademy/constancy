@@ -1,0 +1,9 @@
+// prop.js : juste après la mission 2, une voiture passe devant · REP=oui|clavier|croix|rien : la réponse à « Rattrape la voiture »
+module.exports = async ({ p, E, step, shot, txt, log }) => { const e = process.env, T = e.T || 'p', R = e.REP || 'rien';
+  await step(2); await E('(P.cash=6610,P.deliveries=2,G.j1N=1,G.j1Live=1,G.mission=null,destBeacon.visible=false,G.j1Arm=performance.now(),0)');
+  const devant = `(()=>{if(TX.on||typeof PROP!=="undefined"&&PROP.el)return 0;const c=G.car,a=traffic.find(q=>q.mesh&&q.mesh.visible&&!q.frozen&&!q.racer&&!q.police&&!q.bus&&/^car_/.test(q.model||"")&&!/police/.test(q.model));if(a){a.x=c.x+Math.sin(c.h)*32;a.z=c.z+Math.cos(c.h)*32;a.mesh.position.x=a.x;a.mesh.position.z=a.z;}return 0})()`;
+  const etat = async n => { const o = await p.evaluate(() => { const c = document.querySelector('#propCard'), b = document.querySelector('#txBar'); return { carte: c && c.innerText.replace(/\s+/g, ' '), poursuite: b && b.innerText.replace(/\s+/g, ' ') }; }); log(n, o, await E('({tx:TX.on,j1:TX.j1,m:G.mission&&G.mission.chain,arm:!!G.j1Arm,jour:P.tx,v:Math.round(G.car.v),cash:P.cash})'), (await txt()).mission || ''); return o; };
+  let vu = 0; for (let i = 0; i < 40 && !vu; i++) { await step(0.2, 30, `()=>{__EV('${devant}')}`); vu = await E('TX.on||typeof PROP!=="undefined"&&!!PROP.el'); }
+  await step(0.6); await etat('proposee'); await shot(T + '1'); if (e.ROULE) await E('(G.car.v=8,0)');
+  if (R === 'clavier') await p.keyboard.press('Enter'); else if (R !== 'rien') await p.evaluate(q => { const b = document.querySelector(q); if (b) b.click(); }, R === 'croix' ? '#propCard .px' : '#propCard .pg');
+  await step(0.8); await etat('reponse'); await shot(T + '2'); await step(4); await etat('4 s'); await step(5); await etat('9 s'); await shot(T + '3'); await step(4); await etat('13 s'); };

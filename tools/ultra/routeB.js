@@ -1,0 +1,4 @@
+// installe window.__ROUTE(x, z, v) : place la voiture, dégage la voie, conduit à vitesse constante
+return await p.evaluate(() => { window.__ROUTE = (o) => { const W = window.__W(), T = window.__T(), G = W.G; G.mission = null; W.P.dayT = 840; W.P.car = 'hyper'; if (!W.carMesh) T.finishEnter({ own: true }); if (window.__cid !== 'hyper') { W.setCar('hyper'); window.__cid = 'hyper'; } G.car.x = o.x; G.car.z = o.z; G.car.h = o.h || 0; G.car.v = o.v; G.onFoot = false; G.snapCam = true;
+   const tr = T.traffic; for (let i = tr.length - 1; i >= 0; i--) { const q = tr[i]; const fx = Math.sin(o.h || 0), fz = Math.cos(o.h || 0), a = (q.x - o.x) * fx + (q.z - o.z) * fz, l = Math.abs((q.x - o.x) * fz - (q.z - o.z) * fx); const same = l < 2.2 && a > -40 && a < 420; if (same) { q.mesh.visible = false; q.mesh.position.set(9000, -50, 9000); tr.splice(i, 1); } }
+   window.__auto = () => ({ fwd: G.car.v < o.v ? 0.6 : 0, side: 0, brake: 0 }); }; return 1; });

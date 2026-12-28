@@ -1,0 +1,11 @@
+• MODE ULTRA · PROTOTYPE [28.12.2026, • Graphiste · Ultra]
+
+• Statut : Essai vidéo, rien en ligne, rien n'est branché dans le jeu. index.html n'est pas modifié.
+• Base : lot-324, commit c8641bf (V310.324).
+• ultra.js : Le rendu. Il se charge dans la page déjà ouverte, et n'agit que pendant UL.render().
+• demon.js : Ouvre le jeu dans un navigateur sans écran, avec une horloge qu'on fige. Il attend une page d'essai qui expose window.__T et window.__W.
+• Plan 1 : init, inj, route, prep, beams, film0, film2.
+• Plan 2 : init, inj, routeB, prepB, beams, filmB0, clear, filmB2.
+• Plan 3 : init, inj, routeB, prepC, beams, filmC0, clear, filmC2.
+• idf.js : Preuve que le Standard ne change pas. jump.py : Cherche les sauts de lumière. mont.py : Montage.
+• Pas du temps réel : 4 à 5 secondes par image sans carte graphique. Coût sur une vraie carte : Non mesuré.

@@ -1,0 +1,1 @@
+return await p.evaluate(() => { const T = window.__T(), W = window.__W(), c = W.G.car, tr = T.traffic; let n = 0; for (let i = tr.length - 1; i >= 0; i--) { const q = tr[i]; if (Math.abs(q.x - c.x) < 13 && q.z - c.z > -40 && q.z - c.z < 260) { q.mesh.visible = false; q.mesh.position.set(9000, -50, 9000); tr.splice(i, 1); n++; } } return [n, tr.length, c.z]; });

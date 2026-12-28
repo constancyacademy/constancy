@@ -44,7 +44,10 @@ void uuLit(vec3 P, vec3 N, vec3 V, float a, out vec3 D, out vec3 S){ D = vec3(0.
 #endif
   float uCarP = 0.0; vec3 uAl = pow(clamp(diffuseColor.rgb, 0.0, 1.0), ${lin});
 #ifdef UU_CAR
-  { float mx = max(uAl.r, max(uAl.g, uAl.b)); float pa = smoothstep(0.35, 0.7, (uAl.r - uAl.b) / max(mx, 0.004)) * smoothstep(0.05, 0.14, uAl.r) * step(uAl.b, uAl.g + 0.02) * smoothstep(0.19, 0.29, uAl.g / max(uAl.r, 0.004)); float rg = uAl.r; float bl = smoothstep(0.02, 0.25, (uAl.b - uAl.r) / max(mx, 0.004)); vec3 dk = vec3(dot(uAl, vec3(0.3, 0.5, 0.2))) * mix(vec3(1.0), vec3(0.35), bl); dk = mix(dk, vec3(0.28, 0.008, 0.006), smoothstep(0.05, 0.12, rg) * (1.0 - pa) * step(uAl.g / max(uAl.r, 0.004), 0.29)); uAl = mix(dk, vec3(0.82, 0.215, 0.014), pa); uCarP = pa; }
+  { float mx = max(uAl.r, max(uAl.g, uAl.b)); float pa = smoothstep(0.35, 0.7, (uAl.r - uAl.b) / max(mx, 0.004)) * smoothstep(0.05, 0.14, uAl.r) * step(uAl.b, uAl.g + 0.02) * smoothstep(0.19, 0.29, uAl.g / max(uAl.r, 0.004)); float rg = uAl.r; float bl = smoothstep(0.02, 0.25, (uAl.b - uAl.r) / max(mx, 0.004)); vec3 dk = vec3(dot(uAl, vec3(0.3, 0.5, 0.2))) * mix(vec3(1.0), vec3(0.35), bl); dk = mix(dk, vec3(0.28, 0.008, 0.006), smoothstep(0.05, 0.12, rg) * (1.0 - pa) * step(uAl.g / max(uAl.r, 0.004), 0.29)); { vec2 gq = uP.xz - uuCar.xy; float ga = dot(gq, uuCarD), gl = abs(dot(gq, vec2(uuCarD.y, -uuCarD.x))), gy = uP.y - uuCar.z;
+    float g0 = 0.898 - 0.10 * ga + 0.04 * ga * ga, gz = ga + 0.17, g1 = 1.178 - (gz > 0.0 ? 0.57 : 0.20) * gz * gz;
+    float win = smoothstep(g0 - 0.004, g0 + 0.004, gy) * smoothstep(g1 + 0.004, g1 - 0.004, gy) * smoothstep(0.366, 0.354, ga + (gy - 0.875) * 0.62) * smoothstep(-0.93, -0.92, ga) * smoothstep(0.38, 0.42, gl); pa *= 1.0 - win; dk = mix(dk, vec3(0.010, 0.011, 0.013), win); }
+    uAl = mix(dk, vec3(0.82, 0.215, 0.014), pa); uCarP = pa; }
 #endif
   { float gx = smoothstep(1.25, 2.2, uAl.g / max(uAl.r, 0.004)) * step(uAl.b, uAl.g); uAl = mix(uAl, vec3(dot(uAl, vec3(0.3, 0.6, 0.1))) * vec3(0.55, 0.75, 0.4), gx * 0.65); }
 

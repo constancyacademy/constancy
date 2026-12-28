@@ -1,0 +1,2 @@
+// laisse finir l'événement de rue en cours (transformateur) puis l'interdit pour la prise
+return await p.evaluate(() => { const W = window.__W(), t0 = window.__rP(); window.__norender = true; let n = 0; for (; n < 1700 && window.__rP() - t0 < 60000; n++) window.__step(1000 / 60); window.__norender = false; const d = new Date(); W.P.tfDay = W.P.tfDay || 'x'; return [n, W.P.tfDay, Math.round(window.__rP() - t0)]; });

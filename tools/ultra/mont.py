@@ -12,7 +12,7 @@ def val(K, t):
     for (a, x), (b, y) in zip(K, K[1:]):
         if t <= b: return x + (y - x) * ease((t - a) / (b - a)) if b > a else y
     return K[-1][1]
-SHOTS = [('f2', 210, A), ('fb2', 165, B), ('fc2', 150, B)]
+SHOTS = [('f2', 210, A), ('fb2', 160, B), ('fc2', 150, B)]
 def pill(txt, font, x, y, anchor, pad=(26, 14), alpha=135):
     L = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(L); b = d.textbbox((x, y), txt, font=font, anchor=anchor)
     r = (b[0] - pad[0], b[1] - pad[1], b[2] + pad[0], b[3] + pad[1]); d.rounded_rectangle(r, 22, fill=(8, 8, 18, alpha)); d.text((x, y), txt, font=font, fill=(255, 255, 255, 255), anchor=anchor)

@@ -21441,7 +21441,7 @@ const IRIS = { img: "assets/portraits/repartitrice.webp", nom: "Iris · Dépôt"
    Iris appelle : la Constancy City attend dans la rue, le joueur la ramène, un tremplin bas sur la route, une demi-seconde de ralenti, sans une rayure.
    La commande reste une livraison ordinaire du Jour 1 (même paie, même suite). Au moindre doute (modèle pas prêt, à pied, rue pas droite) : la livraison simple d'avant.
    La voiture du joueur n'est jamais remplacée dans la sauvegarde (P.car ne change pas), elle revient à l'arrivée. */
-const CV = { off: /[?&]convoyage=0\b/.test(location.search), force: /[?&]mission=convoyage\b/.test(location.search), on: 0, M: null, mesh: null, old: null, ramp: null, R: null, t: 0, nd: 0, b0: 0, bt: 0, air: 0, rest: null };
+const CV = { off: !/[?&](convoyage=1|mission=convoyage)\b/.test(location.search) /* V310.324 : mis de côté jusqu'à sa vraie scène (CONVOI1) */, force: /[?&]mission=convoyage\b/.test(location.search), on: 0, M: null, mesh: null, old: null, ramp: null, R: null, t: 0, nd: 0, b0: 0, bt: 0, air: 0, rest: null };
 const CV_V = 44; /* m/s à l'écran : 158 km/h, un peu plus que la citadine (40) */
 function cvReady() { try { const m = NACM(); return !!(m && m.proto); } catch (e) { return false; } }
 function cvNo(r) { try { stat("convoyage-secours-" + r); } catch (e) {} CV.why = r; return false; }

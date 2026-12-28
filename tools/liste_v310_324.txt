@@ -65,3 +65,4 @@ patch_v310_324_colis.py
 patch_v310_324_siege.py
 patch_v310_324_tornade.py
 patch_v310_324_envers.py
+patch_v310_324_convoyage.py

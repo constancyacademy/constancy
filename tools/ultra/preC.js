@@ -1,0 +1,1 @@
+return await p.evaluate(() => { const T = window.__T(), W = window.__W(), v = new THREE.Vector3(), o = []; T.scene.children.forEach(m => { if (!m.visible || m === W.carMesh || !m.userData || !m.userData.isCar) return; v.setFromMatrixPosition(m.matrixWorld); if (Math.abs(v.x + 4) < 4.5 && v.z > -115 && v.z < -10) o.push([v.x.toFixed(1), v.z.toFixed(1)]); }); return o; });

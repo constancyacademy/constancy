@@ -12,12 +12,13 @@ def val(K, t):
     for (a, x), (b, y) in zip(K, K[1:]):
         if t <= b: return x + (y - x) * ease((t - a) / (b - a)) if b > a else y
     return K[-1][1]
-SHOTS = [('f2', 210, A), ('fb2', 160, B), ('fc2', 150, B)]
+SHOTS = [('f2', 210, A), ('fb2', 164, B), ('fc2', 150, B)]
 def pill(txt, font, x, y, anchor, pad=(26, 14), alpha=135):
     L = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(L); b = d.textbbox((x, y), txt, font=font, anchor=anchor)
     r = (b[0] - pad[0], b[1] - pad[1], b[2] + pad[0], b[3] + pad[1]); d.rounded_rectangle(r, 22, fill=(8, 8, 18, alpha)); d.text((x, y), txt, font=font, fill=(255, 255, 255, 255), anchor=anchor)
     bb = tuple(int(v) for v in (r[0], r[1], r[2] + 2, r[3] + 2)); return L.crop(bb), bb[:2]
 STD = pill('Standard', big, 222, 372, 'ls'); ULT = pill('Ultra', big, 858, 372, 'rs')
+# les deux premières images de chaque prise, sans flou de mouvement, sont écartées (n + 3)
 def note():
     f = ImageFont.truetype(F + 'Inter-SemiBold.otf', 44); L = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(L); d.rounded_rectangle((216, 408, 864, 534), 24, fill=(8, 8, 18, 150))
     d.text((540, 460), 'Fabriqué image par image,', font=f, fill=(255, 255, 255, 255), anchor='ms'); d.text((540, 513), 'pas en temps réel', font=f, fill=(255, 255, 255, 255), anchor='ms'); return L.crop((216, 408, 865, 535)), (216, 408)
@@ -26,7 +27,7 @@ def frame(n):
     for d, c, K in SHOTS:
         if n < c: break
         n -= c
-    v = val(K, n / FPS); i = '%04d.jpg' % (n + 1); x = round(W * (1 - v)); im = None
+    v = val(K, n / FPS); i = '%04d.jpg' % (n + 3); x = round(W * (1 - v)); im = None
     if x > 0: im = Image.open(f'{d}/s{i}').convert('RGB'); im.paste(STD[0], STD[1], STD[0])
     if x < W:
         u = Image.open(f'{d}/u{i}').convert('RGB'); u.paste(ULT[0], ULT[1], ULT[0])

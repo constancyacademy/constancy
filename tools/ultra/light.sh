@@ -1,0 +1,2 @@
+# light.sh entrée sortie largeur débit
+ffmpeg -v error -y -i $1 -vf "scale=$3:-2:flags=lanczos" -c:v libx264 -preset medium -b:v $4 -pass 1 -passlogfile /tmp/p$3 -an -f null /dev/null && ffmpeg -v error -y -i $1 -vf "scale=$3:-2:flags=lanczos" -c:v libx264 -preset medium -b:v $4 -maxrate 6M -bufsize 8M -pass 2 -passlogfile /tmp/p$3 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart -an $2; ls -la $2

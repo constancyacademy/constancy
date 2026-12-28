@@ -1,2 +1,2 @@
-const D = '/home/user/ultra/fc2/'; fs.mkdirSync(D, { recursive: true }); const N = 150; const L = [];
+const D = '/home/user/ultra/fc2/'; fs.mkdirSync(D, { recursive: true }); const N = 152; const L = [];
 for (let i = 1; i <= N; i++) { if (fs.existsSync(D + 'STOP')) break; const n = String(i).padStart(4, '0'); const r = await p.evaluate(() => window.__FRAME(true)); if (r.v < 11) { fs.appendFileSync(D + 'log.txt', 'ARRET ' + r.v + ' image ' + i); return 'arrêt : la voiture freine à l image ' + i; } save(D + 's' + n + '.jpg', r.a); save(D + 'u' + n + '.jpg', r.b); delete r.a; delete r.b; fs.appendFileSync(D + 'log.txt', JSON.stringify(r) + '\n'); } return 'fini';

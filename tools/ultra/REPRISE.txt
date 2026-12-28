@@ -1,0 +1,10 @@
+• REPRISE DE LA V3 [28.12.2026, 21h58, pause demandée par Thomas]
+
+• Fait dans ultra.js après le refus de la V2 : Jantes à dix branches avec vrai flou de rotation, peinture brillante sans grain, plastiques mats, dessous de voiture fermé, plaque lisible, flèches violettes et papiers de route masqués (beams.js).
+• Dernier réglage, pas encore vu à l'image : Reflet du pneu moins assombri près de la voiture (R * F * mix(0.80, 1.0, occ)).
+• À refaire : Les 3 prises, en pages neuves, une par port.
+  Plan 1 : f.sh j2 8766 init inj route prep beams clear recar carq prep beams clear film0 recar carq prep beams clear film0 libre, puis film2
+  Plan 2 : f.sh j3 8767, même suite avec prepB et filmB0, puis filmB2
+  Plan 3 : f.sh j4 8768, même suite avec prepC et filmC0, puis filmC2
+• libre.js doit répondre « genantes: [] » avant de filmer. Sinon, relancer une page neuve : Un événement du jeu bloque la route.
+• Après chaque prise : jump.py, puis une planche d'images. Montage : mont.py (écarte les deux premières images de chaque prise), puis light.sh. Copie à envoyer au • Testeur avant Thomas.

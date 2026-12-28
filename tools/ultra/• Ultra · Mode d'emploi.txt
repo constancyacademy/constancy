@@ -9,3 +9,6 @@
 • Plan 3 : init, inj, routeB, prepC, beams, filmC0, clear, filmC2.
 • idf.js : Preuve que le Standard ne change pas. jump.py : Cherche les sauts de lumière. mont.py : Montage.
 • Pas du temps réel : 4 à 5 secondes par image sans carte graphique. Coût sur une vraie carte : Non mesuré.
+• Page neuve : Lancer recar puis carq avant de filmer (6 pièces attendues, sinon c'est la voiture de secours), puis refaire prep, beams, clear.
+• film2 s'arrête seul si la voiture freine (obstacle sur la route).
+• roues.js : Mesure la hauteur du bas de chaque roue sur un tour complet, dans le jeu et dans l'Ultra.

@@ -86,7 +86,7 @@ def build(texts,out):
         if isinstance(win,list): x,y,w,h=win
         else:
             y,h=WIN[win]; w=int(h*9/16)//2*2; x=int(xo*(W-w))
-        fc.append(f'[{srcs.index(s)}:v]trim={a}:{b},setpts=(PTS-STARTPTS)/{sp},crop={w}:{h}:{x}:{y},scale={W}:{H}:flags=lanczos,unsharp=5:5:0.5,setsar=1,fps=30'+(',hflip' if hf else '')+f'[s{i}]')
+        fc.append(f'[{srcs.index(s)}:v]trim={a}:{b},setpts=(PTS-STARTPTS)/{sp},crop={w}:{h}:{x}:{y},scale={W}:{H}:flags=lanczos,unsharp=5:5:0.5,setsar=1,'+(f'minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1' if float(sp)>1 else 'fps=30')+(',hflip' if hf else '')+f'[s{i}]')
     fc.append(''.join(f'[s{i}]' for i in range(len(segs)))+f'concat=n={len(segs)}:v=1:a=0[c]')
     last='c'; k=bi+1
     if spec.get('music'):

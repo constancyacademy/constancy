@@ -11,7 +11,7 @@ def prep(s):
 fo=ImageFont.truetype(F,78,layout_engine=ImageFont.Layout.RAQM)
 d=ImageDraw.Draw(Image.new('RGB',(10,10)))
 W=lambda t:d.textlength(t.replace(NB,' '),font=fo,features=['lnum'])
-MAXW=830
+MAXW=690  # marges du 28.12
 def wrap(sent):
     words=sent.split(' ')
     if W(sent)<=MAXW: return [sent]

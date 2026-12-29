@@ -2729,5 +2729,15 @@
  "Or keep driving.": "Или езжай дальше.",
  "Let's stop first.": "Сначала остановимся.",
  "Then you switch cars.": "Потом ты сменишь машину.",
- "Stop whenever you like: You'll get your own car back.": "Остановись, когда захочешь: Мы вернём твою машину."
+ "Stop whenever you like: You'll get your own car back.": "Остановись, когда захочешь: Мы вернём твою машину.",
+ "Your first real car": "Твоя первая настоящая машина",
+ "View and shop": "Вид и магазин",
+ "Your car is damaged": "Твоя машина повреждена",
+ "Your car is damaged.": "Твоя машина повреждена.",
+ "Body straightened, no more smoke: good as new.": "Кузов выправлен, дыма больше нет: как новая.",
+ "Repair": "Починить",
+ "You need $# more": "Не хватает $#",
+ "Car repaired.": "Машина починена.",
+ "The garage fixes it for $#: GPS, Garage.": "В гараже починят за $#: GPS, Гараж.",
+ "cash": "баланс"
 }

@@ -1,0 +1,7 @@
+// seule.js : la carte « Rattrape la voiture » à l'écran, titre du lieu, radio et défi du jour prêts à partir · rien ne doit s'écrire dessus, puis tout revient
+module.exports = async ({ p, E, step, shot, log }) => { const T = process.env.T || 's';
+  await step(2); await E('(P.cash=6610,P.deliveries=2,G.j1N=1,G.j1Live=1,G.mission=null,destBeacon.visible=false,G.j1Arm=performance.now(),0)');
+  const devant = `(()=>{if(TX.on||PROP.el)return 0;const c=G.car,a=traffic.find(q=>q.mesh&&q.mesh.visible&&!q.frozen&&!q.racer&&!q.police&&!q.bus&&/^car_/.test(q.model||"")&&!/police/.test(q.model));if(a){a.x=c.x+Math.sin(c.h)*32;a.z=c.z+Math.cos(c.h)*32;a.mesh.position.x=a.x;a.mesh.position.z=a.z;}return 0})()`;
+  let vu = 0; for (let i = 0; i < 40 && !vu; i++) { await step(0.2, 30, `()=>{__EV('${devant}')}`); vu = await E('!!PROP.el'); } if (!vu) return log('carte absente');
+  await E('(ZT.cur="",ZT.ct=2,ZT.t=0,G.playT0=performance.now()-60000,G.dailyShown=false,G.dailyT=14,RDF.inC=false,P.radVu=0,document.getElementById("help").classList.remove("on"),0)');
+  for (let k = 0; k < 16; k++) { await step(1); await new Promise(r => setTimeout(r, 250)); log(k + 1 + ' s', await p.evaluate(() => { const v = q => { const e = document.querySelector(q); return e && e.getClientRects().length ? e.innerText.replace(/\s+/g, ' ').slice(0, 50) : ''; }; return { carte: v('#propCard'), lieu: document.body.classList.contains('zton') ? v('#zoneT') : '', radio: v('#radName'), notes: v('#notes') }; })); if (k === 1 || k === 11) await shot(T + k); } };

@@ -43,3 +43,4 @@ patch_graphiste_lr7.py
 patch_graphiste_peau.py
 patch_graphiste_vis1.py
 patch_v310_325_pub.py
+patch_graphiste_roues2.py

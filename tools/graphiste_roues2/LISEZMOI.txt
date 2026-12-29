@@ -1,0 +1,10 @@
+ROUES2 · Fiche 22 · Roues rondes et stables sur tous les véhicules
+Pose : python3 tools/patch_graphiste_roues2.py, après patch_v310_325_pub.py. Rejouable (deuxième passage : « déjà posé »). Témoin : ?roues2=0 = roues d'avant, à l'identique.
+roues2.js : Le bloc posé dans index.html. R2.T = vrai axe de chaque roue par modèle [z, y, rayon mesuré, |x| dedans, |x| dehors, rayon visé]. Un modèle remplacé demande de refaire sa ligne.
+
+Deux causes
+1. La découpe : Centre faux, pneu pas rond, morceaux d'aile et de passage de roue pris avec la roue (citadine arrière).
+2. La suspension penchait la caisse du joueur avec ses roues (3 à 6,6 cm sur route plate). R2.sol garde les roues posées, la caisse penche exactement comme avant.
+
+Pas traités, volontairement : firetruck3 et car_nacre3 (modèles remplacés, seulement par leur témoin), firetruck (aucune roue découpée, remplacé par firetruck4).
+Étriers de frein : Ils tournent avec la roue, comme avant (fixes sur les motos).

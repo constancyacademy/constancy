@@ -1,0 +1,52 @@
+• LR6 et LR7 · Vitrines en vraies pièces [27.12.2026]
+Fil • Graphiste. Branche graphiste-vitrines-325, partie de telephone-325 (699115b). RIEN EN LIGNE. La 324 n'est pas touchée.
+
+DEMANDE
+Règle de Thomas, 23.12.2026 : « Aucune image collée sur les tours ni sur les boutiques, tout est en vrai relief, avec des gens qui bougent dedans. »
+Retour du 27.12 résumé par le • Gardien, ligne IMG1 : « Encore des images à la place de vrais intérieurs par endroits ».
+
+CE QUI CHANGE
+Bandes Palm Brew Café, Luma Atelier, Sole Gallery (matériau DM.shopRow, toute la carte) : La photo derrière la vitre est remplacée par une pièce calculée au point près (sol, murs, plafond, meubles et gens à leur vraie distance), un client qui marche, un cadre noir épais. Au-delà de 55 à 85 m, l'ancienne photo revient en fondu. Façade, stores, enseignes et piliers : Inchangés.
+
+POSER
+1. python3 tools/patch_graphiste_lr6.py index.html (rejouable, dit « déjà posé »), après LR1.
+2. Dossier NOUVEAU à mettre dans les zips : assets/lr6/ (cafe.webp, boutiques.webp, cafe_tel.webp, boutiques_tel.webp).
+3. assets/lr1/vitrine1_fond.jpg reste nécessaire (témoin et secours).
+Témoin : ?lr6=0 = vitrines d'avant, images non chargées. ?lr1=0 = ni l'un ni l'autre.
+
+MESURES (cloud, rendu logiciel, téléphone couché)
+Dessins et triangles, même image figée avec et sans : Identiques (464 et 464, 741 943 et 741 943).
+Temps de rendu à 1350 x 624 : 5 à 12 % plus court.
+Scintillement en avançant (plus bas = mieux) : De près 45,3 puis 8,2 · Rue 18,9 puis 6,6 · Loin 13,5 puis 5,3.
+Mémoire graphique calculée : Environ +6 Mo au téléphone, +18 Mo sur ordinateur.
+Téléchargement : +265 Ko au téléphone, +393 Ko sur ordinateur, après l'entrée en jeu.
+Vus : Couché, debout, ordinateur, nuit, jour, bandes hautes (5 m) et basses (3,2 m), 0 erreur. Images LR6 introuvables : L'ancienne vitrine reste, le jeu continue.
+
+NON VÉRIFIÉ
+Vrai téléphone, images par seconde réelles, iMac, Safari.
+
+LIMITES VUES
+La nuit : Éclaircie le 27.12 (LR6.K.z de 0,95 à 1,45), luminosité proche de l'ancienne photo, teinte plus orangée.
+De tout près au téléphone, les gens sont un peu flous (planche de 640 points pour la mémoire).
+
+MÉMOIRE [Coordinateur, 27.12] : Les 6 Mo en plus au téléphone sont le plafond pour TOUTES les vitrines, pas par lot (plantage iPhone, mémoire = piste probable). Tenu : Voir LR7.
+
+LR7 · VARENTE, LIVORO, ALTERRA, VELOX (pied des tours, DM.shopRow2)
+Pose : python3 tools/patch_graphiste_lr7.py index.html, après LR6 (rejouable). Images NOUVELLES pour les zips : assets/lr6/luxe.webp et luxe_tel.webp. Témoin : ?lr7=0 = ces quatre boutiques comme avant. ?lr6=0 coupe les deux lots.
+Même méthode. Robes, sacs, montres et baskets découpés dans la peinture d'origine, dessins de marque effacés. Les clients de Livoro et Velox viennent de la planche « boutiques ».
+Mémoire calculée des DEUX lots ensemble, par rapport au jeu sans eux : +2,6 Mo au téléphone (LR6 seul : +6), +19,7 Mo sur ordinateur (LR6 seul : +17,7). Pourquoi : Les 4 images de relief et de décor de LR1 (assets/lr1/vitrine1 et vitrine2, _relief et _fond) ne sont plus chargées. 🔴 Elles restent dans les zips : Secours si une planche manque, et témoins.
+Dessins et triangles, même image figée avec et sans : Identiques (384 et 384, 167 et 167, 213 et 213). Temps de rendu au cloud, 1350 x 624 : Entre 3 % de moins et 7 % de plus.
+Scintillement en avançant, avant puis après : De près 30,2 puis 19,0 · Rue 13,9 puis 7,4 · Loin 8,5 puis 4,9. 0 erreur.
+Vus : Couché, debout, ordinateur, nuit, jour, image manquante. Non vérifié : Vrai téléphone, iMac, Safari, mémoire mesurée.
+Refaire : decoupe2.py, luxe.py, planche2.py.
+
+CLIENTS [27.12, 20h, après le refus du • Testeur : trop peu de gens qui bougent] : Deux clients par vitrine (lcPasse), l'un à 28 cm de la vitre, l'autre à 1 m, trajet court et décalé, donc presque toujours une personne entière dans le cadre. Planche passants de LR1, déjà chargée : 0 image, 0 dessin, 0 Mo en plus. Points de la vitrine qui bougent d'une seconde à l'autre, 7 vitrines : 1,5 à 9 % avant LR7, 0,5 à 5 % version refusée, 8,5 à 17,5 % maintenant. Coût au cloud quand les vitrines remplissent l'écran : Environ 5 à 10 % de plus que la version refusée, à mesurer sur un vrai appareil. Banc : banc/cli.js et cli2.js.
+
+Déjà en 3D : Boulangerie, café, barbier, pharmacie, tacos (shopFront3D).
+Signalé, pas corrigé (image validée) : Les baskets peintes dans assets/shopfront1.jpg portent une virgule qui rappelle une marque. Elle n'est plus visible de près avec LR6, elle l'est encore au loin et avec ?lr6=0.
+
+REFAIRE
+Blender 5.3.1 en module Python (bpy), Cycles. base.py (pièce, lumière, caméra), cafe.py et boutiques.py (les scènes), decoupe.py (mannequins, baskets, tableau découpés dans shopfront1.jpg, virgule effacée), planche.py (assemble les webp).
+Personnages : Modèles « Passant » bruts de Tripo (• Jeu · Modèles 3D bruts [Tripo]), gestes posés avec geste.mjs, puis dec.mjs pour les ouvrir dans Blender. Les modèles d'assets/lr3 ne marchent pas (pose de repos différente), certains bruts n'ont pas de squelette.
+Chemins de travail à adapter en tête des scripts (/home/user/caf).
+Banc : banc/ (voir2.js, beau.js, mes.js, scin.js) avec le hb.js de tools/banc_developpeur.

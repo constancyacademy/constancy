@@ -1,0 +1,436 @@
+{
+"Ta mission": {
+"en": "Your mission",
+"de": "Deine Mission",
+"es": "Tu misión",
+"pt": "Sua missão",
+"ru": "Твоя миссия"
+},
+"Objectif du jour": {
+"en": "Today's goal",
+"de": "Tagesziel",
+"es": "Objetivo del día",
+"pt": "Objetivo do dia",
+"ru": "Цель на сегодня"
+},
+"Ta destination": {
+"en": "Your destination",
+"de": "Dein Ziel",
+"es": "Tu destino",
+"pt": "Seu destino",
+"ru": "Твоя цель на карте"
+},
+"Va voir le Mentor": {
+"en": "Go see the Mentor",
+"de": "Geh zum Mentor",
+"es": "Ve a ver al Mentor",
+"pt": "Vá ver o Mentor",
+"ru": "Поговори с Наставником"
+},
+"Il t'attend sur le ponton": {
+"en": "He's waiting on the pier",
+"de": "Er wartet auf dem Steg",
+"es": "Te espera en el muelle",
+"pt": "Ele te espera no píer",
+"ru": "Он ждёт тебя на пирсе"
+},
+"Va à la Salle": {
+"en": "Go to the Gym",
+"de": "Geh ins Gym",
+"es": "Ve al Gimnasio",
+"pt": "Vá para a Academia",
+"ru": "Иди в спортзал"
+},
+"Ta première séance t'attend": {
+"en": "Your first workout is waiting",
+"de": "Dein erstes Training wartet",
+"es": "Tu primer entreno te espera",
+"pt": "Seu primeiro treino te espera",
+"ru": "Тебя ждёт первая тренировка"
+},
+"Prends ta coupé néon": {
+"en": "Get your neon coupe",
+"de": "Hol dir dein Neon-Coupé",
+"es": "Coge tu cupé neón",
+"pt": "Pegue seu cupê neon",
+"ru": "Забери неоновое купе"
+},
+"L'argent est là. Touche ici": {
+"en": "You have the money. Tap here",
+"de": "Das Geld ist da. Tippe hier",
+"es": "Ya tienes el dinero. Toca aquí",
+"pt": "Você tem o dinheiro. Toque aqui",
+"ru": "Деньги есть. Нажми здесь"
+},
+"Gagne ta coupé néon": {
+"en": "Earn your neon coupe",
+"de": "Verdien dir dein Neon-Coupé",
+"es": "Gana tu cupé neón",
+"pt": "Ganhe seu cupê neon",
+"ru": "Заработай на неоновое купе"
+},
+"Il te manque # $. Livre depuis le Dépôt": {
+"en": "You need # $ more. Deliver from the Depot",
+"de": "Dir fehlen # $. Liefere vom Depot aus",
+"es": "Te faltan # $. Reparte desde el Depósito",
+"pt": "Faltam # $. Entregue a partir do Depósito",
+"ru": "Не хватает # $. Вози заказы со склада"
+},
+"Jour de repos": {
+"en": "Rest day",
+"de": "Ruhetag",
+"es": "Día de descanso",
+"pt": "Dia de descanso",
+"ru": "День отдыха"
+},
+"Rien d'obligé, balade-toi": {
+"en": "Nothing to do, just cruise around",
+"de": "Nichts muss, fahr einfach herum",
+"es": "Nada obligatorio, date una vuelta",
+"pt": "Nada obrigatório, dê uma volta",
+"ru": "Никаких дел, просто катайся"
+},
+"Gagne ta première vraie voiture": {
+"en": "Earn your first real car",
+"de": "Verdien dir dein erstes richtiges Auto",
+"es": "Gana tu primer coche de verdad",
+"pt": "Ganhe seu primeiro carro de verdade",
+"ru": "Заработай на первую нормальную машину"
+},
+"Achète ta première vraie voiture": {
+"en": "Buy your first real car",
+"de": "Kauf dein erstes richtiges Auto",
+"es": "Compra tu primer coche de verdad",
+"pt": "Compre seu primeiro carro de verdade",
+"ru": "Купи первую нормальную машину"
+},
+"Prends ta nouvelle voiture": {
+"en": "Get your new car",
+"de": "Hol dir dein neues Auto",
+"es": "Coge tu coche nuevo",
+"pt": "Pegue seu carro novo",
+"ru": "Забери новую машину"
+},
+"Celle-ci est empruntée. La tienne est à la Concession": {
+"en": "This one is borrowed. Yours is at the Dealership",
+"de": "Das hier ist geliehen. Deins steht im Autohaus",
+"es": "Este es prestado. El tuyo está en el Concesionario",
+"pt": "Este é emprestado. O seu está na Concessionária",
+"ru": "Эта чужая. Твоя ждёт в автосалоне"
+},
+"Elle t'attend à la Concession": {
+"en": "It's waiting at the Dealership",
+"de": "Es wartet im Autohaus",
+"es": "Te espera en el Concesionario",
+"pt": "Ele te espera na Concessionária",
+"ru": "Она ждёт в автосалоне"
+},
+"L'argent est là. Va à la Concession": {
+"en": "You have the money. Go to the Dealership",
+"de": "Das Geld ist da. Fahr zum Autohaus",
+"es": "Ya tienes el dinero. Ve al Concesionario",
+"pt": "Você tem o dinheiro. Vá à Concessionária",
+"ru": "Деньги есть. Езжай в автосалон"
+},
+"# sur #. Pars du Dépôt": {
+"en": "# of #. Start at the Depot",
+"de": "# von #. Starte am Depot",
+"es": "# de #. Sal del Depósito",
+"pt": "# de #. Saia do Depósito",
+"ru": "# из #. Начни со склада"
+},
+"Livre ton premier kebab": {
+"en": "Deliver your first kebab",
+"de": "Liefere deinen ersten Kebab",
+"es": "Entrega tu primer kebab",
+"pt": "Entregue seu primeiro kebab",
+"ru": "Доставь свой первый кебаб"
+},
+"Livre les courses de Mamie": {
+"en": "Deliver Grandma's groceries",
+"de": "Liefere Omas Einkäufe",
+"es": "Lleva la compra de la abuela",
+"pt": "Entregue as compras da vovó",
+"ru": "Отвези продукты бабуле"
+},
+"Touche ici pour repartir": {
+"en": "Tap here to start again",
+"de": "Tippe hier zum Neustart",
+"es": "Toca aquí para volver a empezar",
+"pt": "Toque aqui para recomeçar",
+"ru": "Нажми, чтобы начать снова"
+},
+"Fais ta première séance": {
+"en": "Do your first workout",
+"de": "Mach dein erstes Training",
+"es": "Haz tu primer entreno",
+"pt": "Faça seu primeiro treino",
+"ru": "Проведи первую тренировку"
+},
+"La Salle t'attend": {
+"en": "The Gym is waiting",
+"de": "Das Gym wartet",
+"es": "El Gimnasio te espera",
+"pt": "A Academia te espera",
+"ru": "Спортзал ждёт"
+},
+"Fais tes courses": {
+"en": "Do your shopping",
+"de": "Geh einkaufen",
+"es": "Haz la compra",
+"pt": "Faça suas compras",
+"ru": "Сходи за продуктами"
+},
+"À la Supérette. Budget : # $": {
+"en": "At the Mini-market. Budget: # $",
+"de": "Im Minimarkt. Budget: # $",
+"es": "En el Minimercado. Presupuesto: # $",
+"pt": "No Minimercado. Orçamento: # $",
+"ru": "В мини-маркете. Бюджет: # $"
+},
+"Rentre dormir": {
+"en": "Go home and sleep",
+"de": "Geh nach Hause schlafen",
+"es": "Vuelve a casa a dormir",
+"pt": "Volte para casa e durma",
+"ru": "Иди домой спать"
+},
+"Ton Appart t'attend": {
+"en": "Your Apartment is waiting",
+"de": "Deine Wohnung wartet",
+"es": "Tu Apartamento te espera",
+"pt": "Seu Apartamento te espera",
+"ru": "Квартира ждёт"
+},
+"Entraîne-toi face à la mer": {
+"en": "Work out by the sea",
+"de": "Trainiere am Meer",
+"es": "Entrena frente al mar",
+"pt": "Treine de frente para o mar",
+"ru": "Потренируйся у моря"
+},
+"Au Street Workout, sur la plage": {
+"en": "At the Street Workout, on the beach",
+"de": "Beim Street Workout am Strand",
+"es": "En el Street Workout, en la playa",
+"pt": "No Street Workout, na praia",
+"ru": "Площадка Street Workout на пляже"
+},
+"Protège Mamie": {
+"en": "Protect Grandma",
+"de": "Beschütze Oma",
+"es": "Protege a la abuela",
+"pt": "Proteja a vovó",
+"ru": "Защити бабулю"
+},
+"Le voleur rôde près de chez elle": {
+"en": "The thief is lurking near her home",
+"de": "Der Dieb treibt sich bei ihr herum",
+"es": "El ladrón ronda cerca de su casa",
+"pt": "O ladrão ronda a casa dela",
+"ru": "Вор бродит возле её дома"
+},
+"Fais tes livraisons": {
+"en": "Do your deliveries",
+"de": "Mach deine Lieferungen",
+"es": "Haz tus entregas",
+"pt": "Faça suas entregas",
+"ru": "Развези заказы"
+},
+"Fais ta séance": {
+"en": "Do your workout",
+"de": "Mach dein Training",
+"es": "Haz tu entreno",
+"pt": "Faça seu treino",
+"ru": "Проведи тренировку"
+},
+"Une séance par jour suffit": {
+"en": "One workout a day is enough",
+"de": "Ein Training pro Tag reicht",
+"es": "Con un entreno al día basta",
+"pt": "Um treino por dia basta",
+"ru": "Одной тренировки в день хватит"
+},
+"Aide Mamie": {
+"en": "Help Grandma",
+"de": "Hilf Oma",
+"es": "Ayuda a la abuela",
+"pt": "Ajude a vovó",
+"ru": "Помоги бабуле"
+},
+"Elle vient de t'appeler": {
+"en": "She just called you",
+"de": "Sie hat dich gerade angerufen",
+"es": "Te acaba de llamar",
+"pt": "Ela acabou de te ligar",
+"ru": "Она только что звонила"
+},
+"Journée réussie": {
+"en": "Great day",
+"de": "Starker Tag",
+"es": "Día cumplido",
+"pt": "Dia cumprido",
+"ru": "День удался"
+},
+"Continue, ou rentre dormir à l'Appart": {
+"en": "Keep going, or go sleep at the Apartment",
+"de": "Mach weiter oder geh in der Wohnung schlafen",
+"es": "Sigue, o vuelve a dormir al Apartamento",
+"pt": "Continue, ou volte para dormir no Apartamento",
+"ru": "Продолжай или иди спать домой"
+},
+"Touche ici pour revenir à ta mission": {
+"en": "Tap here to go back to your mission",
+"de": "Tippe hier, um zu deiner Mission zurückzukehren",
+"es": "Toca aquí para volver a tu misión",
+"pt": "Toque aqui para voltar à sua missão",
+"ru": "Нажми, чтобы вернуться к миссии"
+},
+"Remonte d'abord dans ta voiture": {
+"en": "Get back in your car first",
+"de": "Steig zuerst wieder in dein Auto",
+"es": "Primero vuelve a tu coche",
+"pt": "Primeiro volte para o seu carro",
+"ru": "Сначала вернись в машину"
+},
+"Avance jusqu'au point": {
+"en": "Walk to the marker",
+"de": "Geh bis zum Punkt",
+"es": "Avanza hasta el punto",
+"pt": "Ande até o ponto",
+"ru": "Иди к метке"
+},
+"Descends, la suite est à pied": {
+"en": "Get out, the rest is on foot",
+"de": "Steig aus, weiter geht's zu Fuß",
+"es": "Baja, el resto es a pie",
+"pt": "Desça, o resto é a pé",
+"ru": "Выходи, дальше пешком"
+},
+"GPS réglé.": {
+"en": "GPS set.",
+"de": "GPS eingestellt.",
+"es": "GPS fijado.",
+"pt": "GPS definido.",
+"ru": "GPS настроен."
+},
+"Suis le trait sur la carte.": {
+"en": "Follow the line on the map.",
+"de": "Folge der Linie auf der Karte.",
+"es": "Sigue la línea del mapa.",
+"pt": "Siga a linha no mapa.",
+"ru": "Следуй за линией на карте."
+},
+"Agence Marine.": {
+"en": "Marine Agency.",
+"de": "Marine-Agentur.",
+"es": "Agencia Marina.",
+"pt": "Agência Marinha.",
+"ru": "Морское агентство."
+},
+"Airline Agency.": {
+"en": "Airline Agency.",
+"de": "Airline Agency.",
+"es": "Airline Agency.",
+"pt": "Airline Agency.",
+"ru": "Airline Agency."
+},
+"Elle ouvre dès que la coupé néon est à toi.": {
+"en": "It opens as soon as the neon coupe is yours.",
+"de": "Sie öffnet, sobald dir das Neon-Coupé gehört.",
+"es": "Abre en cuanto el cupé neón sea tuyo.",
+"pt": "Abre assim que o cupê neon for seu.",
+"ru": "Откроется, как только купе станет твоим."
+},
+"Aller au Dépôt": {
+"en": "Go to the Depot",
+"de": "Zum Depot",
+"es": "Ir al Depósito",
+"pt": "Ir ao Depósito",
+"ru": "На склад"
+},
+"Il te manque # $. Gagne-les en livrant.": {
+"en": "You need # $ more. Earn it by delivering.",
+"de": "Dir fehlen # $. Verdien sie mit Lieferungen.",
+"es": "Te faltan # $. Gánalos repartiendo.",
+"pt": "Faltam # $. Ganhe fazendo entregas.",
+"ru": "Не хватает # $. Заработай на доставках."
+},
+"GPS réglé sur le": {
+"en": "GPS set to the",
+"de": "GPS eingestellt:",
+"es": "GPS fijado:",
+"pt": "GPS definido:",
+"ru": "GPS настроен:"
+},
+". Chaque livraison te rapproche.": {
+"en": ". Every delivery gets you closer.",
+"de": ". Jede Lieferung bringt dich näher.",
+"es": ". Cada entrega te acerca.",
+"pt": ". Cada entrega te aproxima.",
+"ru": ". Каждая доставка приближает к цели."
+},
+": à toi, tu es dessus. Ta voiture t'attend à la marina.": {
+"en": ": it's yours, you're on it. Your car is waiting at the marina.",
+"de": ": gehört dir, du sitzt drauf. Dein Auto wartet am Jachthafen.",
+"es": ": es tuyo, ya vas encima. Tu coche te espera en la marina.",
+"pt": ": é seu, você já está nele. Seu carro te espera na marina.",
+"ru": ": теперь твой, ты уже на нём. Машина ждёт у причала."
+},
+"Ta première vraie voiture.": {
+"en": "Your first real car.",
+"de": "Dein erstes richtiges Auto.",
+"es": "Tu primer coche de verdad.",
+"pt": "Seu primeiro carro de verdade.",
+"ru": "Твоя первая нормальная машина."
+},
+"Mission # · Ta première vraie voiture.": {
+"en": "Mission # · Your first real car.",
+"de": "Mission # · Dein erstes richtiges Auto.",
+"es": "Misión # · Tu primer coche de verdad.",
+"pt": "Missão # · Seu primeiro carro de verdade.",
+"ru": "Миссия # · Первая нормальная машина."
+},
+"Chaque livraison t'en rapproche. Quand l'argent est là, direction la Concession.": {
+"en": "Every delivery gets you closer. Once you have the money, head to the Dealership.",
+"de": "Jede Lieferung bringt dich näher. Wenn das Geld da ist, ab zum Autohaus.",
+"es": "Cada entrega te acerca. Cuando tengas el dinero, ve al Concesionario.",
+"pt": "Cada entrega te aproxima. Quando tiver o dinheiro, vá à Concessionária.",
+"ru": "Каждая доставка приближает к цели. Накопишь — езжай в автосалон."
+},
+"Urgence": {
+"en": "Emergency",
+"de": "Notfall",
+"es": "Emergencia",
+"pt": "Emergência",
+"ru": "Срочно"
+},
+"Sauve Mamie Josette du feu": {
+"en": "Save Grandma Josette from the fire",
+"de": "Rette Oma Josette aus dem Feuer",
+"es": "Salva a la abuela Josette del fuego",
+"pt": "Salve a vovó Josette do fogo",
+"ru": "Спаси бабушку Жозетту из огня"
+},
+"Suis la fumée noire": {
+"en": "Follow the black smoke",
+"de": "Folge dem schwarzen Rauch",
+"es": "Sigue el humo negro",
+"pt": "Siga a fumaça preta",
+"ru": "Следуй за чёрным дымом"
+},
+"Entre dans l'immeuble": {
+"en": "Go into the building",
+"de": "Geh in das Gebäude",
+"es": "Entra en el edificio",
+"pt": "Entre no prédio",
+"ru": "Войди в здание"
+},
+"Descends et entre à pied": {
+"en": "Get out and go in on foot",
+"de": "Steig aus und geh zu Fuß hinein",
+"es": "Baja y entra a pie",
+"pt": "Desça e entre a pé",
+"ru": "Выйди и зайди пешком"
+}
+}

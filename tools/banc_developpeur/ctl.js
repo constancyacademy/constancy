@@ -1,0 +1,11 @@
+// contrôle : après chaque calcul des positions, toutes les matrices sont refaites à la main et comparées
+module.exports=async o=>{const {p,log,ev}=o; process.env.PR='1.6'; await p.evaluate(()=>{const P=WebGL2RenderingContext.prototype;for(const k of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced'])P[k]=function(){};}); await require('./prep_haut.js')(o);
+ await p.evaluate(()=>{const E=window.__EV,T=E('THREE'),sc=E('scene');window.__C={n:0,obj:0,bad:0,L:{}, os:0,osb:0};const C=window.__C;const pr=T.Scene.prototype,w=pr.updateMatrixWorld;let k=0;
+  pr.updateMatrixWorld=function(f){w.call(this,f);if(this!==sc||k++%6)return;C.n++;const M=new T.Matrix4();(function rec(o,W){for(const c of o.children){if(!c.visible)continue;let X;if(c.matrixAutoUpdate){M.compose(c.position,c.quaternion,c.scale);X=new T.Matrix4().multiplyMatrices(W,M);const a=X.elements,b=c.matrixWorld.elements;let d=0;for(let i=0;i<16;i++)d=Math.max(d,Math.abs(a[i]-b[i]));C.obj++;if(d>1e-6){C.bad++;const n=(c.type+':'+(c.name||'')+'<'+(c.parent.name||c.parent.type));C.L[n]=(C.L[n]||0)+1;}}else X=c.matrixWorld;rec(c,X);}})(sc,sc.matrixWorld);};});
+ const cl=await ev('typeof CAL1!=="undefined"&&JSON.stringify([CAL1.pos,CAL1.os])');log('CAL1',cl);
+ await p.evaluate(()=>{const E=window.__EV;const T=[[4,230,Math.PI],[60,230,Math.PI],[116,60,Math.PI],[-52,200,Math.PI],[4,-250,0],[60,-300,0]];let k=0,s=0,l=performance.now();window.__go=setInterval(()=>{const n=performance.now(),d=Math.min(.2,(n-l)/1000);l=n;s+=d*14;if(s>120){s=0;k++;}const t=T[k%T.length],c=E('G.car');c.x=t[0];c.z=t[1]+(t[2]?-s:s);c.h=t[2];c.v=14;},15);});
+ const rap=async n=>log(n,await ev("JSON.stringify({n:__C.n,obj:__C.obj,bad:__C.bad,L:Object.entries(__C.L).sort((a,b)=>b[1]-a[1]).slice(0,12),osCaches:typeof CAL1!=='undefined'?[CAL1.L.length,CAL1.L.reduce((a,o)=>a+(o.__osN||[]).length,0),CAL1.L.reduce((a,o)=>{let n=0;(o.__osN||[]).forEach(b=>b.traverse(()=>n++));return a+n},0)]:0})"));
+ await p.waitForTimeout(25000);await rap('roule');
+ await ev("clearInterval(__go),1");await ev("(()=>{try{G.car.v=0;exitCar&&exitCar()}catch(e){return String(e)}})()").then(x=>x&&log(x)).catch(e=>log(String(e).slice(0,100)));await p.waitForTimeout(12000);await rap('à pied');
+ await ev("G.onFoot").then(x=>log('foot',x));
+};

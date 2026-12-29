@@ -1,0 +1,4 @@
+// urg.js : pendant l'incendie, passer sur le Dépôt n'ouvre rien ; ensuite, le Dépôt répond de nouveau
+module.exports = async ({ E, step, txt, log, shot }) => { await step(2); await E('(P.cars=["citadine"],P.deliveries=6,P.day=2,P.routineDay=2,P.tx={day:2},G.mission=null,G.j1Arm=0,J1S.off=1,destBeacon.visible=false,0)'); await step(3); await E('(fireStart(true),0)'); await step(9);
+  const pose = 'G.mission=null,destBeacon.visible=false,G.car.x=LM.depot.x,G.car.z=LM.depot.z,G.car.v=4,G.lastZone=null,0'; await E(`(${pose})`); await step(0.6); log('urgence', await E('[zoneAt(),G.mode,FIRE.st,FIL.on,actOn(),!!filUrgence()]'), JSON.stringify(await txt())); await shot('urg1');
+  await E('(()=>{try{fireEnd(false)}catch(e){}FIRE.on=false;G.mode="play";G.car.x+=60;return 0})()'); await step(2); await E(`(${pose})`); await step(0.6); log('apres', await E('[zoneAt(),G.mode]'), JSON.stringify(await txt())); };

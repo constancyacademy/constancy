@@ -1,0 +1,6 @@
+// OEIL1 : œil et néons au premier instant de jeu
+module.exports=async o=>{const {p,log,ev}=o;const S=async n=>{await p.screenshot({path:'/home/user/t/tir_'+n+'.png',timeout:90000});};
+const et=()=>p.evaluate(()=>{const v=e=>{const x=document.getElementById(e);if(!x)return e+':absent';const r=x.getBoundingClientRect(),c=getComputedStyle(x);return e+':'+[Math.round(r.left),Math.round(r.top),Math.round(r.width),c.visibility,c.opacity].join(',')};return [v('menuBtn'),v('viewBtn'),v('shopBtn'),v('hornBtn'),v('tirBtn'),'M18 '+document.body.className].join(' | ')});
+log(await et());await p.waitForTimeout(6000);log(await et());await S('ouvert'+(process.env.PORT?'_v':''));
+const has=await p.evaluate(()=>!!document.getElementById('tirBtn'));if(has){const a=await ev('G.camView||0');await p.evaluate(()=>document.getElementById('viewBtn').click());log('vue',a,'>',await ev('G.camView'));await p.tap('#tirBtn',{timeout:60000,force:true});await p.waitForTimeout(3000);log(await et(),await p.evaluate(()=>localStorage.getItem('constancy-tiroir')));await S('plie'+(process.env.PORT?'_v':''));await p.tap('#tirBtn',{timeout:60000,force:true});await p.waitForTimeout(2500);log(await et());await p.evaluate(()=>document.getElementById('shopBtn').click());await p.waitForTimeout(2500);log('mode',await ev('G.mode'));}
+};

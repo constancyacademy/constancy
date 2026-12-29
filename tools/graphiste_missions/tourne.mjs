@@ -1,0 +1,11 @@
+// • Graphiste · un export Tripo qui regarde +x est tourné pour regarder +z (maillage, squelette, gestes) : node tourne.mjs entree.glb sortie.glb
+import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions'; import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
+await MeshoptDecoder.ready; await MeshoptEncoder.ready; const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
+const d = await io.read(process.argv[2]), r = d.getRoot(), S = Math.SQRT1_2, v3 = v => [-v[2], v[1], v[0]], q4 = q => { const a = [0, -S, 0, S], b = q; return [a[3] * b[0] + a[1] * b[2], a[3] * b[1] + a[1] * b[3], a[3] * b[2] - a[1] * b[0], a[3] * b[3] - a[1] * b[1]]; };
+const sk = r.listSkins()[0], js = sk.listJoints(), hi = js.find(j => !js.includes(j.getParentNode())), ibm = sk.getInverseBindMatrices(), e = [];
+// matrices de liaison : M' = M · R⁻¹
+const o = new Float32Array(js.length * 16); for (let i = 0; i < js.length; i++) { ibm.getElement(i, e); for (let l = 0; l < 4; l++) { const c0 = e[l], c2 = e[8 + l]; o[i * 16 + l] = -c2; o[i * 16 + 8 + l] = c0; o[i * 16 + 4 + l] = e[4 + l]; o[i * 16 + 12 + l] = e[12 + l]; } } ibm.setArray(o).setNormalized(false);
+const vu = new Set(); for (const m of r.listMeshes()) for (const p of m.listPrimitives()) for (const n of ['POSITION', 'NORMAL', 'TANGENT']) { const a = p.getAttribute(n); if (!a || vu.has(a)) continue; vu.add(a); const w = n === 'TANGENT' ? 4 : 3, c = a.getCount(), t = new Float32Array(c * w); for (let i = 0; i < c; i++) { a.getElement(i, e); t.set(v3(e), i * w); if (w === 4) t[i * w + 3] = e[3]; } a.setArray(t).setNormalized(false); }
+hi.setTranslation(v3(hi.getTranslation())).setRotation(q4(hi.getRotation()));
+for (const an of r.listAnimations()) for (const ch of an.listChannels()) { if (ch.getTargetNode() !== hi) continue; const p = ch.getTargetPath(); if (p === 'scale') continue; const a = ch.getSampler().getOutput(), w = p === 'rotation' ? 4 : 3, c = a.getCount(), t = new Float32Array(c * w); for (let i = 0; i < c; i++) { a.getElement(i, e); t.set(p === 'rotation' ? q4(e) : v3(e), i * w); } const b = a.clone().setArray(t).setNormalized(false); ch.getSampler().setOutput(b); }
+await io.write(process.argv[3], d); console.log('tourné', process.argv[3]);

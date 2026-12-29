@@ -3,9 +3,9 @@
 import json,subprocess,sys
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 from marges import verifier
-W,H=1080,1920; R='/root/w/t41/f/'; FN='/tmp/fnt/inter600.ttf'; ID='demitour_b1'; Z1=1545
+W,H=1080,1920; R='/root/w/t41/f2/'; FN='/tmp/fnt/inter600.ttf'; ID='demitour_b2'; Z1=1545
 CAR=[('citadine','0 $'),('coupe','12 000 $'),('gt','45 000 $'),('hyper','180 000 $'),('nacre','1 000 000 $')]; N=151; NF=180; FIN=('Demain : La même','livraison, au chrono.')
-if __import__('os').environ.get('SANS'): ID,FIN='demitoursans_b1',('La plus chère tourne','le plus large.')  # repli si l'épisode 2 n'est pas prêt
+if __import__('os').environ.get('SANS'): ID,FIN='demitoursans_b2',('La plus chère tourne','le plus large.')  # repli si l'épisode 2 n'est pas prêt
 LG={c:json.load(open(R+f'lg_{c}_F.json')) for c,_ in CAR}; TOT={c:round(max(abs(q[2]-Z1) for q in L)) for c,L in LG.items()}
 def m_at(c,i):
   L=LG[c]; j=len(L)-153+i; j=max(0,j); return round(max(abs(q[2]-Z1) for q in L[:j+1]))
@@ -18,10 +18,10 @@ def txt(L,panel=None):
     elif x<0: x=-x-b.textlength(t,font=f)
     s=max(2,f.size//40); a.text((x,y+3),t,font=f,fill=(0,0,0,255),stroke_width=s+4,stroke_fill=(0,0,0,255)); b.text((x,y),t,font=f,fill=col,stroke_width=s,stroke_fill=(20,20,34,235))
   verifier(im,L[0][0]); sh=sh.resize((W//4,H//4)).filter(ImageFilter.GaussianBlur(2.2)).resize((W,H)); return Image.alpha_composite(pn,Image.alpha_composite(sh,im))
-PX=2.8; X0,Y0=358,1036; COL={'citadine':(61,224,255),'coupe':(255,214,120),'gt':(255,140,60),'hyper':(255,90,120),'nacre':(255,120,220)}
+PX=2.45; X0,Y0=380,1036; COL={'citadine':(61,224,255),'coupe':(255,214,120),'gt':(255,140,60),'hyper':(255,90,120),'nacre':(255,120,220)}
 def trace(im,c,i):
   """Trajectoire réelle vue du dessus, lue dans le jeu : celles d'avant restent, celle du moment avance."""
-  S=3; box=(180,730,900,1070); la=Image.new('RGBA',((box[2]-box[0])*S,(box[3]-box[1])*S),(0,0,0,0)); d=ImageDraw.Draw(la); order=[q for q,_ in CAR]
+  S=3; box=(180,715,900,1070); la=Image.new('RGBA',((box[2]-box[0])*S,(box[3]-box[1])*S),(0,0,0,0)); d=ImageDraw.Draw(la); order=[q for q,_ in CAR]
   for q in order[:order.index(c)+1]:
     L=LG[q]; j=len(L)-153+(i if q==c else 153); z=[(abs(p[2]-Z1),p[1]+60) for p in L[:max(2,j+1)]]
     if q!=c: k=next(u for u,(a,_) in enumerate(z) if round(a)>=TOT[q]); z=z[:k+1]

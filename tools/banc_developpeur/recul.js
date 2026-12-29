@@ -1,0 +1,9 @@
+// recul.js · voitures des routes hors ville et des ponts : aucune ne doit reculer (déplacement contre le nez). Pas de 1/60 s, 90 s par route. Critère : 0 partout.
+module.exports=async({p,log,ev})=>{await ev("(deferGateOk=()=>true,window.__norender=true,1)");for(let i=0;i<60;i++){if(await ev("RDX.ready&&DK.ready"))break;await p.waitForTimeout(1500);}
+const r=JSON.parse(await ev(`(()=>{const out=[],sv=camera.position.clone(),md=G.mode;
+ const seg=[...RDX.list.map(Q=>{const l=Q.P.slice(1).map((q,i)=>Math.hypot(q[0]-Q.P[i][0],q[1]-Q.P[i][1]));return [Q.D.name||Q.D.id,+Math.min(...l).toFixed(1),+Math.max(...l).toFixed(1),+l[l.length-1].toFixed(1)]})];
+ const run=(nom,cs,cam,upd)=>{let rec={d:0,n:0},pire=0,saut=0,ang=0,tours=0,anX=null;cs.forEach(c=>c._=null);for(let f=0;f<5400;f++){camera.position.set(...cam);upd(1/60);cs.forEach(c=>{const a=[c.m.position.x,c.m.position.z,c.m.rotation.y,c.dir??Math.sign(c.lane)],b=c._;c._=a;if(!b||c.chk||c.frozen)return;const dx=a[0]-b[0],dz=a[1]-b[1],l=Math.hypot(dx,dz);if(a[3]!==b[3])tours++;if(l<1e-4)return;saut=Math.max(saut,l);const w=(dx*Math.sin(a[2])+dz*Math.cos(a[2]));if(w<-1e-4){rec.d-=w;rec.n++;}const an=Math.acos(Math.max(-1,Math.min(1,w/l)))*57.3;if(l>0.02&&an>ang){ang=an;anX=[a[0]|0,a[1]|0,+l.toFixed(2),+(c.dm||0).toFixed(2)];}});}out.push([nom,cs.length,'tours '+tours,'recul '+rec.d.toFixed(2)+' m / '+rec.n+' im','angle max '+ang.toFixed(0),anX,'pas max '+saut.toFixed(2)]);};
+ RDX.list.forEach(Q=>{const cs=RDX.cars.filter(c=>c.Q===Q);if(!cs.length)return;const m=Q.P[Q.P.length>>1];run(Q.D.name||Q.D.id,cs,[m[0],300,m[1]],updateRoads);});
+ DK.decks.forEach(D=>{const cs=DK.cars.filter(c=>c.D===D);if(!cs.length)return;const m=D.S[D.S.length>>1];run('PONT '+D.name,cs,[m[0],60,m[1]],updateDecks);});
+ camera.position.copy(sv);return {out,seg};})()`));
+r.out.forEach(x=>log(x.join(' · ')));log('segments',r.seg.map(x=>x.join(' ')).join(' | '));};

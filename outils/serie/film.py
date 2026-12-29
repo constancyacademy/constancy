@@ -5,11 +5,11 @@ from marges import couper,verifier,HT,BAS
 S=json.load(open(sys.argv[1])); W,H=1080,1920; SRC='/root/monteur/src/'; wk='/root/monteur/tmp_'+S['id']; os.makedirs(wk,exist_ok=True)
 F=ImageFont.truetype('/tmp/fnt/inter600.ttf',S.get('fsz',50))
 def png(t,p,cy=None):
-    t=t.replace(' :','\u00a0:').replace(' ?','\u00a0?').replace(' !','\u00a0!'); im=Image.new('RGBA',(W,H),(0,0,0,0)); d=ImageDraw.Draw(im); L=couper(t,F); y=int(H*(cy or S.get('cy',0.63)))-len(L)*33; y=max(HT+6,min(y,BAS-len(L)*66-6))  # marges du 28.12
+    t=t.replace(' :','\u00a0:').replace(' ?','\u00a0?').replace(' !','\u00a0!'); im=Image.new('RGBA',(W,H),(0,0,0,0)); d=ImageDraw.Draw(im); L=couper(t,F); I=max(66,int(F.size*1.2)); y=int(H*(cy or S.get('cy',0.63)))-len(L)*I//2; y=max(HT+6,min(y,BAS-len(L)*I-6))  # marges du 28.12
     sh=Image.new('RGBA',(W,H),(0,0,0,0)); ds=ImageDraw.Draw(sh)
-    for i,l in enumerate(L): x=(W-d.textlength(l,font=F))/2; ds.text((x,y+i*66+2),l,font=F,fill=(0,0,0,255),stroke_width=5,stroke_fill=(0,0,0,255))
+    for i,l in enumerate(L): x=(W-d.textlength(l,font=F))/2; ds.text((x,y+i*I+2),l,font=F,fill=(0,0,0,255),stroke_width=5,stroke_fill=(0,0,0,255))
     im=Image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(9)),im); im=Image.alpha_composite(im,Image.new('RGBA',(W,H),(0,0,0,0))); d=ImageDraw.Draw(im)
-    for i,l in enumerate(L): x=(W-d.textlength(l,font=F))/2; d.text((x,y+i*66),l,font=F,fill=(255,255,255,255),stroke_width=2,stroke_fill=(20,20,34,230))
+    for i,l in enumerate(L): x=(W-d.textlength(l,font=F))/2; d.text((x,y+i*I),l,font=F,fill=(255,255,255,255),stroke_width=2,stroke_fill=(20,20,34,230))
     im.save(p); verifier(im,t)
 # habillage « caméra de rue » : cam = [[début, fin, nom, date, 'HH:MM:SS' de départ, décalage de l'image dans le plan]…]
 CF=ImageFont.truetype('/tmp/fnt/mono.ttf',40) if S.get('cam') else None

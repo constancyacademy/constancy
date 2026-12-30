@@ -1,2 +1,4 @@
 # Posé sur la V310.325 (lot-325, b8bb9ed). Branche tempete-326.
 patch_v310_326_doigt.py
+patch_v310_326_tempete.py
+patch_v310_326_mesures.py

@@ -1,0 +1,6 @@
+// grille de réglages, même instant · node nuit2.js <v> <tag> · J='[[nom,b,L,uNuit,eclair,uX],…]'
+const sim=require('./sim.js');(async()=>{const v=process.argv[2],t=process.argv[3];process.env.PRE='(()=>{window.__h0=1;return "ok"})()';const S=await sim('http://localhost:8766/'+v+'/t.html?nostat=1&defer=0&portail=y8&lang=en&tempete=1',t);const{L,run,p,shot}=S;
+await L('(window.__auto=null,noirTest=function(){},P.nightStart=1,creatorSetHour(21.3),CV.off=true,1)');await run(+process.env.T0||4);
+await p.evaluate(()=>{const c=[...document.querySelectorAll('canvas')].sort((a,b)=>b.width*b.height-a.width*a.height)[0];for(const e of document.querySelectorAll('body *'))if(e!==c&&!e.contains(c))e.style.setProperty('visibility','hidden','important')});
+await L(`(()=>{window.__x=null;const t0=HOR.tick;HOR.tick=d=>{t0(d);const q=window.__x;if(!q||!HOR.m)return;const o=target(),cp=camera.position;HOR.x=o.x+Math.sin(q[1])*q[2];HOR.z=o.z+Math.cos(q[1])*q[2];HOR.m.position.set(HOR.x,-14,HOR.z);HOR.m.rotation.y=Math.atan2(cp.x-HOR.x,cp.z-HOR.z);HOR.U.uNuit.value=q[3];HOR.U.uF.value=q[4];HOR.U.uX.value=q[5]||0;HOR.m.visible=q[2]>0};return 1})()`);
+for(const j of JSON.parse(process.env.J)){await L(`(window.__x=${JSON.stringify(j)},1)`);await shot(j[0])}console.log(S.errs.slice(0,3));await S.b.close()})().catch(e=>{console.log(e.message.slice(0,300));process.exit(1)});

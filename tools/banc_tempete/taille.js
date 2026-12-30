@@ -1,0 +1,3 @@
+// taille à l'écran de la tornade à chaque étape : hauteur sous le nuage et largeur de colonne, en % de l'image
+const sim=require('./sim.js');(async()=>{const S=await sim('http://localhost:8766/new/t.html?nostat=1&defer=0&portail=y8&lang=en&tempete=1',process.argv[2]);const{L,run}=S;await L('(window.__auto=null,1)');await run(4);
+console.log(process.argv[2],await L(`JSON.stringify((()=>{const f=camera.fov*Math.PI/360,a=camera.aspect,o={fov:+camera.fov.toFixed(1),aspect:+a.toFixed(2)};TEMP1.D.forEach((d,i)=>{const s=TEMP1.S[i],h=234*s/d/(2*Math.tan(f)),w=26*s/d/(2*Math.tan(f)*a);o[d+' m x'+s]=['haut '+(100*h).toFixed(0)+' %','large '+(100*w).toFixed(1)+' %']});return o})())`));await S.b.close()})();

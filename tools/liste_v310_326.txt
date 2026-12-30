@@ -4,3 +4,4 @@ patch_v310_326_boutique.py
 patch_v310_326_doigt.py
 patch_v310_326_tempete.py
 patch_v310_326_mesures.py
+patch_v310_326_tornade2.py

@@ -23,7 +23,7 @@ def rep(a, b, n=1):
     s = s.replace(a, b)
 
 rep("HOR.tick = dt => { if (HOR.st === 3)", r"""/* V310.326 · TEMPETE1 : la tornade est là dès la prise en main, plus proche à chaque livraison, et s'en va après la 3e · ?tempete=0, ?tempete=1 */
-const TEMP1 = { q: (/[?&]tempete=([01])\b/.exec(location.search) || [])[1] || "", D: [540, 460, 400], S: [1.1, 1.2, 1.35], s: 1, n: 0, st: 0, d: 540, b: 0, but: 0, axe: null, tv: 0, vc: true, vn: true, t0: 20, g: null };
+const TEMP1 = { q: (/[?&]tempete=([01])\b/.exec(location.search) || [])[1] || "", D: [540, 460, 400], S: [1.1, 1.4, 1.75], s: 1, n: 0, st: 0, d: 540, b: 0, but: 0, axe: null, tv: 0, vc: true, vn: true, t0: 20, g: null };
 /* groupe de l'essai : « oui », « non », « tous » (CrazyGames, ?tempete=1) ou "" (ancien joueur, ?tempete=0) */
 function tqGroupe() { const T = TEMP1; if (T.g !== null) return T.g; if (T.q) return T.g = T.q === "1" ? "tous" : ""; if (CREATOR) return T.g = ""; if (PORTAL === "cg") return T.g = "tous"; let d = null, neuf = true;
   try { d = JSON.parse(localStorage.getItem("cst-tempete") || "null"); neuf = !localStorage.getItem(SAVE_KEY); } catch (e) {}

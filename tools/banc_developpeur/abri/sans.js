@@ -1,0 +1,2 @@
+// Le modèle du chat ne se charge pas : La partie se joue comme sans lui, 0 erreur · deux chargements refusés
+module.exports=async({p,E,step,log})=>{ await p.route('**/chat.glb',r=>r.abort()); await step(1); await E(`(P.chat={d:'x',j:'x'},ABR.a=null,ABR.o=null,ABR.ld=0,0)`); await step(3); await p.waitForTimeout(800); log('sans modèle',await E('[!!ABR.o,ABR.ld,ABR.a.st,G.mode,ABR.err||0]')); await step(8); log(await E('[G.mode,ABR.a.st,ABR.err||0]')); };

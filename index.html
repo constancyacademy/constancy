@@ -13604,17 +13604,17 @@ HOR.make = () => { const N = 128, px = new Uint8Array(N * N * 4), H = []; // bru
     fragmentShader: `uniform sampler2D uN; uniform float uT, uK, uC, uF, uX, uNuit; uniform vec3 uB; varying vec2 vP;
 void main() { float y = vP.y, x = vP.x, t = uT;
   // nuage : longue masse basse et noire, base presque plate qui descend au-dessus de la colonne, dessus perdu dans le ciel
-  float c1 = texture2D(uN, vec2(x * 0.21 + t * 0.004, y * 0.7)).r, c2 = texture2D(uN, vec2(x * 0.62 - t * 0.007, y * 1.9 + 0.3)).g, c3 = texture2D(uN, vec2(x * 1.9 + t * 0.01, y * 5.0)).r, base = 0.45 - 0.07 * exp(-x * x * 22.0) + 0.03 * sin(x * 2.3 + 1.0);
+  float c1 = texture2D(uN, vec2(x * 0.21 + t * 0.004, y * 0.7)).r, c2 = texture2D(uN, vec2(x * 0.62 - t * 0.007, y * 1.9 + 0.3)).g, base = 0.45 - 0.07 * exp(-x * x * 22.0) + 0.03 * sin(x * 2.3 + 1.0), c3 = 0.5; if (y > base - 0.09) c3 = texture2D(uN, vec2(x * 1.9 + t * 0.01, y * 5.0)).r;
   float haut = 1.0 - smoothstep(0.62, 1.12, y + abs(x) * 0.16 + (c1 - 0.5) * 0.75), cote = 1.0 - smoothstep(0.95, 2.2, abs(x) + (c1 - 0.5) * 1.1), nu = smoothstep(base - 0.02, base + 0.05, y + (c2 - 0.5) * 0.09 + (c3 - 0.5) * 0.03) * smoothstep(0.02, 0.6, haut * cote) * uK;
   float h = clamp((y - base) / 0.5, 0.0, 1.0), lumN = 0.04 + h * 0.75 + (c1 - 0.5) * 0.45 + (c2 - 0.5) * 0.4 + (c3 - 0.5) * 0.15;
   // rideaux de pluie sous le nuage
-  float pl = texture2D(uN, vec2(x * 1.3 + y * 0.35, y * 0.1 + t * 0.05)).r, pluie = smoothstep(0.35, 0.9, pl) * smoothstep(0.25, 0.7, abs(x + 0.25)) * (1.0 - smoothstep(1.1, 1.9, abs(x))) * (1.0 - smoothstep(base - 0.05, base + 0.06, y)) * 0.62 * uK;
+  float pluie = 0.0; if (y < base + 0.06 && abs(x) < 1.9 && abs(x + 0.25) > 0.25) pluie = smoothstep(0.35, 0.9, texture2D(uN, vec2(x * 1.3 + y * 0.35, y * 0.1 + t * 0.05)).r) * smoothstep(0.25, 0.7, abs(x + 0.25)) * (1.0 - smoothstep(1.1, 1.9, abs(x))) * (1.0 - smoothstep(base - 0.05, base + 0.06, y)) * 0.62 * uK;
   // colonne : large entonnoir accroché au nuage, qui serpente, bandes en spirale qui tournent
   float d = clamp((base + 0.06 - y) / base, 0.0, 1.0), ax = (sin(y * 8.0 + t * 0.35) * 0.02 + sin(y * 17.0 - t * 0.6) * 0.007) * d + d * d * 0.09 * sin(t * 0.09 + 0.8), r = (0.026 + 0.05 * (1.0 - d) + 0.2 * pow(1.0 - d, 6.0)) * mix(0.4, 1.0, uC), q = (x - ax) / r;
-  float bout = base * (1.0 - uC * 1.1), tour = asin(clamp(q, -1.0, 1.0)) * 0.32, n1 = texture2D(uN, vec2(tour + y * 1.7 - t * 0.16, y * 2.6 + tour * 0.35 - t * 0.02)).r, n2 = texture2D(uN, vec2(tour * 2.0 + y * 4.4 - t * 0.3, y * 7.0)).g;
-  float col = (1.0 - smoothstep(0.66, 1.0, abs(q) + (n1 - 0.5) * 0.4)) * smoothstep(bout, bout + 0.07, y) * (1.0 - smoothstep(base + 0.02, base + 0.07, y)) * uK, lum = 0.34 + 0.22 * q + (n1 - 0.5) * 0.6 + (n2 - 0.5) * 0.3;
+  float col = 0.0, lum = 0.0; if (abs(q) < 1.21 && y < base + 0.071) { float bout = base * (1.0 - uC * 1.1), tour = asin(clamp(q, -1.0, 1.0)) * 0.32, n1 = texture2D(uN, vec2(tour + y * 1.7 - t * 0.16, y * 2.6 + tour * 0.35 - t * 0.02)).r, n2 = texture2D(uN, vec2(tour * 2.0 + y * 4.4 - t * 0.3, y * 7.0)).g;
+  col = (1.0 - smoothstep(0.66, 1.0, abs(q) + (n1 - 0.5) * 0.4)) * smoothstep(bout, bout + 0.07, y) * (1.0 - smoothstep(base + 0.02, base + 0.07, y)) * uK; lum = 0.34 + 0.22 * q + (n1 - 0.5) * 0.6 + (n2 - 0.5) * 0.3; }
   // terre soulevée au pied
-  float p1 = texture2D(uN, vec2(x * 3.0 - t * 0.05, y * 8.0 - t * 0.05)).g, terre = (1.0 - smoothstep(0.3, 1.0, length(vec2((x - ax) / 0.17, (y - 0.02) / 0.075)) + (p1 - 0.5) * 0.9)) * smoothstep(0.75, 1.0, uC) * uK;
+  float p1 = 0.0, terre = 0.0, pd = length(vec2((x - ax) / 0.17, (y - 0.02) / 0.075)); if (pd < 1.46) { p1 = texture2D(uN, vec2(x * 3.0 - t * 0.05, y * 8.0 - t * 0.05)).g; terre = (1.0 - smoothstep(0.3, 1.0, pd + (p1 - 0.5) * 0.9)) * smoothstep(0.75, 1.0, uC) * uK; }
   vec3 sombre = mix(vec3(0.12, 0.14, 0.165), vec3(0.05, 0.035, 0.095), uNuit), clair = mix(vec3(0.56, 0.6, 0.66), vec3(0.36, 0.23, 0.5), uNuit), gris = mix(vec3(0.4, 0.45, 0.52), vec3(0.13, 0.08, 0.2), uNuit);
   vec3 c = gris; float a = pluie; c = mix(c, mix(sombre, clair, clamp(lumN, 0.0, 1.0)), nu); a = max(a, nu * 0.98); c = mix(c, mix(sombre, clair, clamp(lum, 0.0, 1.0)), col); a = max(a, col * 0.97); c = mix(c, mix(vec3(0.4, 0.36, 0.32), vec3(0.19, 0.12, 0.25), uNuit) * (0.65 + p1 * 0.6), terre * 0.92); a = max(a, terre * 0.92);
   c += uNuit * vec3(0.26, 0.09, 0.27) * (nu * exp(-h * 4.5) * (0.55 + c2 * 0.9) + col * (0.7 + 0.5 * q) + terre * 0.5); // la ville éclaire le dessous du nuage

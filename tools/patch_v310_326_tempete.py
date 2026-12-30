@@ -60,5 +60,13 @@ rep("U.uX.value = (Math.random() - 0.5) * 1.6; }", "U.uX.value = (Math.random() 
 rep("m.position.set(HOR.x, -14, HOR.z);", "if (TEMP1.st) { if (!tp) TEMP1.s += (1 - TEMP1.s) * (1 - Math.exp(-dt * 0.3)); m.scale.setScalar(TEMP1.s); } m.position.set(HOR.x, -14, HOR.z);")
 rep("buildTrafficLights(); buildTraffic(); await bwSlice();", "buildTrafficLights(); buildTraffic(); tqPrepare(); await bwSlice();")
 
+# Même image au point près, moins de calcul : la pluie, la colonne, la poussière et le grain fin du nuage ne sont plus calculés là où ils valent zéro (vérifié image contre image, banc pareil.js)
+rep("c3 = texture2D(uN, vec2(x * 1.9 + t * 0.01, y * 5.0)).r, base = 0.45 - 0.07 * exp(-x * x * 22.0) + 0.03 * sin(x * 2.3 + 1.0);", "base = 0.45 - 0.07 * exp(-x * x * 22.0) + 0.03 * sin(x * 2.3 + 1.0), c3 = 0.5; if (y > base - 0.09) c3 = texture2D(uN, vec2(x * 1.9 + t * 0.01, y * 5.0)).r;")
+rep("float pl = texture2D(uN, vec2(x * 1.3 + y * 0.35, y * 0.1 + t * 0.05)).r, pluie = smoothstep(0.35, 0.9, pl)", "float pluie = 0.0; if (y < base + 0.06 && abs(x) < 1.9 && abs(x + 0.25) > 0.25) pluie = smoothstep(0.35, 0.9, texture2D(uN, vec2(x * 1.3 + y * 0.35, y * 0.1 + t * 0.05)).r)")
+rep("float bout = base * (1.0 - uC * 1.1), tour =", "float col = 0.0, lum = 0.0; if (abs(q) < 1.21 && y < base + 0.071) { float bout = base * (1.0 - uC * 1.1), tour =")
+rep("float col = (1.0 - smoothstep(0.66", "col = (1.0 - smoothstep(0.66")
+rep("* uK, lum = 0.34 + 0.22 * q + (n1 - 0.5) * 0.6 + (n2 - 0.5) * 0.3;", "* uK; lum = 0.34 + 0.22 * q + (n1 - 0.5) * 0.6 + (n2 - 0.5) * 0.3; }")
+rep("float p1 = texture2D(uN, vec2(x * 3.0 - t * 0.05, y * 8.0 - t * 0.05)).g, terre = (1.0 - smoothstep(0.3, 1.0, length(vec2((x - ax) / 0.17, (y - 0.02) / 0.075)) + (p1 - 0.5) * 0.9)) * smoothstep(0.75, 1.0, uC) * uK;", "float p1 = 0.0, terre = 0.0, pd = length(vec2((x - ax) / 0.17, (y - 0.02) / 0.075)); if (pd < 1.46) { p1 = texture2D(uN, vec2(x * 3.0 - t * 0.05, y * 8.0 - t * 0.05)).g; terre = (1.0 - smoothstep(0.3, 1.0, pd + (p1 - 0.5) * 0.9)) * smoothstep(0.75, 1.0, uC) * uK; }")
+
 open(f, "w", encoding="utf-8").write(s)
 print("tempête posée")

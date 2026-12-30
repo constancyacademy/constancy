@@ -1,6 +1,6 @@
 // node m.js scenario.js · PHONE=1 · PORT=1 (vertical) · PAGE= · PARAMS= · LG=fr · PORTAIL=sg  (horloge pilotée : images, minuteries et performance.now)
 const { chromium } = require('/home/user/nm/node_modules/playwright-core'); const fs = require('fs');
-const init = () => { try { localStorage.setItem('skipgc', '1'); } catch (e) {} Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });
+const init = () => { try { localStorage.getItem('skipgc') || localStorage.setItem('skipgc', '1'); } catch (e) {} Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });
   let s = 0x2F6E2B1 >>> 0; Math.random = function () { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const pn = performance.now.bind(performance), raf = window.requestAnimationFrame.bind(window), sT = window.setTimeout.bind(window), cT = window.clearTimeout.bind(window), sI = window.setInterval.bind(window), cI = window.clearInterval.bind(window);
   let base = 0, vt = null, q = [], tid = 1e6; const tm = new Map();
@@ -15,13 +15,13 @@ const init = () => { try { localStorage.setItem('skipgc', '1'); } catch (e) {} O
   window.__virt = on => { if (on) { vt = pn() + base; } else { base = vt - pn(); vt = null; const a = q; q = []; a.forEach(f => raf(() => f(now()))); for (const [id, o] of tm) arm(id, o); } };
   window.__step = async (sec, hz = 30, code) => { const fn = code ? (0, eval)('(' + code + ')') : null, n = Math.round(sec * hz); window.__norender = true; for (let i = 0; i < n; i++) { vt += 1000 / hz; due(); const a = q; q = []; a.forEach(f => f(vt)); if (fn && fn(i)) return i / hz; if (i % 6 === 5) await new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); }); } return sec; };
   window.__img = () => { window.__norender = false; vt += 16; const a = q; q = []; a.forEach(f => f(vt)); window.__norender = true; }; };
-(async () => { const T0 = Date.now(), PH = !!process.env.PHONE, W = PH ? (process.env.PORT ? [390, 750] : [844, 390]) : [1100, 620];
-  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio'] });
-  const ctx = await b.newContext({ viewport: { width: W[0], height: W[1] }, deviceScaleFactor: 1, ...(PH ? { isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' } : {}) });
+(async () => { const T0 = Date.now(), PH = !!process.env.PHONE, W = PH ? (process.env.PORT ? [390, 750] : [844, 390]) : (process.env.WH ? process.env.WH.split(",").map(Number) : [1100, 620]);
+  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio', '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost , EXCLUDE 127.0.0.1', '--no-proxy-server'] });
+  const ctx = await b.newContext({ viewport: { width: W[0], height: W[1] }, deviceScaleFactor: +(process.env.DSF||1), ...(PH ? { isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' } : {}) });
   await ctx.route(u => !/^(localhost|127)/.test(u.hostname), r => r.abort()); await ctx.addInitScript(init);
   if (process.env.LS) await ctx.addInitScript(o => { for (const k in o) if (!localStorage.getItem(k)) localStorage.setItem(k, o[k]); }, JSON.parse(process.env.LS));
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message.slice(0, 300) + ' ' + String(e.stack || '').split('\n')[1])); p.on('response', r => { if (r.status() >= 400) errs.push(r.status() + ' ' + r.url().slice(-80)); });
-  await p.goto('http://localhost:8765/' + (process.env.PAGE || 't_m.html') + '?nostat=1&portail=' + (process.env.PORTAIL || 'sg') + '&lang=' + (process.env.LG || 'fr') + '&noreve=1' + (process.env.PARAMS || ''));
+  await p.goto('http://localhost:8765/' + (process.env.PAGE || 't_m.html') + (process.env.STAT ? '?portail=' : '?nostat=1&portail=') + (process.env.PORTAIL || 'sg') + '&lang=' + (process.env.LG || 'fr') + '&noreve=1' + (process.env.PARAMS || ''));
   let ok = false; for (let k = 0; k < 150; k++) { await p.waitForTimeout(1000); const s = await p.evaluate(() => { try { return __EV('G.mode+"|"+!!P+"|"+!!G.started'); } catch (e) { return ''; } }); if (/^play\|true\|true/.test(s) && !(await p.$('#plLoad'))) { ok = true; break; } await (PH ? p.touchscreen.tap(W[0] / 2, W[1] * 0.67) : p.mouse.click(W[0] / 2, W[1] * 0.67)).catch(() => {}); }
   console.log('entree', ok, Math.round((Date.now() - T0) / 1000) + ' s');
   if (!ok) await p.screenshot({ path: '/home/user/t/s/echec.jpg', type: 'jpeg' });

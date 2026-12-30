@@ -1,0 +1,4 @@
+module.exports=async({p,E,step,log})=>{ await step(1); await E(`(G.camView=3,G.fpv=true,0)`);
+ for(const car of ['citadine','coupe','suv','gt','minuit','or','hyper']){ await E(`(P.cars.includes('${car}')||P.cars.push('${car}'),P.car='${car}',setCar('${car}'),0)`); await step(1.2);
+ log(car,await E(`(()=>{const H=HAB.cur;H.updateMatrixWorld(true);const rc=new THREE.Raycaster(),M=[];rc.camera=camera;H.traverse(o=>{if(o.isMesh&&o.visible&&!o.isSkinnedMesh)M.push(o)});const L=[HAB.id+' '+M.length];for(let z=-.6;z>-1.25;z-=.08){let l=[];for(let x=.3;x<1.05;x+=.12){const A=new THREE.Vector3(x,-.02,z).applyMatrix4(H.matrixWorld);rc.set(A,new THREE.Vector3(0,-1,0));const h=rc.intersectObjects(M,false)[0];l.push(h?(A.y-h.point.y+.02).toFixed(2):'--')}L.push(z.toFixed(2)+' > '+l.join(' '))}return L.join('\\n')})()`));}
+};

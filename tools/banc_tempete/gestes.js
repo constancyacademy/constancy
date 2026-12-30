@@ -1,0 +1,21 @@
+// gestes au doigt, chacun remis à zéro : MOB=1 [LAND=1 VW= VH=] node gestes.js <v>
+const sim=require('./sim.js');(async()=>{const v=process.argv[2],S=await sim('http://localhost:8766/'+v+'/t.html?nostat=1&defer=0&portail=y8&lang=en'+(process.env.X||''),v+'ge');const{L,run,p,shot}=S;await L('(window.__auto=null,G.offerT=-1e6,noirTest=function(){},typeof CV!=="undefined"&&(CV.off=true),1)');
+const s=await p.context().newCDPSession(p),[W,H]=await p.evaluate(()=>[innerWidth,innerHeight]),tt=(type,x,y)=>s.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y,id:1}]});
+const mm=await p.evaluate(()=>{const r=document.getElementById('minimap').getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]}),jh=await p.evaluate(()=>{const r=document.getElementById('joyHint').getBoundingClientRect();return r.width?[r.x+r.width/2,r.y+r.height/2]:null})||[W/2,H*.885];console.log(v,W+'x'+H,'mini-carte',mm.map(Math.round),'rond',jh.map(Math.round));
+const zero=async(vit=0)=>{await L(`(()=>{traffic.forEach(a=>{a.x+=9000;a.gone=true});if(!screen.classList.contains("hidden"))resume();G.mission=null;G.car.x=-2;G.car.z=-60;G.car.h=G.car.vh=0;G.car.v=${vit};G.joy=null;keys.clear();G.lookYaw=0;G.snapCam=true;AIDC.creepDone=1;return 1})()`);await run(vit?.05:.4)};
+const et=async()=>JSON.parse(await L('JSON.stringify({m:G.mode,d:+((G.car.x+2)*Math.sin(0)+G.car.z+60).toFixed(1),v:+G.car.v.toFixed(1),yaw:+(G.lookYaw||0).toFixed(2),joy:G.joy?1:0,rond:joyEl.classList.contains("hidden")?0:1,bouton:joyKnob.style.transform})'));
+const J=[jh[0],jh[1]],g=async(n,pts,tenir,vit=0)=>{await zero(vit);await tt('touchStart',...pts[0]);await run(.03);for(let k=1;k<pts.length;k++){if(pts[k].length===1){await run(pts[k][0]);pts[k]=pts[k-1];continue}for(let i=1;i<=5;i++){await tt('touchMove',pts[k-1][0]+(pts[k][0]-pts[k-1][0])*i/5,pts[k-1][1]+(pts[k][1]-pts[k-1][1])*i/5);await run(.03)}}await run(tenir);const a=await et();if(process.env.IM)await shot(n.replace(/\W+/g,'_'));await tt('touchEnd');await run(.1);const b=await et();console.log(' ',n.padEnd(46),JSON.stringify(a),'levé',b.m,'rond',b.rond)};
+await g('1er geste : appui tenu 1 s',[J],1);
+await g('appui tenu 3 s, pouce qui tremble de 6 px',[J,[J[0]+4,J[1]+4],[J[0]-3,J[1]-2]],3);
+await g('appui bref 0,2 s',[J],.17);
+await g('glisse sur la voiture (caméra)',[[W/2,H*.5],[W/2+60,H*.5]],1);
+await g('glisse depuis la mini-carte vers le haut',[mm,[mm[0],mm[1]-60]],3);
+await g('glisse depuis la mini-carte, haut et droite',[mm,[mm[0]+30,mm[1]-50]],3);
+await g('petit glissé 15 px',[J,[J[0],J[1]-15]],3);
+await g('grand glissé',[J,[J[0],J[1]-60]],3);
+await g('à l’arrêt, appui tenu après avoir déjà glissé',[J],3);
+await g('en roulant à 15, pouce posé au centre (frein)',[J],1.5,15);
+await g('glisser, puis revenir au centre (frein)',[J,[J[0],J[1]-60],[2],J],1.5);
+await g('glisse vers le bas (marche arrière)',[J,[J[0],Math.min(H-3,J[1]+50)]],3);
+await zero();await p.touchscreen.tap(...mm);await run(.3);console.log('  appui simple sur la mini-carte :',(await et()).m);await zero();
+console.log('  erreurs',await L('window.__se||0'),S.errs.slice(0,2));await S.b.close()})().catch(e=>{console.log(e.message.slice(0,300));process.exit(1)});

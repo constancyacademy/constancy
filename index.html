@@ -14702,7 +14702,7 @@ function updateWorldLife(dt) {
     if (far) { const i = clamp(Math.floor((me.x + HALF) / STEP) + Math.floor(rand(-2, 3)), 0, NB - 1); let j = clamp(Math.floor((me.z + HALF) / STEP) + Math.floor(rand(-2, 3)), 0, NB - 1); if (j === RIVER_J) j = RIVER_J - 1; if (!loinSeen(bMin(i) + STEP / 2, bMin(j) + STEP / 2)) { far.i = i; far.j = j; far.t = rand(0, 144); } else PEDR.t = 0.1; } } }
   peds.forEach(p => { if (p.lead) return; p.mesh.visible = !(p.nh && fewPeds) && Math.hypot(p.mesh.position.x - me.x, p.mesh.position.z - me.z) < 95; if (p.baby) { p.baby.visible = p.mesh.visible; if (BEB) p.baby.position.y = 0.98 + Math.sin(performance.now() / 1000 * 7 + p.i) * 0.012; } if (p.cup) p.cup.visible = nightK > 0.45; });
   joggers.forEach(j => { j.mesh.visible = Math.hypot(j.mesh.position.x - me.x, j.mesh.position.z - me.z) < 110; });
-  cho1Tick(dt);
+  cho1Tick(dt); dgDepart();
   traffic.forEach(a => {
     // s'arrête si le joueur est juste devant
     const fx = Math.sin(a.h), fz = Math.cos(a.h), dx = me.x - a.x, dz = me.z - a.z, d = Math.hypot(dx, dz);
@@ -14714,6 +14714,7 @@ function updateWorldLife(dt) {
       const v = Math.max(0, (fwd - 6.8) * 1.9); if (v < gapV) { gapV = v; a.yieldTo = b; } }
     if (a.ghost > 0) a.ghost -= dt; if (a.speed < 0.4 && a.yieldTo) { a.waitT = (a.waitT || 0) + dt; if (a.waitT > 5) { if (Math.hypot(a.x - camera.position.x, a.z - camera.position.z) > 90) { a.ghost = 1.6; a.waitT = 0; } else { a.waitT = 4; window.__trafAttente = (window.__trafAttente || 0) + 1; } } } else a.waitT = 0; /* V310.166 : plus de traversée sous les yeux du joueur */
     a.speed += ((ahead ? 0 : Math.min(a.base, gapV)) - a.speed) * Math.min(1, dt * (gapV < a.speed ? 6 : 3));
+    if (DOIGT1.st === 1) dgRetient(a, dx, dz);
     if (a.txStop > 0) { a.txStop -= dt; a.speed = 0; a.vEff = 0; return; } /* V310.55 : le taxi rattrapé s'arrête 3 s */
     if (a.racer) { a.speed += (a.base - a.speed) * Math.min(1, dt * 1.2); stepAgent(a, dt, chooseStraight); if (a.mesh.visible) spinWheels(a.mesh, a.speed, 0, dt); return; }
     if (a.to && a.to[0] > 0 && a.to[0] < NB && a.to[1] > 0 && a.to[1] < NB && a.base > 0) { // feu rouge ou orange devant : on s'arrête à la ligne
@@ -15429,10 +15430,28 @@ const JOY1 = { on: !/[?&]joy1=0\b/.test(location.search), c0: 0, gaz: 0, der: nu
 function joyFrein() { const r = Math.hypot(G.joy.x, G.joy.y); if (r >= 0.2) { JOY1.c0 = 0; return false; } if (!JOY1.on) return true; const t = performance.now(); if (!JOY1.c0) JOY1.c0 = t; if (t - JOY1.c0 < 350) return false; JOY1.gaz = 0; return true; }
 function joyGaz(fwd) { const r = Math.hypot(G.joy.x, G.joy.y), u = -G.joy.y / (r || 1); if (!JOY1.on || G.onFoot || r < 0.2) return fwd; if (u > 0.12) JOY1.gaz = 1; else if (u < -0.34) JOY1.gaz = 0; return JOY1.gaz && u <= 0.12 ? clamp((r - 0.15) / 0.2, 0.35, 1) : fwd; }
 /* un écran s'ouvre puis se ferme pendant que le doigt tient le rond : le geste reprend */
-function joyMode(play) { try { if (!JOY1.on) return; if (!play) { if (G.joy && joyId !== null) JOY1.der = G.joy; return; } if (joyId !== null && (G.joy || JOY1.der)) { G.joy = G.joy || JOY1.der; joyEl.classList.remove("hidden"); $("joyHint").classList.add("hidden"); } JOY1.der = null; } catch (e) {} }
+function joyMode(play) { try { if (!JOY1.on) return; if (!play) { if (G.joy && joyId !== null) JOY1.der = G.joy; return; } if (joyId !== null && (G.joy || JOY1.der)) { dgPose(true); G.joy = G.joy || JOY1.der; joyEl.classList.remove("hidden"); $("joyHint").classList.add("hidden"); } JOY1.der = null; } catch (e) {} }
 function joyLache() { JOY1.der = null; JOY1.gaz = 0; JOY1.c0 = 0; joyId = null; G.joy = null; joyEl.classList.add("hidden"); if (G.mode === "play") $("joyHint").classList.remove("hidden"); }
 /* V310.325 · fin du turbo en douceur · ?turbo2=0 */
 const TBV = { on: !/[?&]turbo2=0\b/.test(location.search), vide: 0, fin: 0 };
+/* V310.326 · DOIGT1 : un départ clair au doigt · ?doigt1=0 */
+const DOIGT1 = { on: !/[?&]doigt1=0\b/.test(location.search), p: null, connu: 0, tenu: 0, c: null, clic: 0, st: 0, x: 0, z: 0, t: 0 };
+/* doigt posé sur le rond : g = il a déjà glissé (ou il était là avant un écran), donc le centre reste le frein */
+function dgPose(g) { DOIGT1.p = { t: performance.now(), g: !!g }; DOIGT1.tenu = 0; }
+/* appui tenu sans glisser : la voiture part doucement · rend les gaz, ou 0 */
+function dgTenu() { const D = DOIGT1, p = D.p; if (!D.on || !p || G.joyM || G.onFoot || !carMesh || !G.joy) return 0; const r = Math.hypot(G.joy.x, G.joy.y), n = performance.now();
+  if (r >= (D.tenu ? 0.5 : 0.2)) { p.g = true; D.connu = 1; D.tenu = 0; return 0; } if (p.g) return 0;
+  if (!D.tenu) { if (n - p.t < (D.connu ? 600 : 300) || G.car.air || !(G.ride && (G.ride.kind === "own" || (RIDES[G.ride.kind] || {}).car))) return 0;
+    if (D.connu) { const M = G.mission; if (Math.abs(G.car.v) > 1 || (M && M.dx != null && Math.hypot(M.dx - G.car.x, M.dz - G.car.z) < 16)) { p.g = true; return 0; } }
+    D.tenu = n; try { stat("doigt-tenu"); } catch (e) {} }
+  if (r < 0.2) joyKnob.style.transform = "translate(0px,-34px)"; JOY1.c0 = 0; JOY1.gaz = 1; return Math.min(0.75, 0.35 + (n - D.tenu) / 2000); }
+/* prend la main : personne à moins de 15 m, et ceux qui arrivent attendent */
+function dgDist(a) { let d = Math.hypot(a.x - G.car.x, a.z - G.car.z); if (G.onFoot) d = Math.min(d, Math.hypot(a.x - G.me.x, a.z - G.me.z)); return d - Math.max(0, (a.hl || 2.2) - 2.2); }
+function dgDepart() { const D = DOIGT1; if (!D.on) return; if (!G.started) { D.st = 0; return; } if (G.mode !== "play") return; const o = target();
+  if (D.st === 0) { D.st = 1; D.x = o.x; D.z = o.z; D.t = performance.now(); for (const a of traffic) { if (a.frozen || a.racer || a.gone || a.chk || dgDist(a) > 17) continue;
+      for (let k = 0; k < 40; k++) { const i = Math.floor(rand(0, NB + 1)), j = Math.floor(rand(0, NB + 1)), x = rc(i), z = rc(j), d = Math.hypot(x - o.x, z - o.z); if (d < 60 || d > 260 || traffic.some(b => b !== a && Math.hypot(b.x - x, b.z - z) < 14)) continue; a.from = [i, j]; a.to = a.prev = a.nextTo = null; a.turnIn = null; a.t = 0; a.x = x; a.z = z; a.mesh.position.set(x, a.mesh.position.y, z); break; } } }
+  else if (D.st === 1 && (Math.hypot(o.x - D.x, o.z - D.z) > 18 || performance.now() - D.t > 60000)) D.st = 2; }
+function dgRetient(a, dx, dz) { const d = dgDist(a); if (d < 15 || d > 45 || dx * Math.sin(a.h) + dz * Math.cos(a.h) <= 0) return; a.speed = Math.min(a.speed, d < 16.5 ? 0 : Math.sqrt(10 * (d - 16.5))); }
 const GPAD = { prev: [], on: false, nav: 0 };
 function padRead(dt) {
   /* V310.20 (Thomas, 22/11 16h15 et 16h22 : « la voiture avance toute seule », « le turbo s'active tout seul ») : un appareil vu comme une manette (casque, volant, boîtier non standard) dont un axe ou un bouton reste au repos à fond pilotait la voiture et le turbo sans que personne y touche · on mémorise l'état de repos de chaque appareil, il ne prend la main qu'après un vrai geste, et un axe ou un bouton bloqué au repos est ignoré */
@@ -15465,7 +15484,7 @@ function input() {
   if (window.__auto) return window.__auto(G);
   if (GPAD.on && GPAD.state && !(JOY1.on && (G.joy || keys.size)) && (GPAD.state.fwd || GPAD.state.side || GPAD.state.brake)) return GPAD.state;
   let fwd = 0, side = 0, joyBrake = false;
-  if (G.joy) { fwd = -G.joy.y; side = G.joy.x; joyBrake = joyFrein(); if (Math.abs(fwd) < 0.12) fwd = 0; else if (fwd > 0 && !G.onFoot) { const r = Math.hypot(G.joy.x, G.joy.y); if (fwd / r > 0.12) fwd = clamp((r - 0.15) / 0.2, 0.35, 1); } /* V310.309 : pleins gaz dès que le curseur monte un peu, même en tournant */ fwd = joyGaz(fwd); if (Math.abs(side) < 0.14) side = 0; else if (G.onFoot && G.joyM) side = Math.sign(side) * Math.pow(Math.min(1, (Math.abs(side) - 0.14) / 0.86), 1.6) * 0.8; /* V310.263 : à pied à la souris, virage progressif */ else if (!G.onFoot) side = Math.sign(side) * Math.pow(Math.min(1, (Math.abs(side) - 0.14) / 0.86), PHONE ? 1.7 : 1.3); } /* V310.12 : à la souris, le volant répond plus tôt (courbe 1,3 au lieu de 2) */
+  if (G.joy) { fwd = -G.joy.y; side = G.joy.x; const dg = dgTenu(); joyBrake = dg ? false : joyFrein(); if (Math.abs(fwd) < 0.12) fwd = 0; else if (fwd > 0 && !G.onFoot) { const r = Math.hypot(G.joy.x, G.joy.y); if (fwd / r > 0.12) fwd = clamp((r - 0.15) / 0.2, 0.35, 1); } /* V310.309 : pleins gaz dès que le curseur monte un peu, même en tournant */ fwd = joyGaz(fwd); if (dg) fwd = Math.max(fwd, dg); if (Math.abs(side) < 0.14) side = 0; else if (G.onFoot && G.joyM) side = Math.sign(side) * Math.pow(Math.min(1, (Math.abs(side) - 0.14) / 0.86), 1.6) * 0.8; /* V310.263 : à pied à la souris, virage progressif */ else if (!G.onFoot) side = Math.sign(side) * Math.pow(Math.min(1, (Math.abs(side) - 0.14) / 0.86), PHONE ? 1.7 : 1.3); } /* V310.12 : à la souris, le volant répond plus tôt (courbe 1,3 au lieu de 2) */
   if (keys.size) {
     fwd = (keys.has("ArrowUp") || keys.has("KeyW") ? 1 : 0) - (keys.has("ArrowDown") || keys.has("KeyS") ? 1 : 0);
     side = (keys.has("ArrowRight") || keys.has("KeyD") ? 1 : 0) - (keys.has("ArrowLeft") || keys.has("KeyA") ? 1 : 0);
@@ -23072,12 +23091,12 @@ cv.addEventListener("pointerdown", e => {
   if (e.clientY < window.innerHeight * (e.pointerType === "mouse" ? 0.58 : 0.62) || (e.pointerType === "mouse" && (e.button === 2 || e.shiftKey))) { /* V308.3 (MODIFICATION, Thomas : « pourquoi je ne peux pas regarder autour de moi avec le curseur de la souris ? ») : sur ordinateur, clic droit maintenu (ou Maj + clic) n'importe où = regarder autour, sans jamais faire bouger le perso */ // haut de l'écran : regarder autour · V307 : sur ordinateur aussi, le bas de l'écran redonne le rond pour avancer à la souris (le clavier marche toujours)
     if (G.lookId == null) { G.lookId = e.pointerId; G.lookO = { x: e.clientX, y: e.clientY, yaw: G.lookYaw || 0, pitch: G.lookPitch || 0 }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} if (!P.lookTip && !((PORTAL && !CREATOR && P && (P.day || 1) === 1) && !(G.pay1 && performance.now() - G.pay1 > 25000))) { P.lookTip = true; help(e.pointerType === "mouse" ? "<b>Regarde autour de toi :</b> Clic droit maintenu n'importe où, ou clic maintenu dans le haut de l'écran. <b>Avancer :</b> Clic maintenu dans le bas (le rond) ou ZQSD et les flèches." : "<b>Regarde autour de toi.</b> Glisse le doigt en haut de l'écran. Relâche : La caméra revient derrière toi.", 6); } }
     return; }
-  joyId = e.pointerId; joyO = { x: e.clientX, y: e.clientY }; G.joy = { x: 0, y: 0 }; G.joyM = e.pointerType === "mouse"; /* V310.263 */
+  joyId = e.pointerId; joyO = { x: e.clientX, y: e.clientY }; G.joy = { x: 0, y: 0 }; G.joyM = e.pointerType === "mouse"; /* V310.263 */ dgPose(false);
   joyEl.style.left = e.clientX + "px"; joyEl.style.top = e.clientY + "px"; joyEl.classList.remove("hidden"); joyKnob.style.transform = ""; $("joyHint").classList.add("hidden");
   try { cv.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault();
 });
 cv.addEventListener("pointermove", e => {
-  if (joyId === null && G.mode === "play" && (e.buttons & 1) && e.pointerType !== "mouse" && e.pointerId !== G.lookId && e.clientY >= window.innerHeight * 0.62 && !document.getElementById("lookCard")) { joyId = e.pointerId; joyO = JOY1.on && JOY1.o && JOY1.id === e.pointerId && performance.now() - JOY1.t < 5000 ? JOY1.o : { x: e.clientX, y: e.clientY }; G.joy = { x: 0, y: 0 }; joyEl.style.left = joyO.x + "px"; joyEl.style.top = joyO.y + "px"; joyEl.classList.remove("hidden"); joyKnob.style.transform = ""; $("joyHint").classList.add("hidden"); try { cv.setPointerCapture(e.pointerId); } catch (_) {} if (!G.joyRe) { G.joyRe = 1; stat("joy-rearme"); } } /* V310.251d : doigt resté posé pendant un panneau */
+  if (joyId === null && G.mode === "play" && (e.buttons & 1) && e.pointerType !== "mouse" && e.pointerId !== G.lookId && e.clientY >= window.innerHeight * 0.62 && !document.getElementById("lookCard")) { joyId = e.pointerId; joyO = JOY1.on && JOY1.o && JOY1.id === e.pointerId && performance.now() - JOY1.t < 5000 ? JOY1.o : { x: e.clientX, y: e.clientY }; G.joy = { x: 0, y: 0 }; dgPose(true); joyEl.style.left = joyO.x + "px"; joyEl.style.top = joyO.y + "px"; joyEl.classList.remove("hidden"); joyKnob.style.transform = ""; $("joyHint").classList.add("hidden"); try { cv.setPointerCapture(e.pointerId); } catch (_) {} if (!G.joyRe) { G.joyRe = 1; stat("joy-rearme"); } } /* V310.251d : doigt resté posé pendant un panneau */
   if (e.pointerId === G.lookId && G.lookO) { const m = e.pointerType === "mouse", ky = m ? 0.0042 : 0.008, kp = m ? 0.0026 : 0.004; G.lookT = { y: clamp(G.lookO.yaw - (e.clientX - G.lookO.x) * ky, -3.14, 3.14), p: clamp(G.lookO.pitch + (e.clientY - G.lookO.y) * kp, -1.25, 0.95), m }; return; }
   if (e.pointerId !== joyId) return; if (JOY1.on && e.pointerType === "mouse" && !e.buttons) { joyLache(); return; } /* bouton relâché hors de vue */
   let dx = e.clientX - joyO.x, dy = e.clientY - joyO.y; const d = Math.hypot(dx, dy), R = G.joyM && G.onFoot ? 130 : 60; /* V310.263 : rond de 130 px à la souris, à pied */
@@ -23086,6 +23105,14 @@ cv.addEventListener("pointermove", e => {
 });
 function joyEnd(e) { if (e.pointerId === G.lookId) { G.lookId = null; G.lookO = null; return; } if (e.pointerId !== joyId) return; joyId = null; G.joy = null; JOY1.der = null; JOY1.gaz = 0; JOY1.c0 = 0; joyEl.classList.add("hidden"); if (G.mode === "play") $("joyHint").classList.remove("hidden"); }
 ["pointerup", "pointercancel", "lostpointercapture"].forEach(ev => cv.addEventListener(ev, joyEnd));
+/* DOIGT1 : un glissé parti de la mini-carte ou de ses boutons devient le joystick, un simple appui garde son action */
+{ const D = DOIGT1, bl = document.querySelector("#hud .bl") || $("minimap").parentElement;
+  if (D.on) { bl.addEventListener("pointerdown", e => { D.c = null; if (e.pointerType === "mouse" || G.mode !== "play") return; if (e.isPrimary && joyId !== null) joyLache(); if (joyId === null) D.c = { id: e.pointerId, x: e.clientX, y: e.clientY }; });
+    window.addEventListener("pointermove", e => { const c = D.c; if (!c || e.pointerId !== c.id) return; if (G.mode !== "play" || joyId !== null) { D.c = null; return; } if (Math.hypot(e.clientX - c.x, e.clientY - c.y) < 10) return;
+      D.c = null; D.clic = c.id; joyId = c.id; joyO = { x: c.x, y: c.y }; G.joyM = false; dgPose(true); joyEl.style.left = c.x + "px"; joyEl.style.top = c.y + "px"; joyEl.classList.remove("hidden"); $("joyHint").classList.add("hidden");
+      const R = 60, dx = e.clientX - c.x, dy = e.clientY - c.y; G.joy = { x: dx / R, y: dy / R, over: Math.hypot(dx, dy) / R }; joyKnob.style.transform = `translate(${dx}px,${dy}px)`; try { audioInit(); } catch (_) {} try { cv.setPointerCapture(c.id); } catch (_) {} try { stat("doigt-carte"); } catch (_) {} }, true);
+    ["pointerup", "pointercancel"].forEach(ev => window.addEventListener(ev, e => { if (D.c && e.pointerId === D.c.id) D.c = null; if (D.clic && e.pointerId === D.clic) { D.clicT = performance.now(); D.clic = 0; joyEnd(e); } }));
+    window.addEventListener("click", e => { if (D.clicT && performance.now() - D.clicT < 400 && e.target && e.target.closest && e.target.closest(".bl")) { e.stopPropagation(); e.preventDefault(); } D.clicT = 0; }, true); } }
 $("exitBtn").addEventListener("click", toggleCar); $("exitBtn").addEventListener("click", () => { try { tmwWant("exit"); } catch (e) {} });
 cv.addEventListener("contextmenu", e => e.preventDefault());
 { let td = null; cv.addEventListener("pointerdown", e => { td = { x: e.clientX, y: e.clientY, t: performance.now() }; }, true); cv.addEventListener("pointerup", e => { if (td && performance.now() - td.t < 320 && Math.hypot(e.clientX - td.x, e.clientY - td.y) < 9) showroomTap(e); td = null; }); }

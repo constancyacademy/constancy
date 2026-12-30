@@ -1,7 +1,7 @@
 /* ===== V310.326 (ABRI1) : le chat qui monte dans la voiture après la 1re paie, et qui attend le lendemain [?abri=0 pour comparer] =====
    Le chat roux du jeu, avec un squelette (assets/3d/chat.glb, 40 Ko, 4 811 triangles, 1 dessin). Aucune animation enregistrée : tout est calculé.
    ABR.make(gltf) rend un objet · o.tick(dt, vitesse m/s, virage) · poses voulues dans o.K, de 0 à 1 : sit assis, lie couché, dort, air en saut, bas tapi, froid grelotte · o.look [gauche-droite, haut-bas] · o.secoue() */
-const ABR = { S: 0.72, g: 1, r: () => (ABR.g = ABR.g * 16807 % 2147483647) / 2147483647 }; /* son propre hasard : le reste de la partie se déroule exactement comme sans lui */
+const ABR = { S: 0.92, g: 1, r: () => (ABR.g = ABR.g * 16807 % 2147483647) / 2147483647 }; /* son propre hasard : le reste de la partie se déroule exactement comme sans lui */
 ABR.make = function (gl) { const root = new THREE.Group(), sc = THREE.SkeletonUtils.clone(gl.scene), V = (x, y, z) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), B = {}; let mesh = null; sc.updateMatrixWorld(true); sc.traverse(o => { if (o.isSkinnedMesh) mesh = o; });
   const U = root.U = { mouil: { value: 0 }, ferm: { value: 0 }, nuit: { value: 0 }, vit: { value: 0 }, qa: { value: new THREE.Vector4() }, qb: { value: new THREE.Vector4() }, inv: { value: new THREE.Matrix4() }, oeil: { value: V(0, 0, 0) } }, m = new THREE.MeshPhongMaterial({ vertexColors: true, skinning: true, shininess: 14, specular: 0x000000 }); m.userData.noSnow = true; m.customProgramCacheKey = () => "abri1";
   /* yeux : la 4e valeur de couleur vaut 0 · ils brillent un peu la nuit, clignent, et le poil mouillé est plus sombre et luit */

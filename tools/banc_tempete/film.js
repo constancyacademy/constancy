@@ -1,0 +1,5 @@
+// film de la prise en main, image par image (horloge pilotée) · T=nom, DEB, FIN en secondes de jeu, IPS
+const fs=require('fs');module.exports=async({p,E,step,shot,log})=>{const e=process.env,T=e.T,ips=+(e.IPS||15),FIN=+(e.FIN||15);fs.mkdirSync('/home/user/w/out/f_'+T,{recursive:true});
+const src=fs.readFileSync(__dirname+'/trois.js','utf8');const pi=/window\.__pil=\(\)=>\{[\s\S]*?vm-c\.v\)\)\};/.exec(src)[0];await p.evaluate(s=>{window.__HZ=60;__EV(s+';0')},pi);const D0=+(e.ATT||1.2);await E('(TEMP1.st&&(HOR.ft=0.8),0)');const net=()=>E(`(()=>{const r=${+(e.DPR||1)};if(Math.abs(renderer.getPixelRatio()-r)>0.01){renderer.setPixelRatio(r);const W=loop.pf;if(W){W.pr=r;W.cap=r}fxSize();return 1}return 0})()`);
+const pil=`()=>{${''}__EV('__pil()')}`;const cad=60/ips;for(let i=0;i<FIN*ips;i++){const t=i/ips;await p.evaluate(async([n,c])=>{await __step(n/60,60,c)},[cad-1,t<D0?null:pil]);if(t>=D0)await p.evaluate(()=>__EV('__pil();0'));await net();await shot('f_'+T+'/'+String(i).padStart(4,'0'))}
+log(T,await E('({l:P.deliveries,L:Math.round(Math.hypot(HOR.x-target().x,HOR.z-target().z)),st:HOR.st})'))};

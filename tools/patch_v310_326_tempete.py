@@ -2,9 +2,9 @@
 """• Développeur · Multijoueur, 30.12.2026 · TEMPETE1, étape A de la fiche 23 (tornade ajustée par le • Planificateur le 30.12 à 18h41).
 Thom, 30.12 : « il faut qu'on crée des éléments différenciants ». Son oui du 23.12 à 10h04 à « la ville menace dès la 1re minute » (PR19).
 · La tornade au loin (HOR, dessin inchangé) est déjà formée au bout de l'avenue quand le joueur prend la main. Plus de seuil d'images par seconde, plus d'attente.
-· Elle reste là, plus proche à chaque livraison : 650 m, 500 m, 400 m, et un peu plus grande (1, 1,1, 1,25). Jamais à moins de 400 m, aucun dégât, aucun texte, aucun son.
-  Pas 950 m au départ : Un nouveau joueur commence de nuit, et à 950 m elle ne se voit pas (vérifié en images, 30.12). À 650 m, son violet ressort.
-· Le premier éclair, celui du dessin d'origine, tombe juste après la prise en main et au passage de chaque livraison, près de la colonne et non loin sur le côté.
+· Elle reste là, plus proche à chaque livraison : 540 m, 460 m, 400 m, et un peu plus grande (1,1, 1,2, 1,35). Jamais à moins de 400 m, aucun dégât, aucun texte, aucun son.
+  Pas 950 m au départ : Un nouveau joueur commence de nuit, et à 950 m elle ne se voit pas (vérifié en images, 30.12). À 540 m, à côté du faisceau du client et non derrière lui, son violet ressort.
+· Le premier éclair, celui du dessin d'origine, tombe juste après la prise en main et au passage de chaque livraison, près de la colonne et non loin sur le côté. Il revient toutes les 2,2 à 3,4 s pendant les 12 premières secondes, puis au rythme d'origine.
 · Quand le joueur change de rue, elle glisse derrière les immeubles jusqu'au bout de la nouvelle avenue. À vue, elle dérive seulement, doucement.
 · À la 3e paie, elle recule et se défait au loin en 13 s (TORNADE1), et ne revient pas d'elle-même le Jour 1.
 · 1 seul dessin, le même qu'avant. Son programme est préparé sous l'écran de chargement.
@@ -23,7 +23,7 @@ def rep(a, b, n=1):
     s = s.replace(a, b)
 
 rep("HOR.tick = dt => { if (HOR.st === 3)", r"""/* V310.326 · TEMPETE1 : la tornade est là dès la prise en main, plus proche à chaque livraison, et s'en va après la 3e · ?tempete=0, ?tempete=1 */
-const TEMP1 = { q: (/[?&]tempete=([01])\b/.exec(location.search) || [])[1] || "", D: [650, 500, 400], S: [1, 1.1, 1.25], s: 1, n: 0, st: 0, d: 650, b: 0, but: 0, axe: null, tv: 0, vc: true, vn: true, g: null };
+const TEMP1 = { q: (/[?&]tempete=([01])\b/.exec(location.search) || [])[1] || "", D: [540, 460, 400], S: [1.1, 1.2, 1.35], s: 1, n: 0, st: 0, d: 540, b: 0, but: 0, axe: null, tv: 0, vc: true, vn: true, t0: 20, g: null };
 /* groupe de l'essai : « oui », « non », « tous » (CrazyGames, ?tempete=1) ou "" (ancien joueur, ?tempete=0) */
 function tqGroupe() { const T = TEMP1; if (T.g !== null) return T.g; if (T.q) return T.g = T.q === "1" ? "tous" : ""; if (CREATOR) return T.g = ""; if (PORTAL === "cg") return T.g = "tous"; let d = null, neuf = true;
   try { d = JSON.parse(localStorage.getItem("cst-tempete") || "null"); neuf = !localStorage.getItem(SAVE_KEY); } catch (e) {}
@@ -36,13 +36,13 @@ function tqVoit(b, L, h) { const c = camera.position, sx = Math.sin(b), cz = Mat
     const B = BLOCK_BOXES.get(Math.floor((x + HALF) / STEP) + "," + Math.floor((z + HALF) / STEP)); if (!B) continue; const y = c.y + (h - c.y) * t / L; for (const q of B) if (x > q[0] && x < q[2] && z > q[1] && z < q[3] && y < (q[4] || 12)) return false; } return true; }
 const tqTour = a => Math.atan2(Math.sin(a), Math.cos(a));
 /* au bout de l'avenue, là où la colonne se voit le mieux */
-function tqVise(axe, L) { const w = 24 * TEMP1.s / L; let m = axe, ms = -1; for (const o of [0.045, -0.045, 0.065, -0.065, 0.03, -0.03, 0.09, -0.09, 0, 0.14, -0.14]) { let n = 0; for (const k of [-w, 0, w]) if (tqVoit(axe + o + k, L, 90)) n++; if (n > ms) { ms = n; m = axe + o; if (n === 3) break; } } return m; }
+function tqVise(axe, L) { const w = 24 * TEMP1.s / L; let m = axe, ms = -1; for (const o of [0.085, -0.085, 0.07, -0.07, 0.1, -0.1, 0.045, -0.045, 0, 0.14, -0.14]) { let n = 0; for (const k of [-w, 0, w]) if (tqVoit(axe + o + k, L, 90)) n++; if (n > ms) { ms = n; m = axe + o; if (n === 3) break; } } return m; }
 /* rend 1 tant que la tornade tient sa place (HOR.tick la dessine), 0 sinon */
 function tqTick(dt, jeu) { const T = TEMP1; if (T.st === 2 || !P || (P.day || 1) !== 1 || !G.started || P.dream || !tqOui()) { if (T.st === 1) tqPart(); return 0; }
   const n = P.deliveries || 0, avion = !G.onFoot && G.ride && isPlane(G.ride.kind); if (!T.st) { if (n >= 3) { T.st = 2; HOR.st = 3; return 0; } if (!jeu || avion) return 1; } else if (n >= 3 || avion || (typeof CY !== "undefined" && CY.on)) { if (jeu || avion) tqPart(); return jeu || avion ? 0 : 1; }
   const o = target(), h = G.onFoot ? G.me.h || 0 : G.car.h, q = Math.round(h / (Math.PI / 2)) * Math.PI / 2, ville = Math.abs(o.x) < HALF + 30 && Math.abs(o.z) < HALF + 30, v = G.onFoot ? G.me.speed || G.me.v || 0 : G.car.v || 0;
   if (!T.st) { if (!HOR.m) HOR.make(); T.st = 1; T.d = T.D[n]; T.L = T.d; T.axe = q; T.b = T.but = tqVise(q, T.d); HOR.st = 1; HOR.k = 1; HOR.t = 20; HOR.bas = 0; HOR.dx = HOR.dz = 0; TOR1.va = 0; T.s = T.S[n]; T.n = n; HOR.ft = 0.8; T.att = true; }
-  else { if (T.att) { if (document.getElementById("plLoad")) HOR.ft = 0.8; else T.att = false; } if (T.n !== n) { T.n = n; HOR.ft = Math.min(HOR.ft, 1.2); T.tb = 0; T.re = true; } T.s += (T.S[n] - T.s) * (1 - Math.exp(-dt * 0.45)); T.d += (T.D[n] - T.d) * (1 - Math.exp(-dt * 0.45)); const ex = HOR.x - o.x, ez = HOR.z - o.z; T.L = Math.hypot(ex, ez) || T.d; T.b = Math.atan2(ex, ez); if (!jeu) return 1;
+  else { if (T.att) { if (document.getElementById("plLoad")) HOR.ft = 0.8; else { T.att = false; T.t0 = HOR.t; } } if (T.n !== n) { T.n = n; HOR.ft = Math.min(HOR.ft, 1.2); T.tb = 0; T.re = true; } T.s += (T.S[n] - T.s) * (1 - Math.exp(-dt * 0.45)); T.d += (T.D[n] - T.d) * (1 - Math.exp(-dt * 0.45)); const ex = HOR.x - o.x, ez = HOR.z - o.z; T.L = Math.hypot(ex, ez) || T.d; T.b = Math.atan2(ex, ez); if (!jeu) return 1;
     T.L = clamp(T.L, T.d, ville ? T.d * 1.15 : Math.max(1400, T.d * 1.15)); if (ville) T.L += (T.d - T.L) * (1 - Math.exp(-dt * 0.3));
     if (ville) { T.tv -= dt; const ax = Math.abs(v) > 2 && Math.abs(tqTour(h - q)) < 0.4 && Math.abs(tqTour(q - T.axe)) > 0.1;
       if (ax) { T.axe = q; T.but = tqVise(q, T.L); T.tb = 1.5; } else if ((T.tb = (T.tb || 0) - dt) <= 0) { T.tb = 1.5; if (T.re || !tqVoit(T.but, T.L, 90)) T.re = false, T.but = tqVise(T.axe, T.L); }
@@ -55,6 +55,7 @@ HOR.tick = dt => { if (HOR.st === 3)""")
 rep("  if (HOR.st === 0) { if (!roule || Math.abs(G.car.v) < 3", "  const tp = tqTick(dt, jeu); if (HOR.st === 3 || (tp && HOR.st === 0)) return;\n  if (HOR.st === 0) { if (!roule || Math.abs(G.car.v) < 3")
 rep("const fin = (TOR1.on && TOR1.va > 0) ||", "const fin = tp ? false : (TOR1.on && TOR1.va > 0) ||")
 rep("k = L < 950 ? 950 / L : L > 1400 ? 1400 / L : 1; if (TOR1.on && fin)", "k = tp ? 1 : L < 950 ? 950 / L : L > 1400 ? 1400 / L : 1; if (TOR1.on && fin)")
+rep("HOR.ft = 2.6 + Math.random() * 4.5;", "HOR.ft = tp && HOR.t < TEMP1.t0 + 12 ? 2.2 + Math.random() * 1.2 : 2.6 + Math.random() * 4.5;")
 rep("U.uX.value = (Math.random() - 0.5) * 1.6; }", "U.uX.value = (Math.random() - 0.5) * (tp ? 0.5 : 1.6); }")
 rep("m.position.set(HOR.x, -14, HOR.z);", "if (TEMP1.st) { if (!tp) TEMP1.s += (1 - TEMP1.s) * (1 - Math.exp(-dt * 0.3)); m.scale.setScalar(TEMP1.s); } m.position.set(HOR.x, -14, HOR.z);")
 rep("buildTrafficLights(); buildTraffic(); await bwSlice();", "buildTrafficLights(); buildTraffic(); tqPrepare(); await bwSlice();")

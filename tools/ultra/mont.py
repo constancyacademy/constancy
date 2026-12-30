@@ -20,8 +20,8 @@ def pill(txt, font, x, y, anchor, pad=(26, 14), alpha=135):
 STD = pill('Standard', big, 222, 372, 'ls'); ULT = pill('Ultra', big, 858, 372, 'rs')
 # les deux premières images de chaque prise, sans flou de mouvement, sont écartées (n + 3)
 def note():
-    f = ImageFont.truetype(F + 'Inter-SemiBold.otf', 44); L = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(L); d.rounded_rectangle((216, 408, 864, 534), 24, fill=(8, 8, 18, 150))
-    d.text((540, 460), 'Fabriqué image par image,', font=f, fill=(255, 255, 255, 255), anchor='ms'); d.text((540, 513), 'pas en temps réel', font=f, fill=(255, 255, 255, 255), anchor='ms'); return L.crop((216, 408, 865, 535)), (216, 408)
+    f = ImageFont.truetype(F + 'Inter-SemiBold.otf', 37); L = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(L); d.rounded_rectangle((216, 408, 864, 534), 24, fill=(8, 8, 18, 150))
+    d.text((540, 460), 'Rendu fabriqué image par image,', font=f, fill=(255, 255, 255, 255), anchor='ms'); d.text((540, 513), 'pas encore jouable', font=f, fill=(255, 255, 255, 255), anchor='ms'); return L.crop((216, 408, 865, 535)), (216, 408)
 NOTE = note()
 def frame(n):
     for d, c, K in SHOTS:

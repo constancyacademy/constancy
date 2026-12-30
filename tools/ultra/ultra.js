@@ -2,7 +2,7 @@
    window.__ULTRA.render(renderer, scene, camera) dessine l'image Ultra à partir de la scène du jeu, telle quelle. */
 (function () {
   const NL = 16, V3 = THREE.Vector3, V4 = THREE.Vector4;
-  const UL = window.__ULTRA = { on: false, exp: 1.7, wet: 1, time: 0, NL, dbg: {}, rs: 1, cfg: { em: 2.3, amb: 0.75, lamp: 260, head: 520, tail: 1.1, spray: 0.05, vol: 1.0, bloom: 0.11, sat: 1.0, rain: 1 } };
+  const UL = window.__ULTRA = { on: false, exp: 1.7, wet: 1, time: 0, NL, dbg: {}, rs: 1, cfg: { em: 2.3, amb: 0.75, lamp: 260, head: 520, tail: 1.1, spray: 0.05, vol: 1.0, bloom: 0.11, sat: 1.0, rain: 0.8 } };
   const arr = (n, C) => Array.from({ length: n }, () => new C());
   const U = UL.U = {
     uuRefl: { value: null }, uuDep: { value: null }, uuNF: { value: new V4() }, uuCube: { value: null }, uuCubeK: { value: 0 }, uuTM: { value: new THREE.Matrix4() }, uuK: { value: new V4(0, 0, 1, 1) }, /* x reflet lisible, y temps, z eau, w émissif */
@@ -75,17 +75,17 @@ void uuLit(vec3 P, vec3 N, vec3 V, float a, out vec3 D, out vec3 S){ D = vec3(0.
     vec2 ga = abs(mod(uP.xz + 420.0, 56.0) - 28.0); float kb = min(ga.x < 8.0 ? 8.0 - ga.x : 99.0, ga.y < 8.0 ? 8.0 - ga.y : 99.0);
     float f1 = uuFbm(uP.xz * vec2(0.21, 0.21)), f2 = uuFbm(uP.xz * 1.3 + 11.0);
     float pud = smoothstep(0.47, 0.56, f1 + (f2 - 0.47) * 0.22 + 0.16 * road * smoothstep(1.4, 0.0, kb)) * uuK.z;
-    float g1 = uuN(uP.xz * 38.0), g2 = uuN(uP.xz * 71.0 + 9.0); float gr = (g1 * 0.6 + g2 * 0.4);
-    vec2 bump = vec2(uuN(uP.xz * 38.0 + vec2(0.35, 0.0)) - g1, uuN(uP.xz * 38.0 + vec2(0.0, 0.35)) - g1) * dt;
+    vec2 xr = mat2(0.79, 0.61, -0.61, 0.79) * uP.xz, xs = mat2(0.46, -0.89, 0.89, 0.46) * uP.xz; float g1 = uuN(xr * 44.0) * 0.55 + uuN(xs * 63.0 + 5.0) * 0.45, g2 = uuN(xs * 97.0 + 9.0); float gr = (g1 * 0.6 + g2 * 0.4);
+    float gb = uuN(xr * 44.0), gc = uuN(xs * 63.0 + 5.0); vec2 bump = (vec2(uuN(xr * 44.0 + vec2(0.35, 0.0)) - gb, uuN(xr * 44.0 + vec2(0.0, 0.35)) - gb) * 0.6 + vec2(uuN(xs * 63.0 + vec2(5.35, 5.0)) - gc, uuN(xs * 63.0 + vec2(5.0, 5.35)) - gc) * 0.6) * dt;
     vec2 big = vec2(uuN(uP.xz * 2.6) - 0.5, uuN(uP.xz * 2.6 + 31.0) - 0.5) * dm;
     vec2 rip = uuRip(uP.xz, uuK.y) * dt;
-    vec2 dal = vec2(0.0); float met = 0.0;
+    vec2 dal = vec2(0.0); float met = 0.0, joi = 0.0;
     { float cd = min(ga.x, ga.y) - 8.0; bool ax = ga.x < ga.y; vec2 sp = ax ? uP.zx : uP.xz; float side = ax ? ga.x : ga.y;
       if (uP.y > 0.12 && cd > -0.4) { /* trottoir : bordure de granit, puis dalles posées en quinconce */
         float jw = 0.007, J = 0.0; vec2 c0; float tn;
         if (cd < 0.24) { float u = sp.x / 1.1; c0 = vec2(floor(u), 77.0); float e = min(fract(u), 1.0 - fract(u)) * 1.1; e = min(e, abs(0.24 - cd)); J = (1.0 - smoothstep(jw, jw + px * 0.8 + 0.002, e)) * clamp(jw * 2.4 / (px + 1e-4), 0.0, 1.0); uAl = mix(uAl, vec3(0.20, 0.195, 0.19), 0.75) * (0.85 + 0.3 * uuN(uP.xz * 90.0) * dt); tn = uuH(c0); }
         else { vec2 q = vec2(sp.x, cd - 0.24) / vec2(0.90, 0.60); float rw = floor(q.y); q.x += rw * 0.5; c0 = vec2(floor(q.x), rw); vec2 fr = fract(q); vec2 ee = min(fr, 1.0 - fr) * vec2(0.90, 0.60); J = (1.0 - smoothstep(jw, jw + px * 0.8 + 0.002, min(ee.x, ee.y))) * clamp(jw * 2.4 / (px + 1e-4), 0.0, 1.0); tn = uuH(c0 + 3.7); uAl *= 0.72 + 0.50 * tn; }
-        dal = (vec2(uuH(c0 + 1.9), uuH(c0 + 5.3)) - 0.5) * 0.016; uAl *= 1.0 - 0.72 * J; uB *= 1.0 - 0.5 * J; pud *= 1.0 - 0.3 * tn;
+        dal = (vec2(uuH(c0 + 1.9), uuH(c0 + 5.3)) - 0.5) * 0.030; uAl *= 1.0 - 0.80 * J; uB *= 1.0 - 0.6 * J; pud *= 1.0 - 0.45 * tn; joi = J;
       } else if (uP.y < 0.06) { /* chaussée : caniveau, reprises de goudron, plaques en fonte */
         float gu = smoothstep(0.34, 0.30, kb) * step(0.0, kb); uAl = mix(uAl, vec3(0.085, 0.083, 0.08) * (0.8 + 0.4 * uuN(uP.xz * 60.0) * dt), gu * 0.8);
         vec2 r0 = uP.xz / vec2(4.0, 11.0) + 0.13, ce = floor(r0); float h0 = uuH(ce + 21.0); if (h0 > 0.55 && kb > 0.6) { vec2 m0 = vec2(uuH(ce + 2.0), uuH(ce + 4.0)), wd = vec2(0.55 + 0.3 * m0.x, 0.25 + 0.4 * m0.y) * 0.5, o = abs(fract(r0) - 0.5) * vec2(4.0, 11.0) - wd * vec2(4.0, 11.0) + (uuN(uP.xz * 4.0) - 0.5) * 0.05; float e = max(o.x, o.y); uAl *= mix(1.0, 0.70, smoothstep(0.01, -0.01, e)); float tar = (1.0 - smoothstep(0.02, 0.03 + px, abs(e))) * clamp(0.05 / (px + 1e-4), 0.0, 1.0); uAl *= 1.0 - 0.7 * tar; pud = max(pud, tar * 0.55 * uuK.z); }
@@ -94,10 +94,10 @@ void uuLit(vec3 P, vec3 N, vec3 V, float a, out vec3 D, out vec3 S){ D = vec3(0.
       } }
     vec3 n = normalize(vec3(0.0, 1.0, 0.0) + vec3(bump.x, 0.0, bump.y) * 0.55 * (1.0 - pud) + vec3(big.x, 0.0, big.y) * mix(0.05, 0.006, pud) + vec3(rip.x, 0.0, rip.y) * mix(0.03, 0.16, pud) + vec3(dal.x, 0.0, dal.y));
     float a = mix(mix(0.30, 0.17, uuK.z), 0.035, pud); a = sqrt(a * a + (1.0 - dt) * 0.02 * (1.0 - pud));
-    uAl *= mix(1.0, 0.42, uuK.z) * mix(0.75 + 0.5 * gr * dt + 0.25 * (1.0 - dt), 0.55, pud);
+    uAl *= mix(1.0, 0.42, uuK.z) * mix(0.82 + 0.36 * gr * dt + 0.18 * (1.0 - dt), 0.55, pud);
     { float wx = uuN(uP.xz * vec2(13.0, 13.0)) * 0.34 + uuN(uP.xz * vec2(27.0, 5.0) + 3.0) * 0.33 + uuN(uP.xz * vec2(5.0, 27.0) + 8.0) * 0.33; float wr = pt * smoothstep(0.44, 0.60, wx + (f2 - 0.47) * 0.5); uAl = mix(uAl * mix(1.0, 0.75 * (0.5 + gr), pt), vec3(0.014), wr); uB *= mix(1.0, 0.25, pt) * (1.0 - 0.9 * wr); { float mx = max(uE.r, max(uE.g, uE.b)), mn = min(uE.r, min(uE.g, uE.b)); uE *= 1.0 - 0.85 * smoothstep(0.45, 0.75, mn / max(mx, 1e-3)) * step(uP.y, 0.06); } }
     uuLit(uP, n, uV, a, uD, uS);
-    float nv = max(uV.y, 0.015); float F = 0.04 + 0.96 * pow(1.0 - nv, 5.0); F *= mix(mix(0.42, 0.72, uuK.z * (0.5 + 0.5 * f2)), 1.0, pud); F = mix(F, max(F, 0.16), met);
+    float nv = max(uV.y, 0.015); float F = 0.04 + 0.96 * pow(1.0 - nv, 5.0); F *= mix(mix(0.42, 0.72, uuK.z * (0.5 + 0.5 * f2)), 1.0, pud); F = mix(F, max(F, 0.16), met); F *= 1.0 - 0.65 * joi;
     vec4 q = uuTM * vec4(uP + vec3(n.x, 0.0, n.z) * min(uDist, 30.0) * mix(0.30, 0.42, pud), 1.0); vec2 uv = q.xy / q.w; float st = mix(0.055, 0.004, pud); float lod = mix(2.6, 0.0, pud) + (1.0 - pud) * gr * dt; vec3 R = vec3(0.0); float ws = 0.0;
     float ji = uuH(gl_FragCoord.xy) - 0.5;
     /* distance entre la route et l'objet reflété : nette au contact, floue plus loin */
@@ -105,7 +105,7 @@ void uuLit(vec3 P, vec3 N, vec3 V, float a, out vec3 D, out vec3 S){ D = vec3(0.
     for (int i = 0; i < 9; i++) { float o = (float(i) - 4.0 + ji) / 4.0; float w = exp(-o * o * 2.0); vec2 s = uv + vec2(0.0, o * st); R += min(textureLod(uuRefl, clamp(s, 0.002, 0.998), lod + abs(o) * 1.2 * (1.0 - pud) * hk).rgb, vec3(24.0)) * w; ws += w; } R /= ws;
     vec3 irr = min(textureLod(uuRefl, clamp(uv, 0.02, 0.98), 5.5).rgb, vec3(3.0)) * mix(2.6, 1.0, road);
     vec2 cq = uP.xz - uuCar.xy; vec2 cl = abs(vec2(dot(cq, vec2(uuCarD.y, -uuCarD.x)), dot(cq, uuCarD))) - vec2(0.90, 2.12); float cs = length(max(cl, 0.0)) + min(max(cl.x, cl.y), 0.0); float occ = mix(0.05, 1.0, smoothstep(-0.12, 0.55, cs));
-    vec3 c = uAl * (uD * 3.1416 * mix(3.4, 1.2, pud) * occ + irr * 0.9 * occ) + uB * 0.35 * occ + uS * 0.05 * occ + R * F * mix(0.80, 1.0, occ);
+    vec3 c = uAl * (uD * 3.1416 * mix(2.5, 1.1, pud) * occ + irr * 0.9 * occ) + uB * 0.35 * occ + uS * 0.05 * occ + R * F * mix(0.80, 1.0, occ);
     gl_FragColor.rgb = mix(c + uE, uuFog.rgb, uFo);
   } else {
     float a = 0.42, f0 = 0.03;
@@ -138,13 +138,15 @@ void uuLit(vec3 P, vec3 N, vec3 V, float a, out vec3 D, out vec3 S){ D = vec3(0.
     if (uuCubeK > 0.0) { vec3 rv = reflect(-uV, uNn);
 #ifdef UU_CAR
       float rg0 = (1.0 - uCarP) * smoothstep(0.70, 0.60, uP.y); /* plastiques du bas de caisse : mats */
-      vec3 e1 = min(textureLod(uuCube, rv, mix(0.3, 5.0, rg0)).rgb, vec3(mix(30.0, 0.5, rg0))), e2 = min(textureLod(uuCube, rv, 3.6).rgb, vec3(6.0)), e3 = min(textureLod(uuCube, uNn, 6.0).rgb, vec3(3.0));
+      vec3 e1 = min(textureLod(uuCube, rv, mix(0.3, 5.0, rg0)).rgb, vec3(mix(30.0, mix(0.07, 0.5, smoothstep(0.18, 0.50, uP.y)), rg0))), e2 = min(textureLod(uuCube, rv, 3.6).rgb, vec3(6.0)), e3 = min(textureLod(uuCube, uNn, 6.0).rgb, vec3(3.0));
       { float fr = pow(1.0 - max(dot(uNn, uV), 0.0), 5.0); float uo = mix(0.22, 1.0, smoothstep(0.12, 0.70, uP.y)) * mix(0.35, 1.0, smoothstep(-0.55, 0.12, uNn.y)); c = c * mix(0.35, 0.62, uo) + e1 * (0.20 + 0.80 * fr) * mix(0.45, 1.0, uo) + ((e2 * 0.62 + e3 * 0.20) * uAl * uCarP + e3 * uAl * 0.6 * (1.0 - uCarP)) * uo; }
       c += uAl * uPlq * 0.30; /* éclairage de plaque */
 #elif defined(UU_METAL)
       { vec3 e1 = min(textureLod(uuCube, rv, UU_MLOD).rgb, vec3(8.0)); c = uAl * uD * 0.9 + (e1 * 1.15 + vec3(0.02, 0.022, 0.03)) * uAl + uS * uAl * 0.9; }
 #elif defined(UU_COAT)
       { float fr = 0.05 + 0.95 * pow(1.0 - max(dot(uNn, uV), 0.0), 5.0); float gl = smoothstep(0.02, 0.0, max(uAl.r, max(uAl.g, uAl.b))) ; c += min(textureLod(uuCube, rv, 0.6).rgb, vec3(14.0)) * fr * (1.0 + gl) * smoothstep(0.1, 0.5, uP.y) + min(textureLod(uuCube, uNn, 5.5).rgb, vec3(3.0)) * uAl * 0.7; }
+#elif defined(UU_HUM)
+      { float nv0 = max(dot(uNn, uV), 0.0); vec3 e3 = min(textureLod(uuCube, uNn, 5.0).rgb, vec3(3.0)); c += e3 * uAl * 1.5 + uAl * vec3(0.030, 0.032, 0.045) * (0.6 + 0.4 * uNn.y) + min(textureLod(uuCube, rv, 3.2).rgb, vec3(4.0)) * (0.03 + 0.30 * pow(1.0 - nv0, 3.0)); }
 #else
       c += min(textureLod(uuCube, rv, 2.2).rgb, vec3(6.0)) * F * 0.8;
 #endif
@@ -160,7 +162,7 @@ void uuLit(vec3 P, vec3 N, vec3 V, float a, out vec3 D, out vec3 S){ D = vec3(0.
     let v = sh.vertexShader, f = sh.fragmentShader; f = f.replace("#include <encodings_fragment>", "").replace("#include <tonemapping_fragment>", "");
     const lit = (this.isMeshLambertMaterial || this.isMeshPhongMaterial || this.isMeshStandardMaterial) && v.indexOf("#include <project_vertex>") >= 0 && f.indexOf("totalEmissiveRadiance") >= 0; const k = mainEnd(f); if (k < 0) { UL.miss[this.type] = 1; return; }
     if (lit) { if (UL.isCar(this)) v = "attribute vec3 uuN;\n" + v.replace("#include <beginnormal_vertex>", "vec3 objectNormal = dot(uuN, uuN) > 0.1 ? uuN : vec3(normal);"); v = "varying vec3 vUUW;\n" + v.replace("#include <project_vertex>", "#include <project_vertex>\n{ vec4 uw = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nuw = instanceMatrix * uw;\n#endif\nvUUW = (modelMatrix * uw).xyz; }");
-      f = "varying vec3 vUUW;\nuniform samplerCube uuCube; uniform float uuCubeK; uniform sampler2D uuRefl; uniform sampler2D uuRD; uniform mat4 uuRIV; uniform mat4 uuTM; uniform vec4 uuFog; uniform vec4 uuCar; uniform vec2 uuCarD;\n" + (this.isMeshLambertMaterial ? "" : "#define UU_NORMAL\n") + (UL.isCar(this) ? "#define UU_CAR\n" : "") + (this.userData.uuPart === 1 || this.userData.uuPart === 3 ? "#define UU_METAL\n#define UU_MLOD " + (this.userData.uuPart === 3 ? "5.5" : "2.8") + "\n" : "") + (this.userData.uuPart === 5 ? "#define UU_COAT\n" : this.userData.uuPart === 7 ? "#define UU_UMB\n" : "") + "#define UU_AMB " + (UL.isCar(this) ? "1.0" : "0.8") + "\n" + DECL + DCAM + LIGHT + GROUND + SHADE + f.slice(0, k) + TAIL_LIT + f.slice(k); sh.extensionDerivatives = true; sh.extensionShaderTextureLOD = true; }
+      f = "varying vec3 vUUW;\nuniform samplerCube uuCube; uniform float uuCubeK; uniform sampler2D uuRefl; uniform sampler2D uuRD; uniform mat4 uuRIV; uniform mat4 uuTM; uniform vec4 uuFog; uniform vec4 uuCar; uniform vec2 uuCarD;\n" + (this.isMeshLambertMaterial ? "" : "#define UU_NORMAL\n") + (UL.isCar(this) ? "#define UU_CAR\n" : "") + (this.userData.uuPart === 1 || this.userData.uuPart === 3 ? "#define UU_METAL\n#define UU_MLOD " + (this.userData.uuPart === 3 ? "5.5" : "2.8") + "\n" : "") + (this.userData.uuPart === 6 || this.userData.uuPart === 8 ? "#define UU_HUM\n" : this.userData.uuPart === 5 ? "#define UU_COAT\n" : this.userData.uuPart === 7 ? "#define UU_UMB\n" : "") + "#define UU_AMB " + (UL.isCar(this) ? "1.0" : "0.8") + "\n" + DECL + DCAM + LIGHT + GROUND + SHADE + f.slice(0, k) + TAIL_LIT + f.slice(k); sh.extensionDerivatives = true; sh.extensionShaderTextureLOD = true; }
     else f = "#define UU_RAW " + (this.isSpriteMaterial || this.blending === 2 ? "0.55" : this.isPointsMaterial ? "1.6" : "1.0") + (this.userData.uuGain ? " * " + this.userData.uuGain.toFixed(2) : "") + "\n" + f.slice(0, k) + TAIL_RAW + f.slice(k);
     sh.vertexShader = v; sh.fragmentShader = f; };
   UL.carMats = window.__UCM = window.__UCM || new WeakSet(); UL.isCar = m => UL.carMats.has(m);

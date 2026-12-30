@@ -1,0 +1,2 @@
+await p.addScriptTag({ path: '/home/user/ultra/rue.js' });
+return await p.evaluate(async () => { const R = window.__RUE; const nf = await R.props(R.row(-248,-70,1,7).concat(R.row(-248,-70,-1,7))); const res = await R.go(R.crowd(-250,-60,[-1,1],7), [{m:'c7',x:3.7,z:-152,v:-12},{m:'c6',x:-3.9,z:-205,v:15},{m:'c3',x:6.9,z:-236,h:Math.PI},{m:'c1',x:6.9,z:-204,h:Math.PI},{m:'c2',x:6.9,z:-190,h:Math.PI},{m:'c4',x:6.9,z:-148,h:Math.PI},{m:'c1',x:-6.95,z:-205,h:0},{m:'c3',x:-6.95,z:-188,h:0},{m:'c7',x:-6.95,z:-140,h:0}]); return [nf].concat(res); });

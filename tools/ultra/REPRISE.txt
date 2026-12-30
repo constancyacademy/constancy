@@ -1,3 +1,11 @@
+• REPRISE DU 30.12.2026 (à lire en premier)
+• Pages : mku.sh fabrique u.html (page d'essai, hors du dépôt), boot.sh j2 8766 j3 8767 lance DEUX pages au plus (chacune 3 à 5 Go de mémoire, trois pages bloquent la machine), stop.sh arrête mes pages. demon.js s'appelle d.js dans le dossier de travail.
+• Liens nécessaires dans le dépôt : node_modules vers three 0.128, ultra_raw vers le dossier des modèles (c1 à c7 voitures, p1 à p14 passants, f1 à f7 mobilier), copiés de « /mnt/project-files/• Jeu · Modèles 3D bruts [Tripo] », tous d'après le 22.12.2026. Table des noms : En-tête de rue.js et ce fichier.
+• Voitures : c1 berline grise, c2 break beige, c3 coupé américain noir, c4 coupé sport orange, c6 SUV bleu, c7 taxi. Mobilier : f1 parcmètre, f2 poubelle, f3 boîte aux lettres, f4 journaux, f5 jardinière, f6 range-vélos, f7 cabine. Passants : p1 dame bordeaux, p2 blazer marine, p3 doudoune moutarde, p4 garçon rouge, p5 manteau noir, p6 sweat gris, p7 costume gris, p8 carreaux, p9 veste en jean, p10 manteau bleu, p11 trench beige, p12 joggeuse, p13 lycéenne, p14 casquette en tweed.
+• Images d'essai : bash go.sh a|b|c dossier n° n°, résultat dans o/. Une prise : seq.sh puis film2, filmB2 ou filmC2.
+• Adresse de la page : menace=0 et pr15=0 (orage lointain au bord net et plaque DAY 1, retirés des deux moitiés).
+• sauve.sh "message" copie et envoie sur la branche.
+
 • REPRISE DE LA V3 [28.12.2026, 21h58, pause demandée par Thomas]
 
 • Fait dans ultra.js après le refus de la V2 : Jantes à dix branches avec vrai flou de rotation, peinture brillante sans grain, plastiques mats, dessous de voiture fermé, plaque lisible, flèches violettes et papiers de route masqués (beams.js).

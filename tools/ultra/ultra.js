@@ -37,7 +37,12 @@ void uuLit(vec3 P, vec3 N, vec3 V, float a, out vec3 D, out vec3 S){ D = vec3(0.
 #ifdef UU_CAR
  if (uuL[i].w < 0.0) continue;
 #endif
- float A = uuLampA(uuL[i], d, r2), A0 = A; if (float(i) == uuShI.x) A *= uuShS(uuSh0, uuShM[0], P + N * 0.03, uuShI.z); if (float(i) == uuShI.y) A *= uuShS(uuSh1, uuShM[1], P + N * 0.03, uuShI.w); vec3 l = d * inversesqrt(r2); float nl = max(dot(N, l), 0.0); vec3 h = normalize(l + V); D += uuLC[i] * A * nl * 0.318; /* reflet mouillé du lampadaire : l'ombre l'adoucit, elle ne le tranche pas net */ S += uuLC[i] * mix(A0, A, 0.35) * nl * uuGGX(max(dot(N, h), 0.0), a) * 0.25 / max(max(dot(l, h), 0.1) * max(dot(l, h), 0.1), 0.01); }
+
+ float A = uuLampA(uuL[i], d, r2);
+#ifdef UU_COAT
+ if (uuL[i].w < 0.0) A *= 0.3; /* nos feux arrière ne teintent plus en rose les jantes des voitures garées */
+#endif
+ float A0 = A; if (float(i) == uuShI.x) A *= uuShS(uuSh0, uuShM[0], P + N * 0.03, uuShI.z); if (float(i) == uuShI.y) A *= uuShS(uuSh1, uuShM[1], P + N * 0.03, uuShI.w); vec3 l = d * inversesqrt(r2); float nl = max(dot(N, l), 0.0); vec3 h = normalize(l + V); D += uuLC[i] * A * nl * 0.318; /* reflet mouillé du lampadaire : l'ombre l'adoucit, elle ne le tranche pas net */ S += uuLC[i] * mix(A0, A, 0.35) * nl * uuGGX(max(dot(N, h), 0.0), a) * 0.25 / max(max(dot(l, h), 0.1) * max(dot(l, h), 0.1), 0.01); }
   for (int i = 0; i < 4; i++) { if (uuHP[i].w <= 0.0) continue; float A = uuHeadA(uuHP[i], uuHD[i], P); if (A > 0.002) A *= uuHeadS(i, P + N * 0.04, gl_FragCoord.xy, 0.0022); vec3 l = normalize(uuHP[i].xyz - P); float nl = max(dot(N, l), 0.0); vec3 h = normalize(l + V); vec3 c = vec3(0.86, 0.94, 1.0); D += c * A * nl * 0.318; S += c * A * nl * uuGGX(max(dot(N, h), 0.0), a) * 0.25 / max(dot(l, h) * dot(l, h), 0.02); } }
 `;
   const lin = "vec3(2.2)";

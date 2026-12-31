@@ -60,7 +60,7 @@ void uuLit(vec3 P, vec3 N, vec3 V, float a, out vec3 D, out vec3 S){ D = vec3(0.
     float g0 = 0.898 - 0.10 * ga + 0.04 * ga * ga, gz = ga + 0.17, g1 = 1.178 - (gz > 0.0 ? 0.57 : 0.20) * gz * gz;
     float win = smoothstep(g0 - 0.004, g0 + 0.004, gy) * smoothstep(g1 + 0.004, g1 - 0.004, gy) * smoothstep(0.366, 0.354, ga + (gy - 0.875) * 0.62) * smoothstep(-0.93, -0.92, ga) * smoothstep(0.38, 0.42, gl); pa *= 1.0 - win; dk = mix(dk, vec3(0.010, 0.011, 0.013), win); }
     uAl = mix(dk, vec3(0.82, 0.215, 0.014), pa); uCarP = pa;
-    { /* passages de roue : une face tournée vers l'axe de la roue est noire et mate */ vec2 gq = uP.xz - uuCar.xy; float ga = dot(gq, uuCarD); float zc = ga > 0.0 ? uuWh.x : uuWh.y; vec2 tw = vec2(zc - ga, uuWh.z - (uP.y - uuCar.z)); float dw = length(tw); vec3 gd = vec3(uuCarD.x, 0.0, uuCarD.y); float fc = dot(vec2(dot(uG, gd), uG.y), tw / max(dw, 1e-3)); uArc = smoothstep(0.12, 0.35, fc) * smoothstep(uuWh.w + 0.20, uuWh.w + 0.12, dw); uArc = max(uArc, (1.0 - uCarP) * smoothstep(uuWh.w + 0.11, uuWh.w + 0.05, dw) * step(uP.y, 0.5)); uAl = mix(uAl, vec3(0.004), uArc); uCarP *= 1.0 - uArc; } }
+    { /* passages de roue : une face tournée vers l'axe de la roue est noire et mate */ vec2 gq = uP.xz - uuCar.xy; float ga = dot(gq, uuCarD); float zc = ga > 0.0 ? uuWh.x : uuWh.y; vec2 tw = vec2(zc - ga, uuWh.z - (uP.y - uuCar.z)); float dw = length(tw); if (dw < 0.24 && abs(dot(gq, vec2(uuCarD.y, -uuCarD.x))) > 0.5) discard; /* éclats de carrosserie restés contre le moyeu */ vec3 gd = vec3(uuCarD.x, 0.0, uuCarD.y); float fc = dot(vec2(dot(uG, gd), uG.y), tw / max(dw, 1e-3)); uArc = smoothstep(0.12, 0.35, fc) * smoothstep(uuWh.w + 0.20, uuWh.w + 0.12, dw); uArc = max(uArc, (1.0 - uCarP) * smoothstep(uuWh.w + 0.11, uuWh.w + 0.05, dw) * step(uP.y, 0.5)); uAl = mix(uAl, vec3(0.004), uArc); uCarP *= 1.0 - uArc; } }
 #endif
   { float gx = smoothstep(1.25, 2.2, uAl.g / max(uAl.r, 0.004)) * step(uAl.b, uAl.g); uAl = mix(uAl, vec3(dot(uAl, vec3(0.3, 0.6, 0.1))) * vec3(0.55, 0.75, 0.4), gx * 0.65); }
 
@@ -153,7 +153,7 @@ void uuLit(vec3 P, vec3 N, vec3 V, float a, out vec3 D, out vec3 S){ D = vec3(0.
 #elif defined(UU_METAL)
       { vec3 e1 = min(textureLod(uuCube, rv, UU_MLOD).rgb, vec3(8.0)); c = uAl * uD * 0.9 + (e1 * 1.15 + vec3(0.02, 0.022, 0.03)) * uAl + uS * uAl * 0.9; }
 #elif defined(UU_COAT)
-      { float fr = 0.05 + 0.95 * pow(1.0 - max(dot(uNn, uV), 0.0), 5.0); float gl = smoothstep(0.02, 0.0, max(uAl.r, max(uAl.g, uAl.b))) ; c += min(textureLod(uuCube, rv, 0.6).rgb, vec3(14.0)) * fr * (1.0 + gl) * smoothstep(0.1, 0.5, uP.y) + min(textureLod(uuCube, uNn, 5.5).rgb, vec3(3.0)) * uAl * 0.7; }
+      { float fr = 0.05 + 0.95 * pow(1.0 - max(dot(uNn, uV), 0.0), 5.0); float gl = smoothstep(0.02, 0.0, max(uAl.r, max(uAl.g, uAl.b))) ; c += min(textureLod(uuCube, rv, 0.6).rgb, vec3(14.0)) * fr * (1.0 + gl) * smoothstep(0.1, 0.5, uP.y) + min(textureLod(uuCube, uNn, 5.5).rgb, vec3(3.0)) * uAl * 0.7; if (dot(viewMatrix[1].xyz, viewMatrix[3].xyz) > 0.0) c *= 1.0 - 0.97 * smoothstep(0.25, 0.55, abs(uG.y)) * smoothstep(0.70, 0.55, uP.y); /* dessous des voitures garées, vu dans le miroir de la route : noir */ }
 #elif defined(UU_HUM)
       { float nv0 = max(dot(uNn, uV), 0.0); vec3 e3 = min(textureLod(uuCube, uNn, 5.0).rgb, vec3(3.0)); c += e3 * uAl * 1.5 + uAl * vec3(0.030, 0.032, 0.045) * (0.6 + 0.4 * uNn.y) + min(textureLod(uuCube, rv, 3.2).rgb, vec3(4.0)) * (0.03 + 0.30 * pow(1.0 - nv0, 3.0)); }
 #else

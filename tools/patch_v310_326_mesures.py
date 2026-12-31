@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """• Développeur · Multijoueur, 30.12.2026 · MES1, les étapes de mesure de l'essai de la tornade (fiche 23, point o bis, et fiche 25, étape 0 bis).
-· 8 étapes : tempete-a-oui et tempete-a-non (entré en jeu), puis pour chaque groupe -livraison1 (1re livraison finie), -5min (5 min jouées, page visible), -retour (jeu rouvert un autre jour).
+· 10 étapes : tempete-a-oui et tempete-a-non (entré en jeu), puis pour chaque groupe -livraison1 (1re livraison finie), -livraison2 (2e, ajoutée le 31.12 : La variante TORNADE2 arrive après la 1re paie), -5min (5 min jouées, page visible), -retour (jeu rouvert un autre jour).
 · La liste de mesHit accepte « tempete-a- », « abri- » (étape R, • Développeur · Missions) et « boutique- » (fiche 25). Ces étapes-là partent une seule fois par appareil. Les autres ne changent pas.
 · Robots, comptes d'essai et ?nostat=1 exclus, comme aujourd'hui (stat). Aucune étape pour CrazyGames, ?tempete=1, ?tempete=0 ni un ancien joueur.
 Après patch_v310_326_tempete.py, et après patch_v310_326_abri.py quand les deux sont réunis. Usage : python3 tools/patch_v310_326_mesures.py index.html · rejouable."""
@@ -28,7 +28,7 @@ function tqEtape(q) { const T = TPME; if (T.vu[q]) return; T.vu[q] = 1; stat("te
 function tqGarde() { try { localStorage.setItem("cst-tempete", JSON.stringify(TPME.d)); } catch (e) {} }
 function tqLit() { if (TPME.d) return true; const g = tqGroupe(); if (g !== "oui" && g !== "non") return false; let d = null; try { d = JSON.parse(localStorage.getItem("cst-tempete") || "null"); } catch (e) {} TPME.d = d && d.g === g ? d : { g }; return true; }
 function tqMesure() { if (!G.started || G.mode !== "play" || !P || P.dream || CREATOR || !tqLit()) return; const T = TPME, d = T.d, n = performance.now(), dt = T.t ? Math.min(1, (n - T.t) / 1000) : 0; T.t = n;
-  if (!d.j) { d.j = todayStr(); d.s = 0; tqGarde(); } tqEtape(""); if (document.hidden) return; d.s = (d.s || 0) + dt; if ((T.w += dt) > 10) { T.w = 0; tqGarde(); } if ((P.deliveries || 0) >= 1) tqEtape("livraison1"); if (d.s >= 300) { if (!T.vu["5min"]) tqGarde(); tqEtape("5min"); } }
+  if (!d.j) { d.j = todayStr(); d.s = 0; tqGarde(); } tqEtape(""); if (document.hidden) return; d.s = (d.s || 0) + dt; if ((T.w += dt) > 10) { T.w = 0; tqGarde(); } if ((P.deliveries || 0) >= 1) tqEtape("livraison1"); if (P.deliveries >= 2) tqEtape("livraison2"); if (d.s >= 300) { if (!T.vu["5min"]) tqGarde(); tqEtape("5min"); } }
 setTimeout(() => { try { if (!TEMP1.q && tqLit() && TPME.d.j && TPME.d.j !== todayStr()) tqEtape("retour"); } catch (e) {} }, 3000);
 function mesHit(name) {""")
 rep("updateCyclone = function (dt) { uy0(dt); try { HOR.tick(dt); }", "updateCyclone = function (dt) { uy0(dt); try { tqMesure(); } catch (e) {} try { HOR.tick(dt); }")

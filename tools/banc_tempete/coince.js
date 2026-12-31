@@ -1,0 +1,3 @@
+const src=require('fs').readFileSync(__dirname+'/trois.js','utf8');const pi=/window\.__pil=\(\)=>\{[\s\S]*?vm-c\.v\)\)\};/.exec(src)[0];
+module.exports=async({p,E,step,shot,log})=>{await p.evaluate(s=>{window.__HZ=13;__EV(s+';0')},pi);const pil=`()=>{__EV('__pil()')}`;
+for(let t=0;t<95;t+=0.5){await step(0.5,13,pil);if(t>=38&&t%3===0)log(process.env.T,t,await E(`(()=>{const c=G.car,g=gpsTarget();return JSON.stringify({p:[+c.x.toFixed(1),+c.z.toFixed(1)],h:+(c.h*57.3%360).toFixed(0),v:+c.v.toFixed(1),l:P.deliveries,md:G.mode,m:G.mission&&G.mission.type,g:g&&[Math.round(g.x),Math.round(g.z)]})})()`))}await shot(process.env.T)};

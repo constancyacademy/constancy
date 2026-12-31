@@ -1,0 +1,7 @@
+// où le ciel est-il ouvert ? toutes les 0,5 s : pour chaque direction à l'écran, part de l'entonnoir (sol → nuage) dégagée des immeubles · L, S
+const src=require('fs').readFileSync(__dirname+'/trois.js','utf8');const pi=/window\.__pil=\(\)=>\{[\s\S]*?vm-c\.v\)\)\};/.exec(src)[0];
+module.exports=async({p,E,step,log})=>{const e=process.env;await p.evaluate(s=>{window.__HZ=30;__EV(s+';0')},pi);const pil=`()=>{__EV('__pil()')}`;const FIN=+(e.FIN||60);
+await p.evaluate(s=>__EV(s),`window.__ciel=()=>{const m=camera.matrixWorld.elements,cam=Math.atan2(-m[8],-m[10]),fh=Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect),L=${+(e.L||460)},S=${+(e.S||1.4)};let R=[];
+for(let i=-19;i<=19;i++){const a=i/20*fh*0.95,b=cam-a;let n=0,z=0,bas=0;for(const [h,w] of [[14,12],[30,13],[60,14],[90,16],[130,20],[170,28],[210,45]]){for(const k of [-1,0,1]){z++;const ok=tqVoit(b+k*w*S/L,L,h*S);if(ok){n++;if(h<31)bas++}}}R.push([+(Math.tan(a)/Math.tan(fh)).toFixed(2),Math.round(100*n/z),bas])}
+R.sort((x,y)=>(y[1]+y[2]*4)-(x[1]+x[2]*4)||Math.abs(x[0])-Math.abs(y[0]));const o=target();return {p:[Math.round(o.x),Math.round(o.z)],h:Math.round((G.onFoot?0:G.car.h)*57.3),cam:Math.round(cam*57.3),v:+(G.car.v||0).toFixed(0),l:P.deliveries||0,cine:!!(typeof CY!=='undefined'&&CY.on),md:G.mode,top:R.slice(0,3),g:R.filter(q=>q[0]<-0.25)[0],d:R.filter(q=>q[0]>0.25)[0]}};0`);
+for(let t=0;t<FIN;t+=0.5){await step(0.5,30,t<1?null:pil);log(t,JSON.stringify(await E('__ciel()')))}};

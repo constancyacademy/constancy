@@ -86,6 +86,6 @@ def I(p,af='anull'):
     r=subprocess.run(['ffmpeg','-hide_banner','-i',p,'-af',af+',ebur128=peak=true','-f','null','-'],capture_output=True,text=True).stderr; return float(re.findall(r'I:\s+(-?[\d.]+) LUFS',r)[-1]),float(re.findall(r'Peak:\s+(-?[\d.]+)',r)[-1])
 g=0
 for _ in range(5):
-    af=f'volume={g}dB,alimiter=limit=0.58:attack=2:release=60:level=false'; i,p=I(raw,af); g+=(-14-i)
+    af=f'volume={g}dB,alimiter=limit={__import__('os').environ.get('LIM','0.58')}:attack=2:release=60:level=false'; i,p=I(raw,af); g+=(-14-i)
     if abs(-14-i)<.15: break
 subprocess.run(['ffmpeg','-v','error','-y','-i',raw,'-af',af,'-ar','48000',out],check=True); print(I(out))

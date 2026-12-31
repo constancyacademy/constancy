@@ -3,8 +3,8 @@
 import json,subprocess,sys
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 from marges import verifier
-W,H=1080,1920; R='/root/w/t41/f2/'; FN='/tmp/fnt/inter600.ttf'; ID='demitour_b3'; Z1=1545
-CAR=[('citadine','0 $'),('coupe','12 000 $'),('gt','45 000 $'),('hyper','180 000 $'),('nacre','1 000 000 $')]; N=151; NF=180; FIN=('Demain : La même','livraison, au chrono.')
+W,H=1080,1920; R='/root/w/t41/f2/'; FN='/tmp/fnt/inter600.ttf'; ID='demitour_b4'; Z1=1545
+CAR=[('citadine','0 $'),('coupe','12 000 $'),('gt','45 000 $'),('hyper','180 000 $'),('nacre','1 000 000 $')]; N=151; NF=180; FIN=('Demain : Elle part','en dernier.')
 if __import__('os').environ.get('SANS'): ID,FIN='demitoursans_b3',('La plus chère tourne','le plus large.')  # repli si l'épisode 2 n'est pas prêt
 LG={c:json.load(open(R+f'lg_{c}_F.json')) for c,_ in CAR}; TOT={c:round(max(abs(q[2]-Z1) for q in L)) for c,L in LG.items()}
 def m_at(c,i):

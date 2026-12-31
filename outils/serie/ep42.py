@@ -19,7 +19,7 @@ if __name__=="__main__" and sys.argv[1]=="vue": # repérage : vue <dossier> px,p
 # ---------- la course : R = temps de course, chaque voiture avance de son trajet enregistré, décalé de son retard
 RET=json.loads(E_("RET",'{"citadine":0,"coupe":1.8,"gt":3.0,"hyper":3.8,"nacre":5.7}')); PD=E_("PD","/root/w/t42/p")
 def RACE():
-  D={k:[[q[2],q[3],q[5],q[6],q[7]] for q in json.load(open(PD+"/lg_%s.json"%k)) if q[2]<ZF+260] for k in KS}
+  D={k:[[q[2],q[3],q[5],q[6],q[7]] for q in json.load(open(PD+"/lg_%s.json"%k)) if q[2]<ZF+float(E_('APRES','260'))] for k in KS}
   return ("window.__RC=%s;window.__RET=%s;window.__RLX=%s;"%(json.dumps(D,separators=(',',':')),json.dumps(RET),json.dumps(LX))
    +"window.__RP=(k,R)=>{const L=window.__RC[k],u=(R-window.__RET[k])*60-1;if(u<=0)return L[0].map((a,i)=>i==0?%g:(i==1?0:a));const i=Math.min(L.length-2,Math.floor(u)),f=Math.min(1,u-i);return L[i].map((a,j)=>a+(L[i+1][j]-a)*f);};"%ZA)
 ADD="{const W=window.__W();for(const k of ['coupe','gt','hyper','nacre']){let m=window.__CARS[k];if(!m){m=W.makeCar(W.CARS.find(c=>c.id==k));window.__CARS[k]=m;}if(!m.parent)W.scene.add(m);m.__hid=1;delete m.visible;m.visible=true;m.traverse(o=>{o.frustumCulled=false;});}}"
@@ -31,17 +31,21 @@ def COURSE(name,cam_,n,ev,r0,body=""):
   z0=ZA
   lab="if(window.__lB!==window.__T0){window.__lB=window.__T0;window.__LB=[];}const SS=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);},tn=R-window.__RET.nacre;"
   cam_=cam_.replace("return {","const RR={",1)+"if(window.__T0)window.__LB.push([+R.toFixed(4),RR.p.map(a=>+a.toFixed(3)),RR.t.map(a=>+a.toFixed(3)),+RR.fov.toFixed(2),window.__RET&&Object.keys(Q).map(k=>+Q[k].z.toFixed(2))]);return RR;"
-  js=RACE()+ADD+CGT+aut
-  s=DSHOT(name,"citadine",(LX["citadine"],z0,0),0,[[LX["citadine"],9000]],pose+PHC41+MIR+PNE+CGT+NAC+body+lab+cam_,n,vt=999,wait=int(E_("W9","8000")),every=ev,extra=OFF+js,pre=int(E_("PRE","6")),look=5)
+  js=RACE()+ADD+CGTM+aut
+  s=DSHOT(name,"citadine",(LX["citadine"],z0,0),0,[[LX["citadine"],9000]],pose+PHC41+MIR+PNE+CGTM+COLG+NAC+body+lab+cam_,n,vt=999,wait=int(E_("W9","8000")),every=ev,extra=OFF+js,pre=int(E_("PRE","6")),look=5)
   if E_('FPS'): s['fps']=float(E_('FPS'))
   return s
 N_="Q.nacre"
+COLG="window.__W().meMesh.traverse(q=>{const a=q.material&&q.material.userData&&q.material.userData.u;if(a&&a.cCut)a.cCut.value.w=1;});"
+CGTM=CGT.replace("W.meMesh.visible=false;","W.meMesh.visible=true;")  # le conducteur de la voiture à 0 $ reste visible (refus du • Marketeur, V1)
 CAMC={
  # derrière la dernière partie : recule au démarrage, se rapproche dans la remontée
  "A":"const dd=10.6-2.9*SS(R/5.2)+2.2*SS(tn/1.1)-3.4*SS((tn-2)/4.4);"+T_("Q.nacre.x+2.1-1.4*SS(R/5.4)+0.35*Math.sin(R*0.55),2.35-0.35*SS((tn-1)/4),Q.nacre.z-dd","Q.nacre.x+0.5-0.35*SS(R/5.4),1.35,Q.nacre.z+8","62+13*SS(tn/4.5)"),
  "B":T_(E_("BP","0.9,0.8,%g"%(ZA+17)),E_("BT","0.15,1.5,%g"%ZA),E_("BF","58")),                    # de face, au ras de la neige
+ "G":T_(E_("GP","-0.3,1.05,Q.hyper.z+9.6-1.1*T"),E_("GT","-1.5,2.0,Q.hyper.z-14"),E_("GF","50")),   # de face devant la 180 000 $, la dernière arrive derrière
+ "R":T_(E_("RP","1.5-0.9*SS(T/3.4),0.95+0.25*SS(T/3.4),Q.nacre.z+7.2+2.6*SS(T/3.4)"),E_("RT","0.35,3.0,Q.nacre.z-9"),E_("RF","56")),   # après la ligne, de face, les autres disparaissent derrière
  "T":T_(E_("TP","0.9,1.7+0.25*T,86"),E_("TT","0,3.6,130"),E_("TF","58")),
- "L":T_(E_("LP","1.36,1.05,119"),E_("LT","0.25,3.0,84"),E_("LF","41"))}
+ "L":T_(E_("LP","1.5,1.05,119"),E_("LT","0.25,3.0,84"),E_("LF","41"))}
 if __name__=="__main__" and sys.argv[1]=="prise": # prise <dossier> cam:n:every:r0 …
   O=sys.argv[2]
   for a in sys.argv[3:]:

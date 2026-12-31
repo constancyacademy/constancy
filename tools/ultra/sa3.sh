@@ -1,0 +1,1 @@
+cd /home/user/ultra; bash boot.sh j3 8767; bash seq.sh a j3 > a.out 2>&1; rm -rf na2; bash f.sh j3 0 graine clear film0 libre clear film0 libre roueV4a >> a.out 2>&1; bash job.sh j3 filmA3.js 1500 > ta.out 2>&1; echo FIN >> ta.out

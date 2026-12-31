@@ -1,0 +1,4 @@
+// roues : mêmes angles que la V4, image par image (journal de la prise V4).
+const D4 = { a: 'f2', b: 'fb2', c: 'fc2' }, PL = 'a';
+const A = fs.readFileSync('/home/user/ultra/v4def/' + D4[PL] + '/log.txt', 'utf8').split('\n').filter(l => l[0] === '{').map(l => { const r = JSON.parse(l); return [r.n, r.w.map(x => x[4]), r.z]; });
+return await p.evaluate(A => { const UL = window.__ULTRA, W = window.__W(), M = {}; A.forEach(a => { M[a[0]] = a[1]; }); window.__A4 = M; if (!UL.__r4) { UL.__r4 = 1; const R0 = UL.render; UL.render = function () { const L = []; W.carMesh.traverse(q => { if (/^wheel[FB]$/.test(q.name) && q.userData.rr) L.push(q); }); const a = window.__A4[UL.fr]; if (a) L.forEach((q, i) => { q.rotation.x = a[i]; q.updateMatrixWorld(true); }); return R0.apply(this, arguments); }; } return [A.length, A[0], UL.fr]; }, A);

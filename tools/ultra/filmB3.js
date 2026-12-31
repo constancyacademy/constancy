@@ -1,0 +1,2 @@
+const D = '/home/user/ultra/nb2/'; fs.mkdirSync(D, { recursive: true }); const N = 166; const L = [];
+for (let i = 1; i <= N; i++) { if (fs.existsSync(D + 'STOP')) break; const n = String(i).padStart(4, '0'); const r = await p.evaluate(() => window.__FRAME(false)); if (r.v < 11) { fs.appendFileSync(D + 'log.txt', 'ARRET ' + r.v + ' image ' + i); return 'arrêt : la voiture freine à l image ' + i; } save(D + 'u' + n + '.jpg', r.b); delete r.a; delete r.b; fs.appendFileSync(D + 'log.txt', JSON.stringify(r) + '\n'); } return 'fini';

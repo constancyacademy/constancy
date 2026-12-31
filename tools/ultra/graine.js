@@ -1,0 +1,2 @@
+// pièces derrière les vitres : même tirage à chaque ouverture (le jeu le tire selon l'ordre d'arrivée des photos)
+return await p.evaluate(() => { const T = window.__T(), S = new Set(); T.scene.traverse(o => { for (const m of [].concat(o.material || [])) if (m && m.userData && m.userData.lr2) S.add(m); }); S.forEach(m => { const v = m.userData.lr2.uL2M.value; v.w = 37 + (v.w % 1); }); return S.size; });

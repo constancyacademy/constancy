@@ -22,7 +22,7 @@ STD = pill('Standard', big, 222, 372, 'ls'); ULT = pill('Ultra', big, 858, 372, 
 def note():
     f = ImageFont.truetype(F + 'Inter-SemiBold.otf', 37); L = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(L); d.rounded_rectangle((216, 408, 864, 534), 24, fill=(8, 8, 18, 150))
     d.text((540, 460), 'Rendu fabriqué image par image,', font=f, fill=(255, 255, 255, 255), anchor='ms'); d.text((540, 513), 'pas encore jouable', font=f, fill=(255, 255, 255, 255), anchor='ms'); return L.crop((216, 408, 865, 535)), (216, 408)
-NOTE = note()
+NOTE = note(); MASTER = '--master' in sys.argv
 def frame(n):
     for d, c, K in SHOTS:
         if n < c: break
@@ -39,7 +39,7 @@ if __name__ == '__main__':
     if sys.argv[1] == '--still': frame(int(sys.argv[2])).save(sys.argv[3], quality=92); sys.exit()
     from multiprocessing import Pool
     N = sum(s[1] for s in SHOTS)
-    o = sys.argv[1]; p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-vf', 'hqdn3d=1.5:1.5:3:3,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', sys.argv[2] if len(sys.argv) > 2 else '24', '-maxrate', '5M', '-bufsize', '7M', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', '-an', o], stdin=subprocess.PIPE)
+    o = sys.argv[1]; p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-vf', 'hqdn3d=1.5:1.5:3:3,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', sys.argv[2] if len(sys.argv) > 2 else '24', *([] if MASTER else ['-maxrate', '5M', '-bufsize', '7M']), '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', '-an', o], stdin=subprocess.PIPE)
     with Pool(4) as P:
         for b in P.imap(tob, range(N), 4): p.stdin.write(b)
     p.stdin.close(); sys.exit(p.wait())

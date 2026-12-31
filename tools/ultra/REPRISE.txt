@@ -31,6 +31,7 @@
 
 • ÉTAT AU 31.12.2026, V5
 · V4 refusée pour 2 points : Plaque crème sous la voiture noire garée (plan de dos), éclats fixes contre les moyeux.
+· [5h10] V5 montée et remise au • Testeur, verdict attendu. Fiche : « • Documents/• Graphiste · Mode Ultra [Remise au contrôle, V5].txt ». Contrôles : zero.py (écart nul hors zone), fixe.py (éclats fixes).
 · Corrigés dans ultra.js. Mais refilmer change le décor : Le jeu tire les immeubles au hasard à chaque ouverture.
 · Méthode de la V5 : Mêmes prises rendues aux angles de roue de la V4 (roueV4a|b|c.js), puis seules les zones en défaut sont posées sur les images de la V4. Plan de dos : sa3.sh puis asma.py (images 103 à 136). Profils : suite3.sh b|c dossier puis asm.py fb2 nb2 et asm.py fc2 nc2. g.py compare la position des roues avec la V4.
 · graine.js pose maintenant la liste complète des fenêtres en relief (23 façades), avant elle dépendait de l'ordre d'arrivée des photos.

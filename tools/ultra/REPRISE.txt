@@ -17,3 +17,8 @@
   Plan 3 : f.sh j4 8768, même suite avec prepC et filmC0, puis filmC2
 • libre.js doit répondre « genantes: [] » avant de filmer. Sinon, relancer une page neuve : Un événement du jeu bloque la route.
 • Après chaque prise : jump.py, puis une planche d'images. Montage : mont.py (écarte les deux premières images de chaque prise), puis light.sh. Copie à envoyer au • Testeur avant Thomas.
+
+• ÉTAT AU 31.12.2026, 1H10
+· V3 montée et remise au • Testeur. Fiche : « • Documents/• Graphiste · Mode Ultra [Remise au contrôle, V3].txt ».
+· Refaire un plan : bash boot.sh j3 8767, puis bash tourne.sh a|b|c j3 (environ 28 min, deux pages au plus). Contrôles : vib.py, jump.py.
+· Montage : python3 mont.py o/v3m.mp4 16 --master, puis copie légère en 864 de large, 3500k, deux passes, preset slower, aq-mode=3.

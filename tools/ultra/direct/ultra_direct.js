@@ -174,7 +174,7 @@ void uuLit(vec3 P, vec3 N, vec3 V, float a, out vec3 D, out vec3 S){ D = vec3(0.
     if (lit) { if (UL.isCar(this)) v = "attribute vec3 uuN;\n" + v.replace("#include <beginnormal_vertex>", "vec3 objectNormal = dot(uuN, uuN) > 0.1 ? uuN : vec3(normal);"); v = "varying vec3 vUUW;\n" + v.replace("#include <project_vertex>", "#include <project_vertex>\n{ vec4 uw = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nuw = instanceMatrix * uw;\n#endif\nvUUW = (modelMatrix * uw).xyz; }");
       f = "varying vec3 vUUW;\nuniform samplerCube uuCube; uniform float uuCubeK; uniform sampler2D uuRefl; uniform sampler2D uuRD; uniform mat4 uuRIV; uniform mat4 uuTM; uniform vec4 uuFog; uniform vec4 uuCar; uniform vec2 uuCarD; uniform vec4 uuWh;\n" + (this.isMeshLambertMaterial ? "" : "#define UU_NORMAL\n") + (UL.isCar(this) ? "#define UU_CAR\n" : "") + (this.userData.uuPart === 1 || this.userData.uuPart === 3 ? "#define UU_METAL\n#define UU_MLOD " + (this.userData.uuPart === 3 ? "5.5" : "2.8") + "\n" : "") + (this.userData.uuPart === 6 || this.userData.uuPart === 8 ? "#define UU_HUM\n" : this.userData.uuPart === 5 ? "#define UU_COAT\n" : this.userData.uuPart === 7 ? "#define UU_UMB\n" : "") + "#define UU_AMB " + (UL.isCar(this) ? "1.0" : "0.8") + "\n" + DECL + DCAM + LIGHT + GROUND + SHADE + f.slice(0, k) + TAIL_LIT + f.slice(k); sh.extensionDerivatives = true; sh.extensionShaderTextureLOD = true; }
     else f = "#define UU_RAW " + (this.isSpriteMaterial || this.blending === 2 ? "0.55" : this.isPointsMaterial ? "1.6" : "1.0") + (this.userData.uuGain ? " * " + this.userData.uuGain.toFixed(2) : "") + "\n" + f.slice(0, k) + TAIL_RAW + f.slice(k);
-    sh.vertexShader = v; sh.fragmentShader = f; };
+    if (UL.look) f = UL.look(f, lit, this); sh.vertexShader = v; sh.fragmentShader = f; };
   UL.carMats = window.__UCM = window.__UCM || new WeakSet(); UL.isCar = m => UL.carMats.has(m);
   { const k0 = window.__UCK = window.__UCK || MP.customProgramCacheKey; MP.customProgramCacheKey = function () { const U1 = window.__ULTRA; return k0.call(this) + (U1 && U1.on && U1.isCar(this) ? "|uucar" : "") + (U1 && U1.on && this.userData.uuPart ? "|uup" + this.userData.uuPart : "") + (U1 && U1.on && this.userData.uuGain ? "|uug" + this.userData.uuGain : ""); }; }
   /* ---------- cibles ---------- */
@@ -187,7 +187,7 @@ void uuLit(vec3 P, vec3 N, vec3 V, float a, out vec3 D, out vec3 S){ D = vec3(0.
     const w = Math.round(W * UL.rs), h = Math.round(H * UL.rs), dt = new THREE.DepthTexture(w, h); dt.type = THREE.UnsignedIntType; dt.minFilter = dt.magFilter = THREE.NearestFilter;
     T.main = rt(w, h, { depthBuffer: true, depthTexture: dt }); T.main.texture.encoding = THREE.sRGBEncoding; T.refl = rt(w, h, { depthBuffer: true, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); T.refl.texture.encoding = THREE.sRGBEncoding; { const rd = new THREE.DepthTexture(w, h); rd.type = THREE.UnsignedIntType; rd.minFilter = rd.magFilter = THREE.NearestFilter; T.refl.depthTexture = rd; }
     T.vol = rt(w >> 1, h >> 1); T.vol2 = rt(w >> 1, h >> 1); T.ao = rt(w >> 1, h >> 1); T.hdr = rt(w, h); T.b = []; let bw = w, bh = h; for (let i = 0; i < 6; i++) { bw = Math.max(2, bw >> 1); bh = Math.max(2, bh >> 1); T.b.push([rt(bw, bh), rt(bw, bh)]); } T.ldr = new THREE.WebGLRenderTarget(w, h, { minFilter: LF, magFilter: LF, depthBuffer: false });
-    build(); }
+    build(); if (UL.lookM) UL.lookM(M); }
   const REC = `uniform sampler2D tD; uniform mat4 uIVP; uniform vec3 uuCam; vec3 wpos(vec2 uv, float z){ vec4 p = uIVP * vec4(vec3(uv, z) * 2.0 - 1.0, 1.0); return p.xyz / p.w; }\n`;
   function build() { const IV = UL.IV = { value: new THREE.Matrix4() }, PV = UL.PV = { value: new THREE.Matrix4() }, tD = { value: T.main.depthTexture };
     M.ao = fs(REC + `uniform vec2 uPx; uniform float uF; float h(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
@@ -317,6 +317,6 @@ void main(){ vUv = uv; float T = uuK.y * 1.25 + aR.x * 7.0; float ph = fract(T);
     UL.mark("lueur"); let src = T.hdr; for (let i = 0; i < 6; i++) { M.dn.uniforms.t.value = src.texture; M.dn.uniforms.p.value.set(1 / src.width, 1 / src.height); M.dn.uniforms.th.value = i ? 0 : 0.9; pass(r, M.dn, T.b[i][0]); src = T.b[i][0]; }
     let up = T.b[5][0]; for (let i = 4; i >= 0; i--) { M.up.uniforms.t.value = up.texture; M.up.uniforms.t2.value = T.b[i][0].texture; M.up.uniforms.p.value.set(1 / up.width, 1 / up.height); M.up.uniforms.k.value = 0.9; pass(r, M.up, T.b[i][1]); up = T.b[i][1]; }
     UL.mark("finition"); M.fin.uniforms.uE.value = UL.exp; M.fin.uniforms.uB.value = C.bloom; M.fin.uniforms.uT.value = t; M.fin.uniforms.uSat.value = 1.42 * C.sat; pass(r, M.fin, T.ldr); pass(r, M.aa, null); r.autoClear = ac; r.shadowMap.autoUpdate = sm; UL.mark(null); };
-  UL.T = T; UL.M = M;
+  UL.T = T; UL.M = M; UL.LS = LS;
   UL.game = () => window.__W(); UL.oncoming = () => [];
 })();

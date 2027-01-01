@@ -1,0 +1,2 @@
+// lumière dans les feuilles : plusieurs réglages au même instant
+const q = await p.evaluate(() => { const UL = window.__ULTRA, D = window.__ULTRAD, cv = window.__T().renderer.domElement, im = []; for (const f of [1.3, 2.1]) { UL.lkFe = f; UL.cut = true; UL.simT -= 1 / 30; UL.fr = 0; D.image(1 / 30); im.push(cv.toDataURL('image/png')); } return im; }); q.forEach((x, i) => save('/home/user/ultra/dx/h' + i + '.png', x)); return 1;

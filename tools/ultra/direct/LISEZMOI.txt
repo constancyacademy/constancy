@@ -23,3 +23,11 @@
 · Essais : e52 (écarts, mêmes places), e54 (plusieurs réglages au même instant), e55 (coût relatif au cloud), e57 (dessins, triangles, calcul du lointain).
 · PIÈGE : Recharger lod.js dans une page ouverte oublie des modèles (le jeu a libéré leurs points). Toujours une page neuve.
 · PIÈGE : Dès qu'un essai coupe le dessin (coupeGl), ouvrir la page avec vuq=0. Sinon le jeu croit que rien n'est visible et cache la voiture dans les images suivantes.
+
+• OUVERTURE, REFLET ET SOL (01.01, soir)
+· CONTRÔLE PERMANENT : Le cloud est vu comme un robot, le jeu saute alors des écrans. Ouvrir aussi avec humain=1 (option de dd.js), puis e62.js : pret doit valoir true, sans « Panne ». Le rêve du nouveau joueur est sauté par noreve=1 (ultra-essai.html).
+· Séries vides (sansV = true pour l'ancien chemin) : Une série d'objets répétés sans aucun exemplaire dans le champ n'est plus dessinée (240 sur 330). Essai : e69.js.
+· Reflet de la route (UL.alt = false pour l'ancien chemin) : Refait une image sur deux, en alternance avec les ombres des phares et la carrosserie. L'image d'avant est recalée dans le shader (uuRO, uuRC). Essai : e74.js puis cmp3.py (recalé avec flou, recalé, neuf).
+· Flou de vitesse dans les flaques : La transparence de l'image principale porte la flaque (0 = flaque), le flou y suit ce qui est reflété, pas la route. uFl = 0 pour l'ancien rendu.
+· Couronnes des arbres : UL.lkFe (1,7) règle la lumière des guirlandes dans les feuilles.
+· Mesures : e67.js et e68.js (contenu du reflet), e70.js (détail du calcul et profil), e71.js (objets replacés), e66.js (pièces qui clignotent).

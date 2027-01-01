@@ -1,0 +1,3 @@
+// horloge réelle, vraies touches : affichage, conduite, erreurs, requêtes sortantes
+const L = []; p.on('request', r => { const u = r.url(); if (/^https?:/.test(u) && !u.startsWith('http://127.0.0.1')) L.push(r.method() + ' ' + u.slice(0, 80)); }); const E = () => p.evaluate(() => { const D = window.__ULTRAD, c = window.__W().G.car; return [D.err, D.std, document.querySelector('#udH').textContent, +c.z.toFixed(1), +c.v.toFixed(1)]; });
+const o = [await E()]; await p.keyboard.down('ArrowUp'); await p.waitForTimeout(20000); o.push(await E()); await p.keyboard.up('ArrowUp'); await p.keyboard.press('KeyU'); await p.waitForTimeout(6000); o.push(await E()); return { o, sorties: L };

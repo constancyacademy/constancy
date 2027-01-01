@@ -719,7 +719,7 @@ function i18nMoney(r) { const L = { es: "es-ES", pt: "pt-BR", de: "de-DE", ru: "
 function trNode(n) { if (n.nodeType === 3) { const pn = n.parentNode && n.parentNode.nodeName; if (pn === "SCRIPT" || pn === "STYLE" || pn === "TEXTAREA") return; const v = n.nodeValue; if (v && v !== n.__en) { const o = trText(v); n.__en = o; if (o !== v) n.nodeValue = o; } return; }
   if (n.nodeType !== 1 || n.tagName === "SCRIPT" || n.tagName === "STYLE") return; const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT); let x; while ((x = w.nextNode())) trNode(x);
   const at = n.querySelectorAll ? [n, ...n.querySelectorAll("[placeholder],[title],[aria-label]")] : [n]; for (const e of at) for (const a of ["placeholder", "title", "aria-label"]) { const v = e.getAttribute && e.getAttribute(a); if (v) { const o = trText(v); if (o !== v) e.setAttribute(a, o); } } }
-const GAME_V = "310.324.2"; /* V310.171 : version envoyée au tableau (demande 4 de l'expert) */
+const GAME_V = "310.324.9"; /* branche fluidite-neuve, essai : pas une version en ligne */ /* V310.171 : version envoyée au tableau (demande 4 de l'expert) */
 const ASSET_V = PORTAL ? "" : "?v=" + GAME_V; /* V310.322 : sur le site, l'adresse des fichiers remplacés (voix du réveil, son d'intro) suit la version, jamais une vieille copie */
 if (LANG === "en") { try { document.documentElement.lang = LANG2 || "en"; } catch (e) {} const IV = PORTAL ? "" : "?v=" + GAME_V; /* V310.322 (L1f, point a) : sur le site, le dictionnaire suit la version (l'ancien sw.js servait sa vieille copie pendant toute la 1re partie après une mise en ligne) */
   Promise.all([fetch("assets/i18n/en.json" + IV).then(r => r.json()), LANG2 ? fetch("assets/i18n/" + LANG2 + ".json" + IV).then(r => r.json()).catch(() => null) : null]).then(([d, x]) => { I18N.d = d; I18N.x = x || null; const go = () => { if (!document.body) return setTimeout(go, 30); trNode(document.body);
@@ -1482,7 +1482,9 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const NUM_LOC = LANG === "en" ? ({ es: "es-ES", pt: "pt-BR", de: "de-DE", ru: "ru-RU" }[LANG2] || "en-US") : "fr-FR"; /* V310.130 : nombres au format de la langue du joueur */
-const fmt = n => Math.round(n).toLocaleString(NUM_LOC);
+/* FLUIDITÉ (01.01.2027) · FMT1 : un nombre déjà écrit est relu, au lieu d'être remis en forme à chaque image. ?fmt1=0 : comme avant */
+const FMT1 = { on: !/[?&]fmt1=0\b/.test(location.search), m: new Map() };
+const fmt = n => { const r = Math.round(n); if (!FMT1.on || (r === 0 && 1 / r < 0)) return r.toLocaleString(NUM_LOC); let t = FMT1.m.get(r); if (t === undefined) { if (FMT1.m.size > 500) FMT1.m.clear(); FMT1.m.set(r, t = r.toLocaleString(NUM_LOC)); } return t; };
 const dstr = d => d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
 const todayStr = () => dstr(new Date()), yesterdayStr = () => dstr(new Date(Date.now() - 864e5));
 function mulberry(s) { const f = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; f.st = () => s; /* V310.195 : état lisible (terres construites plus tard avec le même tirage) */ return f; }
@@ -1575,6 +1577,14 @@ function creatorBoost() {
 }
 /* ============ Son (synthétisé) ============ */
 const SND = { ctx: null, on: true, eng: null, engGain: null, sir: null, sirGain: null };
+/* FLUIDITÉ (01.01.2027) · SON1, « son sans redite » : à chaque image, le jeu redonne au son une soixantaine de réglages, presque tous inchangés.
+   Viser la même valeur à la même vitesse prolonge exactement la même courbe : l'ordre répété est laissé de côté, rien ne change à l'oreille.
+   Tout autre réglage du même bouton (valeur posée, rampe, annulation) remet la mémoire à zéro. ?son1=0 : comme avant. */
+const SON1 = { on: !/[?&]son1=0\b/.test(location.search), n: 0, s: 0 };
+(() => { if (!SON1.on) return; try { const P = window.AudioParam && AudioParam.prototype, f = P && P.setTargetAtTime; if (!f) return;
+  P.setTargetAtTime = function (v, t, c) { const m = this, x = v === m.__v && c === m.__c && t >= m.__t && m.__t >= (m.__x || 0); SON1.n++; if (x && SON1.on) { SON1.s++; return m; } if (t < m.__t) m.__v = NaN; else { m.__v = v; m.__c = c; m.__t = t; } return f.call(m, v, t, c); };
+  for (const k of ["setValueAtTime", "linearRampToValueAtTime", "exponentialRampToValueAtTime", "setValueCurveAtTime", "cancelScheduledValues", "cancelAndHoldAtTime"]) { const g = P[k]; if (!g) continue; P[k] = function (a, b, c) { this.__v = NaN; const e = k === "setValueCurveAtTime" ? b + c : b; if (e > (this.__x || 0)) this.__x = e; return g.apply(this, arguments); }; }
+  const d = Object.getOwnPropertyDescriptor(P, "value"); if (d && d.set && d.configurable) Object.defineProperty(P, "value", { configurable: true, enumerable: d.enumerable, get: d.get, set(v) { this.__v = NaN; d.set.call(this, v); } }); else { P.setTargetAtTime = f; SON1.on = false; } } catch (e) { SON1.on = false; } })();
 function decodeSnd(k) {
   if (k === "gymamb" && MEMO.on && !MEMO.gym) return; /* V310.324 : décodée en entrant dans la salle */
   const c = SND.ctx, b = SNDRAW[k]; if (!c || !b || SND.buf[k] || SND.decoding && SND.decoding[k]) return; (SND.decoding = SND.decoding || {})[k] = 1;
@@ -19845,6 +19855,18 @@ function hchHide(mg) { HCH.n = 0; HCH.hid.length = 0; if (!HCH.on) return; try {
 function hchShow() { for (const o of HCH.hid) { o.visible = true; if (o.matrixAutoUpdate) o.updateMatrix(); if (o.parent) o.matrixWorld.multiplyMatrices(o.parent.matrixWorld, o.matrix); } HCH.hid.length = 0; }
 /* le squelette : three.js le recalcule avant de savoir si le corps est dans le champ · ici, au moment où la carte graphique le demande */
 if (HCH.on) try { const SP = THREE.Skeleton.prototype, u0 = SP.update; SP.update = function () { if (HCH.on) this.__tard = true; else u0.call(this); }; for (const k of ["boneTexture", "boneMatrices"]) Object.defineProperty(SP, k, { configurable: true, get() { if (this.__tard) { this.__tard = false; u0.call(this); } return this["__" + k]; }, set(v) { this["__" + k] = v; } }); } catch (e) {}
+/* FLUIDITÉ (01.01.2027) · OSR, « os en roulement » : les versions publiées de Safari réécrivent l'image des os à la place de celle de l'image d'avant.
+   Si la puce graphique s'en sert encore, Safari coupe le dessin en cours et attend qu'elle ait tout fini, à chaque image (code public : mtl_resources.mm, replaceRegion).
+   Ici trois exemplaires tournent : on écrit dans celui qui ne sert plus, sans le recréer, et seulement les lignes utiles. Mêmes os, même image. ?oss=0 : comme avant. */
+const OSR = { on: HCH.on && TOUCH_DEV() && !/[?&]oss=0\b/.test(location.search), K: 3, n: 0, d: 0 };
+function osrEnvoi(t, lg) { const h = Math.min(t.image.height, Math.ceil(lg * 4 / t.image.width)), v = t.image.data.subarray(0, h * t.image.width * 4);
+  Object.defineProperty(t, "needsUpdate", { configurable: true, get() { return undefined; }, set(x) { if (x !== true) return; const p = renderer.properties.get(t); if (!OSR.on || !p.__webglInit || p.__version !== t.version) { t.version++; return; }
+    const S = renderer.state, gl = renderer.getContext(); S.activeTexture(33984); S.bindTexture(3553, p.__webglTexture); gl.pixelStorei(37440, false); gl.pixelStorei(37441, false); gl.texSubImage2D(3553, 0, 0, 0, t.image.width, h, 6408, 5126, v); OSR.d++; } }); return t; }
+function osrTourne(s) { const T = s.__boneTexture; let R = s.__R; if (!R || R[s.__Ri] !== T) { R = s.__R = [osrEnvoi(T, s.bones.length)]; s.__Ri = 0; } const i = s.__Ri = (s.__Ri + 1) % OSR.K;
+  if (!R[i]) R[i] = osrEnvoi(new THREE.DataTexture(s.__boneMatrices, T.image.width, T.image.height, T.format, T.type), s.bones.length); s.__boneTexture = R[i]; OSR.n++; }
+if (OSR.on) try { const SP = THREE.Skeleton.prototype, D = Object.getOwnPropertyDescriptor(SP, "boneTexture"), dis0 = SP.dispose; if (!D || !D.get) OSR.on = false; else {
+  Object.defineProperty(SP, "boneTexture", { configurable: true, get() { if (OSR.on && this.__tard && this.__boneTexture && this.__boneTexture.image.data === this.__boneMatrices) osrTourne(this); return D.get.call(this); }, set: D.set });
+  SP.dispose = function () { const R = this.__R; this.__tard = false; this.__R = null; if (dis0) dis0.call(this); if (R) for (const t of R) if (t) t.dispose(); }; } } catch (e) { OSR.on = false; }
 function offHide() { OFFH.fr = (OFFH.fr || 0) + 1; OFFH.hid.length = 0; if (!OFFH.on || G.mode !== "play" || !camera || !scene) return; const now = performance.now(); if (now - OFFH.t > 2000) { OFFH.t = now; try { offList(); } catch (e) { OFFH.L = []; } }
   const tb = performance.now(); for (let k = 0, m = 0, n = OFFH.L.length; k < Math.min(n, 60) && m < 8 && performance.now() - tb < 0.4; k++) { const e = OFFH.L[OFFH.i++ % n]; if (!e.o.visible || !e.o.parent || now - e.t < (e.st >= 3 && !e.mv ? 4000 : 1000)) continue; e.t = now; m++; OFFH.B.setFromObject(e.o); if (OFFH.B.isEmpty()) { e.r = -1; continue; } OFFH.B.getBoundingSphere(OFFH.S); OFFH.v.copy(OFFH.S.center).sub(e.o.position); e.st = e.r >= 0 && OFFH.v.distanceTo(e.c) < 1 && Math.abs(OFFH.S.radius - e.r) < 1 ? (e.st || 0) + 1 : 0; e.c.copy(OFFH.v); e.r = OFFH.S.radius; }
   camera.updateMatrixWorld(); OFFH.M.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); OFFH.F.setFromProjectionMatrix(OFFH.M); const cp = camera.position, hi = cp.y > 60, far = fogCullFar() * 1.06 + 20, mg = 3 + (SUNSH.on && !SUNSH.cut && SUNSH.act ? 10 : 0);

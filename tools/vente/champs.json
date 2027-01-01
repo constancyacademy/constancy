@@ -1,0 +1,9 @@
+{
+  "nom": "", "statut": "", "adresse": "", "telephone": "", "immatriculation": "", "responsable": "",
+  "tva": {"fr": "", "en": ""},
+  "tva_phrase": {"fr": "", "en": ""},
+  "mediateur": "",
+  "mediation_langue": {"fr": "", "en": ""},
+  "hebergeur_telephone": "",
+  "date": ""
+}

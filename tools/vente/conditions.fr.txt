@@ -1,0 +1,89 @@
+## 1. De quoi on parle
+- Ces conditions valent pour les achats de Néons faits sur constancy.fr.
+- **Le vendeur :** {{vendeur}}, constancy.game@gmail.com. Le reste est dans les mentions légales : constancy.fr/mentions-legales
+- Le jeu est gratuit. On peut y jouer sans rien acheter.
+
+## 2. Ce que tu achètes
+- **Les Néons** sont la monnaie du jeu. Ils servent à obtenir des objets de style pour ta voiture ou ton personnage. Ils ne donnent aucun avantage pour gagner.
+- Tu en gagnes aussi en jouant.
+- Ils servent seulement dans Constancy, sur constancy.fr. Ils ne se revendent pas et ne s'échangent pas contre de l'argent, sauf les remboursements prévus plus bas.
+- **Un gadget acheté pour ton propre véhicule** reste dessus.
+- Un gadget acheté pour un véhicule volé ou loué reste sur ce véhicule-là. Si tu en personnalises un autre, ce gadget est perdu, et ses Néons ne sont pas rendus.
+- Aucun tirage au sort : Tu vois toujours l'objet et son prix avant de le prendre.
+- **Pour jouer :** Un navigateur récent, sur téléphone ou ordinateur, et une connexion à Internet.
+
+## 3. Les prix
+- 100 Néons : 0,99 € · 330 Néons : 2,99 € · 600 Néons : 4,99 €.
+- Ce sont les prix à payer, toutes taxes comprises, sans frais en plus. {{tva_phrase}}
+- 20 € au plus par mois, comptés sur le navigateur où tu joues.
+- Si la page de paiement propose la monnaie de ton pays, tu vois le montant exact dans cette monnaie avant de payer.
+- Le prix qui compte est celui affiché au moment où tu paies.
+
+## 4. Si tu as moins de 18 ans
+- Demande l'accord d'un parent, ou de la personne responsable de toi, avant de payer.
+- Un parent qui découvre un achat fait sans son accord nous écrit. On rembourse l'achat en entier. Les Néons et les objets obtenus avec peuvent être retirés.
+
+## 5. Acheter
+  - Tu choisis un pack. Son contenu et son prix s'affichent.
+  - Tu coches deux cases : La demande de livraison immédiate, et l'accord avec ces conditions.
+  - Tu touches « Payer » suivi du prix. La page de paiement de Stripe s'ouvre.
+  - Tu peux encore revenir en arrière ou changer de pack, jusqu'au paiement.
+  - À la livraison, tu reçois une confirmation à l'e-mail donné au paiement : Ton achat, son prix, ton numéro d'achat, ton accord et ces conditions en pièce jointe.
+
+## 6. Payer
+- Le paiement passe par Stripe. Constancy ne voit pas et ne garde pas ton numéro de carte.
+
+## 7. Recevoir tes Néons
+- Après le paiement, reviens au jeu dans le même navigateur : C'est à ce moment que tes Néons s'ajoutent, une fois le paiement confirmé par Stripe.
+- Si tu fermes la page avant de revenir, ils peuvent manquer. Écris-nous avec la date, le prix et l'e-mail du paiement : On retrouve ton achat et on t'envoie un lien qui ajoute tes Néons.
+- **Sans compte :** Ils sont gardés dans ta partie, sur l'appareil et le navigateur où tu joues. Si tu effaces les données du navigateur, ils disparaissent.
+- **Avec un compte :** Ta partie, Néons compris, est aussi gardée en ligne. Tu la retrouves en te connectant sur un autre appareil.
+- **Ce qui efface aussi les Néons de l'appareil, achetés compris :** « Nouvelle partie », « Recommencer de zéro » et « Me connecter à un autre compte ».
+- **Néons perdus sans avoir été dépensés :** Écris-nous avec ton numéro d'achat. On te rembourse ceux que tu n'avais pas dépensés.
+
+## 8. Changer d'avis pendant 14 jours
+- Tu as 14 jours pour y renoncer, sans donner de raison. Le compte part du lendemain de l'achat. S'il finit un samedi, un dimanche ou un jour férié, il va jusqu'au jour ouvrable suivant.
+- **Néons pas encore dépensés :** On te les rembourse, au prix que tu les as payés, arrondi au centime supérieur.
+- **Comment on compte :** On compare ton solde au nombre de Néons de l'achat que tu annules, et on te rembourse le plus petit des deux, au prix de cet achat. Les Néons gagnés en jouant comptent comme dépensés en premier, c'est à ton avantage. Sans compte en ligne, c'est toi qui nous donnes ton solde.
+- **Néons jamais arrivés, ou perdus sans avoir été dépensés :** Ils comptent comme non dépensés.
+- **Plusieurs achats annulés :** On commence par le plus cher au Néon. Ton solde n'est compté qu'une fois.
+- **Exemple :** Tu achètes 330 Néons à 2,99 €, il t'en reste 165. On te rembourse 1,50 €.
+- **Néons dépensés :** Tu as demandé à les recevoir tout de suite et reconnu, avant de payer, que ce droit s'arrête pour ceux que tu utilises. Ils ne sont donc pas remboursés à ce titre.
+- **Pas d'e-mail de confirmation :** Si tu ne l'as pas reçu, on te rembourse l'achat en entier, Néons dépensés compris.
+- **Comment faire :** Touche « Renoncer au contrat ici », en bas de la boutique ou de cette page, puis « Confirmer la rétractation ». Tu reçois un accusé de réception par e-mail, avec la date et l'heure. Tu peux aussi nous écrire, avec le modèle ci-dessous ou tes propres mots.
+- On te rembourse sous 14 jours, par le moyen de paiement utilisé, sans frais. Les Néons remboursés peuvent être retirés de ta partie.
+- **Modèle de message :** « À l'attention de {{vendeur_modele}}. Je vous informe que je renonce à mon achat de [nombre] Néons du [date], numéro d'achat [numéro]. Nom : [nom]. Adresse : [adresse]. Date : [date]. »
+
+## 9. Si quelque chose ne marche pas
+- Le vendeur répond de la conformité de ce que tu achètes pendant 2 ans à partir de la livraison. Un défaut qui apparaît dans les 12 premiers mois est présumé exister depuis le début.
+- Écris-nous : On corrige, sans frais. Si ce n'est pas possible, tu peux demander une baisse du prix ou un remboursement, versé sous 14 jours.
+- La garantie contre les vices cachés du code civil s'applique aussi.
+- **Encadré prévu par la loi, annexe de l'article D211-3 du code de la consommation :**
+> Le consommateur dispose d'un délai de deux ans à compter de la fourniture du contenu numérique ou du service numérique pour obtenir la mise en œuvre de la garantie légale de conformité en cas d'apparition d'un défaut de conformité. Durant un délai d'un an à compter de la date de fourniture, le consommateur n'est tenu d'établir que l'existence du défaut de conformité et non la date d'apparition de celui-ci.
+> La garantie légale de conformité emporte obligation de fournir toutes les mises à jour nécessaires au maintien de la conformité du contenu numérique ou du service numérique.
+> La garantie légale de conformité donne au consommateur droit à la mise en conformité du contenu numérique ou du service numérique sans retard injustifié suivant sa demande, sans frais et sans inconvénient majeur pour lui.
+> Le consommateur peut obtenir une réduction du prix en conservant le contenu numérique ou le service numérique ou il peut mettre fin au contrat en se faisant rembourser intégralement contre renoncement au contenu numérique ou au service numérique, si :
+> 1° Le professionnel refuse de mettre le contenu numérique ou le service numérique en conformité ;
+> 2° La mise en conformité du contenu numérique ou du service numérique est retardée de manière injustifiée ;
+> 3° La mise en conformité du contenu numérique ou du service numérique ne peut intervenir sans frais imposés au consommateur ;
+> 4° La mise en conformité du contenu numérique ou du service numérique occasionne un inconvénient majeur pour le consommateur ;
+> 5° La non-conformité du contenu numérique ou du service numérique persiste en dépit de la tentative de mise en conformité du professionnel restée infructueuse.
+> Le consommateur a également droit à une réduction du prix ou à la résolution du contrat lorsque le défaut de conformité est si grave qu'il justifie que la réduction du prix ou la résolution du contrat soit immédiate. Le consommateur n'est alors pas tenu de demander la mise en conformité du contenu numérique ou du service numérique au préalable.
+> Dans les cas où le défaut de conformité est mineur, le consommateur n'a droit à l'annulation du contrat que si le contrat ne prévoit pas le paiement d'un prix.
+> Toute période d'indisponibilité du contenu numérique ou du service numérique en vue de sa remise en conformité suspend la garantie qui restait à courir jusqu'à la fourniture du contenu numérique ou du service numérique de nouveau conforme.
+> Les droits mentionnés ci-dessus résultent de l'application des articles L. 224-25-1 à L. 224-25-31 du code de la consommation.
+> Le professionnel qui fait obstacle de mauvaise foi à la mise en œuvre de la garantie légale de conformité encourt une amende civile d'un montant maximal de 300 000 euros, qui peut être porté jusqu'à 10 % du chiffre d'affaires moyen annuel (article L. 242-18-1 du code de la consommation).
+> Le consommateur bénéficie, en outre, de la garantie légale des vices cachés en application des articles 1641 à 1649 du code civil, pendant une durée de deux ans à compter de la découverte du défaut. Cette garantie donne droit à une réduction de prix si le contenu numérique ou le service numérique est conservé ou à un remboursement intégral contre renonciation au contenu numérique ou au service numérique.
+
+## 10. Si le jeu change ou s'arrête
+- **Pourquoi le jeu peut changer :** Corriger un défaut, le garder sûr, suivre les navigateurs et les appareils, respecter la loi, équilibrer le jeu ou ajouter du contenu. Un changement ne te coûte rien et ne retire pas les Néons que tu as achetés.
+- **Si un changement gêne vraiment ce que tu as acheté :** On te prévient avant, avec sa date et ce qui change. Tu peux mettre fin à ton achat sans frais dans les 30 jours, et on te rembourse.
+- **Si la boutique ou le jeu s'arrête :** On l'annonce sur constancy.fr au moins 30 jours avant, et on rembourse les Néons achetés et pas encore dépensés.
+
+## 11. Un désaccord
+- **Écris-nous d'abord, avec ta réclamation :** constancy.game@gmail.com
+- Sans solution, tu peux saisir le médiateur de la consommation, gratuitement, dans l'année qui suit ta réclamation écrite : {{mediateur}}.
+- Le droit français s'applique. Si tu vis dans un autre pays, tu gardes la protection que sa loi t'accorde. Tu peux saisir le tribunal du lieu où tu habites.
+
+## 12. Tes données
+- Page de confidentialité : constancy.fr/confidentialite.html

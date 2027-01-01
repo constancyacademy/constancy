@@ -1,0 +1,24 @@
+## Qui édite et vend
+- **Vendeur et éditeur du site :** {{nom}}
+- **Statut :** {{statut}}
+- **Adresse :** {{adresse}}
+- **Téléphone :** {{telephone}}
+- **E-mail :** constancy.game@gmail.com
+- **Immatriculation (RNE, et RCS s'il y en a un) :** {{immatriculation}}
+- **TVA :** {{tva}}
+- **Responsable de la publication :** {{responsable}}
+
+## Qui héberge
+- GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis
+- **Contact de l'hébergeur :** https://support.github.com/contact
+
+## Le jeu
+- « Constancy : City Driver » est un jeu gratuit. Les achats sont facultatifs.
+- Certains modèles, sons et images viennent d'auteurs qui en autorisent l'usage. Leurs noms sont dans les crédits du jeu.
+
+## Les données
+- **Ce qu'on garde et pourquoi :** Page de confidentialité, constancy.fr/confidentialite.html
+
+## En cas de désaccord
+- **Médiateur de la consommation :** {{mediateur}}
+- **Conditions de vente :** constancy.fr/conditions

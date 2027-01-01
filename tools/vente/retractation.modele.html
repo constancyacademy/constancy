@@ -1,0 +1,62 @@
+<p>Tu as 14 jours, à partir du lendemain de ton achat. Tu n'as pas à donner de raison.</p>
+<form class="ren-f" data-l="fr" novalidate>
+<label>Ton nom et ton prénom<input name="nom" type="text" autocomplete="name" maxlength="120" required></label>
+<label>Ton numéro d'achat, ou la date et le prix<input name="achat" type="text" autocomplete="off" maxlength="120" required></label>
+<label>L'e-mail où recevoir la confirmation<input name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" required></label>
+<label>Combien de Néons il te reste (facultatif)<input name="neons" type="text" inputmode="numeric" autocomplete="off" maxlength="12"></label>
+<p class="err" role="alert"></p>
+<button type="submit">Confirmer la rétractation</button>
+</form>
+<p class="fait" role="status" tabindex="-1" hidden></p>
+<noscript><p>Écris-nous à <a href="mailto:constancy.game@gmail.com">constancy.game@gmail.com</a>, ta demande compte aussi.</p></noscript>
+<!--COUPE-->
+<p>You have 14 days, starting the day after your purchase. You don't have to give a reason.</p>
+<form class="ren-f" data-l="en" novalidate>
+<label>Your full name<input name="nom" type="text" autocomplete="name" maxlength="120" required></label>
+<label>Your purchase number, or the date and price<input name="achat" type="text" autocomplete="off" maxlength="120" required></label>
+<label>The email where you want the confirmation<input name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" required></label>
+<label>How many Neons you have left (optional)<input name="neons" type="text" inputmode="numeric" autocomplete="off" maxlength="12"></label>
+<p class="err" role="alert"></p>
+<button type="submit">Confirm withdrawal</button>
+</form>
+<p class="fait" role="status" tabindex="-1" hidden></p>
+<noscript><p>Write to <a href="mailto:constancy.game@gmail.com">constancy.game@gmail.com</a>, your request counts too.</p></noscript>
+<!--COUPE-->
+<style>
+.ren-f label{display:block;font-weight:600;margin:14px 0 0}.ren-f input{display:block;width:100%;margin-top:6px;min-height:48px;border-radius:12px;border:1px solid #4a4455;background:#17151d;color:var(--fg);font:400 16px Inter,system-ui,sans-serif;padding:0 14px}
+.ren-f input:focus-visible,.ren-f button:focus-visible{outline:2px solid var(--rose);outline-offset:2px}.ren-f button{margin-top:6px;min-height:52px;width:100%;border:0;border-radius:12px;background:#e0307f;color:#fff;font:600 16px Inter,system-ui,sans-serif;cursor:pointer}.ren-f button:disabled{opacity:.5;cursor:default}
+.err{min-height:24px;margin:8px 0;color:#ff9ec4}.fait{border:1px solid var(--or);border-radius:12px;padding:14px 18px;font-weight:600}.essai{position:sticky;top:0;background:#ffd54a;color:#1b1300;font:700 13px/1.3 Inter,sans-serif;padding:8px 12px;text-align:center}[hidden]{display:none!important}
+</style>
+<script>
+/* Renoncer à un achat : « C'est noté » s'affiche seulement si le script a répondu oui (ok et note). Envoi par POST, jamais le nom ni l'e-mail dans l'adresse. */
+(function () {
+  var SCRIPT = "https://script.google.com/macros/s/AKfycbxFiuYqwJzJ7XlKYMkvvJ_lH8ZVk4znGWgh9TeY3YSZ3c_lsDI_dlHhhy7SYcNg3mIaIQ/exec"; /* la même adresse que VERIFY_URL dans index.html */
+  var vrai = /^(www\.)?constancy\.fr$/.test(location.hostname), MAIL = '<a href="mailto:constancy.game@gmail.com">constancy.game@gmail.com</a>';
+  var T = {
+    fr: { nom: "Écris ton nom et ton prénom.", achat: "Écris ton numéro d'achat, ou la date et le prix.", email: "Vérifie ton adresse e-mail.", rate: "Ça n'est pas parti. Écris-nous à " + MAIL + ", ta demande compte aussi.",
+      ok: function (d, h, m) { return "C'est noté le " + d + " à " + h + ". " + (m ? "Un e-mail te le confirme." : "L'e-mail arrivera un peu plus tard.") + " Remboursement sous 14 jours."; } },
+    en: { nom: "Enter your full name.", achat: "Enter your purchase number, or the date and price.", email: "Check your email address.", rate: "It was not sent. Write to " + MAIL + ", your request counts too.",
+      ok: function (d, h, m) { return "Recorded on " + d + " at " + h + ". " + (m ? "An email confirms it." : "The email will follow shortly.") + " Refund within 14 days."; } }
+  };
+  if (!vrai) { var b = document.createElement("div"); b.className = "essai"; b.textContent = "Essai : Rien n'est envoyé. · Test: nothing is sent."; document.body.prepend(b); }
+  /* Hors de constancy.fr : réponses d'essai, ?essai=sansmail ou ?essai=echec */
+  function essai() { var q = new URLSearchParams(location.search).get("essai"), n = new Date(); return q === "echec" ? Promise.reject(new Error("essai")) : Promise.resolve({ ok: true, note: 1, jour: new Date(n - n.getTimezoneOffset() * 60000).toISOString().slice(0, 10), heure: n.toTimeString().slice(0, 5), mail: q !== "sansmail" }); }
+  function envoie(o) { if (!vrai) return essai(); var c = window.AbortController ? new AbortController() : null; if (c) setTimeout(function () { c.abort(); }, 45000);
+    return fetch(SCRIPT, { method: "POST", body: JSON.stringify(o), cache: "no-store", referrerPolicy: "no-referrer", signal: c ? c.signal : undefined }).then(function (r) { if (!r.ok) throw new Error("http"); return r.json(); }); }
+  function jour(j, l) { var p = /^(\d{4})-(\d\d)-(\d\d)$/.exec(j); if (!p) throw new Error("date"); return l === "fr" ? p[3] + "." + p[2] + "." + p[1] : new Date(Date.UTC(+p[1], p[2] - 1, +p[3])).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }); }
+  [].forEach.call(document.querySelectorAll(".ren-f"), function (f) {
+    var l = f.dataset.l, M = T[l], e = f.querySelector(".err"), go = f.querySelector("button"), fait = f.nextElementSibling;
+    f.addEventListener("submit", function (ev) {
+      ev.preventDefault(); if (go.disabled) return;
+      var v = function (k) { return f.elements[k].value.trim(); }, non = !v("nom") ? "nom" : !v("achat") ? "achat" : !/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[A-Za-z]{2,}$/.test(v("email")) ? "email" : "";
+      if (non) { e.textContent = M[non]; f.elements[non].focus(); return; }
+      e.textContent = ""; go.disabled = true;
+      envoie({ action: "renoncer", nom: v("nom"), achat: v("achat"), email: v("email"), neons: v("neons"), lang: l }).then(function (r) {
+        if (!r || r.ok !== true || r.note !== 1 || !/^\d\d:\d\d$/.test(r.heure || "")) throw new Error("refus");
+        var t = M.ok(jour(r.jour, l), l === "fr" ? r.heure.replace(":", "h") : r.heure, r.mail === true);
+        fait.textContent = t; f.hidden = true; fait.hidden = false; fait.focus();
+      }).catch(function () { go.disabled = false; e.innerHTML = M.rate; });
+    });
+  });
+})();
+</script>

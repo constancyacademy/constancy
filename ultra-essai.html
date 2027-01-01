@@ -2,7 +2,7 @@
 <script>
 /* Page d'essai de la branche graphiste-ultra, jamais publiée. Le jeu (index.html) est lu tel quel puis complété en mémoire : le fichier ne change pas. */
 (async () => { const B = "tools/ultra/direct/"; try {
-  const q = new URLSearchParams(location.search), d = { nostat: 1, lang: "en", neige: 0, date: "2027-01-20", menace: 0, pr15: 0 }; for (const k in d) if (!q.has(k)) q.set(k, d[k]); history.replaceState(null, "", "?" + q);
+  const q = new URLSearchParams(location.search), d = { nostat: 1, lang: "en", neige: 0, date: "2027-01-20", menace: 0, pr15: 0, noreve: 1 }; for (const k in d) if (!q.has(k)) q.set(k, d[k]); history.replaceState(null, "", "?" + q);
   const lit = async f => { const r = await fetch(f); if (!r.ok) throw new Error(f + " " + r.status); return r.text(); }; let [s, mku] = await Promise.all([lit("index.html"), lit(B + "acces.json")]);
   const rep = (a, b) => { const n = s.split(a).length - 1; if (n !== 1) throw new Error("repère trouvé " + n + " fois : " + a.slice(0, 60)); s = s.replace(a, () => b); };
   for (const [a, b] of JSON.parse(mku)) rep(a, b);

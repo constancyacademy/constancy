@@ -1,3 +1,4 @@
+if (!await p.evaluate(() => !!window.__UBANC)) await p.evaluate(() => new Promise((a, b) => { const s = document.createElement('script'); s.src = window.__UD + 'banc.js'; s.onload = a; s.onerror = b; document.body.appendChild(s); })); await p.evaluate(() => { window.__UBANC.sec = 1; });
 // petit film en roulant à 100 km/h, chaque image gardée, l'une après l'autre (pas du temps réel)
 const dir = '/home/user/ultra/dv3'; fs.mkdirSync(dir, { recursive: true }); await p.evaluate(() => { window.__UBANC.sec = 1; }); await p.evaluate(z => { window.__pasFixe(33.333); return window.__UBANC.fige(z); }, -240);
 await p.evaluate(() => { const D = window.__ULTRAD, W = window.__W(), c = window.__T().renderer.domElement, f = D.draw; window.__Q = []; window.__DF = f; let n = 0; D.draw = () => { W.G.car.v = 28; W.G.car.h = 0; f(); if (n++ >= 2) { window.__Q.push([c.toDataURL('image/jpeg', 0.94), W.G.car.z]); window.__pauseJeu(true); } }; window.__pauseJeu(false); });

@@ -1,0 +1,2 @@
+// images en mouvement : deux images qui se suivent, flou compris · Z places, AV réglage
+const o = []; for (const [z, nom, av] of SEQ) { const u = await p.evaluate(([z, av]) => { const D = window.__ULTRAD, UL = window.__ULTRA, R = window.__T().renderer; if (av) eval(av); UL.cut = true; UL.T.cn = 0; UL.hsT = undefined; UL.hs = undefined; UL.gvide && UL.gvide(); UL.simT = (z + 262) / 15 - 2 / 30; for (let i = 0; i < 3; i++) D.image(1 / 30); return R.domElement.toDataURL('image/png'); }, [z, av || '']); save('/home/user/ultra/dx/' + nom + '.png', u); o.push(nom); } return o;

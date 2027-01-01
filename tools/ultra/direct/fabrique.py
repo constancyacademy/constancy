@@ -19,6 +19,19 @@ rep('U.uuDep.value = T.main.depthTexture;', mk('pluie') + 'U.uuDep.value = T.mai
 rep('let src = T.hdr; for (let i = 0; i < 6; i++)', mk('lueur') + 'let src = T.hdr; for (let i = 0; i < 6; i++)')
 rep('M.fin.uniforms.uE.value = UL.exp;', mk('finition') + 'M.fin.uniforms.uE.value = UL.exp;')
 rep('r.autoClear = ac; r.shadowMap.autoUpdate = sm; };', 'r.autoClear = ac; r.shadowMap.autoUpdate = sm; UL.mark(null); };')
+# chemin rapide (vite.js) : même image, l'ancien chemin reste là avec UL.vite = false
+rep('if (UL.noSh) return; if (!ST[0])', 'if (UL.noSh) { if (UL.vite) UL.vPrep(scene); return; } if (!ST[0])')
+rep('scene.updateMatrixWorld(); U.uuSh0.value = U.uuSh1.value = null;', 'if (UL.vite) UL.vPrep(scene); else scene.updateMatrixWorld(); U.uuSh0.value = U.uuSh1.value = null;')
+i = s.index('const A = [], B = []; const walk = o => { if (!o.visible) return; if (o.isMesh && o.material && !Array.isArray(o.material) && !o.isSprite'); j = s.index('r.autoClear = true;', i) + len('r.autoClear = true;')
+s = s[:i] + 'if (UL.vite) UL.shN = UL.vOmbre(r, ST[i], c, i, { x, z, d: 20, rm: 26, propres: 1 }); else { ' + s[i:j] + ' }' + s[j:]
+i = s.index('const ev = q.ex && q.ex.visible;'); e = 'UL.hsN = [A.length, B.length];'; j = s.index(e, i) + len(e)
+s = s[:i] + 'if (UL.vite) UL.hsN = UL.vOmbre(r, HT[n], c, 2 + n, { x, z, d: 60, rm: 40, dx: q.dx, dz: q.dz, ex: q.ex }); else { ' + s[i:j] + ' }' + s[j:]
+rep('c.updateMatrixWorld(); r.setRenderTarget(T.cube, k); r.clear(); r.render(scene, c);', 'c.updateMatrixWorld(); c.matrixWorldInverse.copy(c.matrixWorld).invert(); const fs1 = UL.vite ? UL.vScene(c, "c" + k) : scene; r.setRenderTarget(T.cube, k); r.clear(); r.render(fs1, c);')
+rep('r.render(scene, VC);', 'r.render(UL.vite ? UL.vScene(VC, undefined, cam) : scene, VC);')
+rep('scene.traverseVisible(o => { if (!o.isSprite) return;', '(UL.vite && UL.vSpr ? f => UL.vSpr.forEach(f) : f => scene.traverseVisible(f))(o => { if (!o.isSprite) return;')
+rep('r.clear(); r.render(scene, cam); UL.info', 'r.clear(); r.render(UL.vite ? UL.vScene(cam) : scene, cam); UL.info')
+rep('} finally { if (ck) ck.value = ck0;', '} finally { if (UL.vite) UL.vFin(); if (ck) ck.value = ck0;')
+rep('const nf = UL.cubeAll || T.cn < 6 ? 6 : 1;', 'let nf = UL.cubeAll || T.cn < 6 ? 6 : 1; /* une face tous les 1/30 s, le rythme de la vidéo, quel que soit le nombre d\'images par seconde */ if (UL.vite && nf === 1) { if (t - (T.ct || 0) < 0.0325 && t >= (T.ct || 0)) nf = 0; else T.ct = t; }')
 open(D + '/ultra_direct.js', 'w').write(s)
 # tâches de préparation : mêmes corps que ceux joués par demon.js, ici dans la page (p est imité par direct.js)
 o = ['/* fabriqué par fabrique.py à partir des scripts de la vidéo V5 */\nwindow.__UJ = {};']
@@ -35,7 +48,7 @@ print('ok')
 import json
 t = open(U + '/../../tests/mkt.sh').read(); a1 = 'window.__W = () => ({'; b1 = re.search(r"s=s\.replace\(a,'(window\.__T = .*?)\\n'\+a\)", t, re.S).group(1)
 m = open(U + '/mku.sh').read(); b2 = re.search(r"s=s\.replace\(a,'(window\.__W = .*?) SHUT,'\)", m, re.S).group(1)
-A = [['window.__W = () => ({ SHUT,', b1 + '\n' + b2 + ' diagEtalon, renderFrame0b, FXR, SHUT,'],
+A = [['window.__W = () => ({ SHUT,', b1 + '\n' + b2 + ' diagEtalon, renderFrame0b, FXR, occPass, occShow, SHUT,'],
      ['const GFORM = "https://', 'const GFORM = "" && "https://'],
      ["if ('serviceWorker' in navigator && location.protocol", "if (0 && 'serviceWorker' in navigator && location.protocol"],
      ['function renderFrame0() {', 'function renderFrame0() { const q = window.__ULTRAD; if (!q || !q.on) return renderFrame0b(); renderFrame0b(); q.draw(); }\nfunction renderFrame0b() {'],

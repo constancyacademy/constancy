@@ -1,0 +1,1 @@
+await p.evaluate(() => new Promise((a, b) => { const s = document.createElement('script'); s.src = window.__UD + 'banc.js?' + Math.random(); s.onload = a; s.onerror = b; document.body.appendChild(s); })); return await p.evaluate(async () => { window.__UBANC.sec = 1; window.__pasFixe(33.333); await window.__UBANC.fige(-225); return 1; });

@@ -1,0 +1,6 @@
+const c = await p.context().newCDPSession(p); await c.send('Profiler.enable'); await c.send('Profiler.setSamplingInterval', { interval: 500 });
+await p.evaluate(() => { const gl = window.__T().renderer.getContext(); window.__N = ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced", "clear"]; window.__N.forEach(k => { gl[k] = () => {}; }); for (let i = 0; i < 10; i++) window.__ULTRAD.image(1 / 60); window.__N0 = window.__rP(); });
+await c.send('Profiler.start'); const t = await p.evaluate(() => { const a = window.__rP(); for (let i = 0; i < 40; i++) window.__ULTRAD.image(1 / 60); return (window.__rP() - a) / 40; }); const { profile: q } = await c.send('Profiler.stop');
+await p.evaluate(() => { const gl = window.__T().renderer.getContext(); window.__N.forEach(k => { delete gl[k]; }); });
+const M = new Map(q.nodes.map(n => [n.id, n])), S = new Map(); q.samples.forEach((s, i) => { const n = M.get(s), k = n.callFrame.functionName + ' ' + n.callFrame.url.split('/').pop().slice(0, 20) + ':' + n.callFrame.lineNumber + ':' + n.callFrame.columnNumber; S.set(k, (S.get(k) || 0) + q.timeDeltas[i] / 40000); });
+await p.evaluate(() => { window.__ULTRA.vite = true; }); return [t, [...S].sort((a, b) => b[1] - a[1]).slice(0, 32).map(e => e[0] + ' ' + e[1].toFixed(2))];

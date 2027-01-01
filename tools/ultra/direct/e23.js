@@ -1,0 +1,6 @@
+// dessins et triangles image par image, pour chaque allègement retiré seul
+await p.evaluate(z => { window.__pasFixe(33.333); return window.__UBANC.fige(z); }, -185);
+return await p.evaluate(() => { const D = window.__ULTRAD, UL = window.__ULTRA, B = window.__UBANC, R = window.__T().renderer, K = ['sansL', 'sansB', 'sansD', 'sansP', 'sansF']; window.__pasFixe(0); B.coupeGl(true); const out = {}; const r0 = R.render; let n = 0, tr = 0; R.render = function (s, c) { r0.call(R, s, c); n += R.info.render.calls; tr += R.info.render.triangles; };
+ const T = {}; for (const q of ['tout', ...K, 'tout2', 'aucun']) { for (const k of K) UL[k] = q === 'aucun' || q === k; D.image(1 / 60); const l = []; for (let i = 0; i < 6; i++) { n = tr = 0; D.image(1 / 60); l.push(n + '/' + (tr / 1e6).toFixed(2)); } out[q] = l.join(' '); }
+ for (let r = 0; r < 5; r++) for (const q of ['tout', ...K, 'aucun']) { for (const k of K) UL[k] = q === 'aucun' || q === k; D.image(1 / 60); for (let i = 0; i < 6; i++) { const a = window.__rP(); D.image(1 / 60); (T[q] = T[q] || []).push(window.__rP() - a); } }
+ R.render = r0; for (const k of K) UL[k] = false; B.coupeGl(false); for (const q in T) { const a = T[q].sort((x, y) => x - y); T[q] = a[a.length >> 1].toFixed(1); } return { out, T }; });

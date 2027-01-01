@@ -1,0 +1,276 @@
+{
+ "carte": "cloud",
+ "calcul": {
+  "taille": [
+   1920,
+   1080
+  ],
+  "detail": {
+   "prepa": {
+    "nom": "Préparation",
+    "gpu": null,
+    "cpu": 2.3999999999068677,
+    "dessins": 0,
+    "triangles": 0
+   },
+   "ombresLampes": {
+    "nom": "Ombres des lampadaires",
+    "gpu": null,
+    "cpu": 19.200000000186265,
+    "dessins": 123,
+    "triangles": 1510333
+   },
+   "ombresPhares": {
+    "nom": "Ombres des phares",
+    "gpu": null,
+    "cpu": 4.899999999906868,
+    "dessins": 155,
+    "triangles": 1396627
+   },
+   "cube": {
+    "nom": "Reflets sur la carrosserie",
+    "gpu": null,
+    "cpu": 6.009999999974388,
+    "dessins": 216,
+    "triangles": 1707698
+   },
+   "miroir": {
+    "nom": "Reflet de la rue sur la route",
+    "gpu": null,
+    "cpu": 16,
+    "dessins": 1000,
+    "triangles": 5585086
+   },
+   "scene": {
+    "nom": "La rue (image principale)",
+    "gpu": null,
+    "cpu": 12.800000000279397,
+    "dessins": 801,
+    "triangles": 4960769
+   },
+   "halos": {
+    "nom": "Halos des lumières",
+    "gpu": null,
+    "cpu": 0.09999999962747097,
+    "dessins": 2,
+    "triangles": 670
+   },
+   "occlusion": {
+    "nom": "Ombres de contact",
+    "gpu": null,
+    "cpu": 0.10000000009313226,
+    "dessins": 3,
+    "triangles": 6
+   },
+   "brume": {
+    "nom": "Brume et faisceaux",
+    "gpu": null,
+    "cpu": 0,
+    "dessins": 3,
+    "triangles": 6
+   },
+   "flou": {
+    "nom": "Flou de mouvement",
+    "gpu": null,
+    "cpu": 0,
+    "dessins": 1,
+    "triangles": 2
+   },
+   "pluie": {
+    "nom": "Pluie et gerbes d'eau",
+    "gpu": null,
+    "cpu": 0.09999999962747097,
+    "dessins": 3,
+    "triangles": 41240
+   },
+   "lueur": {
+    "nom": "Lueur",
+    "gpu": null,
+    "cpu": 0.10000000009313226,
+    "dessins": 11,
+    "triangles": 22
+   },
+   "finition": {
+    "nom": "Couleurs et lissage",
+    "gpu": null,
+    "cpu": 0,
+    "dessins": 2,
+    "triangles": 4
+   }
+  },
+  "sale": false,
+  "ultra": [
+   90.80999999999767,
+   62.46500000000233
+  ]
+ },
+ "seul": {
+  "ultra": 59.764999999990685,
+  "jeu": 18.2875
+ },
+ "plein": {
+  "taille": [
+   1920,
+   1080
+  ],
+  "detail": {
+   "prepa": {
+    "nom": "Préparation",
+    "gpu": null,
+    "cpu": 3.7999999998137355,
+    "dessins": 0,
+    "triangles": 0
+   },
+   "ombresLampes": {
+    "nom": "Ombres des lampadaires",
+    "gpu": null,
+    "cpu": 24.800000000279397,
+    "dessins": 123,
+    "triangles": 1511163
+   },
+   "ombresPhares": {
+    "nom": "Ombres des phares",
+    "gpu": null,
+    "cpu": 5.199999999720603,
+    "dessins": 155,
+    "triangles": 1396627
+   },
+   "cube": {
+    "nom": "Reflets sur la carrosserie",
+    "gpu": null,
+    "cpu": 7.199999999953434,
+    "dessins": 272,
+    "triangles": 2069818
+   },
+   "miroir": {
+    "nom": "Reflet de la rue sur la route",
+    "gpu": null,
+    "cpu": 17.700000000186265,
+    "dessins": 990,
+    "triangles": 5478186
+   },
+   "scene": {
+    "nom": "La rue (image principale)",
+    "gpu": null,
+    "cpu": 14.700000000186265,
+    "dessins": 805,
+    "triangles": 5033173
+   },
+   "halos": {
+    "nom": "Halos des lumières",
+    "gpu": null,
+    "cpu": 0.19999999972060323,
+    "dessins": 2,
+    "triangles": 670
+   },
+   "occlusion": {
+    "nom": "Ombres de contact",
+    "gpu": null,
+    "cpu": 0,
+    "dessins": 3,
+    "triangles": 6
+   },
+   "brume": {
+    "nom": "Brume et faisceaux",
+    "gpu": null,
+    "cpu": 0,
+    "dessins": 3,
+    "triangles": 6
+   },
+   "flou": {
+    "nom": "Flou de mouvement",
+    "gpu": null,
+    "cpu": 0.10000000009313226,
+    "dessins": 1,
+    "triangles": 2
+   },
+   "pluie": {
+    "nom": "Pluie et gerbes d'eau",
+    "gpu": null,
+    "cpu": 0.10000000009313226,
+    "dessins": 3,
+    "triangles": 41240
+   },
+   "lueur": {
+    "nom": "Lueur",
+    "gpu": null,
+    "cpu": 0.10000000009313226,
+    "dessins": 11,
+    "triangles": 22
+   },
+   "finition": {
+    "nom": "Couleurs et lissage",
+    "gpu": null,
+    "cpu": 0.10000000009313226,
+    "dessins": 2,
+    "triangles": 4
+   }
+  },
+  "sale": false,
+  "ultra": [
+   8256.800000000047,
+   65
+  ],
+  "coupe": {
+   "ombresLampes": [
+    8458.600000000093,
+    75.39999999990687
+   ],
+   "ombresPhares": [
+    7747.0999999996275,
+    63.39999999990687
+   ],
+   "cube": [
+    7822.200000000186,
+    66.89999999990687
+   ],
+   "miroir": [
+    5240.5,
+    46.59999999962747
+   ],
+   "halos": [
+    8794.5,
+    73.70000000018626
+   ],
+   "occlusion": [
+    7702.299999999814,
+    65.10000000009313
+   ],
+   "brume": [
+    7704.899999999907,
+    68.39999999990687
+   ],
+   "flou": [
+    7646.600000000093,
+    59.60000000009313
+   ],
+   "pluie": [
+    8710.600000000093,
+    77.10000000009313
+   ],
+   "lueur": [
+    7990.5,
+    69.90000000037253
+   ],
+   "toutesOmbres": [
+    9172.30000000028,
+    373
+   ]
+  },
+  "ultraFin": [
+   8541.09999999986,
+   108.64999999990687
+  ],
+  "jeuDessins": 1473,
+  "jeuTriangles": 3618768,
+  "jeu": [
+   1614.3999999999069,
+   47.14999999990687
+  ]
+ },
+ "quart": [
+  5052.649999999907,
+  135.69999999995343
+ ],
+ "etalon": 8.7
+}

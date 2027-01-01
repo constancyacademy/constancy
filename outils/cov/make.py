@@ -31,7 +31,8 @@ def wrap(sent):
         pass
     return best[1]
 def lines_for(text):
-    sents=re.findall(r'[^.?!]+[.?!]+', text) or [text]
+    text=text.strip().rstrip('.')  # Thomas 01.01.2027 : jamais de point final
+    sents=[x for x in re.findall(r'[^.?!]+(?:[.?!]+|$)', text) if x.strip()] or [text]
     out=[]
     for s in sents: out+=wrap(prep(s.strip()))
     return out

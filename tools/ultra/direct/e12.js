@@ -1,0 +1,4 @@
+// touches U et R : bascule vers le jeu actuel et retour, image à chaque étape
+const o = []; const S = async n => { await p.waitForTimeout(9000); save('/home/user/ultra/dx/u' + n + '.jpg', await p.evaluate(() => new Promise(r => { const D = window.__ULTRAD, f = D.draw; D.draw = () => { f(); D.draw = f; r(window.__T().renderer.domElement.toDataURL('image/jpeg', 0.92)); }; }))); o.push(await p.evaluate(() => { const D = window.__ULTRAD, G = window.__W().G.car; return [D.std, D.err, document.querySelector('#udH').textContent, +G.z.toFixed(1), +G.v.toFixed(1)]; })); };
+await p.keyboard.press('KeyR'); await S(0); await p.keyboard.press('KeyU'); await S(1); await p.keyboard.press('KeyU'); await S(2);
+o.push(await p.evaluate(() => { const a = [...document.querySelectorAll('audio,video')].map(x => x.muted); return { medias: a.length, son: a.filter(x => !x).length }; })); return o;

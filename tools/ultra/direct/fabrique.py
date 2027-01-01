@@ -52,6 +52,7 @@ A = [['window.__W = () => ({ SHUT,', b1 + '\n' + b2 + ' diagEtalon, renderFrame0
      ['const GFORM = "https://', 'const GFORM = "" && "https://'],
      ["if ('serviceWorker' in navigator && location.protocol", "if (0 && 'serviceWorker' in navigator && location.protocol"],
      ['function renderFrame0() {', 'function renderFrame0() { const q = window.__ULTRAD; if (!q || !q.on) return renderFrame0b(); renderFrame0b(); q.draw(); }\nfunction renderFrame0b() {'],
+     ['function updateMechanics(dt) {\n', 'function updateMechanics(dt) { if (window.__ULTRAD) return; /* voiture en panne posée au hasard : cachée en Ultra, son obstacle restait */\n'],
      ['  for (let i6 = 1; i6 <= n6; i6++) {', '  if (window.__ULTRAD) window.__ULTRAD.dtJeu = dt * n6;\n  for (let i6 = 1; i6 <= n6; i6++) {'],
      ['  if (FXR.on && FXR.comp && !MIR.on && !(DREAM && DREAM.on)) { const nk', '  if (window.__ULTRAD && window.__ULTRAD.on && !window.__ULTRAD.std) { /* le dessin du jeu est remplacé par celui de l\'Ultra */ try { cullInst(camera); } catch (e) {} try { const tn = performance.now(); snowTick(Math.min(0.1, (tn - (SNOW.t0 || tn)) / 1000)); SNOW.t0 = tn; } catch (e) {} return; }\n  if (FXR.on && FXR.comp && !MIR.on && !(DREAM && DREAM.on)) { const nk']]
 g = open(U + '/../../index.html').read()

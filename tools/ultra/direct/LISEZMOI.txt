@@ -55,3 +55,12 @@ FAÇADES, FLAQUES ET OBSTACLE (01.01, soir)
 · LAQUE VIOLETTE LOIN DES LAMPADAIRES : Le ciel se reflétait dans la laque sans en prendre la couleur. U.uuPb (part du reflet teintée, lueur de la ville sur la caisse), 0 et 0 pour l'ancien rendu. Comparer : e86.js. Pour placer la caméra, passer par D.draw et __pauseJeu(false) : D.image ignore D.draw.
 · PNEUS BRUNS : Les pièces uuPart 1 à 3 (roues) ne reçoivent plus la lumière posée sur les murs.
 · LANCER SANS SE TROMPER D'ORDRE : file.sh page "options" script1 script2, il attend la page prête avant de déposer les scripts.
+
+• TROIS DÉFAUTS DU 2e REFUS (01.01, nuit)
+· TROU AU-DESSUS DE LA ROUE : Les roues restent au sol, la caisse se lève, et le modèle du jeu n'a pas de passage de roue. Quatre voûtes noires attachées à la caisse (UL.voutes, wheels dans ultra_direct.js). Leur rayon suit la tôle, mesurée par l'intérieur au chargement, pour chaque voiture. PIÈGE : L'échelle du modèle n'est pas 1, toujours passer par setFromMatrixScale.
+· CONTOURS EN POINTILLÉS : Deux causes. Aucun anticrénelage dans l'image principale (maintenant quatre échantillons par point, UL.ms = 1 puis UL.neuf() pour l'ancien dessin). Reflets lus trop nets sur les arêtes fines (UL.U.uuNt.x = 0 pour l'ancien calcul).
+· PLUIE EN TIRETS : Traits plus fins qu'un point. Largeur d'au moins un point et demi, lumière baissée d'autant. Rien ne change en pleine définition.
+· VOILE BLEU GRIS DEVANT : La brume éclairée par nos propres phares, vue de face. Retirée seulement quand on regarde les phares (UL.U.uuNt.y, 0 pour l'ancien rendu). De dos, rien ne change.
+· CONTRÔLE PERMANENT : e87.js puis tour.py sortie.png. La voiture à l'arrêt, en accélération, en virage et au freinage, 8 angles sur la même image du jeu, les quatre roues de près. À refaire après TOUTE retouche de la voiture.
+· FILMS : e80.js (dos, dv6), e85.js (trois quarts, dv7), e88.js (profil, dv8), puis monte6.sh V5. En pleine définition : LW=1080 LH=1920 bash file.sh dx "h=1080&att=6000&vuq=0&pas=33.333" e88.js e85.js e80.js, environ 6,5 s par image.
+· e89.js : Coût de calcul des voûtes.

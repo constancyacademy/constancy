@@ -45,3 +45,13 @@ FAÇADES, FLAQUES ET OBSTACLE (01.01, soir)
 · e13.js : « sansCause » doit être vide (choc sans voiture visible, à moins de 7 m de l'axe). e62.js : matieresEnPanne = 0, motifsAbsents vide.
 · Une seule page à la fois au cloud : Deux pages dépassent la mémoire.
 
+
+• CORRECTIONS DU 01.01 AU SOIR (après le refus du • Contrôleur sur fc80ee6)
+· Chaque correction se coupe dans la console, window.__ULTRA : fonduC = false (reflets sans fondu), roues = false (roues collées à la caisse), sansZ = true (tous les objets refaits à chaque image). Réglages : U.uuPe (laque, éclat, gouttes, relief des murs), U.uuTr (courbe du trajet, traces fraîches, traces anciennes, hauteur de la lumière sur les murs), U.uuLv (voiture, murs, fenêtres, liseré).
+· SAUT DE FAÇADE, CAUSE : Le cube de reflets est refait une face à la fois. Chaque face passait d'un coup de l'ancienne à la nouvelle, tous les 11 m à 100 km/h, et les façades vitrées le montraient. La nouvelle face est maintenant fondue jusqu'à son prochain passage (cubeFondu, ultra_direct.js). Toute matière d'écran doit porter userData.uuOwn = 1, sinon le jeu lui applique sa courbe de couleur (vitres vertes).
+· ROUES, CAUSE : Le jeu penche toute la voiture (index.html, carMesh.rotation.x = pitch + S.p), roues comprises. L'Ultra repose chaque roue à plat juste avant de dessiner (assise). Le jeu en ligne garde son défaut, non touché.
+· CONTRÔLES PERMANENTS : e80.js (film de dos avec freinage, bas des pneus en mm), e85.js (même freinage de trois quarts avant), e84.js (saut de lumière des reflets, sans puis avec fondu), e81.js (liste et places identiques en roulant), e82.js (coût de chaque correction), e83.js puis saut.py (même passage sans guirlandes).
+· B.fige coupe le dessin pendant 84 images : Pour une image fixe juste, mettre UL.cubeAll = true avant D.image, sinon les reflets viennent de l'ancien lieu.
+· LAQUE VIOLETTE LOIN DES LAMPADAIRES : Le ciel se reflétait dans la laque sans en prendre la couleur. U.uuPb (part du reflet teintée, lueur de la ville sur la caisse), 0 et 0 pour l'ancien rendu. Comparer : e86.js. Pour placer la caméra, passer par D.draw et __pauseJeu(false) : D.image ignore D.draw.
+· PNEUS BRUNS : Les pièces uuPart 1 à 3 (roues) ne reçoivent plus la lumière posée sur les murs.
+· LANCER SANS SE TROMPER D'ORDRE : file.sh page "options" script1 script2, il attend la page prête avant de déposer les scripts.

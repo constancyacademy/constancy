@@ -1,0 +1,5 @@
+// modèles légers en mouvement : 8 images de suite à 15 m/s, chaque image dessinée sans puis avec, écart suivi dans le temps
+if (!await p.evaluate(() => !!window.__UBANC)) await p.evaluate(() => new Promise((a, b) => { const s = document.createElement('script'); s.src = window.__UD + 'banc.js'; s.onload = a; s.onerror = b; document.body.appendChild(s); })); await p.evaluate(() => { window.__UBANC.sec = 1; });
+await p.evaluate(z => { window.__pasFixe(33.333); return window.__UBANC.fige(z); }, -190);
+const r = await p.evaluate(async () => { const D = window.__ULTRAD, UL = window.__ULTRA, W = window.__W(), c = window.__T().renderer.domElement, f = D.draw, I = []; let n = 0; window.__pauseJeu(false); await new Promise(r => { D.draw = () => { W.G.car.v = 15; W.G.car.h = 0; f(); if (n >= 2) { const q = []; for (const m of [true, false]) { UL.sansM = m; UL.cut = true; UL.T.cn = 0; D.image(0); q.push(c.toDataURL('image/png')); } I.push(q); } if (++n >= 10) { D.draw = f; r(); } }; }); window.__pauseJeu(true); return I; });
+r.forEach((q, i) => q.forEach((u, k) => save('/home/user/ultra/dx/mv' + String(i).padStart(2, '0') + '_' + k + '.png', u))); return r.length;

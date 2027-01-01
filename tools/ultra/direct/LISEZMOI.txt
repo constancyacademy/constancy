@@ -31,3 +31,9 @@
 · Flou de vitesse dans les flaques : La transparence de l'image principale porte la flaque (0 = flaque), le flou y suit ce qui est reflété, pas la route. uFl = 0 pour l'ancien rendu.
 · Couronnes des arbres : UL.lkFe (1,7) règle la lumière des guirlandes dans les feuilles.
 · Mesures : e67.js et e68.js (contenu du reflet), e70.js (détail du calcul et profil), e71.js (objets replacés), e66.js (pièces qui clignotent).
+
+LOINTAIN, 3e PASSAGE ET PASSANTS (01.01, soir)
+· uuVille (look.js) : Trois plans de tours dans la brume et une flèche violette au bout de la rue, calculés dans le ciel, aucun dessin en plus. Réglé par UL.lk.loin. Pas visible dans les flaques (le reflet du ciel garde la lueur seule).
+· Flocons lumineux blancs sous un rideau de guirlandes sur deux : Dans le même dessin que les guirlandes (aC = 1).
+· Passants à la demande (rue_direct.js, stepP) : Pose refaite à chaque image à moins de 22 m, 32 puis 16 fois par seconde plus loin, 8 derrière. UL.sansE = true : Ancien chemin. Gain au cloud, carte débranchée : 43,3 à 40,3 ms et 44,3 à 38,9 ms.
+· Reflet une image sur deux, même mesure : 54,9 à 46,8 ms et 51,7 à 44,5 ms.

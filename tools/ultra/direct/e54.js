@@ -1,0 +1,2 @@
+// réglage vif : plusieurs jeux de valeurs au même instant, page déjà figée
+const o = []; for (const a of AV) { const u = await p.evaluate(a => { const UL = window.__ULTRA, U = UL.U, D = window.__ULTRAD; eval(a); for (let i = 0; i < 1; i++) { UL.cut = true; UL.T.cn = 0; UL.fr = 0; D.image(1 / 30); } return window.__T().renderer.domElement.toDataURL('image/png'); }, a); const n = (globalThis.NM || 'v') + o.length; save('/home/user/ultra/dx/' + n + '.png', u); o.push(n); } return [o, await p.evaluate(() => [window.__ULTRA.guN, window.__ULTRA.lkArb, window.__ULTRA.lkErr])];

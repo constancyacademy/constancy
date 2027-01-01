@@ -17,5 +17,9 @@
 · Chaque allègement se coupe pour comparer, dans la console : window.__ULTRA.sansL (lumières), sansB (exemplaires), sansD (dessous du reflet), sansP (passants), sansF (champ de vision), sansG (ombres gardées), sansM (modèles légers de loin). true = ancien chemin. ?lod=0 ouvre la page sans modèles légers.
 · lod.js et meshopt_simplifier.js (bibliothèque libre, licence MIT, meshopt_LICENCE.txt) : Modèles légers fabriqués à l'ouverture, 5 à 11 s au cloud.
 · Essais : e21, e22, e24, e30 (images sans et avec), e31 (gain des techniques 4 et 6), e33 (bilan), e32 (mémoire créée), e34 et mv.py (modèles légers en mouvement), e37 (écart passe par passe), dif2.py image1 image2 (écart en pixels).
+· halo.js (interrupteur sansH) : Halos réunis en quelques dessins. unif.js (sansU) : Réglages communs envoyés une fois par passe. Environ 1 à 4 ms de calcul à eux deux.
+· look.js : Écarts avec les vidéos de référence. UL.lk.lum (lumière, guirlandes, tours assombries), UL.lk.sol (asphalte, flaques, ornières), UL.lk.loin (arbres lointains en images, loin.js), de 0 à 1. ?look=0 ouvre la page sans rien de tout ça. UL.lkErr liste les retouches qui n'ont pas trouvé leur place dans le programme (doit rester vide).
+· loin.js : UL.loinD = [62, 78], distances du passage en mètres. Les 8 vues sont prises à l'ouverture sur le vrai modèle.
+· Essais : e52 (écarts, mêmes places), e54 (plusieurs réglages au même instant), e55 (coût relatif au cloud), e57 (dessins, triangles, calcul du lointain).
 · PIÈGE : Recharger lod.js dans une page ouverte oublie des modèles (le jeu a libéré leurs points). Toujours une page neuve.
 · PIÈGE : Dès qu'un essai coupe le dessin (coupeGl), ouvrir la page avec vuq=0. Sinon le jeu croit que rien n'est visible et cache la voiture dans les images suivantes.

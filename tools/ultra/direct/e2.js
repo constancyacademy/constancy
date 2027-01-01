@@ -1,0 +1,4 @@
+// image directe contre méthode de la vidéo (rendu du jeu d'abord, Ultra ensuite), même instant
+await p.evaluate(async () => { await new Promise((a, b) => { const s = document.createElement('script'); s.src = window.__UD + 'banc.js'; s.onload = a; s.onerror = b; document.body.appendChild(s); }); await window.__UBANC.fige(-225); });
+const r = await p.evaluate(() => { const D = window.__ULTRAD, UL = window.__ULTRA, W = window.__W(), c = window.__T().renderer.domElement, o = []; const im = av => { if (av) { D.std = true; W.renderFrame0b(); D.std = false; } UL.cut = true; UL.T.cn = 0; UL.hsT = undefined; UL.hs = undefined; UL.simT = 3; UL.fr = 0; D.image(1 / 30); return c.toDataURL('image/png'); }; im(0); o.push(im(0), im(1), im(0)); return o; });
+r.forEach((u, i) => save('/home/user/ultra/dx/q' + i + '.png', u)); return [r[0] === r[1], r[0] === r[2]];

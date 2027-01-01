@@ -1,0 +1,8 @@
+• Ultra · Page conduisible [Mode d'emploi]
+
+· Page : ultra-essai.html à la racine de la branche graphiste-ultra. Jamais publiée. Le jeu (index.html) est lu tel quel et complété en mémoire, le fichier ne change pas.
+· Options : h=1080 (hauteur de l'image), banc=1 (banc de mesure, affiché à la fin), n=40 (images par mesure), pas=33.333 (pas fixe, pour les essais au cloud seulement).
+· fabrique.py : Refait ultra_direct.js, rue_direct.js, taches.js et acces.json à partir des fichiers de la V5 (gelés, jamais modifiés).
+· allege.py : Refait les modèles de la rue dans m/ (géométrie inchangée).
+· tete.js : Coupe tout son et tout envoi avant le chargement du jeu.
+· Essai au cloud : bash dgo.sh dx 8801 960 540 "h=540&att=8000&pas=33.333", puis job.sh dx e1.js (conduite), e2.js (comparaison avec la méthode de la vidéo), e3.js (banc court), e4.js (calcul et objets les plus lourds). dstop.sh dx arrête la page.

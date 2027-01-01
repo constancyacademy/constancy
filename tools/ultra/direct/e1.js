@@ -1,0 +1,2 @@
+const o = []; const S = () => p.evaluate(() => { const c = window.__W().G.car, D = window.__ULTRAD; return [+c.x.toFixed(2), +c.z.toFixed(1), +c.v.toFixed(1), +c.h.toFixed(2), D.std, D.err, D.dt.slice(-3).map(Math.round), D.cpu.slice(-3).map(Math.round), +window.__ULTRA.simT.toFixed(2)]; });
+await p.keyboard.down('ArrowUp'); for (let i = 0; i < 5; i++) { await p.waitForTimeout(8000); o.push(await S()); fs.writeFileSync('/home/user/ultra/dx/e' + i + '.png', await p.screenshot({ timeout: 120000 })); } await p.keyboard.up('ArrowUp'); return o;

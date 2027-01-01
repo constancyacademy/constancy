@@ -1,0 +1,12 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>• Constancy™ · Ultra en direct [Essai]</title></head><body style="margin:0;background:#07090f;color:#e9edf5;font:16px system-ui;display:grid;place-items:center;height:100vh"><p id="m">Ultra en direct, chargement</p>
+<script>
+/* Page d'essai de la branche graphiste-ultra, jamais publiée. Le jeu (index.html) est lu tel quel puis complété en mémoire : le fichier ne change pas. */
+(async () => { const B = "tools/ultra/direct/"; try {
+  const q = new URLSearchParams(location.search), d = { nostat: 1, lang: "en", neige: 0, date: "2027-01-20", menace: 0, pr15: 0 }; for (const k in d) if (!q.has(k)) q.set(k, d[k]); history.replaceState(null, "", "?" + q);
+  const lit = async f => { const r = await fetch(f); if (!r.ok) throw new Error(f + " " + r.status); return r.text(); }; let [s, mku] = await Promise.all([lit("index.html"), lit(B + "acces.json")]);
+  const rep = (a, b) => { const n = s.split(a).length - 1; if (n !== 1) throw new Error("repère trouvé " + n + " fois : " + a.slice(0, 60)); s = s.replace(a, () => b); };
+  for (const [a, b] of JSON.parse(mku)) rep(a, b);
+  const i = s.search(/<head[^>]*>/i), j = s.indexOf(">", i) + 1; s = s.slice(0, j) + '<script src="' + B + 'tete.js"><\/script>' + s.slice(j); const k = s.lastIndexOf("</body>"); if (k < 0) throw new Error("fin de page introuvable"); s = s.slice(0, k) + '<script>window.__UD = "' + B + '";<\/script><script src="' + B + 'direct.js"><\/script>' + s.slice(k);
+  document.open(); document.write(s); document.close();
+} catch (e) { document.getElementById("m").textContent = "Panne : " + e.message; } })();
+</script></body></html>

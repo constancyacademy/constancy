@@ -37,3 +37,11 @@ LOINTAIN, 3e PASSAGE ET PASSANTS (01.01, soir)
 · Flocons lumineux blancs sous un rideau de guirlandes sur deux : Dans le même dessin que les guirlandes (aC = 1).
 · Passants à la demande (rue_direct.js, stepP) : Pose refaite à chaque image à moins de 22 m, 32 puis 16 fois par seconde plus loin, 8 derrière. UL.sansE = true : Ancien chemin. Gain au cloud, carte débranchée : 43,3 à 40,3 ms et 44,3 à 38,9 ms.
 · Reflet une image sur deux, même mesure : 54,9 à 46,8 ms et 51,7 à 44,5 ms.
+
+FAÇADES, FLAQUES ET OBSTACLE (01.01, soir)
+· Grille des tours cassée (look.js) : Zones éteintes, groupes de pièces, quelques étages entiers. Réglage U.uuPi (chance hors zone, dans une zone, part d'étages entiers, force). PIÈGE : Le jeu (lr2Obc) passe APRÈS UL.look et s'arrête s'il lit « uL2G » dans le texte. Ne jamais écrire ce mot dans look.js, hors LR2.fh.
+· Tours du fond reflétées dans les flaques : uuVille aussi dans la route, seulement où le reflet montre le ciel.
+· Voiture de location du jeu cachée mais solide (4,5 m, z -95), qui retournait la nôtre : Retirée dans garde() (direct.js). Événements au hasard coupés (ACT.cool).
+· e13.js : « sansCause » doit être vide (choc sans voiture visible, à moins de 7 m de l'axe). e62.js : matieresEnPanne = 0, motifsAbsents vide.
+· Une seule page à la fois au cloud : Deux pages dépassent la mémoire.
+

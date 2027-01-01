@@ -6,3 +6,7 @@
 · allege.py : Refait les modèles de la rue dans m/ (géométrie inchangée).
 · tete.js : Coupe tout son et tout envoi avant le chargement du jeu.
 · Essai au cloud : bash dgo.sh dx 8801 960 540 "h=540&att=8000&pas=33.333", puis job.sh dx e1.js (conduite), e2.js (comparaison avec la méthode de la vidéo), e3.js (banc court), e4.js (calcul et objets les plus lourds). dstop.sh dx arrête la page.
+· Première fois sur une machine neuve : Dépôt dans /home/user/constancy (branche graphiste-ultra), puis : mkdir -p /home/user/ultra /home/user/npm ; cp /home/user/constancy/tools/ultra/direct/*.{js,sh,py} /home/user/ultra/ ; cd /home/user/npm && npm i three@0.128.0 ; cd /home/user/ultra.
+· Contrôles : e12.js (touches U et R, vraies frappes), e13.js (balayage de la rue, obstacles invisibles), e14.js (50 s de conduite, chocs), e15.js (horloge réelle, requêtes sortantes). Copier le script dans le dossier dx, le résultat arrive dans dx/nom.js.done.
+· Preuve vidéo : rep.sh "touches" répète le trajet sans dessin en 20 s, e10.js filme (20 à 25 minutes), preuve.py monte.
+· Avec pas=, la page ne donne aucune vitesse : L'horloge est celle de l'essai.

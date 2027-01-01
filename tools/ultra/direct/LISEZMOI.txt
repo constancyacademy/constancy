@@ -12,3 +12,9 @@
 · Avec pas=, la page ne donne aucune vitesse : L'horloge est celle de l'essai.
 · Après le 1er refus du • Testeur : e16.js (touche U, 7 files en jeu actuel, retour en Ultra), e17.js (une partie existe déjà à la même adresse). Un essai sans dessin doit aussi tromper readPixels, sinon le jeu croit l'écran noir et recharge la page.
 · La page a sa propre mémoire (tete.js) : La partie du joueur n'est ni lue ni modifiée. Seuls deux compteurs de rechargement (ultra-cyGlR et ultra-cst-relance, le temps de l'onglet) peuvent être écrits.
+
+• ALLÈGEMENTS DU 01.01 (12 techniques de fluidité)
+· Chaque allègement se coupe pour comparer, dans la console : window.__ULTRA.sansL (lumières), sansB (exemplaires), sansD (dessous du reflet), sansP (passants), sansF (champ de vision), sansG (ombres gardées), sansM (modèles légers de loin). true = ancien chemin. ?lod=0 ouvre la page sans modèles légers.
+· lod.js et meshopt_simplifier.js (bibliothèque libre, licence MIT, meshopt_LICENCE.txt) : Modèles légers fabriqués à l'ouverture, 5 à 11 s au cloud.
+· Essais : e21, e22, e24, e30 (images sans et avec), e31 (gain des techniques 4 et 6), e33 (bilan), e32 (mémoire créée), dif2.py image1 image2 (écart en pixels).
+· PIÈGE : Dès qu'un essai coupe le dessin (coupeGl), ouvrir la page avec vuq=0. Sinon le jeu croit que rien n'est visible et cache la voiture dans les images suivantes.

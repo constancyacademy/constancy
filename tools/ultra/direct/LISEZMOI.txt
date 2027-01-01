@@ -10,3 +10,5 @@
 · Contrôles : e12.js (touches U et R, vraies frappes), e13.js (balayage de la rue, obstacles invisibles), e14.js (50 s de conduite, chocs), e15.js (horloge réelle, requêtes sortantes). Copier le script dans le dossier dx, le résultat arrive dans dx/nom.js.done.
 · Preuve vidéo : rep.sh "touches" répète le trajet sans dessin en 20 s, e10.js filme (20 à 25 minutes), preuve.py monte.
 · Avec pas=, la page ne donne aucune vitesse : L'horloge est celle de l'essai.
+· Après le 1er refus du • Testeur : e16.js (touche U, 7 files en jeu actuel, retour en Ultra), e17.js (une partie existe déjà à la même adresse). Un essai sans dessin doit aussi tromper readPixels, sinon le jeu croit l'écran noir et recharge la page.
+· La page a sa propre mémoire (tete.js) : La partie du joueur n'est ni lue ni modifiée. Seuls deux compteurs de rechargement (ultra-cyGlR et ultra-cst-relance, le temps de l'onglet) peuvent être écrits.

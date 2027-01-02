@@ -8,6 +8,10 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); T3 = "/tmp/t
 d = os.path.join(OUT, "build_" + por)
 shutil.rmtree(d, ignore_errors=True); os.makedirs(d + "/lib")
 s = open(src, encoding="utf-8").read()
+# VENTE1 · ce qui n'existe que sur constancy.fr (cases avant de payer, liens obligatoires) part de TOUS les zips, avant le reste
+s = re.sub(r"\$\{/\*@SITE\*/[\s\S]*?/\*@FIN-SITE\*/\}", "", s); s = re.sub(r"/\*@SITE\*/[\s\S]*?/\*@SINON:([\s\S]*?):@\*/", lambda m: m.group(1), s)
+s = re.sub(r"/\*@SITE-RETOUR\*/[\s\S]*?/\*@FIN-RETOUR\*/", lambda m: open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "vente/retour.ancien.js"), encoding="utf-8").read(), s)
+assert not re.search(r"payRattrape|@SITE|@SINON|cgv1|retractation|mentions-legales|vente(Liens|Cases|Lier|Ok|Mentions|Pages)", s), "texte de vente de constancy.fr restant"
 libs = []
 def sub(m):
     url = m.group(1); name = url.rsplit("/", 1)[1]

@@ -1,0 +1,4 @@
+// profil en arbre, dessin coupé. Résultat : prof.json
+if (!await p.evaluate(() => !!window.__UBANC)) await p.evaluate(() => new Promise((a, b) => { const s = document.createElement('script'); s.src = window.__UD + 'banc.js'; s.onload = a; s.onerror = b; document.body.appendChild(s); }));
+await p.evaluate(async () => { window.__coupe = true; window.__UBANC.sec = 1; await window.__UBANC.fige(-225); window.__UBANC.coupeGl(true); for (let i = 0; i < 30; i++) window.__ULTRAD.image(1 / 60); });
+const c = await p.context().newCDPSession(p); await c.send('Profiler.enable'); await c.send('Profiler.setSamplingInterval', { interval: 150 }); await c.send('Profiler.start'); const ms = await p.evaluate(() => { const t = window.__rP(); for (let i = 0; i < 100; i++) window.__ULTRAD.image(1 / 60); return (window.__rP() - t) / 100; }); const { profile } = await c.send('Profiler.stop'); fs.writeFileSync('/home/user/ultra/prof.json', JSON.stringify(profile)); return ms;

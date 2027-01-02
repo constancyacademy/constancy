@@ -1,6 +1,6 @@
 // dd.js dossier port largeur hauteur "options" : ouvre la page conduisible au cloud, exécute les .js déposés dans le dossier
 const { chromium } = require('playwright'); const fs = require('fs'), http = require('http'), path = require('path');
-const ROOT = '/home/user/constancy', TH = '/home/user/npm/node_modules/three/', [JD, PORT, W, H, OPT] = [process.argv[2], +process.argv[3], +process.argv[4], +process.argv[5], process.argv[6] || ''];
+const ROOT = process.env.RACINE || '/home/user/constancy', TH = '/home/user/npm/node_modules/three/', [JD, PORT, W, H, OPT] = [process.argv[2], +process.argv[3], +process.argv[4], +process.argv[5], process.argv[6] || ''];
 const T = { '.html': 'text/html', '.js': 'application/javascript', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.glb': 'model/gltf-binary', '.css': 'text/css' };
 http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, b) => { if (e) { console.log('404', q.url.slice(0, 120)); r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': T[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); }).listen(PORT, '127.0.0.1');
 (async () => { fs.mkdirSync(JD, { recursive: true }); const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio'] });

@@ -72,3 +72,12 @@ FAÇADES, FLAQUES ET OBSTACLE (01.01, soir)
 · CONTRÔLE PERMANENT : e87.js puis tour.py sortie.png. La voiture à l'arrêt, en accélération, en virage et au freinage, 8 angles sur la même image du jeu, les quatre roues de près. À refaire après TOUTE retouche de la voiture.
 · FILMS : e80.js (dos, dv6), e85.js (trois quarts, dv7), e88.js (profil, dv8), puis monte6.sh V5. En pleine définition : LW=1080 LH=1920 bash file.sh dx "h=1080&att=6000&vuq=0&pas=33.333" e88.js e85.js e80.js, environ 6,5 s par image.
 · e89.js : Coût de calcul des voûtes.
+
+• VITESSE DU 02.01 (même image, moins de calcul)
+· INTERRUPTEURS, tous ensemble = ancien chemin : window.__T().renderer.__uuA.v = true, window.__ULTRA.sansT = true, window.__ULTRA.sansR = true. Séparément : sansR (objets immobiles réunis, lots.js), sansT (tri par paquet, lumières comparées, squelettes à plat, vérifications étalées, vite.js), __uuA.v (états répétés, moteur.py), __uuA.t (tri par programme), __uuA.i (exemplaires).
+· MOTEUR : three_direct.js est three.js r128 passé par moteur.py. Ne jamais le modifier à la main : Changer moteur.py puis bash construit.sh (three@0.128.0 et terser dans /home/user/npm). Chaque changement y est expliqué. Sans les listes de l'Ultra, il suit le chemin d'origine.
+· EXEMPLAIRES : Un objet répété au moins trois fois part en un envoi. Programme jumeau de la matière, seule la place change de source. Il est préparé à l'ouverture (UL.chauffe) ou en tâche de fond.
+· PRÉCHAUFFE : La deuxième image de l'ouverture dessine toute la rue derrière le voile. Option chauffe=0 pour l'ancien comportement.
+· OPTIONS DE dd.js : coupe=1 (dessin coupé pendant l'ouverture seulement, page prête en 2 minutes au lieu de 5), coupe=2 (dessin coupé tout le temps, pour les temps de calcul), claire=1 (three_clair.js, noms lisibles dans les profils). RACINE=/home/user/wt devant file.sh : sert une autre copie du dépôt.
+· CONTRÔLES : k1.js (ancien, ancien, nouveau, nouveau, vrai dessin, puis dif2.py), q2.js (places au bit près), m1.js (temps par passe), c1.js (temps et dessins), prof.js puis arbre.py et plat.py (profil), pl2.js puis pics.py (en roulant, images lentes et programmes préparés trop tard). Une page de mesure : coupe=2. Le premier vrai dessin prend 3 à 4 minutes au cloud.
+· PIÈGE : coupe=2 puis vrai dessin dans la même page attend tous les programmes d'un coup (plus de 20 s), ce n'est pas une panne.

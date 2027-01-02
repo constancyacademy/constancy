@@ -20398,8 +20398,8 @@ function hchHide(mg) { HCH.n = 0; HCH.hid.length = 0; if (!HCH.on) return; try {
 function hchShow() { for (const o of HCH.hid) { o.visible = true; if (o.matrixAutoUpdate) o.updateMatrix(); if (o.parent) o.matrixWorld.multiplyMatrices(o.parent.matrixWorld, o.matrix); } HCH.hid.length = 0; }
 /* le squelette : three.js le recalcule avant de savoir si le corps est dans le champ · ici, au moment où la carte graphique le demande */
 if (HCH.on) try { const SP = THREE.Skeleton.prototype, u0 = SP.update; SP.update = function () { if (HCH.on) this.__tard = true; else u0.call(this); }; for (const k of ["boneTexture", "boneMatrices"]) Object.defineProperty(SP, k, { configurable: true, get() { if (this.__tard) { this.__tard = false; u0.call(this); } return this["__" + k]; }, set(v) { this["__" + k] = v; } }); } catch (e) {}
-/* FLUIDITÉ (01.01.2027) · OSR, « os en roulement » : les versions publiées de Safari réécrivent l'image des os à la place de celle de l'image d'avant.
-   Si la puce graphique s'en sert encore, Safari coupe le dessin en cours et attend qu'elle ait tout fini, à chaque image (code public : mtl_resources.mm, replaceRegion).
+/* FLUIDITÉ (01.01.2027) · OSR, « os en roulement » : jusqu'à iOS 16, Safari réécrit l'image des os à la place de celle de l'image d'avant.
+   Si la puce graphique s'en sert encore, il coupe le dessin en cours et attend qu'elle ait tout fini (code public : mtl_resources.mm, replaceRegion). Depuis iOS 17, il passe par une copie (DisplayMtl.mm, alwaysPreferStagedTextureUploads) : aucun gain à en attendre là.
    Ici trois exemplaires tournent : on écrit dans celui qui ne sert plus, sans le recréer, et seulement les lignes utiles. Mêmes os, même image. ?oss=0 : comme avant. */
 const OSR = { on: HCH.on && TOUCH_DEV() && !/[?&]oss=0\b/.test(location.search), K: 3, n: 0, d: 0 };
 function osrEnvoi(t, lg) { const h = Math.min(t.image.height, Math.ceil(lg * 4 / t.image.width)), v = t.image.data.subarray(0, h * t.image.width * 4);

@@ -11,7 +11,7 @@ def lg(p):
   return LG[p]
 # prise : dossier, caméra, voiture, images d'avance (PRE)
 P={'R_citadine':('a','R','citadine',270),'H_citadine':('b','H','citadine',531),'R_coupe':('a','R','coupe',270),'H_coupe':('b','H','coupe',531),'R_gt':('a','R','gt',270),'H_gt':('b','H','gt',531),'R_hyper':('a','R','hyper',270),'H_hyper':('b','H','hyper',531),
-   'H_0':('h','H','citadine',471),'O':('o','R','citadine',270),'N1':('a','R','nacre',17),'N2':('b','H','nacre',149),'N3':('c','R','nacre',287),'N4':('d','H','nacre',379)}
+   'H_0':('h','H','citadine',471),'O':('o','R','citadine',270),'N1':('a','R','nacre',17),'N2':('b','H','nacre',149),'N3':('c','R','nacre',287),'N4':('d6','H','nacre',379)}
 def png(q): d,c,k,_=P[q[0]]; return R+f'{d}/6{c}_{k}_{q[1]:03d}.png'
 def tps(q): return (q[1]+P[q[0]][3]+1)/60
 def log(q): d,c,k,_=P[q[0]]; t=tps(q); return min(lg(f'{d}/lg_{k}_{c}.json'),key=lambda r:abs(r[0]-t))

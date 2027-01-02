@@ -1,2 +1,2 @@
-// avant une prise : interdit l'événement « le transfo saute » (pluie, tiré au hasard) et dit s'il est déjà en cours (enCours doit être 0)
+// avant une prise : interdit l'événement « le transfo saute » (pluie, tiré au hasard) et dit s'il est déjà en cours (enCours = 1 : vérifier qu'aucun poteau n'entre dans l'image)
 return await p.evaluate(() => { const W = window.__W(), t = new Date(), d = t.getFullYear() + "-" + (t.getMonth() + 1) + "-" + t.getDate(); W.P.tfDay = d; let s = W.carMesh; while (s.parent) s = s.parent; let n = 0; s.traverse(o => { const q = o.geometry && o.geometry.parameters; if (q && q.height === 11 && q.radiusTop === 0.22) n++; }); return { jour: W.P.tfDay, enCours: n }; });

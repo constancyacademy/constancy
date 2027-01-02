@@ -4,7 +4,7 @@ import json,subprocess,sys,os
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 from marges import verifier
-W,H=1080,1920; R='/root/w/t47/f2/'; FN='/tmp/fnt/inter600.ttf'; ID=os.environ.get('ID','caddies_b1'); OUV=os.environ.get('OUV','A')
+W,H=1080,1920; R='/root/w/t47/f3/'; FN='/tmp/fnt/inter600.ttf'; ID=os.environ.get('ID','caddies_b1'); OUV=os.environ.get('OUV','A')
 import random; t_=open('ep47.py').read(); t_=t_[t_.index('random.seed(47)'):]; i_=t_.index('# A :'); exec(t_[:i_]); exec('\n'.join(l for l in t_[i_:].split('\n') if l[:3] in('OA=','OB_','OC=','OD=','_r=','OD+')))  # mêmes chutes que le tournage
 CH={'A':OA,'B':OB_,'C':OC,'D':OD}; W,H=1080,1920
 PL=[('C',52,204),('A',0,210),('B',0,238),('D',0,343)] if OUV=='A' else [('B',0,238),('C',52,204),('A',0,210),('D',0,343)]
